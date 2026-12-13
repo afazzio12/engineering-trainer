@@ -19,20 +19,20 @@ export function Blink({ size = 56, glow = 0.6, className = '' }: { size?: number
       <ellipse cx="24" cy="36" rx="13" ry="8" fill="#cfe3ff" opacity="0.85" transform="rotate(-28 24 36)" />
       <ellipse cx="56" cy="36" rx="13" ry="8" fill="#cfe3ff" opacity="0.85" transform="rotate(28 56 36)" />
       {/* body */}
-      <ellipse cx="40" cy="44" rx="11" ry="15" fill="#14213d" />
+      <ellipse cx="40" cy="44" rx="11" ry="15" fill="var(--fig-mascot)" />
       {/* tail lamp */}
       <ellipse cx="40" cy="55" rx="8.5" ry="7" fill="#ffc300" />
       <ellipse cx="40" cy="54" rx="5" ry="3.5" fill="#fff3a6" opacity={0.4 + 0.6 * g} />
       {/* head */}
-      <circle cx="40" cy="26" r="9.5" fill="#14213d" />
+      <circle cx="40" cy="26" r="9.5" fill="var(--fig-mascot)" />
       <circle cx="36.5" cy="25" r="2.6" fill="#fff" />
       <circle cx="43.5" cy="25" r="2.6" fill="#fff" />
       <circle cx="37" cy="25.4" r="1.2" fill="#14213d" />
       <circle cx="44" cy="25.4" r="1.2" fill="#14213d" />
       <path d="M37.5 30 Q40 32 42.5 30" stroke="#fff" strokeWidth="1.2" fill="none" strokeLinecap="round" />
       {/* antennae */}
-      <path d="M36 18 Q33 11 28 10" stroke="#14213d" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-      <path d="M44 18 Q47 11 52 10" stroke="#14213d" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      <path d="M36 18 Q33 11 28 10" stroke="var(--fig-mascot)" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      <path d="M44 18 Q47 11 52 10" stroke="var(--fig-mascot)" strokeWidth="1.6" fill="none" strokeLinecap="round" />
     </svg>
   );
 }

@@ -14,7 +14,64 @@
   --color-clay-soft: #fbe6df;
   --color-sky: #2f6fde;
   --color-sky-soft: #e3ecfc;
+  /* Text that sits on top of a solid ink, leaf or glow background. */
+  --color-on-ink: #ffffff;
+  --color-on-leaf: #ffffff;
+  --color-on-glow: #14213d;
   --font-sans: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Colors used inside the pictures and circuit drawings. */
+:root {
+  color-scheme: light;
+  --fig-ink: #14213d; /* outlines and labels */
+  --fig-on-ink: #ffffff; /* text on an ink-filled badge */
+  --fig-face: #ffffff; /* meter faces, hubs, switch contacts */
+  --fig-wire: #2b3a5c;
+  --fig-blue: #2f6fde; /* electrons, chain links, marbles */
+  --fig-part: #f4f1e8; /* an unlit bulb, a cold heater */
+  --fig-part-blue: #e3ecfc;
+  --fig-part-tan: #e6e0d2;
+  --fig-battery: #14213d;
+  --fig-battery-edge: #14213d;
+  --fig-amber-text: #b45309;
+  --fig-red: #c8553d;
+  --fig-mascot: #14213d;
+}
+
+/* Dark mode: the same names, with colors chosen for a dark page. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ink: #eceff6;
+  --color-ink-soft: #a3adc4;
+  --color-paper: #0f1626;
+  --color-card: #1a2338;
+  --color-mist: #303c58;
+  --color-glow: #ffc300;
+  --color-glow-soft: #3a3010;
+  --color-leaf: #3dbb9c;
+  --color-leaf-soft: #12332c;
+  --color-clay: #f0866e;
+  --color-clay-soft: #3b1f19;
+  --color-sky: #76a8ff;
+  --color-sky-soft: #172a4d;
+  --color-on-ink: #0f1626;
+  --color-on-leaf: #0f1626;
+  --color-on-glow: #14213d;
+
+  --fig-ink: #dfe5f1;
+  --fig-on-ink: #0f1626;
+  --fig-face: #1a2338;
+  --fig-wire: #c5cfe6;
+  --fig-blue: #76a8ff;
+  --fig-part: #2a344d;
+  --fig-part-blue: #1d3157;
+  --fig-part-tan: #3a4258;
+  --fig-battery: #2c3957;
+  --fig-battery-edge: #8a97b6;
+  --fig-amber-text: #fbbf24;
+  --fig-red: #f0866e;
+  --fig-mascot: #5b6b95;
 }
 
 html,

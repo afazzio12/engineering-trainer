@@ -6,9 +6,15 @@ import { useEffect, useState } from 'react';
 import { COLOR_HEX } from '../sim/bands';
 import type { SceneEvent } from './LoopScene';
 
-const INK = '#14213d';
-const BLUE = '#2f6fde';
+// Theme colors (see index.css), so the pictures follow light and dark mode.
+const INK = 'var(--fig-ink)';
+const BLUE = 'var(--fig-blue)';
 const AMBER = '#f59e0b';
+const FACE = 'var(--fig-face)';
+const RED = 'var(--fig-red)';
+// The two charged balls keep fixed colors, because white signs are drawn on them.
+const BALL_POSITIVE = '#c8553d';
+const BALL_NEGATIVE = '#2f6fde';
 
 type Config = Record<string, unknown> | undefined;
 interface FigureProps {
@@ -33,9 +39,9 @@ export function ChainFigure({ config }: FigureProps) {
           <line key={a} x1={300 - 60} y1={120} x2={300 + 60} y2={120} stroke={INK} strokeWidth={1} opacity={0.35} transform={`rotate(${a} 300 120)`} />
         ))}
       </g>
-      <circle cx={300} cy={120} r={18} fill="#fff" stroke={INK} strokeWidth={2} />
+      <circle cx={300} cy={120} r={18} fill={FACE} stroke={INK} strokeWidth={2} />
       {/* chainring and pedals */}
-      <circle cx={110} cy={120} r={34} fill="#fff" stroke={INK} strokeWidth={2} />
+      <circle cx={110} cy={120} r={34} fill={FACE} stroke={INK} strokeWidth={2} />
       <g className={broken ? undefined : 'spin'} style={broken ? undefined : { animationDuration: '2.4s', transformOrigin: '110px 120px', transformBox: 'view-box' }}>
         <line x1={110} y1={120} x2={110} y2={70} stroke={INK} strokeWidth={5} strokeLinecap="round" />
         <rect x={98} y={62} width={24} height={9} rx={3} fill={INK} />
@@ -47,8 +53,8 @@ export function ChainFigure({ config }: FigureProps) {
       <path d={chain} fill="none" stroke={BLUE} strokeWidth={6} strokeDasharray="7 7" strokeLinecap="round" style={run} />
       {broken && (
         <g>
-          <rect x={196} y={84} width={20} height={20} fill="#fbf8f1" />
-          <text x={206} y={78} textAnchor="middle" fontSize={12} fontWeight={600} fill="#c8553d">one link missing</text>
+          <rect x={196} y={84} width={20} height={20} fill="var(--color-paper)" />
+          <text x={206} y={78} textAnchor="middle" fontSize={12} fontWeight={600} fill={RED}>one link missing</text>
         </g>
       )}
       {config?.counter === true &&
@@ -59,7 +65,7 @@ export function ChainFigure({ config }: FigureProps) {
           [42, 120],
         ].map(([x, y]) => (
           <g key={`${x}-${y}`}>
-            <rect x={x - 27} y={y - 10} width={54} height={20} rx={10} fill="#fff" stroke={BLUE} strokeWidth={1.5} />
+            <rect x={x - 27} y={y - 10} width={54} height={20} rx={10} fill={FACE} stroke={BLUE} strokeWidth={1.5} />
             <text x={x} y={y + 4} textAnchor="middle" fontSize={10.5} fontWeight={700} fill={INK}>12 links/s</text>
           </g>
         ))}
@@ -87,7 +93,7 @@ export function MarblesFigure({ interactive, onEvent }: FigureProps) {
   return (
     <div className="mx-auto w-full max-w-md">
       <svg viewBox="0 0 400 120" className="w-full" role="img" aria-label="A tube packed full of marbles">
-        <rect x={58} y={40} width={count * step + 4} height={34} rx={6} fill="#e3ecfc" stroke={INK} strokeWidth={2} />
+        <rect x={58} y={40} width={count * step + 4} height={34} rx={6} fill="var(--fig-part-blue)" stroke={INK} strokeWidth={2} />
         <g style={{ transform: `translateX(${pushes * step}px)`, transition: 'transform 0.25s ease-out' }}>
           {Array.from({ length: count + pushes + 1 }, (_, i) => {
             const index = i - pushes; // new marbles enter from the left
@@ -131,7 +137,7 @@ export function ChargesFigure({ config, interactive, onEvent }: FigureProps) {
   const [released, setReleased] = useState(config?.released === true);
   const same = signs[0] === signs[1];
   const shift = released ? (same ? 62 : -20) : 0; // opposite kinds end up just touching
-  const fill = (s: string) => (s === '+' ? '#c8553d' : BLUE);
+  const fill = (s: string) => (s === '+' ? BALL_POSITIVE : BALL_NEGATIVE);
   const flip = (i: 0 | 1) => {
     if (!interactive) return;
     setSigns((now) => {
@@ -201,10 +207,10 @@ export function LanesFigure(_: FigureProps) {
         <clipPath id="lane-thick"><rect x={50} y={116} width={300} height={62} rx={4} /></clipPath>
       </defs>
       <text x={50} y={26} fontSize={12} fontWeight={700} fill={INK}>Thin wire: one lane, moving fast</text>
-      <rect x={50} y={36} width={300} height={22} rx={4} fill="#e3ecfc" stroke={INK} strokeWidth={1.5} />
+      <rect x={50} y={36} width={300} height={22} rx={4} fill="var(--fig-part-blue)" stroke={INK} strokeWidth={1.5} />
       <g clipPath="url(#lane-thin)">{row(47, 0.5, 'a')}</g>
       <text x={50} y={106} fontSize={12} fontWeight={700} fill={INK}>Thick wire: three lanes, moving slowly</text>
-      <rect x={50} y={116} width={300} height={62} rx={4} fill="#e3ecfc" stroke={INK} strokeWidth={1.5} />
+      <rect x={50} y={116} width={300} height={62} rx={4} fill="var(--fig-part-blue)" stroke={INK} strokeWidth={1.5} />
       <g clipPath="url(#lane-thick)">{[130, 147, 164].map((y, i) => row(y, 1.5, `b${i}`))}</g>
       {[47, 147].map((y) => (
         <g key={y}>
@@ -234,7 +240,7 @@ export function SeatsFigure(_: FigureProps) {
   return (
     <svg viewBox="0 0 400 150" className="mx-auto w-full max-w-md" role="img" aria-label="A row of seats with one empty seat. As people move left, the empty seat moves right.">
       {Array.from({ length: seats }, (_, i) => (
-        <rect key={i} x={seatX(i) - 15} y={70} width={30} height={10} rx={3} fill={i === gap ? AMBER : '#e6e0d2'} />
+        <rect key={i} x={seatX(i) - 15} y={70} width={30} height={10} rx={3} fill={i === gap ? AMBER : 'var(--fig-part-tan)'} />
       ))}
       {people.map((seat, k) => (
         <circle key={k} cx={seatX(seat)} cy={56} r={12} fill={BLUE} style={{ transition: gap === 0 ? undefined : 'cx 0.35s ease-in-out' }} />
@@ -243,7 +249,7 @@ export function SeatsFigure(_: FigureProps) {
       <path d="M150 22 H80 m9 -7 l-9 7 l9 7" fill="none" stroke={BLUE} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
       <text x={160} y={26} fontSize={11.5} fontWeight={700} fill={BLUE}>each person moves left</text>
       <path d="M250 112 H320 m-9 -7 l9 7 l-9 7" fill="none" stroke={AMBER} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-      <text x={240} y={116} textAnchor="end" fontSize={11.5} fontWeight={700} fill="#b45309">the empty seat moves right</text>
+      <text x={240} y={116} textAnchor="end" fontSize={11.5} fontWeight={700} fill="var(--fig-amber-text)">the empty seat moves right</text>
       <text x={200} y={142} textAnchor="middle" fontSize={11.5} fill={INK} opacity={0.75}>One event, two ways to describe it.</text>
     </svg>
   );

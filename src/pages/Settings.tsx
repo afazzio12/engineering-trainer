@@ -62,6 +62,24 @@ export function Settings({ go }: { go: (path: string) => void }) {
       )}
 
       <Card className="space-y-3">
+        <h2 className="font-bold">Appearance</h2>
+        <p className="text-sm text-ink-soft">"Match device" follows your phone or computer, including when it switches at night.</p>
+        <div className="flex overflow-hidden rounded-2xl border border-mist text-sm font-medium" role="radiogroup" aria-label="Light or dark mode">
+          {(['system', 'light', 'dark'] as const).map((theme) => (
+            <button
+              key={theme}
+              role="radio"
+              aria-checked={progress.settings.theme === theme}
+              onClick={() => update((p) => ({ ...p, settings: { ...p.settings, theme } }))}
+              className={`flex-1 px-3 py-2.5 ${progress.settings.theme === theme ? 'bg-ink text-on-ink' : 'bg-card'}`}
+            >
+              {theme === 'system' ? 'Match device' : theme === 'light' ? 'Light' : 'Dark'}
+            </button>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="space-y-3">
         <h2 className="font-bold">Explanations</h2>
         <p className="text-sm text-ink-soft">Which version opens first. The other levels are always one tap away.</p>
         <div className="flex overflow-hidden rounded-2xl border border-mist text-sm font-medium" role="radiogroup" aria-label="Default explanation depth">
@@ -71,7 +89,7 @@ export function Settings({ go }: { go: (path: string) => void }) {
               role="radio"
               aria-checked={progress.settings.defaultDepth === depth}
               onClick={() => update((p) => ({ ...p, settings: { ...p.settings, defaultDepth: depth } }))}
-              className={`flex-1 px-3 py-2.5 ${progress.settings.defaultDepth === depth ? 'bg-ink text-white' : 'bg-card'}`}
+              className={`flex-1 px-3 py-2.5 ${progress.settings.defaultDepth === depth ? 'bg-ink text-on-ink' : 'bg-card'}`}
             >
               {depth === 'standard' ? 'Standard' : 'Also open the simpler version'}
             </button>
@@ -160,7 +178,8 @@ export function Settings({ go }: { go: (path: string) => void }) {
             variant="quiet"
             onClick={() => {
               if (window.confirm('Erase all progress on this device and start again? This cannot be undone.')) {
-                replace(emptyProgress());
+                // Lessons, XP and reviews go. Preferences such as dark mode stay.
+                replace({ ...emptyProgress(), settings: progress.settings });
                 setMessage('Progress erased.');
               }
             }}

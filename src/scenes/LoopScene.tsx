@@ -79,7 +79,8 @@ const DOT_COUNT = Math.floor(TOTAL / DOT_SPACING);
 const DOT_SPEED_PER_AMP = 230;
 const MAX_DOT_SPEED = 300;
 
-const COLORS = { ink: '#14213d', wire: '#2b3a5c', electron: '#2f6fde', conventional: '#f59e0b', meter: '#ffffff' };
+// Most colors come from the theme (see index.css), so the drawing follows light and dark mode.
+const COLORS = { ink: 'var(--fig-ink)', wire: 'var(--fig-wire)', electron: 'var(--fig-blue)', conventional: '#f59e0b', meter: 'var(--fig-face)', red: 'var(--fig-red)' };
 
 // ---------- The scene ----------
 
@@ -200,7 +201,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
           {text}
         </text>
         <circle cx={p.x - n[0] * 26} cy={p.y - n[1] * 26} r={10} fill={movable ? COLORS.electron : COLORS.ink} />
-        <text x={p.x - n[0] * 26} y={p.y - n[1] * 26 + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill="#fff">
+        <text x={p.x - n[0] * 26} y={p.y - n[1] * 26 + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--fig-on-ink)">
           {label}
         </text>
       </g>
@@ -224,8 +225,8 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
         {showDots && Array.from({ length: DOT_COUNT }, (_, i) => <circle key={i} ref={(el) => void (dotRefs.current[i] = el)} r={3.6} fill={dotColor} />)}
 
         {/* Battery */}
-        <rect x={LFT - 8} y={PLUS_Y - 9} width={16} height={8} rx={3} fill={COLORS.ink} />
-        <rect x={LFT - 17} y={PLUS_Y - 3} width={34} height={MINUS_Y - PLUS_Y + 6} rx={7} fill={COLORS.ink} />
+        <rect x={LFT - 8} y={PLUS_Y - 9} width={16} height={8} rx={3} fill="var(--fig-battery)" stroke="var(--fig-battery-edge)" strokeWidth={1.5} />
+        <rect x={LFT - 17} y={PLUS_Y - 3} width={34} height={MINUS_Y - PLUS_Y + 6} rx={7} fill="var(--fig-battery)" stroke="var(--fig-battery-edge)" strokeWidth={1.5} />
         <text x={LFT} y={PLUS_Y + 15} textAnchor="middle" fontSize={15} fontWeight={700} fill="#ffc300">+</text>
         <text x={LFT} y={MINUS_Y - 4} textAnchor="middle" fontSize={17} fontWeight={700} fill="#fff">−</text>
         <text x={LFT + 24} y={(PLUS_Y + MINUS_Y) / 2 + 4} fontSize={11} fill={COLORS.ink} opacity={0.7}>battery</text>
@@ -301,7 +302,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
                 }}
               >
                 <circle cx={p.x} cy={p.y} r={22} fill="transparent" />
-                <circle cx={p.x} cy={p.y} r={11} fill="#fff" stroke={isCut ? '#c8553d' : COLORS.ink} strokeWidth={1.5} />
+                <circle cx={p.x} cy={p.y} r={11} fill={COLORS.meter} stroke={isCut ? COLORS.red : COLORS.ink} strokeWidth={1.5} />
                 <text x={p.x} y={p.y + 4.5} textAnchor="middle" fontSize={12}>
                   {isCut ? '🔧' : '✂️'}
                 </text>
@@ -338,7 +339,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
 
         {/* A plain-language note when nothing flows */}
         {result.open && !config.quiet && !(config.movableMeter && spot === null && interactive) && (
-          <text x={200} y={204} textAnchor="middle" fontSize={12} fill="#c8553d" fontWeight={600}>
+          <text x={200} y={204} textAnchor="middle" fontSize={12} fill={COLORS.red} fontWeight={600}>
             The loop is open: nothing flows
           </text>
         )}
@@ -363,7 +364,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
               {Object.entries(MATERIALS).map(([key, m]) => (
                 <button
                   key={key}
-                  className={`rounded-full border px-3 py-1.5 text-sm ${material[gap.id] === key ? 'border-ink bg-ink text-white' : 'border-mist bg-card'}`}
+                  className={`rounded-full border px-3 py-1.5 text-sm ${material[gap.id] === key ? 'border-ink bg-ink text-on-ink' : 'border-mist bg-card'}`}
                   onClick={() => {
                     setMaterial({ ...material, [gap.id]: key });
                     emit(m.conducts ? 'conductor' : 'insulator', key);
@@ -400,7 +401,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
               {(['electron', 'conventional'] as const).map((v) => (
                 <button
                   key={v}
-                  className={`px-4 py-2 ${view === v ? 'bg-ink text-white' : 'bg-card'}`}
+                  className={`px-4 py-2 ${view === v ? 'bg-ink text-on-ink' : 'bg-card'}`}
                   onClick={() => {
                     setView(v);
                     emit(`view-${v}`);
@@ -423,7 +424,7 @@ function Bulb({ level, glowId }: { level: number; glowId: string }) {
   return (
     <g>
       {level > 0.02 && <circle r={20 + 22 * level} fill={`url(#${glowId})`} opacity={0.25 + 0.75 * level} />}
-      <circle r={18} fill={level > 0.02 ? `rgba(255, ${240 - 30 * level}, ${170 - 90 * level}, 1)` : '#f4f1e8'} stroke={COLORS.ink} strokeWidth={2} />
+      <circle r={18} fill={level > 0.02 ? `rgba(255, ${240 - 30 * level}, ${170 - 90 * level}, 1)` : 'var(--fig-part)'} stroke={COLORS.ink} strokeWidth={2} />
       <path d="M-18 0 H-9 L-5 -7 L0 6 L5 -7 L9 0 H18" fill="none" stroke={level > 0.02 ? '#b45309' : COLORS.ink} strokeWidth={1.8} strokeLinejoin="round" />
     </g>
   );
@@ -434,7 +435,7 @@ function Heater({ level }: { level: number }) {
   return (
     <g>
       {level > 0.05 && <rect x={-32} y={-18} width={64} height={36} rx={14} fill="#ff7b00" opacity={0.25 * level} />}
-      <rect x={-26} y={-11} width={52} height={22} rx={6} fill="#f4f1e8" stroke={COLORS.ink} strokeWidth={2} />
+      <rect x={-26} y={-11} width={52} height={22} rx={6} fill="var(--fig-part)" stroke={COLORS.ink} strokeWidth={2} />
       <path d="M-26 0 H-20 L-16 -6 L-8 6 L0 -6 L8 6 L16 -6 L20 0 H26" fill="none" stroke={hot} strokeWidth={2.6} strokeLinejoin="round" />
     </g>
   );
@@ -444,7 +445,7 @@ function Motor({ amps }: { amps: number }) {
   const seconds = amps > 0 ? Math.max(0.25, Math.min(4, 0.4 / amps)) : 0;
   return (
     <g>
-      <circle r={18} fill="#e3ecfc" stroke={COLORS.ink} strokeWidth={2} />
+      <circle r={18} fill="var(--fig-part-blue)" stroke={COLORS.ink} strokeWidth={2} />
       <g className={seconds ? 'spin' : undefined} style={seconds ? { animationDuration: `${seconds}s` } : undefined}>
         <path d="M0 0 L0 -13 M0 0 L11.3 6.5 M0 0 L-11.3 6.5" stroke={COLORS.ink} strokeWidth={3.2} strokeLinecap="round" />
       </g>
@@ -456,7 +457,7 @@ function Motor({ amps }: { amps: number }) {
 function Buzzer({ on }: { on: boolean }) {
   return (
     <g>
-      <rect x={-18} y={-14} width={36} height={28} rx={8} fill="#e6e0d2" stroke={COLORS.ink} strokeWidth={2} />
+      <rect x={-18} y={-14} width={36} height={28} rx={8} fill="var(--fig-part-tan)" stroke={COLORS.ink} strokeWidth={2} />
       <circle r={5} fill={COLORS.ink} />
       {on && (
         <g fill="none" stroke={COLORS.conventional} strokeWidth={2} strokeLinecap="round" style={{ animation: 'blink-glow 0.5s ease-in-out infinite' }}>
@@ -473,8 +474,8 @@ function Switch({ closed, interactive, onToggle }: { closed: boolean; interactiv
     <g onClick={onToggle} onKeyDown={(e) => e.key === 'Enter' && onToggle()} tabIndex={interactive ? 0 : undefined} role={interactive ? 'button' : undefined} aria-label={interactive ? (closed ? 'Open the switch' : 'Close the switch') : undefined} style={{ cursor: interactive ? 'pointer' : undefined }}>
       <rect x={-30} y={-30} width={60} height={46} fill="transparent" />
       <line x1={-18} y1={0} x2={closed ? 18 : 13} y2={closed ? 0 : -17} stroke={COLORS.ink} strokeWidth={4} strokeLinecap="round" style={{ transition: 'all 0.15s' }} />
-      <circle cx={-18} cy={0} r={5} fill="#fff" stroke={COLORS.ink} strokeWidth={2} />
-      <circle cx={18} cy={0} r={5} fill="#fff" stroke={COLORS.ink} strokeWidth={2} />
+      <circle cx={-18} cy={0} r={5} fill={COLORS.meter} stroke={COLORS.ink} strokeWidth={2} />
+      <circle cx={18} cy={0} r={5} fill={COLORS.meter} stroke={COLORS.ink} strokeWidth={2} />
     </g>
   );
 }

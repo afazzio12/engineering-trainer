@@ -183,7 +183,7 @@ function Experiment({ screen, prediction, onDone }: { screen: ExperimentScreen; 
           return (
             <li key={t.id} className={`rounded-2xl border p-3 transition ${isDone ? 'border-leaf bg-leaf-soft' : 'border-mist bg-card'}`}>
               <div className="flex items-start gap-2.5">
-                <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 text-xs font-bold ${isDone ? 'border-leaf bg-leaf text-white' : 'border-ink-soft'}`}>{isDone ? '✓' : ''}</span>
+                <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 text-xs font-bold ${isDone ? 'border-leaf bg-leaf text-on-leaf' : 'border-ink-soft'}`}>{isDone ? '✓' : ''}</span>
                 <div className="leading-snug">
                   <div className={isDone ? 'text-ink-soft' : 'font-medium'}>
                     {t.text}

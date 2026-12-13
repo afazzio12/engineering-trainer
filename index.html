@@ -11,6 +11,17 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Engineering Trainer</title>
+    <script>
+      // Set light or dark colors before anything is drawn, so the page never flashes the wrong one.
+      (function () {
+        var choice = 'system';
+        try {
+          choice = localStorage.getItem('trainer-theme') || 'system';
+        } catch (e) {}
+        var dark = choice === 'dark' || (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -49,6 +49,8 @@ export interface NotebookEntry {
 export interface Settings {
   /** Which explanation level opens by default. */
   defaultDepth: 'standard' | 'simpler';
+  /** Light or dark colors, or "system" to follow the device. */
+  theme: 'system' | 'light' | 'dark';
 }
 
 export interface Progress {
@@ -72,7 +74,7 @@ export function emptyProgress(): Progress {
     streak: { current: 0, best: 0, restDays: MAX_REST_DAYS, lastActive: null, towardRest: 0, totalDays: 0 },
     misconceptions: {},
     notebook: [],
-    settings: { defaultDepth: 'standard' },
+    settings: { defaultDepth: 'standard', theme: 'system' },
   };
 }
 

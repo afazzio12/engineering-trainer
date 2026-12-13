@@ -106,7 +106,7 @@ export function Home({ go }: { go: (path: string) => void }) {
                     <li key={id} className={i > 0 ? 'border-t border-mist' : ''}>
                       <button disabled={!lesson} onClick={() => go(`/lesson/${id}`)} className="flex w-full items-center gap-3 p-3 text-left disabled:opacity-50">
                         <span
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${done ? 'bg-leaf text-white' : id === nextId ? 'bg-glow text-ink' : 'bg-mist text-ink-soft'}`}
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${done ? 'bg-leaf text-on-leaf' : id === nextId ? 'bg-glow text-on-glow' : 'bg-mist text-ink-soft'}`}
                         >
                           {done ? '✓' : i + 1}
                         </span>

@@ -129,7 +129,7 @@ export function QuestionCard({ question: q, lessonId, heading, where, continueLa
                 <div className="rise-in mt-2 space-y-2">
                   {verdict.others.map((o) => (
                     <div key={o.label} className="flex gap-3 rounded-2xl border border-mist bg-card p-3 text-sm">
-                      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${o.isCorrect ? 'bg-leaf text-white' : 'bg-mist'}`}>{o.label}</span>
+                      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${o.isCorrect ? 'bg-leaf text-on-leaf' : 'bg-mist'}`}>{o.label}</span>
                       <RichText text={o.text} />
                     </div>
                   ))}
@@ -170,7 +170,7 @@ function ChoiceAnswer({ q, chosen, onChoose, locked }: { q: ChoiceQuestion; chos
             onClick={() => onChoose(o.id)}
             className={`flex w-full items-start gap-3 rounded-2xl border-2 p-3.5 text-left transition ${look}`}
           >
-            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${isChosen ? 'bg-ink text-white' : 'bg-mist'}`}>{LETTERS[i]}</span>
+            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${isChosen ? 'bg-ink text-on-ink' : 'bg-mist'}`}>{LETTERS[i]}</span>
             <span className="pt-0.5 leading-snug">{o.text}</span>
           </button>
         );
@@ -253,7 +253,7 @@ function BandsAnswer({ typed, unit, onType, onUnit, locked, onEnter }: { typed: 
       <input className={`${inputLook} !w-28`} inputMode="decimal" aria-label="Resistance value" value={typed} disabled={locked} onChange={(e) => onType(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && onEnter()} />
       <div className="flex overflow-hidden rounded-xl border-2 border-mist" role="radiogroup" aria-label="Unit">
         {OHM_UNITS.map((u) => (
-          <button key={u.label} role="radio" aria-checked={unit === u.factor} disabled={locked} onClick={() => onUnit(u.factor)} className={`px-3 py-2 font-semibold ${unit === u.factor ? 'bg-ink text-white' : 'bg-card'}`}>
+          <button key={u.label} role="radio" aria-checked={unit === u.factor} disabled={locked} onClick={() => onUnit(u.factor)} className={`px-3 py-2 font-semibold ${unit === u.factor ? 'bg-ink text-on-ink' : 'bg-card'}`}>
             {u.label}
           </button>
         ))}

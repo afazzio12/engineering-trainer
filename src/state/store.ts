@@ -64,7 +64,8 @@ const progressSchema = z.object({
   }),
   misconceptions: z.record(z.string(), z.number()),
   notebook: z.array(z.object({ at: z.string(), lessonId: z.string(), where: z.string(), note: z.string() })),
-  settings: z.object({ defaultDepth: z.enum(['standard', 'simpler']) }),
+  // `theme` was added after the first version, so progress saved before then is read as "system".
+  settings: z.object({ defaultDepth: z.enum(['standard', 'simpler']), theme: z.enum(['system', 'light', 'dark']).default('system') }),
 });
 
 /** Read a backup file's text. Throws a plain-language error if it is not a valid backup. */

@@ -6,7 +6,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primar
 
 export function Button({ variant = 'primary', className = '', ...rest }: ButtonProps) {
   const styles = {
-    primary: 'bg-ink text-white shadow-sm active:translate-y-px disabled:bg-mist disabled:text-ink-soft disabled:shadow-none',
+    primary: 'bg-ink text-on-ink shadow-sm active:translate-y-px disabled:bg-mist disabled:text-ink-soft disabled:shadow-none',
     secondary: 'bg-card text-ink border border-mist active:translate-y-px disabled:opacity-50',
     quiet: 'text-ink-soft underline underline-offset-4 decoration-mist',
   }[variant];
@@ -48,7 +48,7 @@ export function DepthControls({ simpler, deeper, another }: { simpler: string; d
       key={k}
       onClick={() => toggle(k)}
       aria-expanded={open[k]}
-      className={`rounded-full border px-3.5 py-2 text-sm font-medium transition ${open[k] ? 'border-ink bg-ink text-white' : 'border-mist bg-card text-ink'}`}
+      className={`rounded-full border px-3.5 py-2 text-sm font-medium transition ${open[k] ? 'border-ink bg-ink text-on-ink' : 'border-mist bg-card text-ink'}`}
     >
       {label}
     </button>

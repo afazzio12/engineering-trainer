@@ -5,6 +5,7 @@ import { Review } from './pages/Review';
 import { Settings } from './pages/Settings';
 import { LessonPlayer } from './player/LessonPlayer';
 import { useStore } from './state/store';
+import { applyTheme } from './ui/theme';
 
 /** The address after the "#" decides which page is showing, so the browser's back button works. */
 function usePath(): string {
@@ -28,6 +29,10 @@ export function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [path]);
+
+  // Light or dark mode. Waits for saved progress, so a saved choice is never overwritten by the default.
+  const theme = useStore((s) => s.progress.settings.theme);
+  useEffect(() => (ready ? applyTheme(theme) : undefined), [ready, theme]);
 
   if (!ready) return null;
 
