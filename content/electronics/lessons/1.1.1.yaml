@@ -1,0 +1,434 @@
+id: "1.1.1"
+title: Electricity is charge on the move
+minutes: 5
+goal: Explain that electricity is tiny charged particles moving through a material, not something made at the battery.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        dots: none
+        quiet: true
+        parts:
+          - { id: sw, kind: switch, closed: false }
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+    prompt: |
+      A battery, a switch, a bulb, and wire joining them. The switch is open and the bulb is dark.
+
+      Close the switch and the bulb lights with no delay you could ever notice. It would be the same if the wire were as long as a football field.
+
+      **Why is it so quick?**
+    options:
+      - { id: a, text: "Electricity shoots out of the battery and races down the wire at enormous speed." }
+      - { id: b, text: "The wire is already full of something that can move, and it all starts moving at once." }
+      - { id: c, text: "The bulb keeps a little electricity stored inside, ready to go." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        dots: electron
+        parts:
+          - { id: sw, kind: switch, closed: false }
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+    intro: |
+      **Here is the same wire with its insides showing.**
+
+      Each blue dot stands for a huge crowd of tiny particles that live in the metal. The switch is still open. Watch the dots near the bulb.
+    tasks:
+      - id: close
+        text: Close the switch (tap it)
+        event: switchClosed
+        caption: Every dot set off at the same moment, including the ones right beside the bulb.
+      - id: open
+        text: Now open it again
+        event: switchOpened
+        caption: They all stop together. And the wire doesn't empty. The dots are still there.
+    responses:
+      a: |
+        **Your guess: electricity races down the wire from the battery.**
+
+        Most people picture it this way: the wire is an empty pipe, and the battery pours electricity into it.
+
+        But look at the dots. Nothing had to arrive from the battery. The wire was full the whole time, and the dots beside the bulb started moving the instant the switch closed.
+      b: |
+        **Your guess: the wire is already full, and it all moves at once. Correct.**
+
+        That's what the dots show. Nothing had to travel from the battery to the bulb first.
+
+        The next two screens say what the "something" is, and what the battery is doing to it.
+      c: |
+        **Your guess: the bulb has some electricity stored inside.**
+
+        It's a fair thought: if nothing has had time to arrive, perhaps it was there already.
+
+        And in a way it was, though not as a store kept in the bulb. Look at the dots: the *whole wire* is full of them, bulb included, and they all start moving together.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The wire was never empty
+    figure:
+      scene: marbles
+    body: |
+      **Think of a garden hose that is already full of water.**
+
+      Open the tap and water comes out of the far end right away. But it isn't the water that just left the tap. It's water that was already sitting at the far end, pushed out by the water behind it.
+
+      Try it with the tube above. Push a marble in at one end and a marble pops out at the other end in the same moment. It's not the same marble.
+
+      A metal wire is like that full hose. Metal is packed with tiny particles called **electrons**, and some of them are free to move along the wire. They are there before you connect anything, in every piece of metal you have ever touched.
+
+      So when the switch closes, nothing has to make the trip from the battery to the bulb. The battery pushes, and electrons all along the wire shift at once.
+    breaks: |
+      Water can spill out of the open end of a hose. Electrons don't spill out of the end of a wire. They only keep moving if the wire leads all the way round and back to the battery. That is lesson 1.1.4.
+    simpler: |
+      Picture a straw full of peas. Push one more pea in at one end and a pea drops out of the other end straight away.
+
+      A wire is full like that straw. It was full all along.
+    deeper: |
+      Each electron moves surprisingly slowly: in an ordinary wire, less than a millimeter each second. A snail would win the race.
+
+      What travels fast is the *push*. When the battery starts pushing, that push is passed along the wire at close to the speed of light, so electrons everywhere in the wire begin to drift at almost the same instant.
+
+      Slow walkers, fast signal. It's like a long line of people who all step forward together when someone shouts "go".
+    another: |
+      Picture a bicycle chain.
+
+      Push on the pedal, and the link at the back wheel moves at the same moment as the link at the pedal. Nothing had to travel from the pedals to the wheel first, because the chain was already there, all the way along.
+
+      The links are the electrons. Your foot on the pedal is the battery.
+
+  - type: teach
+    title: So what is electricity?
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        dots: electron
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+    body: |
+      Everything around you is built from atoms, and atoms contain particles that carry **electric charge**. Charge is a basic property of matter, in the way that mass is. The next lesson looks at its two kinds.
+
+      The **electron** is the charged particle that matters most in electronics. It is tiny and light, and in a metal some electrons can wander from atom to atom.
+
+      Now the main idea:
+
+      **Electricity, the kind that lights a bulb, is charge on the move.**
+
+      The battery doesn't make electrons, and it isn't a tank of them either. It works like a pump: it pushes the electrons that are already in the wire. The bulb lights because electrons are being driven through it.
+    simpler: |
+      Metal is full of tiny movable bits called electrons. A battery pushes them along. Electrons on the move are what we call electricity.
+    deeper: |
+      How many electrons are free to move? In copper, about one for every atom.
+
+      A piece of copper wire as long as your finger and as thin as a pencil lead holds roughly 5,000,000,000,000,000,000,000 of them. A battery could never fill a wire with that many, and it doesn't need to.
+
+      One caution about words. In everyday speech "electricity" gets used for several different things: the charge itself, the flow of charge, and the energy that flow delivers. This course gives each its own name, so from now on you'll see the word "electricity" less and less.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: source
+    question:
+      kind: choice
+      prompt: |
+        A flashlight is switched on, and charges are flowing through its bulb.
+
+        **Where did those charges come from?**
+      hints:
+        - In the experiment, were there dots in the wire before the switch was closed?
+      options:
+        - id: a
+          text: "The battery made them when the switch was pressed."
+          misconception: battery-makes-charge
+          short: A battery can't create electrons. It pushes the ones that are already in the metal.
+          feedback: |
+            **Not quite.** It does look that way from outside: no battery, no light.
+
+            But a battery can't create electrons. What it does is push the ones that are already in the metal. Before the switch was pressed they were all there, sitting still.
+
+            The charges came from **the wires and the bulb themselves**.
+        - id: b
+          text: "They were already in the metal of the wires and the bulb. The battery set them moving."
+          correct: true
+          short: Metal is full of movable electrons before anything is connected. The battery supplies the push.
+          feedback: |
+            **Right.** The metal was full of movable electrons before the flashlight was ever switched on. The battery's job is to push them.
+
+            This one idea will save you from a whole family of mistakes later on.
+        - id: c
+          text: "They were stored in the battery, which is slowly emptying into the wire."
+          misconception: battery-is-a-tank
+          short: The wire is already full, so there is no room to pour more in. The battery pushes; it doesn't pour.
+          feedback: |
+            **Not quite.** This is the "tank" picture: the battery is full of electricity and the wire is an empty pipe.
+
+            The wire isn't empty, though. It is already packed with electrons, so there is no room to pour more in. The battery pushes the ones that are there.
+
+            A battery does run down, and lesson 1.2.2 shows what it actually runs out of. It isn't electrons.
+        - id: d
+          text: "They came in from the air around the flashlight."
+          misconception: charge-comes-from-outside
+          short: Nothing needs to come in from outside. The metal parts already hold all the electrons that flow.
+          feedback: |
+            **Not quite.** Nothing has to come in from outside. A flashlight works just as well sealed in a plastic bag.
+
+            The electrons that flow are part of the metal in the wires and the bulb. They were there all along, and the battery set them moving.
+      simpler: |
+        The electrons live in the metal. The battery only pushes them.
+      deeper: |
+        The electrons in a wire aren't visitors. They belong to the metal's own atoms. In a metal, each atom lets go of one or two of its outer electrons, and those drift freely among all the atoms, a bit like a liquid filling a sponge. That shared "sea" of electrons is also why metals are shiny and why they carry heat so well.
+    variants:
+      - kind: choice
+        prompt: |
+          A new roll of copper wire sits on a shop shelf. It has never been connected to anything.
+
+          **How many movable electrons are inside it?**
+        hints:
+          - Do the electrons arrive when a battery is connected, or are they part of the copper?
+        options:
+          - id: a
+            text: "None. A wire is empty until a battery is connected."
+            misconception: wire-is-empty-pipe
+            short: A wire is never an empty pipe. Its movable electrons are part of the copper.
+            feedback: |
+              **Not quite.** This treats the wire as an empty pipe waiting to be filled.
+
+              The movable electrons are part of the copper itself. They were there when the wire was made and will be there as long as it exists. A battery, when one is connected, only gets them moving.
+          - id: b
+            text: "An enormous number. They are part of the copper itself."
+            correct: true
+            short: Roughly one movable electron for every copper atom, connected or not.
+            feedback: |
+              **Right.** Roughly one movable electron for every atom of copper, whether or not the wire is connected to anything. On the shelf they simply have no reason to drift in any particular direction.
+          - id: c
+            text: "A few, left over from when the wire was tested at the factory."
+            misconception: charge-is-added-to-wire
+            short: Electrons aren't put into a wire by using it. They are part of the metal from the start.
+            feedback: |
+              **Not quite.** This imagines electrons being put into the wire by using it, with a few left behind afterward.
+
+              Using a wire doesn't add electrons to it or leave any behind. The wire holds the same enormous number before, during and after: they are part of the copper.
+        simpler: |
+          Copper comes with its electrons built in.
+        deeper: |
+          On the shelf, those free electrons aren't sitting still. They jiggle about in all directions at great speed, because of heat. But the jiggling is random, so on average they go nowhere. A battery adds a slow, steady drift in one direction on top of the jiggle, and that drift is what counts as a flow.
+      - kind: choice
+        prompt: |
+          **Which of these describes a battery best?**
+        hints:
+          - What happened to the dots the moment the switch was opened?
+        options:
+          - id: a
+            text: "A tank of electricity that empties into the wire"
+            misconception: battery-is-a-tank
+            short: The wire is already full of electrons. Nothing is poured into it.
+            feedback: |
+              **Not quite.** A tank only makes sense if the wire is an empty pipe to pour into, and the wire is already full.
+
+              A better picture is a **pump**: the battery pushes along the electrons that are already there.
+          - id: b
+            text: "A pump that pushes along the charges that are already in the wire"
+            correct: true
+            short: The battery supplies the push, not the charges.
+            feedback: |
+              **Right.** The battery supplies the push. The wire supplies the electrons.
+          - id: c
+            text: "A factory that manufactures electrons"
+            misconception: battery-makes-charge
+            short: Electrons can't be manufactured by a battery. They are already in the metal.
+            feedback: |
+              **Not quite.** A battery can't manufacture electrons, and it has no need to: the metal is full of them.
+
+              A better picture is a **pump** that pushes along what is already there.
+          - id: d
+            text: "A starter that gets the electrons going, after which they keep moving by themselves"
+            misconception: battery-only-starts-flow
+            short: Electrons stop the moment the push stops. The battery has to keep pushing the whole time.
+            feedback: |
+              **Not quite.** If that were so, the dots would have carried on after the switch was opened. They stopped at once.
+
+              Electrons in a wire need pushing the whole time. The battery is a **pump** that keeps working for as long as the bulb is lit.
+        simpler: |
+          A battery is a pump, not a tank.
+        deeper: |
+          Why do the electrons need pushing all the time? Because they keep bumping into the atoms of the metal, which slows them at once. Each bump hands a little energy to the metal, and that is why wires and bulbs get warm. Section 1.4 calls this resistance.
+
+  - type: question
+    id: instant
+    question:
+      kind: choice
+      prompt: |
+        A lamp is joined to a wall switch by 10 meters of wire. Flip the switch and the lamp lights with no delay you can notice.
+
+        **Which explanation is best?**
+      hints:
+        - Think of the tube of marbles. Which marble popped out of the far end?
+      options:
+        - id: a
+          text: "Electrons leave the switch and cover the 10 meters in an instant."
+          misconception: electrons-race-down-wire
+          short: No electron makes that trip quickly. They drift very slowly. The ones at the lamp were already there.
+          feedback: |
+            **Not quite**, though it's the natural picture: something leaves the switch and gets to the lamp very fast.
+
+            No electron makes that trip quickly. They drift along slower than a snail. The lamp lights at once because electrons were **already at the lamp**, and they started moving when all the others did.
+
+            It's the marble tube: the marble that pops out isn't the one you pushed in.
+        - id: b
+          text: "The wire is already full of electrons. They all start moving together, including the ones already at the lamp."
+          correct: true
+          short: The wire is full, so a push at one end moves electrons everywhere at once.
+          feedback: |
+            **Right.** The wire is full from end to end. When the push arrives, the electrons already at the lamp start moving through it. Nothing had to make the journey first.
+        - id: c
+          text: "The lamp has electricity stored inside it, and the switch releases it."
+          misconception: device-stores-electricity
+          short: The lamp holds no special store. It contains electrons like any metal, and they move only while they are pushed.
+          feedback: |
+            **Not quite.** The lamp doesn't keep a store of electricity. Unplug it and it goes dark at once.
+
+            It does contain electrons, as all metal does. They only move, and the lamp only lights, while something is pushing them. Because the whole wire is full, that push reaches the lamp without any wait.
+      simpler: |
+        The electrons at the lamp were there already. They just needed a push.
+      deeper: |
+        There is a tiny delay, far too short to notice. The push travels along a wire at somewhere between half and nearly all of the speed of light, so 10 meters takes well under a millionth of a second. For most of this course you can treat it as instant. In very fast circuits, such as the ones inside a computer, engineers do have to allow for it.
+    variants:
+      - kind: choice
+        prompt: |
+          A garden hose 20 meters long has been lying on the lawn, already full of water. You open the tap, and water comes out of the far end almost at once.
+
+          **Which water is it?**
+        hints:
+          - Could water from the tap cross 20 meters of hose that quickly?
+        options:
+          - id: a
+            text: "The water that just left the tap. It crossed the hose in an instant."
+            misconception: electrons-race-down-wire
+            short: Tap water can't cross 20 meters that fast. The water that comes out was already at the far end.
+            feedback: |
+              **Not quite.** Water from the tap can't cross 20 meters that quickly. It will take a good few seconds to get there.
+
+              What comes out first is water that was **already at the far end**, pushed out by the water behind it. Electrons in a wire behave the same way.
+          - id: b
+            text: "Water that was already at the far end, pushed out by the water behind it."
+            correct: true
+            short: A full hose passes the push along at once. A wire full of electrons does the same.
+            feedback: |
+              **Right.** The hose was full, so the push from the tap was passed along at once and the water at the far end came out. A wire full of electrons does the same thing when a battery pushes.
+          - id: c
+            text: "None at first. Water only comes out once the tap water has travelled all 20 meters."
+            misconception: wire-is-empty-pipe
+            short: That is what an empty hose would do. This one is full, and so is every wire.
+            feedback: |
+              **Not quite.** That is how an *empty* hose behaves: you wait while it fills.
+
+              This hose is already full, so water comes out of the far end almost at once. Wires are always "full": the electrons are part of the metal. That's why a lamp never makes you wait.
+        simpler: |
+          Full hose: push here, water comes out there, straight away.
+        deeper: |
+          In the hose the push is passed along as a pressure wave, which travels at hundreds of meters each second. In a wire the push is passed along by electric forces, which is why it travels so very much faster.
+
+  - type: question
+    id: switch-off
+    question:
+      kind: choice
+      figure:
+        scene: loop
+        config:
+          volts: 3
+          dots: none
+          quiet: true
+          parts:
+            - { id: sw, kind: switch, closed: false }
+            - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+      prompt: |
+        The bulb was lit. Now the switch has been opened and the bulb is dark.
+
+        **What has happened to the electrons that were moving in the wire?**
+      hints:
+        - What did the dots do when you opened the switch?
+      options:
+        - id: a
+          text: "They drained back into the battery."
+          misconception: battery-is-a-tank
+          short: The battery isn't a tank for the wire's electrons. They belong to the metal and stay in it.
+          feedback: |
+            **Not quite.** This is the tank picture again, with the electricity flowing home when the tap is shut.
+
+            The electrons in the wire belong to the wire. When the switch opens they **stay where they are and stop moving**.
+        - id: b
+          text: "They are still in the wire. They have stopped moving."
+          correct: true
+          short: The electrons are part of the metal. Without a push they stay put.
+          feedback: |
+            **Right.** The electrons are part of the metal. Switch off, and they stay put. Switch on, and the same electrons start moving again.
+        - id: c
+          text: "They were used up by the bulb to make light."
+          misconception: charge-is-used-up
+          short: A bulb can't use up electrons. They pass through it and are all still there afterward.
+          feedback: |
+            **Not quite.** It seems as if making light ought to use something up, and it does, but not electrons.
+
+            The electrons pass through the bulb and come out the other side. Every one of them is still in the wire, now standing still. Lesson 1.2.2 shows what the bulb does use.
+        - id: d
+          text: "They keep coasting along for a while, slowing down gradually."
+          misconception: battery-only-starts-flow
+          short: Electrons in a wire don't coast. They stop as soon as the push stops.
+          feedback: |
+            **Not quite.** A rolling ball coasts, so it's reasonable to expect electrons to.
+
+            In a wire they don't. They are forever bumping into the metal's atoms, so they stop as soon as the push stops. The dots in the experiment halted the moment the switch opened.
+      simpler: |
+        Switch off: the electrons stay in the wire and stand still.
+      deeper: |
+        "Stopped" is not quite the whole story. The electrons are still jiggling in all directions because the metal is warm, just as they were before the switch was ever closed. What has stopped is the steady drift in one direction, and that drift is the only part that lights the bulb.
+    variants:
+      - kind: choice
+        prompt: |
+          A hose full of water is lying flat on the lawn with the tap running. You shut the tap.
+
+          **What happens to the water inside the hose?**
+        hints:
+          - Does shutting the tap take away the water, or the push?
+        options:
+          - id: a
+            text: "It runs back into the tap."
+            misconception: battery-is-a-tank
+            short: Shutting the tap removes the push. The water has no reason to go back.
+            feedback: |
+              **Not quite.** Shutting the tap takes away the push. It doesn't pull the water back.
+
+              The water stays in the hose and stops moving, exactly as electrons stay in a wire when the switch is opened.
+          - id: b
+            text: "It stays in the hose and stops moving."
+            correct: true
+            short: No push, no flow. The hose stays full, and so does a wire.
+            feedback: |
+              **Right.** No push, no flow, but the hose stays full. A wire is the same: switch off and the electrons stay in it, standing still.
+          - id: c
+            text: "It disappears, because the hose has been using it up."
+            misconception: charge-is-used-up
+            short: A hose doesn't use up water and a wire doesn't use up electrons. Both stay full.
+            feedback: |
+              **Not quite.** A hose doesn't use up water. It only carries it.
+
+              When the tap is shut the water stays in the hose and stops. A wire treats its electrons the same way: it carries them and never uses them up.
+        simpler: |
+          Tap off: the hose is still full. Nothing is moving.
+        deeper: |
+          This is where the hose picture is at its best. The tap, like a battery, supplies the push and nothing else. What the hose picture gets wrong is the open end: water can pour out of a hose, but electrons can't pour out of a wire. Lesson 1.1.4 deals with that.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      A wire is already full of electrons. A battery doesn't supply them. **It pushes them.**
+    points:
+      - Electricity, the kind in a wire, is charge on the move.
+      - The charges that move in a metal are electrons, and they are part of the metal.
+      - A bulb lights at once because electrons all along the wire start moving together.

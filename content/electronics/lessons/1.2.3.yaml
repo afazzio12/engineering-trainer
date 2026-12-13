@@ -1,0 +1,391 @@
+id: "1.2.3"
+title: Which way does it flow?
+minutes: 5
+goal: Draw current in the conventional direction, from + round to −, and know that electrons drift the other way.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        dots: electron
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+    prompt: |
+      The dots you've been watching are electrons. They are negative, so they leave the battery's **−** end and travel round to its **+** end.
+
+      On circuit diagrams, engineers draw an arrow to show which way the current goes.
+
+      **Which way do you think that arrow points?**
+    options:
+      - { id: a, text: "From − round to +, the way the electrons go." }
+      - { id: b, text: "From + round to −, opposite to the electrons." }
+      - { id: c, text: "Either way. Each engineer chooses." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        dots: electron
+        expectCurrent: 0.2
+        controls: [direction]
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+        meters:
+          - { id: a, label: A, segment: 1 }
+    intro: |
+      **The arrow points from + round to −, opposite to the electrons.** Described that way, the flow is called **conventional current**.
+
+      Before asking why anyone would do that, see what difference it makes. Flip between the two views and keep an eye on the meter and the bulb.
+    tasks:
+      - id: conventional
+        text: Switch to Conventional current
+        event: view-conventional
+        caption: Amber dots, going from + round to −. The meter still says 0.20 A.
+      - id: electron
+        text: Switch back to Electron flow
+        event: view-electron
+        caption: Blue dots, going from − round to +. Same reading, same brightness.
+    responses:
+      a: |
+        **Your guess: the arrow follows the electrons.**
+
+        That's the logical choice, and if electronics were being invented today it is surely what we'd do.
+
+        But the arrow goes the other way, from + round to −. As you saw, it changes nothing you can measure. The next screen explains how two opposite descriptions can both be right.
+      b: |
+        **Your guess: from + round to −. Correct.**
+
+        It may seem an odd thing to do on purpose. But you saw the meter and the bulb: nothing measurable changes. The next screen explains how two opposite descriptions can both be right.
+      c: |
+        **Your guess: each engineer chooses.**
+
+        There's something right in that. The direction is a human choice, and nothing you can measure depends on it.
+
+        But a diagram is no use unless everyone reads it the same way, so everyone makes the same choice: **from + round to −**.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Two descriptions of one event
+    figure:
+      scene: seats
+    body: |
+      **Look at the row of seats, with one seat empty.**
+
+      One at a time, each person shuffles a seat to the left. The people are moving left. But watch the empty seat: it travels to the right.
+
+      Only one thing is happening. "The people moved left" and "the empty seat moved right" are two descriptions of the same event.
+
+      Charge works the same way. Negative charge going one way round a circuit has exactly the effect of positive charge going the other way. A meter can't tell them apart, and neither can a bulb.
+
+      So there are two honest descriptions of the flow in a circuit:
+
+      - **Electron flow:** negative electrons going from the battery's − end, round the circuit, to its + end.
+      - **Conventional current:** positive charge going from the + end, round the circuit, to the − end.
+
+      Engineers use **conventional current**. On every circuit diagram, and in every textbook and data sheet, the current arrow points from + round to −.
+    breaks: |
+      The empty seat isn't an object. It is a gap. In a metal wire it's the same: nothing positive is really travelling. Conventional current in a wire is a way of describing the electrons' flow. It isn't a second set of particles going the other way.
+    simpler: |
+      Electrons go from minus to plus. We draw the current arrow from plus to minus.
+
+      It's one flow, described from the other side.
+    deeper: |
+      The reason is history. In the 1740s Benjamin Franklin pictured electricity as a single fluid. He had to guess which objects had extra fluid, which he called "positive", and which were short of it, "negative".
+
+      About 150 years later, in 1897, J. J. Thomson discovered the electron. The thing that moves in a wire turned out to carry the charge Franklin had labelled negative. By then a century of theory and equipment used his convention, and it worked perfectly, so it stayed.
+
+      Conventional current isn't always just a description. In some places positive charges really do move in the conventional direction: positive ions inside a battery, for example.
+    another: |
+      Hold a bottle that is almost full of water on its side, with one bubble of air in it. Tip the left end down a little.
+
+      The water runs down to the left. The bubble glides up to the right.
+
+      You could describe what happened by following the water or by following the bubble. Electron flow follows the water. Conventional current follows the bubble.
+
+  - type: teach
+    title: What we'll do from here
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        dots: conventional
+        expectCurrent: 0.2
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+        meters:
+          - { id: a, label: A, segment: 1 }
+    body: |
+      From now on the app shows **conventional current**: amber dots that leave the battery's + end, go round the circuit, and come back in at the − end.
+
+      Does drawing it "backward" make any answers wrong? No. Every rule and formula in electronics was built on conventional current. Use it consistently and every calculation and every meter reading comes out right.
+
+      It's like the side of the road people drive on. Left works and right works. What matters is that everyone on the same road makes the same choice.
+
+      You'll want the electron picture again when we look *inside* parts such as diodes and transistors to see how they work. We'll say so when we get there.
+
+      The phrase to keep: **current flows from + to −, round the circuit.**
+    simpler: |
+      The arrow goes from plus to minus. Draw it that way every time and you can't go wrong.
+    deeper: |
+      Inside the battery, conventional current runs from the − end to the + end. That completes the loop: the battery lifts the charge back "up" so it can go round again. So the careful version of the phrase is "from + to −, through the circuit *outside* the battery".
+
+      A current meter does notice direction in one way. Connect it backward and the reading gains a minus sign. The sign means the current is going through the meter opposite to the way its two sockets are marked. The size of the reading is unchanged.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: arrow
+    question:
+      kind: choice
+      figure:
+        scene: loop
+        config:
+          volts: 3
+          dots: none
+          parts:
+            - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+      prompt: |
+        You're drawing a diagram of this circuit. The top wire is joined to the battery's **+** end.
+
+        **Which way does the current arrow point on the top wire?**
+      hints:
+        - Conventional current goes from + round to −. Where does that make it start?
+      options:
+        - id: a
+          text: "Away from the + end, toward the bulb."
+          correct: true
+          short: Conventional current leaves the + end, goes round the circuit, and returns to the − end.
+          feedback: |
+            **Right.** Conventional current leaves the battery at its + end, goes round through the bulb, and returns at the − end.
+        - id: b
+          text: "Toward the + end, the way the electrons travel."
+          misconception: draws-electron-direction
+          short: That is the electrons' direction. The current arrow on a diagram shows conventional current, which is the opposite.
+          feedback: |
+            **Not quite.** That is the way the electrons move, and it's true as a description of them.
+
+            But the arrow on a diagram shows *conventional* current, which goes the other way: **away from the + end**, round the circuit, to the − end.
+        - id: c
+          text: "Both ways at once, with two arrows."
+          misconception: clashing-currents
+          short: There is one flow, not two. It gets one arrow, drawn in the conventional direction.
+          feedback: |
+            **Not quite.** There aren't two flows going opposite ways. There is one flow, which can be described in two ways.
+
+            A diagram picks one description, the conventional one, and draws a single arrow: **away from the + end**.
+      simpler: |
+        The arrow starts at plus and heads round to minus.
+      deeper: |
+        On real circuit diagrams you'll often see no arrows at all. Engineers leave them out because the convention is so settled: everyone knows which way current goes once they can see which end of the battery is +. Chapter 2 shows how the battery symbol marks its + end.
+    variants:
+      - kind: choice
+        prompt: |
+          A circuit diagram shows the current arrow pointing from the battery's + end toward a bulb.
+
+          **Which way are the electrons in that wire moving?**
+        hints:
+          - Electrons are negative. Which end of the battery pulls them in?
+        options:
+          - id: a
+            text: "Toward the + end, opposite to the arrow."
+            correct: true
+            short: Electrons are negative and are pulled toward the + end. That is opposite to conventional current.
+            feedback: |
+              **Right.** Electrons are negative, so the + end pulls them in. They travel opposite to the arrow.
+          - id: b
+            text: "The same way as the arrow, away from the + end."
+            misconception: electrons-follow-the-arrow
+            short: The arrow shows conventional current. Electrons, being negative, go the opposite way.
+            feedback: |
+              **Not quite.** The arrow shows conventional current. Electrons are negative, so they are pulled *toward* the + end and travel **opposite to the arrow**.
+          - id: c
+            text: "They aren't moving. The arrow shows the current, not the electrons."
+            misconception: current-is-separate-from-charge
+            short: In a wire, the current is the electrons moving. Without them moving there would be no current.
+            feedback: |
+              **Not quite.** In a wire, the current *is* the electrons moving. There is nothing else there to flow.
+
+              The arrow describes their flow from the other side, so the electrons move **opposite to the arrow**, toward the + end.
+        simpler: |
+          Electrons go the opposite way to the arrow.
+        deeper: |
+          Most of the time you won't need to think about the electrons at all. You'll work with conventional current, and the electrons will take care of themselves.
+
+  - type: question
+    id: wrong-way
+    question:
+      kind: choice
+      prompt: |
+        A classmate says: *"Conventional current points the wrong way, so any calculation that uses it must come out wrong."*
+
+        **What's the best reply?**
+      hints:
+        - When you flipped between the two views, did the meter reading change?
+      options:
+        - id: a
+          text: "\"It's a choice of description, not a mistake. Used consistently, it gives the right answer every time.\""
+          correct: true
+          short: The two descriptions are equivalent. Every formula is built on the conventional one.
+          feedback: |
+            **Right.** Negative charge going one way and positive charge going the other are the same flow. Every formula in electronics is built on the conventional description, so the answers come out right.
+        - id: b
+          text: "\"True. Careful engineers redo their sums using electron flow.\""
+          misconception: convention-is-an-error
+          short: Nobody redoes sums in electron flow. The conventional description is equivalent, so there is nothing to correct.
+          feedback: |
+            **Not quite.** Nobody redoes their sums with electron flow, because there is nothing to fix.
+
+            It's the row of seats: "people moved left" and "the empty seat moved right" are equally true. **Conventional current is a description, not an error**, and used consistently it gives the right answer every time.
+        - id: c
+          text: "\"The answers come out backward, so you flip them at the end.\""
+          misconception: convention-needs-correcting
+          short: No flipping is needed. The formulas already assume conventional current.
+          feedback: |
+            **Not quite.** There is nothing to flip. The formulas already assume conventional current, so the answer they give is the finished answer.
+
+            **Conventional current is a description, not an error.**
+        - id: d
+          text: "\"Electrons really do go from + to −. Franklin got it right.\""
+          misconception: electrons-go-plus-to-minus
+          short: Electrons are negative and go from − to +. The conventional direction is the opposite, and still gives correct answers.
+          feedback: |
+            **Not quite.** Electrons are negative, so they go from − round to +. Franklin's guess did turn out opposite to them.
+
+            That doesn't make conventional current wrong. It's an equivalent description of the same flow, and **used consistently it gives the right answer every time**.
+      simpler: |
+        Same flow, two ways to say it. Neither is wrong.
+      deeper: |
+        Physics and engineering are full of choices like this one. Which direction counts as "up", where zero sits on a temperature scale, which charge is called positive: none of them are facts of nature. What nature fixes is the relationships, and those hold whichever labels you pick, as long as you stick with them.
+    variants:
+      - kind: choice
+        prompt: |
+          A current meter in a circuit reads **0.20 A**. You rub out the current arrow on your diagram and redraw it the other way, to show electron flow.
+
+          **What does the meter read now?**
+        hints:
+          - "Which did you change: the circuit, or the drawing?"
+        options:
+          - id: a
+            text: "Still 0.20 A. Changing the drawing doesn't change the circuit."
+            correct: true
+            short: The circuit is untouched, so the reading is the same. Only the description changed.
+            feedback: |
+              **Right.** You changed a description. The circuit and the flow in it are exactly as they were.
+          - id: b
+            text: "0 A. The two directions cancel each other out."
+            misconception: clashing-currents
+            short: There aren't two flows to cancel. There is one flow with two descriptions.
+            feedback: |
+              **Not quite.** There aren't two flows that could cancel. There is one flow, and two ways of describing it.
+
+              Redrawing an arrow changes nothing in the circuit. The meter reads **0.20 A**, as before.
+          - id: c
+            text: "A different value, because electron flow and conventional current have different sizes."
+            misconception: two-flows-differ-in-size
+            short: They are one flow, so they have one size. Only the direction of the description differs.
+            feedback: |
+              **Not quite.** Electron flow and conventional current are the same flow described from two sides, so they have the same size.
+
+              The meter reads **0.20 A**, as before.
+        simpler: |
+          A drawing can't change a circuit.
+        deeper: |
+          This is a useful habit of mind: keep the thing and the description of the thing separate. A circuit does what it does. Arrows, labels and units are ours.
+
+  - type: question
+    id: trip
+    stretch: true
+    question:
+      kind: order
+      prompt: |
+        A loop is wired like this:
+
+        battery **+** end → switch → bulb → buzzer → battery **−** end
+
+        Follow an **electron**. Put the three parts in the order it passes through them, starting from the battery.
+      hints:
+        - Which end of the battery do electrons leave from?
+        - They leave from the − end. Which part is joined to that end?
+      items:
+        - { id: switch, text: Switch }
+        - { id: bulb, text: Bulb }
+        - { id: buzzer, text: Buzzer }
+      answer: [buzzer, bulb, switch]
+      topLabel: First
+      bottomLabel: Last
+      correct: |
+        **Right.** Electrons leave the − end, so they meet the buzzer first, then the bulb, then the switch, and arrive at the + end.
+
+        Conventional current passes through the very same parts in the opposite order.
+      recognized:
+        - order: [switch, bulb, buzzer]
+          misconception: uses-conventional-for-electrons
+          feedback: |
+            **That's the right order for conventional current**, which leaves the + end. The question asked about an electron.
+
+            Electrons are negative. They leave the − end and travel round to the + end, so they go through the parts the other way: **buzzer, then bulb, then switch**.
+      fallback: |
+        **Not quite. Follow one electron.**
+
+        1. Electrons are negative, so they leave the battery's − end.
+        2. The part joined to the − end is the buzzer. That comes first.
+        3. Next along is the bulb.
+        4. Last is the switch, which is joined to the + end.
+
+        **Buzzer, then bulb, then switch.**
+      simpler: |
+        Electrons start at minus. Go round from there.
+      deeper: |
+        Whichever order you trace them in, each part carries the same current, as lesson 1.2.2 showed. Being "first" earns a part nothing extra. The direction matters later for parts that only work one way round, such as LEDs.
+    variants:
+      - kind: order
+        prompt: |
+          A loop is wired like this:
+
+          battery **+** end → motor → heater → switch → battery **−** end
+
+          Follow the **conventional current**. Put the three parts in the order it passes through them, starting from the battery.
+        hints:
+          - Which end of the battery does conventional current leave from?
+        items:
+          - { id: heater, text: Heater }
+          - { id: switch, text: Switch }
+          - { id: motor, text: Motor }
+        answer: [motor, heater, switch]
+        topLabel: First
+        bottomLabel: Last
+        correct: |
+          **Right.** Conventional current leaves the + end: motor, then heater, then switch, and back in at the − end.
+        recognized:
+          - order: [switch, heater, motor]
+            misconception: uses-electrons-for-conventional
+            feedback: |
+              **That's the right order for an electron**, which leaves the − end. The question asked about conventional current.
+
+              Conventional current leaves the + end and goes round to the − end: **motor, then heater, then switch**.
+        fallback: |
+          **Not quite. Follow the conventional current.**
+
+          1. Conventional current leaves the battery's + end.
+          2. The part joined to the + end is the motor. That comes first.
+          3. Next along is the heater.
+          4. Last is the switch, which is joined to the − end.
+
+          **Motor, then heater, then switch.**
+        simpler: |
+          Conventional current starts at plus. Go round from there.
+        deeper: |
+          Tracing the current's path from + round to − is how engineers read any circuit diagram. It will become second nature in Chapter 2.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      Electrons drift from − to +. **Conventional current** is drawn from + to −. Both describe the same flow.
+    points:
+      - On diagrams and in formulas, current goes from + round to −.
+      - Either description gives the same meter readings.
+      - From here on, the moving dots show conventional current.

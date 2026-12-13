@@ -1,0 +1,384 @@
+id: "1.2.1"
+title: "Current: how much flows each second"
+minutes: 5
+goal: Define current as the amount of charge passing a point each second, measured in amps.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        dots: electron
+        expectCurrent: 0.2
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+        meters:
+          - { id: a, label: A, segment: 1 }
+    prompt: |
+      A new part has been wired into the loop: a **current meter**. Right now it reads **0.20 A**.
+
+      You haven't been told what it measures. Have a guess.
+
+      **What is the meter keeping track of?**
+    options:
+      - { id: a, text: "How fast each charge is moving." }
+      - { id: b, text: "How many charges go past it each second." }
+      - { id: c, text: "How many charges there are in the wire." }
+      - { id: d, text: "How hard the battery is pushing." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        dots: electron
+        expectCurrent: 0.2
+        gate: 0
+        controls: [strength]
+        strength: { label: How hard the battery pushes, min: 1.5, max: 6, step: 1.5 }
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+        meters:
+          - { id: a, label: A, segment: 1 }
+    intro: |
+      **A counting gate has been added:** the dashed line across the wire. It counts the dots that cross it each second.
+
+      Change how hard the battery pushes, and compare the gate with the meter.
+    tasks:
+      - id: up
+        text: Turn the push up until the meter reads 0.40 A
+        event: reads-0.40
+        caption: 4 dots a second at the gate, and 0.40 A on the meter.
+      - id: down
+        text: Turn it down until the meter reads 0.10 A
+        event: reads-0.10
+        caption: 1 dot a second at the gate, and 0.10 A on the meter. The meter follows the count.
+    responses:
+      a: |
+        **Your guess: how fast each charge is moving.**
+
+        It's the most common guess, and in this loop the dots really did speed up as the reading rose.
+
+        But look at what matched the meter exactly: the *count* at the gate. 1 dot a second gave 0.10 A. 4 dots a second gave 0.40 A. The meter tracks how much charge goes past each second. Speed is a separate thing, and the second screen from here shows the two coming apart.
+      b: |
+        **Your guess: how many charges go past each second. Correct.**
+
+        The gate and the meter moved in step: 1 dot a second with 0.10 A, 4 dots a second with 0.40 A. The next screen gives this count its proper name and unit.
+      c: |
+        **Your guess: how many charges are in the wire.**
+
+        The wire is always full (lesson 1.1.1), so the number of charges *in* it never changed. Yet the reading went from 0.10 A up to 0.40 A.
+
+        What did change was the count at the gate: how many go *past* each second. That's what the meter tracks.
+      d: |
+        **Your guess: how hard the battery is pushing.**
+
+        You're onto a real connection. A harder push did raise the reading.
+
+        But the push is the cause and the meter measures the effect. Its reading matched the count at the gate: how much charge goes past each second. The push gets a name and a meter of its own in section 1.3.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Current is a count per second
+    body: |
+      **Think of someone counting cars past a checkpoint.** "Forty cars a minute." They aren't measuring how fast any one car is going, or how many cars are on the road. They are counting how many go past one spot in a set time.
+
+      **Current** is that count, for charge:
+
+      **Current is how much charge passes a point each second.**
+
+      It is measured in **amperes**, nearly always shortened to **amps** and written **A**. The meter that measures it is an *ammeter*. We'll keep calling it a current meter.
+
+      In the experiment, 2 dots a second showed as 0.20 A and 4 dots a second as 0.40 A. Twice the charge going past each second is twice the current.
+
+      One piece of shorthand: in formulas, current is written **I**. So "I = 0.20 A" reads "the current is 0.20 amps".
+    breaks: |
+      Cars are separate things. They can bunch up in one place and thin out in another. Charges in a wire can't bunch up, because they push each other apart. The next lesson is about what follows from that.
+    simpler: |
+      Current says how much charge goes past each second. More going past means more amps.
+    deeper: |
+      Each dot in the animation stands for an enormous crowd of electrons.
+
+      Charge is measured in **coulombs** (C). One coulomb is the charge of about 6 billion billion electrons. **One amp is one coulomb going past each second.** So at 0.20 A, more than a billion billion electrons pass the meter every second.
+
+      Why the letter I? It comes from the French *intensité du courant*, "current intensity". The physicist who used it, André-Marie Ampère, also gave his name to the unit.
+    another: |
+      Picture the turnstile at a stadium gate. It clicks once for each person who goes through, and at the end of a minute you can read off "people per minute".
+
+      It has no idea whether they strolled through or ran. A current meter is a turnstile for charge.
+
+  - type: teach
+    title: How many, not how fast
+    figure:
+      scene: lanes
+    body: |
+      In the experiment, more current came with faster dots, so it's tempting to say current *is* speed. It isn't, and this picture shows why.
+
+      In the thin wire, charges move quickly in single file. In the thick wire they move slowly, three abreast. Count how many cross each dashed line in a second. It's the same for both.
+
+      **The same charge passing each second is the same current**, even though the speeds differ.
+
+      So speed is one thing that affects the current, and how much charge is on the move is another. The current is the outcome: how much gets past, per second.
+    simpler: |
+      A slow, wide crowd and a fast, narrow line can get the same number of people through a door each minute.
+
+      Current counts how many get through. It doesn't measure how fast they walk.
+    deeper: |
+      This really happens wherever a thick wire joins a thin one. The same current flows in both (the next lesson says why), so in the thin stretch the electrons have to drift faster.
+
+      Even then, "faster" is slow. In ordinary copper wiring, electrons drift at a fraction of a millimeter each second. A big current doesn't mean fast electrons. It means an unimaginably large number of them, all drifting slowly.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: compare
+    question:
+      kind: choice
+      prompt: |
+        Wire X carries **2 A**. Wire Y carries **1 A**. The two wires may not be alike.
+
+        **What does that tell you for certain?**
+      hints:
+        - Go back to what current is a count of.
+      options:
+        - id: a
+          text: "Each second, twice as much charge passes a point in X as in Y."
+          correct: true
+          short: That is what the numbers mean. Twice the amps is twice the charge passing each second.
+          feedback: |
+            **Right.** That is simply what the two readings mean. Amps count charge passing per second, so 2 A is twice as much per second as 1 A.
+        - id: b
+          text: "The charges in X are moving twice as fast."
+          misconception: current-is-speed
+          short: Not for certain. X might be a thicker wire with slower charges. Current counts how much passes, not how fast.
+          feedback: |
+            **Not for certain.** If the two wires were identical, this would be true. But X might be thicker, with more charges moving side by side at the same speed as in Y, or even slower.
+
+            Current doesn't measure speed. The one thing the readings guarantee is that **twice as much charge passes each second** in X.
+        - id: c
+          text: "X has twice as many charges in it."
+          misconception: current-is-amount-in-wire
+          short: Current isn't a count of what's in the wire. It is a count of what goes past each second.
+          feedback: |
+            **Not quite.** How many charges are *in* a wire depends on its size and what it's made of. A wire with no current at all is still full of them.
+
+            Current counts what goes *past*. The readings guarantee that **twice as much charge passes each second** in X.
+        - id: d
+          text: "Each charge in X is carrying twice as much energy."
+          misconception: current-is-energy
+          short: Current says nothing about energy. It counts how much charge passes each second.
+          feedback: |
+            **Not quite.** Current says nothing about how much energy the charges carry. That is a separate measurement, and section 1.3 is about it.
+
+            The readings guarantee one thing: **twice as much charge passes each second** in X.
+      simpler: |
+        Twice the amps means twice as much charge going past each second. That's all it says.
+      deeper: |
+        The full relationship is: current = (how many free charges there are in each length of wire) × (how fast they drift) × (the charge on each one). A current meter reports the result of that multiplication, and it can't tell you the separate ingredients.
+    variants:
+      - kind: choice
+        prompt: |
+          A thick cable carries **5 A**. A thin wire also carries **5 A**.
+
+          **What is the same in both?**
+        hints:
+          - Think of the thin wire and the thick wire in the picture, with the dashed counting lines.
+        options:
+          - id: a
+            text: "The amount of charge passing a point each second."
+            correct: true
+            short: Equal currents mean equal charge passing per second, by definition.
+            feedback: |
+              **Right.** Equal currents mean equal amounts of charge passing each second. Nothing else has to match.
+          - id: b
+            text: "The speed of the charges."
+            misconception: current-is-speed
+            short: The speeds differ. In the thin wire, charges must move faster to pass at the same rate.
+            feedback: |
+              **Not quite.** The speeds are different. In the thin wire, fewer charges fit side by side, so they must move faster to get the same amount past each second.
+
+              What matches is the **amount of charge passing each second**.
+          - id: c
+            text: "The number of charges in each centimeter of wire."
+            misconception: current-is-amount-in-wire
+            short: The thick cable holds far more charges per centimeter. Current counts what passes, not what's there.
+            feedback: |
+              **Not quite.** The thick cable holds many more charges in each centimeter than the thin wire does.
+
+              Current isn't a count of what's there. What matches is the **amount of charge passing each second**.
+        simpler: |
+          Same amps, same amount going past each second.
+        deeper: |
+          Cable thickness matters for a different reason. Squeezing a large current through a thin wire heats it up, so wires are sized to suit the current they must carry. That's a topic for Chapter 4.
+
+  - type: question
+    id: count
+    question:
+      kind: numeric
+      prompt: |
+        In the experiment each dot stood for the same amount of charge, and **10 dots a second meant 1 A**.
+
+        At a gate, you count **30 dots in 10 seconds**.
+
+        **What is the current?**
+      template: "Current = {amps}"
+      blanks:
+        - { id: amps, answer: 0.3, unit: A }
+      hints:
+        - Current is about what passes each *second*. How many dots pass in one second?
+        - 3 dots a second. If 10 dots a second is 1 A, what is 3 dots a second?
+      correct: |
+        **Right: 0.3 A.**
+
+        30 dots in 10 seconds is 3 dots each second. And 10 dots a second is 1 A, so 3 dots a second is 0.3 A.
+      recognized:
+        - when: { amps: 3 }
+          misconception: stops-at-count-per-second
+          feedback: |
+            **One step short.** 3 is the number of dots each second, and that's the right first step.
+
+            Now turn dots into amps. 10 dots a second is 1 A, so 3 dots a second is three-tenths of that: **0.3 A**.
+        - when: { amps: 30 }
+          misconception: ignores-the-time
+          feedback: |
+            **Not quite.** 30 is the total number of dots, but they took 10 seconds to go past. Current is about what passes *each second*.
+
+            30 dots in 10 seconds is 3 dots a second. And 10 dots a second is 1 A, so 3 dots a second is **0.3 A**.
+      fallback: |
+        **Not quite. Here it is in two steps.**
+
+        1. Find the dots each second: 30 dots ÷ 10 seconds = 3 dots a second.
+        2. Turn dots into amps: 10 dots a second is 1 A, so 3 dots a second is 3 ÷ 10 = 0.3 A.
+
+        **Current = 0.3 A.**
+      simpler: |
+        First find how many go past in one second. Then turn that into amps.
+      deeper: |
+        With real units it's the same sum. Current = charge ÷ time, or in symbols I = Q ÷ t, where Q is the charge in coulombs and t is the time in seconds. If 30 coulombs pass in 10 seconds, the current is 3 A.
+    variants:
+      - kind: numeric
+        prompt: |
+          As before, **10 dots a second means 1 A**.
+
+          At a gate, you count **20 dots in 4 seconds**.
+
+          **What is the current?**
+        template: "Current = {amps}"
+        blanks:
+          - { id: amps, answer: 0.5, unit: A }
+        hints:
+          - How many dots pass in one second?
+        correct: |
+          **Right: 0.5 A.**
+
+          20 dots in 4 seconds is 5 dots each second, and 5 dots a second is half of 10, so half an amp.
+        recognized:
+          - when: { amps: 5 }
+            misconception: stops-at-count-per-second
+            feedback: |
+              **One step short.** 5 is the number of dots each second.
+
+              10 dots a second is 1 A, so 5 dots a second is half of that: **0.5 A**.
+          - when: { amps: 20 }
+            misconception: ignores-the-time
+            feedback: |
+              **Not quite.** 20 is the total, counted over 4 seconds. Current is about what passes *each second*.
+
+              20 dots in 4 seconds is 5 dots a second, which is half of 10, so **0.5 A**.
+        fallback: |
+          **Not quite. In two steps:**
+
+          1. Dots each second: 20 ÷ 4 = 5.
+          2. 10 dots a second is 1 A, so 5 dots a second is 5 ÷ 10 = 0.5 A.
+
+          **Current = 0.5 A.**
+        simpler: |
+          Per second first, then into amps.
+        deeper: |
+          Counting for longer gives a steadier answer. Real meters do the same thing: they average the flow over a short stretch of time, which is why the display takes a moment to settle.
+
+  - type: question
+    id: roads
+    question:
+      kind: choice
+      prompt: |
+        On Road A, **20 cars a minute** crawl past a checkpoint at walking pace.
+
+        On Road B, **5 cars a minute** race past theirs.
+
+        **If cars were charges, which road has the bigger current?**
+      hints:
+        - Which checkpoint counts more cars in a minute?
+      options:
+        - id: a
+          text: "Road A."
+          correct: true
+          short: Current is the count passing per unit of time. 20 a minute beats 5 a minute.
+          feedback: |
+            **Right.** Current is the count going past, and 20 a minute beats 5 a minute. How fast each car is travelling doesn't come into it.
+        - id: b
+          text: "Road B, because the cars are faster."
+          misconception: current-is-speed
+          short: Speed isn't current. Fewer cars pass the checkpoint on Road B each minute.
+          feedback: |
+            **Not quite.** The cars on Road B are faster, but fewer of them go past each minute: 5 against 20.
+
+            Current is the count passing, so **Road A** has the bigger current.
+        - id: c
+          text: "You can't tell without knowing how many cars are on each road."
+          misconception: current-is-amount-in-wire
+          short: The number of cars on the road isn't needed. The counts at the checkpoints are the currents.
+          feedback: |
+            **Not quite.** You already have everything you need. The checkpoint counts *are* the currents: 20 a minute and 5 a minute.
+
+            How many cars are on the road altogether doesn't matter. **Road A** has the bigger current.
+      simpler: |
+        Count what goes past. 20 beats 5.
+      deeper: |
+        How can slow cars give a bigger count? Only if they are packed closely together. Electrons in a metal are like Road A at its most extreme: packed incredibly densely and moving incredibly slowly, which still adds up to a large count per second.
+    variants:
+      - kind: choice
+        prompt: |
+          A stadium has two doorways. Through the narrow one, people hurry in single file: **30 a minute**. Through the wide one, they amble in three abreast: **30 a minute**.
+
+          **Which doorway has the bigger "current" of people?**
+        hints:
+          - What does current count?
+        options:
+          - id: a
+            text: "They are the same."
+            correct: true
+            short: 30 a minute through each. Same count per minute, same current.
+            feedback: |
+              **Right.** 30 people a minute through each doorway. Same count, same current, though the speeds and the widths are different.
+          - id: b
+            text: "The narrow one, because people are moving faster."
+            misconception: current-is-speed
+            short: Faster, but the same number get through each minute. Current is that number.
+            feedback: |
+              **Not quite.** They are moving faster, but the same number get through each minute: 30.
+
+              Current is that count, so the two doorways are **the same**.
+          - id: c
+            text: "The wide one, because more people are in the doorway at once."
+            misconception: current-is-amount-in-wire
+            short: How many are in the doorway isn't the current. How many pass through each minute is.
+            feedback: |
+              **Not quite.** More people are in the wide doorway at any moment, but that isn't what current counts.
+
+              Current is how many pass *through* each minute, and that's 30 for both. They are **the same**.
+        simpler: |
+          Same number through each minute: same current.
+        deeper: |
+          This is the thin-wire and thick-wire picture again with people in place of charges. Narrow and fast, or wide and slow, can deliver exactly the same flow.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Current** is how much charge passes a point each second. It is measured in **amps (A)**.
+    points:
+      - A current meter counts charge going past. It doesn't measure speed.
+      - More charge passing each second means more amps.
+      - In formulas, current is written I.

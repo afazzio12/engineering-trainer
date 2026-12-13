@@ -1,0 +1,379 @@
+id: "1.1.3"
+title: Conductors and insulators
+minutes: 5
+goal: Say which everyday materials let charge move through them and which do not, and why.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        dots: none
+        quiet: true
+        parts:
+          - { id: gap, kind: gap }
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+    prompt: |
+      This loop has a gap in it, with a clip on each side. You can bridge the gap with everyday objects.
+
+      You're about to try a **coin**, a **rubber band** and a **pencil lead** (the dark core of a pencil).
+
+      **Which of them will light the bulb?**
+    options:
+      - { id: a, text: "Just the coin." }
+      - { id: b, text: "The coin and the pencil lead." }
+      - { id: c, text: "All three." }
+      - { id: d, text: "None of them. Only proper wire works." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        dots: electron
+        parts:
+          - { id: gap, kind: gap }
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+    intro: |
+      **Test them.** Tap an object to clip it into the gap, and watch the bulb and the dots.
+    tasks:
+      - id: lit
+        text: Find three objects that light the bulb
+        event: conductor
+        count: 3
+        caption: Three that work. Look at what most of them are made of.
+      - id: dark
+        text: Find three that leave it dark
+        event: insulator
+        count: 3
+        caption: Three that don't. With these, the dots don't move at all.
+      - id: pencil
+        text: Try the pencil lead
+        event: material-graphite
+        caption: It lights, but dimly. Pencil lead lets charge through, just not as easily as metal.
+    responses:
+      a: |
+        **Your guess: just the coin.**
+
+        Good instinct on two out of three. The coin is metal and lights the bulb. The rubber band leaves it dark.
+
+        The surprise is the pencil lead. It isn't metal, yet the bulb glowed, though dimly.
+      b: |
+        **Your guess: the coin and the pencil lead. Correct.**
+
+        Did you expect the pencil lead to be dimmer than the coin? It lets charge through, but not as easily as metal does.
+      c: |
+        **Your guess: all three.**
+
+        The coin works and so, dimly, does the pencil lead. The rubber band doesn't: the bulb stays dark and the dots don't move.
+
+        So some materials let charge through and some don't. The next screen explains what separates them.
+      d: |
+        **Your guess: only proper wire works.**
+
+        A wire is nothing special. It's a piece of metal in a handy shape. A coin, a paper clip and a strip of kitchen foil all did the same job.
+
+        What matters is the material, and the next screen explains why.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Free to move, or held in place
+    body: |
+      Every material is full of electrons. What differs is whether any of them are **free to move**.
+
+      **Picture two rooms full of people.**
+
+      The first is a corridor, and everyone is on their feet. Push at one end and the whole crowd shuffles along. That is a **conductor**. In a metal, some electrons aren't tied to any one atom, so a battery can push them along.
+
+      The second is a hall where everyone is belted into a seat. Push as hard as you like and nobody goes anywhere. That is an **insulator**. In plastic, rubber or glass, every electron is held tightly by its own atom.
+
+      So an insulator is **not** a material with no electrons. It has plenty. They can't leave their seats.
+
+      - **Conductors:** copper, steel, aluminum, gold and other metals.
+      - **Insulators:** plastic, rubber, glass, dry wood, and air.
+    breaks: |
+      Seats are all or nothing, and real materials aren't. Pencil lead sits in between: it lets charge through grudgingly, which is why the bulb was dim. And any insulator gives way if the push is enormous. Lightning is air, normally a good insulator, being forced to conduct.
+    simpler: |
+      In metal, some electrons are loose and can be pushed along. That's a conductor.
+
+      In plastic or rubber, every electron is stuck to its atom. That's an insulator.
+    deeper: |
+      The gap between the two groups is enormous. Copper lets charge through something like a hundred billion billion times more easily than glass does. Very few properties of everyday materials vary that much.
+
+      Between the two groups sits a third, the **semiconductors**. Silicon is the famous one. How well a semiconductor conducts can be adjusted and even switched on and off, and that is what every computer chip is built from. They come much later in the course.
+    another: |
+      Compare a bucket of dry sand with a block of sandstone.
+
+      They are made of the same grains. In the bucket the grains are loose, and you can pour them. In the stone every grain is cemented in place, and nothing flows.
+
+      A conductor is the bucket. An insulator is the stone. Both are full of grains.
+
+  - type: teach
+    title: Why wires wear plastic coats
+    body: |
+      A wire is the two groups working as a team.
+
+      The copper inside gives electrons an easy path. The plastic outside keeps them on it. If two wires rub together, or you pick one up, the plastic stops charge from crossing over.
+
+      That makes insulators as important as conductors. Without them, charge would take every shortcut on offer.
+
+      Two conductors that surprise people:
+
+      - **Pencil lead.** It is graphite, a form of carbon, and not a metal at all. It conducts, though less well than metal.
+      - **You.** The human body conducts, and wet skin conducts better than dry. That is why wall sockets are dangerous, and why you never touch anything plugged into one with wet hands. The small batteries used in this course are safe to handle.
+    simpler: |
+      Copper inside is the path. Plastic outside is the fence.
+    deeper: |
+      Does water conduct? Pure water hardly does. Tap water, sea water and sweat conduct because of what is dissolved in them.
+
+      Salts and minerals in water split into charged particles called **ions**, and the ions are free to move. So in a liquid it is usually ions, not loose electrons, that carry the charge.
+
+      The same thing happens inside a battery, which is one reason batteries contain a paste or liquid.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: rank
+    question:
+      kind: order
+      prompt: |
+        **Put these in order**, from the one that lets charge through most easily to the one that lets it through least.
+      hints:
+        - Which one left the bulb dark?
+        - Of the other two, which gave the brighter bulb?
+      items:
+        - { id: graphite, text: Pencil lead }
+        - { id: rubber, text: Rubber band }
+        - { id: copper, text: Copper wire }
+      answer: [copper, graphite, rubber]
+      topLabel: Conducts best
+      bottomLabel: Conducts worst
+      correct: |
+        **Right.** Copper is a metal, with plenty of free electrons. Pencil lead conducts, but grudgingly: it gave the dim bulb. Rubber holds every electron in place.
+      recognized:
+        - order: [graphite, copper, rubber]
+          misconception: graphite-beats-metal
+          feedback: |
+            **Nearly.** Rubber at the bottom is right: it's an insulator.
+
+            But the top two are the wrong way round. Metals lit the bulb brightly, and the pencil lead lit it only dimly. Dimmer means the charge is having a harder time getting through.
+
+            **Copper wire, then pencil lead, then rubber band.**
+      fallback: |
+        **Not quite. Take them one at a time.**
+
+        1. The rubber band left the bulb dark. It's an insulator, so it goes last.
+        2. The pencil lead lit the bulb dimly. It conducts, but not easily.
+        3. Copper is a metal and lit the bulb brightly. It conducts best.
+
+        **Copper wire, then pencil lead, then rubber band.**
+      simpler: |
+        Metal is best. Pencil lead is so-so. Rubber doesn't conduct.
+      deeper: |
+        Engineers put a number on "how hard it is for charge to get through". It's called resistance, and it is the subject of section 1.4. The same strip of pencil lead that dimmed your bulb is, in effect, a home-made resistor.
+    variants:
+      - kind: order
+        prompt: |
+          **Put these in order**, from the one that lets charge through most easily to the one that lets it through least.
+        hints:
+          - Which of these is a metal?
+        items:
+          - { id: glass, text: Glass marble }
+          - { id: foil, text: Aluminum foil }
+          - { id: graphite, text: Pencil lead }
+        answer: [foil, graphite, glass]
+        topLabel: Conducts best
+        bottomLabel: Conducts worst
+        correct: |
+          **Right.** Foil is metal and conducts best. Pencil lead conducts grudgingly. Glass is an insulator.
+        recognized:
+          - order: [graphite, foil, glass]
+            misconception: graphite-beats-metal
+            feedback: |
+              **Nearly.** Glass at the bottom is right.
+
+              The top two are swapped. Foil is a metal, and metals beat pencil lead comfortably: think of the bright bulb against the dim one.
+
+              **Aluminum foil, then pencil lead, then glass marble.**
+        fallback: |
+          **Not quite.** Glass is an insulator, so it goes last. Pencil lead conducts, but grudgingly. Aluminum foil is a metal, so it conducts best.
+
+          **Aluminum foil, then pencil lead, then glass marble.**
+        simpler: |
+          Metal first, pencil lead second, glass last.
+        deeper: |
+          Aluminum conducts about 60 percent as well as copper but weighs far less, which is why long-distance power lines are usually aluminum.
+
+  - type: question
+    id: why
+    question:
+      kind: choice
+      prompt: |
+        A plastic ruler clipped into the gap leaves the bulb dark.
+
+        **Why doesn't plastic conduct?**
+      hints:
+        - Think of the hall where everyone is belted into a seat. Is the hall empty?
+      options:
+        - id: a
+          text: "Plastic contains no electrons."
+          misconception: insulator-has-no-electrons
+          short: Plastic is full of electrons, as all matter is. None of them are free to move.
+          feedback: |
+            **Not quite**, and it's the most natural guess: nothing flows, so there must be nothing there to flow.
+
+            But all matter is full of electrons, plastic included. The hall is full of people. The difference is that in plastic **every electron is held in place by its atom**.
+        - id: b
+          text: "Its electrons are all held in place by their atoms."
+          correct: true
+          short: An insulator has plenty of electrons but none that are free to move.
+          feedback: |
+            **Right.** Plenty of electrons, none of them free. A battery's push isn't nearly enough to pull them loose.
+        - id: c
+          text: "Its electrons do flow, but too slowly to light the bulb."
+          misconception: insulator-is-a-slow-conductor
+          short: The electrons in plastic aren't slow. They are stuck. Nothing flows at all.
+          feedback: |
+            **Not quite.** That describes the pencil lead: charge gets through, with difficulty, and the bulb is dim.
+
+            Plastic is a different case. Its electrons aren't slow. They are **held in place**, and for practical purposes nothing flows at all.
+        - id: d
+          text: "Plastic soaks up the charge that flows into it."
+          misconception: insulator-absorbs-charge
+          short: Nothing flows into the plastic to be soaked up. Its electrons stay put and block the way.
+          feedback: |
+            **Not quite.** Soaking up would mean charge keeps flowing into the plastic and collecting there. Nothing flows into it in the first place.
+
+            The plastic's own electrons are **held in place**, so there is nothing to carry a flow across the gap. The loop is blocked and every dot stands still.
+      simpler: |
+        Plastic has electrons. They're stuck, so nothing can flow.
+      deeper: |
+        Why are they stuck? In plastic, neighboring atoms share their outer electrons in tight bonds, and those bonds are what hold the material together. Every outer electron has a job and a fixed place. In a metal the outer electrons are shared among *all* the atoms at once, so no single electron is tied down.
+    variants:
+      - kind: choice
+        prompt: |
+          A glass rod and a copper rod are both full of electrons.
+
+          **Why does only the copper conduct?**
+        hints:
+          - What matters is whether any electrons can move, not how many there are.
+        options:
+          - id: a
+            text: "Some of copper's electrons are free to move. All of the glass's electrons are held in place."
+            correct: true
+            short: Free electrons make a conductor. Glass has none to spare.
+            feedback: |
+              **Right.** Both are full of electrons. Copper has some that are free to drift along. Glass doesn't.
+          - id: b
+            text: "Copper has far more electrons than glass."
+            misconception: conductor-has-more-electrons
+            short: The count isn't the point. What matters is whether any are free to move.
+            feedback: |
+              **Not quite.** The number of electrons isn't what decides it. A lump of glass holds an enormous number.
+
+              What matters is whether any of them are **free to move**. In copper some are. In glass every one is held in place.
+          - id: c
+            text: "Copper's electrons are a different, more electrical kind."
+            misconception: electrons-differ-by-material
+            short: All electrons are identical. What differs is how tightly the material holds them.
+            feedback: |
+              **Not quite.** Every electron everywhere is identical. An electron from glass and one from copper could swap places and nothing would change.
+
+              The difference is in how the material holds them. Copper leaves some **free to move**. Glass holds on to all of them.
+        simpler: |
+          Copper has loose electrons. Glass doesn't.
+        deeper: |
+          Heat glass until it glows red and it starts to conduct. The heat shakes some charged particles loose. "Insulator" and "conductor" describe how a material behaves under ordinary conditions. They aren't permanent labels.
+
+  - type: question
+    id: coat
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A power cord has copper down the middle and plastic all round the outside.
+
+        **What is the plastic for?**
+      hints:
+        - What would happen if two bare copper wires inside the cord touched each other?
+      options:
+        - id: a
+          text: "It keeps the charge on the copper path, so it can't cross into another wire, or into you."
+          correct: true
+          short: The plastic is an insulator. It blocks every path except the copper.
+          feedback: |
+            **Right.** The copper is the path and the plastic blocks every other route. Charge can't cross into a neighboring wire or into your hand.
+        - id: b
+          text: "It carries the charge back to the wall after the copper has carried it out."
+          misconception: insulator-carries-return
+          short: Plastic can't carry charge anywhere. A cord has a second copper wire for the return trip.
+          feedback: |
+            **Not quite.** You're right that the charge needs a way back. The next lesson is about exactly that.
+
+            But plastic is an insulator and can't carry it. A power cord holds at least **two copper wires**, one for each direction, and the plastic keeps them apart.
+        - id: c
+          text: "It stops the charge from leaking away into the air."
+          misconception: charge-leaks-into-air
+          short: Air is already an insulator, so charge doesn't leak into it. The plastic guards against touching.
+          feedback: |
+            **Not quite.** Air is an insulator already, so charge doesn't leak out of a bare wire into the air.
+
+            The danger is *touching*: wire against wire, or wire against skin. The plastic is there to **keep the charge on the copper** when something does touch it.
+        - id: d
+          text: "It protects the copper from scratches. It has no electrical job."
+          misconception: insulation-is-decoration
+          short: The plastic has a vital electrical job. It keeps charge from crossing to other wires or to you.
+          feedback: |
+            **Not quite.** It does protect the copper, but that's a side benefit.
+
+            Its main job is electrical. Plastic is an insulator, so it **keeps the charge on the copper path** and away from other wires and from you. A cord with cracked plastic is dangerous for that reason.
+      simpler: |
+        The plastic is a fence that keeps the charge on the copper.
+      deeper: |
+        If two bare wires in a cord did touch, charge would take the shortcut from one straight into the other without going through the lamp or the kettle at all. That is a "short circuit". A very large flow results, the wires heat up, and a fuse or breaker is needed to stop it. Chapter 4 returns to this.
+    variants:
+      - kind: choice
+        prompt: |
+          The power lines strung between tall pylons are usually bare metal, with no plastic coat.
+
+          **Why doesn't the charge escape from them?**
+        hints:
+          - What is all around the wire, and which group of materials does it belong to?
+        options:
+          - id: a
+            text: "The air all round them is an insulator."
+            correct: true
+            short: Air insulates the lines. Where they meet the pylon, glass or ceramic does.
+            feedback: |
+              **Right.** Air is an insulator, so the lines can be left bare as long as nothing touches them. Where a line has to be held up by the pylon, it hangs from stacks of glass or ceramic discs, which are insulators too.
+          - id: b
+            text: "The charge is moving too fast to get out sideways."
+            misconception: charge-has-momentum
+            short: Speed has nothing to do with it. The charge stays in because air is an insulator.
+            feedback: |
+              **Not quite.** Electrons in a wire drift slowly, and their speed isn't what keeps them in.
+
+              They stay in the metal because **the air around it is an insulator**. There is nowhere else for them to go.
+          - id: c
+            text: "Bare metal grips its charge more tightly than coated metal does."
+            misconception: conductor-grips-charge
+            short: Metal lets its electrons move freely. What keeps them in the line is the insulating air around it.
+            feedback: |
+              **Not quite.** Metal doesn't grip its free electrons. Letting them move is what makes it a conductor.
+
+              They stay in the line because **the air around it is an insulator**, and so are the glass or ceramic discs the line hangs from.
+        simpler: |
+          Air is an insulator, so the charge has no way out.
+        deeper: |
+          The lines are hung high and far apart because air's insulation has a limit. Get close enough to a very strongly pushed line and the charge can jump the gap as a spark. That is the reason for the warning signs on pylons and substations.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Conductors** have electrons that are free to move. **Insulators** hold all of theirs in place.
+    points:
+      - Metals conduct. Plastic, rubber, glass, dry wood and air insulate.
+      - An insulator is full of electrons. None of them are free.
+      - A wire is a conductor for the path, wrapped in an insulator to keep the charge on it.

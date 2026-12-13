@@ -1,0 +1,22 @@
+import type { Figure } from '../content/schema';
+import { loopConfigOf } from '../content/load';
+import { LoopScene, type SceneEvent } from './LoopScene';
+import { ChainFigure, ChargesFigure, LadderFigure, LanesFigure, MarblesFigure, ResistorFigure, SeatsFigure } from './figures';
+
+/** Draws whichever picture or simulation a lesson screen asks for. */
+export function FigureView({ figure, interactive = false, onEvent }: { figure: Figure; interactive?: boolean; onEvent?: SceneEvent }) {
+  const props = { config: figure.config, interactive, onEvent };
+  return (
+    <figure className="m-0">
+      {figure.scene === 'loop' && <LoopScene config={loopConfigOf(figure)} interactive={interactive} onEvent={onEvent} />}
+      {figure.scene === 'chain' && <ChainFigure {...props} />}
+      {figure.scene === 'marbles' && <MarblesFigure {...props} />}
+      {figure.scene === 'charges' && <ChargesFigure {...props} />}
+      {figure.scene === 'lanes' && <LanesFigure {...props} />}
+      {figure.scene === 'seats' && <SeatsFigure {...props} />}
+      {figure.scene === 'ladder' && <LadderFigure {...props} />}
+      {figure.scene === 'resistor' && <ResistorFigure {...props} />}
+      {figure.caption && <figcaption className="mt-1 text-center text-sm text-ink-soft">{figure.caption}</figcaption>}
+    </figure>
+  );
+}

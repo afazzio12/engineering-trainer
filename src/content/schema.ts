@@ -1,0 +1,274 @@
+/**
+ * The shape of a lesson file.
+ *
+ * Lessons are plain text files (YAML) in content/. This file describes what
+ * a lesson is allowed to contain. Every lesson is checked against it when
+ * the app starts and when the tests run, so a typo in a lesson file is
+ * reported clearly instead of breaking a screen.
+ */
+import { z } from 'zod';
+
+const text = z.string().min(1);
+
+// ---------- Figures and simulations ----------
+
+export const loopPartSchema = z
+  .object({
+    id: z.string(),
+    kind: z.enum(['bulb', 'motor', 'buzzer', 'heater', 'switch', 'gap']),
+    label: z.string().optional(),
+    /** Resistance in ohms. Needed for everything except a switch or a gap. */
+    ohms: z.number().positive().optional(),
+    /** Switch only: does it start closed? */
+    closed: z.boolean().optional(),
+    /** Bulb only: a second bulb the learner can swap in. */
+    alt: z.object({ label: z.string(), ohms: z.number().positive() }).optional(),
+    /** Gap only: the material clipped in at the start (a key from MATERIALS), if any. */
+    material: z.string().optional(),
+  })
+  .strict();
+
+export const loopConfigSchema = z
+  .object({
+    /** Battery voltage. Never shown to the learner in these lessons. */
+    volts: z.number().positive(),
+    /** Parts in order, starting from the battery's + end. */
+    parts: z.array(loopPartSchema).min(1),
+    /** Fixed meters. `segment` 0 is the wire leaving the battery, 1 is after the first part, and so on. */
+    meters: z
+      .array(z.object({ id: z.string(), label: z.string(), segment: z.number().int().min(0), hidden: z.boolean().optional() }).strict())
+      .optional(),
+    /** A meter the learner can move from spot to spot. */
+    movableMeter: z.object({ label: z.string() }).strict().optional(),
+    /** Wire segments that are missing from the start. */
+    cut: z.array(z.number().int().min(0)).optional(),
+    /** Interactive extras: let the learner cut wires, switch the flow view, change battery strength. */
+    controls: z.array(z.enum(['cut', 'direction', 'strength'])).optional(),
+    strength: z.object({ label: z.string(), min: z.number(), max: z.number(), step: z.number() }).strict().optional(),
+    /** Which way the moving dots go, or 'none' to hide them. Default: conventional. */
+    dots: z.enum(['conventional', 'electron', 'none']).optional(),
+    /** Show a counter on this segment that counts charges passing each second. */
+    gate: z.number().int().min(0).optional(),
+    /** Hide the "loop is open" note, for questions that ask whether anything flows. */
+    quiet: z.boolean().optional(),
+    /** The current the lesson text claims for this circuit. The tests check it against the solver. */
+    expectCurrent: z.number().optional(),
+  })
+  .strict();
+
+export const figureSchema = z
+  .object({
+    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor']),
+    config: z.record(z.string(), z.unknown()).optional(),
+    caption: z.string().optional(),
+  })
+  .strict();
+
+// ---------- Questions ----------
+
+const extras = {
+  /** Up to three hints, from a nudge to the first step. */
+  hints: z.array(text).max(3).optional(),
+  /** The explanation in its barest form. */
+  simpler: text,
+  /** What is underneath, and where the idea leads. Always optional reading. */
+  deeper: text,
+  figure: figureSchema.optional(),
+  prompt: text,
+};
+
+const choiceSchema = z
+  .object({
+    kind: z.literal('choice'),
+    ...extras,
+    options: z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            text,
+            correct: z.boolean().optional(),
+            /** Shown when the learner picks this option. For wrong options: what is tempting, and where it goes wrong. */
+            feedback: text,
+            /** One or two lines for the "why the others are wrong" list. */
+            short: text,
+            /** A short tag naming the misunderstanding behind a wrong option. */
+            misconception: z.string().optional(),
+          })
+          .strict(),
+      )
+      .min(2)
+      .max(5),
+  })
+  .strict()
+  .refine((q) => q.options.filter((o) => o.correct).length === 1, { message: 'A choice question needs exactly one option marked correct.' });
+
+const numericSchema = z
+  .object({
+    kind: z.literal('numeric'),
+    ...extras,
+    /** The sentence to complete, with each blank written as {id}. */
+    template: text,
+    blanks: z.array(z.object({ id: z.string(), answer: z.number(), tolerance: z.number().optional(), unit: z.string().optional() }).strict()).min(1),
+    /** Feedback when every blank is right. */
+    correct: text,
+    /** Likely wrong answers, each with its own feedback. A value can be a number or a comparison such as ">0.15". */
+    recognized: z
+      .array(z.object({ when: z.record(z.string(), z.union([z.number(), z.string()])), feedback: text, misconception: z.string().optional() }).strict())
+      .optional(),
+    /** A worked solution, shown for any other wrong answer. */
+    fallback: text,
+  })
+  .strict();
+
+const orderSchema = z
+  .object({
+    kind: z.literal('order'),
+    ...extras,
+    items: z.array(z.object({ id: z.string(), text }).strict()).min(3).max(6),
+    /** Item ids in the correct order, top to bottom. */
+    answer: z.array(z.string()).min(3),
+    topLabel: z.string(),
+    bottomLabel: z.string(),
+    correct: text,
+    recognized: z.array(z.object({ order: z.array(z.string()), feedback: text, misconception: z.string().optional() }).strict()).optional(),
+    fallback: text,
+  })
+  .strict();
+
+const bandsSchema = z
+  .object({
+    kind: z.literal('bands'),
+    ...extras,
+    /** Four band colors, left to right. The value is worked out from these by the app. */
+    bands: z.array(z.string()).length(4),
+  })
+  .strict();
+
+export const questionBodySchema = z.union([choiceSchema, numericSchema, orderSchema, bandsSchema]);
+
+// ---------- Screens ----------
+
+const predictSchema = z
+  .object({
+    type: z.literal('predict'),
+    figure: figureSchema.optional(),
+    prompt: text,
+    options: z.array(z.object({ id: z.string(), text }).strict()).min(2).max(5),
+  })
+  .strict();
+
+const experimentSchema = z
+  .object({
+    type: z.literal('experiment'),
+    figure: figureSchema,
+    intro: text,
+    tasks: z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            text,
+            /** The simulation event that ticks this task. */
+            event: z.string(),
+            /** How many different times (or places) it must happen. Default 1. */
+            count: z.number().int().positive().optional(),
+            /** One line shown when the task is ticked. */
+            caption: text,
+          })
+          .strict(),
+      )
+      .min(1),
+    /** The reply to each possible prediction, keyed by the predict option's id. */
+    responses: z.record(z.string(), text),
+  })
+  .strict();
+
+const teachSchema = z
+  .object({
+    type: z.literal('teach'),
+    title: text,
+    figure: figureSchema.optional(),
+    body: text,
+    /** "Where this picture breaks": the limit of the analogy. */
+    breaks: text.optional(),
+    simpler: text,
+    deeper: text,
+    /** "Show me another way": the same idea through a different picture. */
+    another: text.optional(),
+  })
+  .strict();
+
+const questionScreenSchema = z
+  .object({
+    type: z.literal('question'),
+    id: z.string(),
+    /** Marks a question that asks for a step beyond what was shown. */
+    stretch: z.boolean().optional(),
+    /**
+     * Held back: not asked during the lesson, but placed straight into the
+     * next day's review. Keeps lessons short without dropping the question.
+     */
+    held: z.boolean().optional(),
+    question: questionBodySchema,
+    /** The same idea in a different setting. Used for the second look and for review. At least one. */
+    variants: z.array(questionBodySchema).min(1),
+  })
+  .strict();
+
+const recapSchema = z
+  .object({
+    type: z.literal('recap'),
+    takeaway: text,
+    points: z.array(text).min(2).max(4),
+    bench: z.object({ text, unlocksAfter: z.string().optional() }).strict().optional(),
+  })
+  .strict();
+
+export const screenSchema = z.discriminatedUnion('type', [predictSchema, experimentSchema, teachSchema, questionScreenSchema, recapSchema]);
+
+export const lessonSchema = z
+  .object({
+    id: z.string().regex(/^\d+\.\d+\.\d+$/),
+    title: text,
+    minutes: z.number().positive(),
+    goal: text,
+    screens: z.array(screenSchema).min(3),
+  })
+  .strict();
+
+export const courseSchema = z
+  .object({
+    subject: text,
+    chapters: z.array(
+      z
+        .object({
+          id: z.number().int(),
+          title: text,
+          sections: z.array(z.object({ id: z.string(), title: text, lessons: z.array(z.string()) }).strict()),
+        })
+        .strict(),
+    ),
+    /** Shown under the last available section. */
+    comingNext: z.string().optional(),
+  })
+  .strict();
+
+// ---------- Types ----------
+
+export type LoopPart = z.infer<typeof loopPartSchema>;
+export type LoopConfig = z.infer<typeof loopConfigSchema>;
+export type Figure = z.infer<typeof figureSchema>;
+export type QuestionBody = z.infer<typeof questionBodySchema>;
+export type ChoiceQuestion = z.infer<typeof choiceSchema>;
+export type NumericQuestion = z.infer<typeof numericSchema>;
+export type OrderQuestion = z.infer<typeof orderSchema>;
+export type BandsQuestion = z.infer<typeof bandsSchema>;
+export type Screen = z.infer<typeof screenSchema>;
+export type PredictScreen = z.infer<typeof predictSchema>;
+export type ExperimentScreen = z.infer<typeof experimentSchema>;
+export type TeachScreen = z.infer<typeof teachSchema>;
+export type QuestionScreen = z.infer<typeof questionScreenSchema>;
+export type RecapScreen = z.infer<typeof recapSchema>;
+export type Lesson = z.infer<typeof lessonSchema>;
+export type Course = z.infer<typeof courseSchema>;

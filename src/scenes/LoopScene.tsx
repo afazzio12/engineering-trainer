@@ -1,0 +1,490 @@
+/**
+ * The animated single-loop circuit: a battery, parts, meters and moving
+ * charges. Every reading shown here is calculated by the solver.
+ */
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { LoopConfig, LoopPart } from '../content/schema';
+import { formatAmps, solveLoop, type LoopPartInput } from '../sim/loop';
+import { MATERIALS } from '../sim/materials';
+
+export type SceneEvent = (event: string, key?: string) => void;
+
+// ---------- Geometry: the wire runs round a rectangle, starting at the battery's + end ----------
+
+type Pt = [number, number];
+const LFT = 60;
+const RGT = 340;
+const TOP = 50;
+const BOT = 230;
+const PLUS_Y = 112;
+const MINUS_Y = 168;
+
+const LEGS: { from: Pt; to: Pt }[] = [
+  { from: [LFT, PLUS_Y], to: [LFT, TOP] },
+  { from: [LFT, TOP], to: [RGT, TOP] },
+  { from: [RGT, TOP], to: [RGT, BOT] },
+  { from: [RGT, BOT], to: [LFT, BOT] },
+  { from: [LFT, BOT], to: [LFT, MINUS_Y] },
+  { from: [LFT, MINUS_Y], to: [LFT, PLUS_Y] }, // inside the battery
+];
+const LEG_LEN = LEGS.map((l) => Math.abs(l.to[0] - l.from[0]) + Math.abs(l.to[1] - l.from[1]));
+/** Length of wire outside the battery. */
+const EXT = LEG_LEN.slice(0, 5).reduce((a, b) => a + b, 0);
+const TOTAL = EXT + LEG_LEN[5];
+const CORNERS = [LEG_LEN[0], LEG_LEN[0] + LEG_LEN[1], LEG_LEN[0] + LEG_LEN[1] + LEG_LEN[2], LEG_LEN[0] + LEG_LEN[1] + LEG_LEN[2] + LEG_LEN[3]];
+/** For each leg: which way is "into the middle of the loop", and how a part should be turned. */
+const INWARD: Pt[] = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 0], [1, 0]];
+const ANGLE = [-90, 0, 90, 180, -90, -90];
+
+function pointAt(d: number): { x: number; y: number; leg: number } {
+  let rest = ((d % TOTAL) + TOTAL) % TOTAL;
+  for (let i = 0; i < LEGS.length; i++) {
+    if (rest <= LEG_LEN[i] || i === LEGS.length - 1) {
+      const t = rest / LEG_LEN[i];
+      const { from, to } = LEGS[i];
+      return { x: from[0] + (to[0] - from[0]) * t, y: from[1] + (to[1] - from[1]) * t, leg: i };
+    }
+    rest -= LEG_LEN[i];
+  }
+  return { x: LFT, y: PLUS_Y, leg: 0 };
+}
+
+function wirePath(d1: number, d2: number): string {
+  const ds = [d1, ...CORNERS.filter((c) => c > d1 && c < d2), d2];
+  return 'M' + ds.map((d) => pointAt(d)).map((p) => `${p.x},${p.y}`).join(' L');
+}
+
+const HALF_WIDTH: Record<LoopPart['kind'], number> = { bulb: 20, motor: 20, buzzer: 20, heater: 28, switch: 22, gap: 26 };
+
+/** Where the parts sit along the wire (distance from the battery's + end). */
+function partPositions(parts: LoopPart[]): number[] {
+  const byCount: Record<number, number[]> = { 1: [432], 2: [242, 622], 3: [222, 432, 642] };
+  const loads = (m: number): number[] | undefined => byCount[m];
+  const leadingSwitch = parts[0].kind === 'switch' && parts.slice(1).every((p) => p.kind !== 'switch');
+  const noSwitch = parts.every((p) => p.kind !== 'switch');
+  if (leadingSwitch) {
+    const rest = loads(parts.length - 1);
+    if (rest) return [parts.length === 2 ? 150 : 110, ...rest];
+  } else if (noSwitch) {
+    const all = loads(parts.length);
+    if (all) return all;
+  }
+  return parts.map((_, i) => (EXT * (i + 1)) / (parts.length + 1));
+}
+
+const SPOT_CANDIDATES = Array.from({ length: 12 }, (_, k) => 36 + 72 * k);
+const DOT_SPACING = 23;
+const DOT_COUNT = Math.floor(TOTAL / DOT_SPACING);
+/** Chosen so that 10 dots pass a point each second for every amp. */
+const DOT_SPEED_PER_AMP = 230;
+const MAX_DOT_SPEED = 300;
+
+const COLORS = { ink: '#14213d', wire: '#2b3a5c', electron: '#2f6fde', conventional: '#f59e0b', meter: '#ffffff' };
+
+// ---------- The scene ----------
+
+export function LoopScene({ config, interactive = false, onEvent }: { config: LoopConfig; interactive?: boolean; onEvent?: SceneEvent }) {
+  const uid = useId().replace(/:/g, '');
+  const emit: SceneEvent = (e, k) => onEvent?.(e, k);
+  const controls = config.controls ?? [];
+
+  // What the learner has changed.
+  const [closed, setClosed] = useState<Record<string, boolean>>(() => Object.fromEntries(config.parts.filter((p) => p.kind === 'switch').map((p) => [p.id, p.closed ?? true])));
+  const [swapped, setSwapped] = useState<Record<string, boolean>>({});
+  const [material, setMaterial] = useState<Record<string, string | undefined>>(() => Object.fromEntries(config.parts.filter((p) => p.kind === 'gap').map((p) => [p.id, p.material])));
+  const [cuts, setCuts] = useState<number[]>([]);
+  const [view, setView] = useState<'conventional' | 'electron'>(config.dots === 'electron' ? 'electron' : 'conventional');
+  const [volts, setVolts] = useState(config.volts);
+  const [spot, setSpot] = useState<number | null>(null);
+
+  // Layout.
+  const positions = useMemo(() => partPositions(config.parts), [config.parts]);
+  const bounds = [0, ...positions, EXT];
+  const segmentMid = (s: number) => (bounds[Math.min(s, bounds.length - 2)] + bounds[Math.min(s, bounds.length - 2) + 1]) / 2;
+  const fixedMeters = (config.meters ?? []).map((m) => ({ ...m, d: segmentMid(m.segment) }));
+  const gateD = config.gate === undefined ? undefined : segmentMid(config.gate) + (fixedMeters.some((m) => m.segment === config.gate) ? 70 : 0);
+  const missing: [number, number][] = (config.cut ?? []).map((s) => {
+    const lo = s === 0 ? 0 : bounds[s] + HALF_WIDTH[config.parts[s - 1].kind];
+    const hi = s >= config.parts.length ? EXT : bounds[s + 1] - HALF_WIDTH[config.parts[s].kind];
+    return [lo, hi];
+  });
+  const inMissing = (d: number) => missing.some(([lo, hi]) => d > lo - 6 && d < hi + 6);
+  const spots = SPOT_CANDIDATES.filter(
+    (d) =>
+      positions.every((p, i) => Math.abs(d - p) >= HALF_WIDTH[config.parts[i].kind] + 28) &&
+      fixedMeters.every((m) => Math.abs(d - m.d) >= 62) &&
+      (gateD === undefined || Math.abs(d - gateD) >= 50) &&
+      !inMissing(d),
+  );
+  const cutSpots = controls.includes('cut') ? spots.filter((_, i) => i % 2 === 1).slice(0, 4) : [];
+
+  // Solve the circuit as it currently stands.
+  const inputs: LoopPartInput[] = config.parts.map((p) => {
+    if (p.kind === 'switch') return { id: p.id, ohms: 0, open: !closed[p.id] };
+    if (p.kind === 'gap') {
+      const m = material[p.id] ? MATERIALS[material[p.id] as string] : undefined;
+      return m ? { id: p.id, ohms: m.ohms } : { id: p.id, ohms: 0, open: true };
+    }
+    return { id: p.id, ohms: swapped[p.id] && p.alt ? p.alt.ohms : (p.ohms ?? 1) };
+  });
+  if (cuts.length > 0 || missing.length > 0) inputs.push({ id: '_break', ohms: 0, open: true });
+  const result = solveLoop(volts, inputs);
+  const amps = result.current;
+  const reading = formatAmps(amps);
+
+  // Moving charges. Positions are written straight to the page each frame, which keeps the animation smooth.
+  const dotRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const live = useRef({ speed: 0, hidden: [] as [number, number][] });
+  live.current.speed = Math.min(MAX_DOT_SPEED, Math.abs(amps) * DOT_SPEED_PER_AMP) * (view === 'electron' ? -1 : 1);
+  live.current.hidden = [...missing, ...cuts.map((d): [number, number] => [d - 9, d + 9])];
+  const showDots = config.dots !== 'none';
+
+  useEffect(() => {
+    if (!showDots) return;
+    let frame = 0;
+    let last = performance.now();
+    let offset = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      offset = (offset + live.current.speed * dt + TOTAL) % TOTAL;
+      for (let i = 0; i < DOT_COUNT; i++) {
+        const el = dotRefs.current[i];
+        if (!el) continue;
+        const d = (offset + i * DOT_SPACING) % TOTAL;
+        const p = pointAt(d);
+        el.setAttribute('cx', p.x.toFixed(1));
+        el.setAttribute('cy', p.y.toFixed(1));
+        const hide = d > EXT || live.current.hidden.some(([lo, hi]) => d > lo && d < hi);
+        el.setAttribute('opacity', hide ? '0' : '1');
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [showDots]);
+
+  // Wire, with holes where parts sit, where it has been cut, and where it is missing.
+  const holes: [number, number][] = [
+    ...positions.map((p, i): [number, number] => [p - HALF_WIDTH[config.parts[i].kind], p + HALF_WIDTH[config.parts[i].kind]]),
+    ...cuts.map((d): [number, number] => [d - 9, d + 9]),
+    ...missing,
+  ].sort((a, b) => a[0] - b[0]);
+  const wires: [number, number][] = [];
+  let cursor = 0;
+  for (const [lo, hi] of holes) {
+    if (lo > cursor) wires.push([cursor, lo]);
+    cursor = Math.max(cursor, hi);
+  }
+  if (cursor < EXT) wires.push([cursor, EXT]);
+
+  const refPower = 0.2 * config.volts;
+  const dotColor = view === 'electron' ? COLORS.electron : COLORS.conventional;
+  const swappable = config.parts.find((p) => p.alt);
+  const gap = config.parts.find((p) => p.kind === 'gap');
+
+  const toggleSwitch = (id: string) => {
+    if (!interactive) return;
+    const next = !closed[id];
+    setClosed({ ...closed, [id]: next });
+    emit(next ? 'switchClosed' : 'switchOpened');
+  };
+
+  const meterBadge = (d: number, label: string, text: string, movable: boolean) => {
+    const p = pointAt(d);
+    const n = INWARD[p.leg];
+    return (
+      <g key={label}>
+        <rect x={p.x - 30} y={p.y - 13} width={60} height={26} rx={8} fill={COLORS.meter} stroke={movable ? COLORS.electron : COLORS.ink} strokeWidth={2} strokeDasharray={movable ? '5 3' : undefined} />
+        <text x={p.x} y={p.y + 4.5} textAnchor="middle" fontSize={13} fontWeight={700} fill={COLORS.ink} style={{ fontVariantNumeric: 'tabular-nums' }}>
+          {text}
+        </text>
+        <circle cx={p.x - n[0] * 26} cy={p.y - n[1] * 26} r={10} fill={movable ? COLORS.electron : COLORS.ink} />
+        <text x={p.x - n[0] * 26} y={p.y - n[1] * 26 + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill="#fff">
+          {label}
+        </text>
+      </g>
+    );
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-md select-none">
+      <svg viewBox="0 0 400 280" className="w-full" role="img" aria-label={`A circuit: a battery and ${config.parts.map((p) => p.label ?? p.kind).join(', ')} in one loop. Current: ${reading}.`}>
+        <defs>
+          <radialGradient id={`glow-${uid}`}>
+            <stop offset="0%" stopColor="#ffe066" />
+            <stop offset="100%" stopColor="#ffe066" stopOpacity={0} />
+          </radialGradient>
+        </defs>
+
+        {wires.map(([a, b]) => (
+          <path key={`${a}-${b}`} d={wirePath(a, b)} fill="none" stroke={COLORS.wire} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" opacity={0.28} />
+        ))}
+
+        {showDots && Array.from({ length: DOT_COUNT }, (_, i) => <circle key={i} ref={(el) => void (dotRefs.current[i] = el)} r={3.6} fill={dotColor} />)}
+
+        {/* Battery */}
+        <rect x={LFT - 8} y={PLUS_Y - 9} width={16} height={8} rx={3} fill={COLORS.ink} />
+        <rect x={LFT - 17} y={PLUS_Y - 3} width={34} height={MINUS_Y - PLUS_Y + 6} rx={7} fill={COLORS.ink} />
+        <text x={LFT} y={PLUS_Y + 15} textAnchor="middle" fontSize={15} fontWeight={700} fill="#ffc300">+</text>
+        <text x={LFT} y={MINUS_Y - 4} textAnchor="middle" fontSize={17} fontWeight={700} fill="#fff">−</text>
+        <text x={LFT + 24} y={(PLUS_Y + MINUS_Y) / 2 + 4} fontSize={11} fill={COLORS.ink} opacity={0.7}>battery</text>
+
+        {/* Parts */}
+        {config.parts.map((part, i) => {
+          const p = pointAt(positions[i]);
+          const n = INWARD[p.leg];
+          const power = result.power[part.id] ?? 0;
+          const level = Math.max(0, Math.min(1, Math.sqrt(power / refPower)));
+          const label = part.kind === 'gap' ? undefined : swapped[part.id] && part.alt ? part.alt.label : part.label;
+          return (
+            <g key={part.id}>
+              <g transform={`translate(${p.x} ${p.y}) rotate(${ANGLE[p.leg]})`}>
+                {part.kind === 'bulb' && <Bulb level={level} glowId={`glow-${uid}`} />}
+                {part.kind === 'heater' && <Heater level={level} />}
+                {part.kind === 'motor' && <Motor amps={amps} />}
+                {part.kind === 'buzzer' && <Buzzer on={amps > 0} />}
+                {part.kind === 'switch' && <Switch closed={closed[part.id]} interactive={interactive} onToggle={() => toggleSwitch(part.id)} />}
+                {part.kind === 'gap' && <Gap color={material[part.id] ? MATERIALS[material[part.id] as string].color : undefined} />}
+              </g>
+              {label && (
+                <text x={p.x + n[0] * 34} y={p.y + n[1] * 34 + 4} textAnchor={n[0] > 0 ? 'start' : n[0] < 0 ? 'end' : 'middle'} fontSize={11.5} fill={COLORS.ink} opacity={0.75}>
+                  {label}
+                </text>
+              )}
+              {part.kind === 'switch' && interactive && (
+                <text x={p.x + n[0] * 30} y={p.y + n[1] * 30 + 4} textAnchor="middle" fontSize={10.5} fill={COLORS.electron} fontWeight={600}>
+                  tap the switch
+                </text>
+              )}
+              {part.kind === 'gap' && (
+                <text x={p.x + n[0] * 30} y={p.y + n[1] * 30 + 4} textAnchor="middle" fontSize={11} fill={COLORS.ink} opacity={0.75}>
+                  {material[part.id] ? MATERIALS[material[part.id] as string].name : 'empty clips'}
+                </text>
+              )}
+            </g>
+          );
+        })}
+
+        {/* Counting gate */}
+        {gateD !== undefined &&
+          (() => {
+            const p = pointAt(gateD);
+            const n = INWARD[p.leg];
+            const perSecond = Math.abs(amps) * (DOT_SPEED_PER_AMP / DOT_SPACING);
+            return (
+              <g>
+                <line x1={p.x - n[0] * 12} y1={p.y - n[1] * 12} x2={p.x + n[0] * 12} y2={p.y + n[1] * 12} stroke={COLORS.conventional} strokeWidth={3} strokeLinecap="round" strokeDasharray="3 4" />
+                <text x={p.x + n[0] * 28} y={p.y + n[1] * 28 + 4} textAnchor="middle" fontSize={11.5} fontWeight={600} fill={COLORS.ink}>
+                  {Number(perSecond.toFixed(1)) === 1 ? '1 dot passes each second' : `${Number(perSecond.toFixed(1))} dots pass each second`}
+                </text>
+              </g>
+            );
+          })()}
+
+        {/* Places to cut the wire */}
+        {interactive &&
+          cutSpots.map((d) => {
+            const p = pointAt(d);
+            const isCut = cuts.includes(d);
+            return (
+              <g
+                key={`cut-${d}`}
+                role="button"
+                aria-label={isCut ? 'Mend the wire here' : 'Cut the wire here'}
+                tabIndex={0}
+                style={{ cursor: 'pointer' }}
+                onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as unknown as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true }))}
+                onClick={() => {
+                  setCuts(isCut ? cuts.filter((c) => c !== d) : [...cuts, d]);
+                  emit(isCut ? 'mended' : 'cut', String(d));
+                }}
+              >
+                <circle cx={p.x} cy={p.y} r={22} fill="transparent" />
+                <circle cx={p.x} cy={p.y} r={11} fill="#fff" stroke={isCut ? '#c8553d' : COLORS.ink} strokeWidth={1.5} />
+                <text x={p.x} y={p.y + 4.5} textAnchor="middle" fontSize={12}>
+                  {isCut ? '🔧' : '✂️'}
+                </text>
+              </g>
+            );
+          })}
+
+        {/* Meters */}
+        {fixedMeters.map((m) => meterBadge(m.d, m.label, m.hidden ? '?' : reading, false))}
+
+        {config.movableMeter && interactive && cutSpots.length === 0 &&
+          spots.map((d, i) => {
+            if (spot === i) return null;
+            const p = pointAt(d);
+            return (
+              <g key={`spot-${d}`} role="button" tabIndex={0} aria-label={`Move meter ${config.movableMeter?.label} here`} style={{ cursor: 'pointer' }} onClick={() => { setSpot(i); emit('meterMoved', String(d)); }} onKeyDown={(e) => { if (e.key === 'Enter') { setSpot(i); emit('meterMoved', String(d)); } }}>
+                <circle cx={p.x} cy={p.y} r={20} fill="transparent" />
+                <circle className="hotspot" cx={p.x} cy={p.y} r={7} fill="none" stroke={COLORS.electron} strokeWidth={2.5} />
+              </g>
+            );
+          })}
+        {config.movableMeter && spot !== null && meterBadge(spots[spot], config.movableMeter.label, reading, true)}
+        {config.movableMeter && spot === null && interactive && (
+          <g>
+            <rect x={170} y={125} width={60} height={26} rx={8} fill={COLORS.meter} stroke={COLORS.electron} strokeWidth={2} strokeDasharray="5 3" />
+            <text x={200} y={142.5} textAnchor="middle" fontSize={12} fontWeight={700} fill={COLORS.ink}>
+              Meter {config.movableMeter.label}
+            </text>
+            <text x={200} y={170} textAnchor="middle" fontSize={11} fill={COLORS.electron} fontWeight={600}>
+              Tap a blue ring to place it
+            </text>
+          </g>
+        )}
+
+        {/* A plain-language note when nothing flows */}
+        {result.open && !config.quiet && !(config.movableMeter && spot === null && interactive) && (
+          <text x={200} y={204} textAnchor="middle" fontSize={12} fill="#c8553d" fontWeight={600}>
+            The loop is open: nothing flows
+          </text>
+        )}
+      </svg>
+
+      {interactive && (swappable || gap || controls.includes('strength') || controls.includes('direction')) && (
+        <div className="mt-1 mb-4 flex flex-col items-center gap-2">
+          {swappable && (
+            <button
+              className="rounded-full border border-mist bg-card px-4 py-2 text-sm font-medium"
+              onClick={() => {
+                const next = !swapped[swappable.id];
+                setSwapped({ ...swapped, [swappable.id]: next });
+                emit(next ? 'swapped' : 'swappedBack');
+              }}
+            >
+              {swapped[swappable.id] ? 'Put the first bulb back' : `Swap in the ${swappable.alt?.label}`}
+            </button>
+          )}
+          {gap && (
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {Object.entries(MATERIALS).map(([key, m]) => (
+                <button
+                  key={key}
+                  className={`rounded-full border px-3 py-1.5 text-sm ${material[gap.id] === key ? 'border-ink bg-ink text-white' : 'border-mist bg-card'}`}
+                  onClick={() => {
+                    setMaterial({ ...material, [gap.id]: key });
+                    emit(m.conducts ? 'conductor' : 'insulator', key);
+                    emit(`material-${key}`);
+                  }}
+                >
+                  {m.name}
+                </button>
+              ))}
+            </div>
+          )}
+          {controls.includes('strength') && config.strength && (
+            <label className="flex w-full max-w-xs flex-col items-center gap-1 text-sm font-medium">
+              {config.strength.label}
+              <input
+                type="range"
+                className="w-full accent-ink"
+                min={config.strength.min}
+                max={config.strength.max}
+                step={config.strength.step}
+                value={volts}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  setVolts(v);
+                  emit('strength', String(v));
+                  const now = solveLoop(v, inputs).current;
+                  emit(`reads-${now.toFixed(2)}`);
+                }}
+              />
+            </label>
+          )}
+          {controls.includes('direction') && (
+            <div className="flex overflow-hidden rounded-full border border-mist text-sm font-medium">
+              {(['electron', 'conventional'] as const).map((v) => (
+                <button
+                  key={v}
+                  className={`px-4 py-2 ${view === v ? 'bg-ink text-white' : 'bg-card'}`}
+                  onClick={() => {
+                    setView(v);
+                    emit(`view-${v}`);
+                  }}
+                >
+                  {v === 'electron' ? 'Electron flow' : 'Conventional current'}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Part drawings (each is drawn lying along a horizontal wire, then turned to fit) ----------
+
+function Bulb({ level, glowId }: { level: number; glowId: string }) {
+  return (
+    <g>
+      {level > 0.02 && <circle r={20 + 22 * level} fill={`url(#${glowId})`} opacity={0.25 + 0.75 * level} />}
+      <circle r={18} fill={level > 0.02 ? `rgba(255, ${240 - 30 * level}, ${170 - 90 * level}, 1)` : '#f4f1e8'} stroke={COLORS.ink} strokeWidth={2} />
+      <path d="M-18 0 H-9 L-5 -7 L0 6 L5 -7 L9 0 H18" fill="none" stroke={level > 0.02 ? '#b45309' : COLORS.ink} strokeWidth={1.8} strokeLinejoin="round" />
+    </g>
+  );
+}
+
+function Heater({ level }: { level: number }) {
+  const hot = `rgb(${Math.round(120 + 135 * level)}, ${Math.round(110 - 20 * level)}, ${Math.round(110 - 70 * level)})`;
+  return (
+    <g>
+      {level > 0.05 && <rect x={-32} y={-18} width={64} height={36} rx={14} fill="#ff7b00" opacity={0.25 * level} />}
+      <rect x={-26} y={-11} width={52} height={22} rx={6} fill="#f4f1e8" stroke={COLORS.ink} strokeWidth={2} />
+      <path d="M-26 0 H-20 L-16 -6 L-8 6 L0 -6 L8 6 L16 -6 L20 0 H26" fill="none" stroke={hot} strokeWidth={2.6} strokeLinejoin="round" />
+    </g>
+  );
+}
+
+function Motor({ amps }: { amps: number }) {
+  const seconds = amps > 0 ? Math.max(0.25, Math.min(4, 0.4 / amps)) : 0;
+  return (
+    <g>
+      <circle r={18} fill="#e3ecfc" stroke={COLORS.ink} strokeWidth={2} />
+      <g className={seconds ? 'spin' : undefined} style={seconds ? { animationDuration: `${seconds}s` } : undefined}>
+        <path d="M0 0 L0 -13 M0 0 L11.3 6.5 M0 0 L-11.3 6.5" stroke={COLORS.ink} strokeWidth={3.2} strokeLinecap="round" />
+      </g>
+      <circle r={3} fill={COLORS.ink} />
+    </g>
+  );
+}
+
+function Buzzer({ on }: { on: boolean }) {
+  return (
+    <g>
+      <rect x={-18} y={-14} width={36} height={28} rx={8} fill="#e6e0d2" stroke={COLORS.ink} strokeWidth={2} />
+      <circle r={5} fill={COLORS.ink} />
+      {on && (
+        <g fill="none" stroke={COLORS.conventional} strokeWidth={2} strokeLinecap="round" style={{ animation: 'blink-glow 0.5s ease-in-out infinite' }}>
+          <path d="M-9 -21 Q0 -27 9 -21" />
+          <path d="M-14 -27 Q0 -36 14 -27" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+function Switch({ closed, interactive, onToggle }: { closed: boolean; interactive: boolean; onToggle: () => void }) {
+  return (
+    <g onClick={onToggle} onKeyDown={(e) => e.key === 'Enter' && onToggle()} tabIndex={interactive ? 0 : undefined} role={interactive ? 'button' : undefined} aria-label={interactive ? (closed ? 'Open the switch' : 'Close the switch') : undefined} style={{ cursor: interactive ? 'pointer' : undefined }}>
+      <rect x={-30} y={-30} width={60} height={46} fill="transparent" />
+      <line x1={-18} y1={0} x2={closed ? 18 : 13} y2={closed ? 0 : -17} stroke={COLORS.ink} strokeWidth={4} strokeLinecap="round" style={{ transition: 'all 0.15s' }} />
+      <circle cx={-18} cy={0} r={5} fill="#fff" stroke={COLORS.ink} strokeWidth={2} />
+      <circle cx={18} cy={0} r={5} fill="#fff" stroke={COLORS.ink} strokeWidth={2} />
+    </g>
+  );
+}
+
+function Gap({ color }: { color?: string }) {
+  return (
+    <g>
+      {color && <rect x={-19} y={-5} width={38} height={10} rx={4} fill={color} stroke={COLORS.ink} strokeWidth={1} />}
+      <path d="M-26 0 H-20 M-20 -7 V7" stroke={COLORS.ink} strokeWidth={3} strokeLinecap="round" />
+      <path d="M26 0 H20 M20 -7 V7" stroke={COLORS.ink} strokeWidth={3} strokeLinecap="round" />
+    </g>
+  );
+}

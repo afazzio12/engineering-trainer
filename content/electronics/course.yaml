@@ -1,0 +1,14 @@
+# The course outline: chapters, sections, and the order of lessons.
+# Each lesson id here matches a file in the lessons/ folder.
+subject: Electronics
+chapters:
+  - id: 1
+    title: The Four Big Ideas
+    sections:
+      - id: "1.1"
+        title: What is electricity?
+        lessons: ["1.1.1", "1.1.2", "1.1.3", "1.1.4"]
+      - id: "1.2"
+        title: Current
+        lessons: ["1.2.1", "1.2.2", "1.2.3", "1.2.4"]
+comingNext: Section 1.3 (Voltage) and the rest of the course arrive in phase 3.

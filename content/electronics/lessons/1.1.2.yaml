@@ -1,0 +1,350 @@
+id: "1.1.2"
+title: "Push and pull: positive and negative"
+minutes: 5
+goal: Predict whether two charges will pull together or push apart.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: charges
+      config: { signs: ["-", "-"] }
+    prompt: |
+      Two tiny balls. Each has been given some **negative** charge, the same kind that electrons carry. They are being held close together.
+
+      **Both are let go. What happens?**
+    options:
+      - { id: a, text: "They pull together." }
+      - { id: b, text: "They push each other apart." }
+      - { id: c, text: "Nothing. They stay where they are." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: charges
+      config: { signs: ["-", "-"] }
+    intro: |
+      **Find out.** Tap a ball to flip its kind of charge. Then let go and watch.
+    tasks:
+      - id: nn
+        text: Let go of two negatives
+        event: pair-nn
+        caption: They push apart.
+      - id: pp
+        text: Flip both to positive, then let go
+        event: pair-pp
+        caption: Two positives push apart as well.
+      - id: np
+        text: Try one of each
+        event: pair-np
+        caption: Opposite kinds pull together.
+    responses:
+      a: |
+        **Your guess: they pull together.**
+
+        A reasonable guess. Things of the same sort often do gather together.
+
+        Charges do the opposite. Two of the same kind push each other away, every time. It takes one of each kind to get a pull.
+      b: |
+        **Your guess: they push apart. Correct.**
+
+        Two charges of the same kind always push each other away. You've also seen what happens with one of each. The next screen puts both results into a single rule.
+      c: |
+        **Your guess: nothing happens.**
+
+        That matches everyday life. Two coins on a table don't push or pull on each other.
+
+        But those coins are *neutral*, which this lesson gets to shortly. These two balls each carry extra charge of the same kind, and that makes them push apart.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Two kinds of charge
+    figure:
+      scene: charges
+      config: { signs: ["+", "-"] }
+    body: |
+      Charge comes in two kinds. We call them **positive (+)** and **negative (−)**. How they behave fits in one line:
+
+      **Same kinds push apart. Opposite kinds pull together.**
+
+      The proper words are *repel* for push apart and *attract* for pull together.
+
+      **Think of the ends of two magnets.** Bring two north ends together and they shove each other away. Bring a north end to a south end and they snap together. Charges follow the same pattern: likes repel, opposites attract.
+
+      Electrons, the movable particles from the last lesson, are **negative**. Every atom also has positive charge at its center, carried by particles called **protons**, and in a solid those stay where they are. So in a wire it is the negative charges that do the moving.
+    breaks: |
+      Charge is not magnetism. They are two different things that follow a similar-sounding rule. One clear difference: a magnet always has both ends, and you can never get a north end by itself. Charge *can* be on its own. An electron is negative through and through.
+    simpler: |
+      There are two kinds of charge, plus and minus.
+
+      Two the same push away from each other. Two different ones pull toward each other.
+    deeper: |
+      "Positive" and "negative" are only labels. Benjamin Franklin chose them in the 1740s, and he could have chosen them the other way round without changing any physics. Nothing is missing from a negative charge, and there is nothing better about a positive one.
+
+      The labels earn their keep because the two kinds cancel the way positive and negative numbers do: +1 and −1 together make 0.
+
+      One more fact for later: the push or pull fades quickly with distance. Move two charges twice as far apart and the force between them drops to a quarter.
+    another: |
+      You can see this with sticky tape.
+
+      Press two strips of tape onto a table, side by side. Peel both off quickly and hold them up near each other. They swing *away* from each other.
+
+      Peeling gave both strips the same kind of charge, and same kinds push apart.
+
+  - type: teach
+    title: Neutral doesn't mean empty
+    body: |
+      If charges push and pull, why doesn't everything around you tug on everything else?
+
+      Because ordinary objects contain **both kinds, in equal amounts**. A coin holds an enormous amount of positive charge and exactly as much negative. Seen from outside, the two cancel. We call that **neutral**.
+
+      Neutral doesn't mean "no charge inside". It means "balanced".
+
+      Tip the balance a little and the object is **charged**. Rub a balloon on your hair and some electrons move from your hair onto the balloon. Now the balloon has a little more negative than positive, and your hair has a little more positive than negative. Opposites attract, so your hair reaches for the balloon.
+
+      No charge was made. Some was *moved*.
+
+      **A battery uses the same push and pull.** One of its ends is kept negative and the other positive. Electrons in a wire joined between them are pushed away from the negative end and pulled toward the positive end. That is the "push" from the last lesson.
+    simpler: |
+      A neutral thing is full of plus and minus in equal amounts, so they cancel out.
+
+      Move a few electrons from one thing to another and both become charged.
+    deeper: |
+      How exact is the balance? Astonishingly exact.
+
+      The physicist Richard Feynman worked out an example. Suppose you stood an arm's length from a friend, and each of you had just one percent more electrons than protons. The force pushing you apart would be enough to lift something as heavy as the whole Earth.
+
+      So the unbalanced charge on a rubbed balloon is a fantastically small fraction of the charge inside it. It is also why charges never pile up inside a wire, an idea that matters in lesson 1.2.2.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: opposites
+    question:
+      kind: choice
+      figure:
+        scene: charges
+        config: { signs: ["+", "-"] }
+      prompt: |
+        One ball is positive and the other is negative. They are held close together.
+
+        **Both are let go. What happens?**
+      hints:
+        - Are these two the same kind, or opposite kinds?
+      options:
+        - id: a
+          text: "They pull together."
+          correct: true
+          short: Opposite kinds attract.
+          feedback: |
+            **Right.** One of each kind, so they attract. Opposites pull together.
+        - id: b
+          text: "They push apart."
+          misconception: all-charges-repel
+          short: Pushing apart is what two of the same kind do. These are opposite kinds.
+          feedback: |
+            **Not quite.** Pushing apart is what two charges of the *same* kind do: two positives, or two negatives.
+
+            These are one of each, and opposite kinds **pull together**.
+        - id: c
+          text: "Nothing. A plus and a minus cancel out, so there is no force."
+          misconception: opposites-cancel-the-force
+          short: They would cancel if they sat in the same place. Held apart, each one pulls on the other.
+          feedback: |
+            **Not quite**, though there's a real idea behind it. A plus and a minus *do* cancel, as far as anything outside is concerned, once they are sitting together in one place.
+
+            These two are held apart. Each one feels the other and is pulled toward it. Cancelling is where they end up, not where they start.
+      simpler: |
+        Different kinds pull together.
+      deeper: |
+        This pull is what holds every atom together. The negative electrons are attracted to the positive center of the atom and stay close to it. Almost everything you can touch gets its shape and strength from that attraction.
+    variants:
+      - kind: choice
+        prompt: |
+          Two electrons are close together inside a wire.
+
+          **What do they do to each other?**
+        hints:
+          - What kind of charge does an electron carry? Both of them?
+        options:
+          - id: a
+            text: "They push each other away."
+            correct: true
+            short: Electrons are all negative, and same kinds repel.
+            feedback: |
+              **Right.** Every electron is negative, and same kinds push apart. This is why electrons in a wire spread themselves out evenly and never bunch up.
+          - id: b
+            text: "They pull together."
+            misconception: like-attracts-like
+            short: A pull needs opposite kinds. Two electrons are both negative.
+            feedback: |
+              **Not quite.** A pull needs one of each kind. Two electrons are both negative, so they **push each other away**.
+          - id: c
+            text: "Nothing. Only a battery can push an electron."
+            misconception: only-a-battery-pushes
+            short: Every charge pushes or pulls on every other charge. A battery is one arrangement of charges among many.
+            feedback: |
+              **Not quite.** Any charge pushes or pulls on any other charge nearby, battery or no battery. A battery's push is the same kind of force, arranged so that it drives electrons steadily in one direction.
+
+              Two electrons are both negative, so they **push each other away**.
+        simpler: |
+          Two negatives push apart.
+        deeper: |
+          This mutual shoving is how a push gets passed along a wire so quickly. Nudge the electrons at one end closer to their neighbors and the neighbors are pushed along too, and so on down the line, like the marbles in the tube.
+
+  - type: question
+    id: neutral
+    question:
+      kind: choice
+      prompt: |
+        A metal spoon is electrically **neutral**.
+
+        **What does that tell you about the charge inside it?**
+      hints:
+        - The spoon is metal. What did lesson 1.1.1 say metal is full of?
+      options:
+        - id: a
+          text: "There is no charge in it at all."
+          misconception: neutral-means-empty
+          short: A neutral object is full of charge. It simply has equal amounts of both kinds.
+          feedback: |
+            **Not quite.** This is the most common mix-up about the word.
+
+            The spoon is metal, and metal is full of electrons. It also holds exactly enough positive charge to balance them. Neutral means **balanced**. It doesn't mean empty.
+        - id: b
+          text: "It holds huge amounts of both kinds, in equal amounts."
+          correct: true
+          short: Neutral means balanced. The two kinds cancel when seen from outside.
+          feedback: |
+            **Right.** Equal amounts of positive and negative, so from outside they cancel. Neutral means balanced.
+        - id: c
+          text: "It holds a third kind of charge, called neutral."
+          misconception: neutral-is-a-third-kind
+          short: There are only two kinds of charge. Neutral describes an equal mix of them.
+          feedback: |
+            **Not quite.** There are only two kinds of charge, positive and negative. "Neutral" isn't a third kind. It describes an object where the two are **present in equal amounts** and so cancel.
+        - id: d
+          text: "Its charges are switched off until a battery is connected."
+          misconception: charges-switch-off
+          short: Charge can't be switched off. The spoon's charges are always there, balanced.
+          feedback: |
+            **Not quite.** A charge can't be switched off. It is a permanent property of the particle that carries it.
+
+            The spoon's charges are always there. You don't notice them because the positive and the negative are **balanced**.
+      simpler: |
+        Neutral means the plus and the minus inside are equal.
+      deeper: |
+        A neutral object can still be pulled toward a charged one. A charged balloon sticks to a neutral wall because it nudges the wall's own charges: the ones it attracts shift a little closer to it and the ones it repels shift a little farther away. Closer means stronger, so the pull wins.
+    variants:
+      - kind: choice
+        prompt: |
+          You rub a balloon on your hair. Afterward the balloon is negatively charged.
+
+          **What happened?**
+        hints:
+          - Can rubbing make new charge, or only move it?
+        options:
+          - id: a
+            text: "Rubbing created new electrons on the balloon."
+            misconception: charge-is-created
+            short: Charge is never created. The balloon's extra electrons came from your hair.
+            feedback: |
+              **Not quite.** Rubbing can't create electrons. Nothing can create charge out of nowhere.
+
+              The extra electrons on the balloon **came from your hair**. Your hair is now short of them, which leaves it positive.
+          - id: b
+            text: "Some electrons moved from your hair onto the balloon."
+            correct: true
+            short: Charge was moved, not made. The balloon gained what the hair lost.
+            feedback: |
+              **Right.** Charge was moved. The balloon gained a few electrons and became negative. Your hair lost those same electrons and became positive, which is why the two now attract.
+          - id: c
+            text: "The balloon's positive charge was rubbed away and destroyed."
+            misconception: charge-is-destroyed
+            short: Charge is never destroyed. The balloon's positive charge is all still there.
+            feedback: |
+              **Not quite.** Charge can't be destroyed, by rubbing or by anything else.
+
+              The balloon's positive charge is all still there. It became negative overall because it **picked up extra electrons from your hair**.
+        simpler: |
+          Rubbing moves electrons across. It doesn't make them.
+        deeper: |
+          Add up the charge on the balloon and the hair together, before and after. The total is the same. That bookkeeping rule is called conservation of charge, and no exception to it has ever been found. It comes back in lesson 1.2.2.
+
+  - type: question
+    id: battery-ends
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A battery keeps one of its ends negative and the other end positive. A wire is joined from one end to the other.
+
+        **Which way are the electrons in the wire pushed?**
+      hints:
+        - Electrons are negative. How does a negative charge respond to the negative end? To the positive end?
+      options:
+        - id: a
+          text: "Toward the positive end."
+          correct: true
+          short: Electrons are negative, so they are repelled by the negative end and attracted by the positive end.
+          feedback: |
+            **Right.** Electrons are negative. The negative end pushes them away and the positive end pulls them in, and both of those point the same way: **toward the positive end**.
+        - id: b
+          text: "Toward the negative end."
+          misconception: like-attracts-like
+          short: Negative electrons are repelled by the negative end. Same kinds push apart.
+          feedback: |
+            **Not quite.** It can feel as if negative things belong at the negative end.
+
+            But same kinds push apart. The negative end repels the electrons, and the positive end attracts them. Both send the electrons **toward the positive end**.
+        - id: c
+          text: "Nowhere. The pull from one end cancels the push from the other."
+          misconception: pushes-cancel
+          short: The push and the pull point the same way, so they add up.
+          feedback: |
+            **Not quite.** Two forces cancel when they point in opposite directions. Check these two.
+
+            The negative end pushes electrons away from itself, toward the positive end. The positive end pulls electrons toward itself. Same direction, so they add: the electrons go **toward the positive end**.
+      simpler: |
+        Electrons are negative. They run from minus and head for plus.
+      deeper: |
+        If electrons keep arriving at the positive end, why doesn't it stop being positive? Because the battery uses its stored chemical energy to keep moving electrons through itself, from the positive end back to the negative end. That keeps both ends topped up. When the chemicals are spent, it can't, and the battery is flat.
+    variants:
+      - kind: choice
+        prompt: |
+          A positive ball is fixed in place on the left. A negative ball is fixed in place on the right. A small **negative** bead sits between them, free to slide.
+
+          **Which way does the bead go?**
+        hints:
+          - Take the two fixed balls one at a time. Which way does each one send the bead?
+        options:
+          - id: a
+            text: "Left, toward the positive ball."
+            correct: true
+            short: The positive ball attracts the bead and the negative ball repels it. Both send it left.
+            feedback: |
+              **Right.** The positive ball on the left attracts the negative bead. The negative ball on the right repels it. Both send it **left**.
+          - id: b
+            text: "Right, toward the negative ball."
+            misconception: like-attracts-like
+            short: The bead and the right-hand ball are both negative, so they repel.
+            feedback: |
+              **Not quite.** The bead and the right-hand ball are both negative, and same kinds push apart. So the bead is pushed away from the right, and pulled toward the positive ball on the **left**.
+          - id: c
+            text: "It stays put. The two balls cancel each other out."
+            misconception: pushes-cancel
+            short: One ball pulls the bead left and the other pushes it left. The two add up.
+            feedback: |
+              **Not quite.** The positive ball pulls the bead left. The negative ball pushes it left. Those don't cancel. They add, and the bead goes **left**.
+        simpler: |
+          A negative bead heads for the plus and away from the minus.
+        deeper: |
+          This is a small model of a wire joined across a battery: a negative charge with a positive "end" on one side and a negative "end" on the other. Fill the gap with billions of beads and you have the picture of electrons in a wire.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Same kinds of charge push apart. Opposite kinds pull together.**
+    points:
+      - "There are two kinds of charge: positive and negative. Electrons are negative."
+      - A neutral object is full of charge. It holds equal amounts of both kinds.
+      - A battery pushes electrons away from its negative end and pulls them toward its positive end.

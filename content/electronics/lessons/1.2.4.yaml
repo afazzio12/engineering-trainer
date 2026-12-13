@@ -1,0 +1,474 @@
+id: "1.2.4"
+title: Amps, milliamps and microamps
+minutes: 5
+goal: Convert between A, mA and µA, and judge whether a current is large or small.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      A phone charger supplies about **1.5 A**.
+
+      A small indicator light (an LED) takes about **20 mA**. The "m" stands for *milli*.
+
+      **About how many of those LEDs would it take to add up to the charger's current?**
+    options:
+      - { id: a, text: "About 7." }
+      - { id: b, text: "About 75." }
+      - { id: c, text: "About 750." }
+      - { id: d, text: "You can't compare them. Amps and milliamps measure different things." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: ladder
+    intro: |
+      **Here is one current, written three ways.**
+
+      Drag the slider from tiny currents up to huge ones. The highlighted box is the unit people would normally choose for a current of that size.
+    tasks:
+      - id: amps
+        text: Slide up until the A box is highlighted
+        event: zone-A
+        caption: From 1 amp up, plain amps are the handy size. Chargers, kettles, heaters.
+      - id: milli
+        text: Slide down until the mA box is highlighted
+        event: zone-mA
+        caption: Thousandths of an amp. LEDs, sensors, most small electronics.
+      - id: micro
+        text: Keep going down until the µA box is highlighted
+        event: zone-uA
+        caption: Millionths of an amp. Watches, and gadgets that sleep to save their batteries.
+    responses:
+      a: |
+        **Your guess: about 7.**
+
+        That's 1.5 and 20 compared as bare numbers. The units are different sizes, so they have to be matched up first.
+
+        One amp is 1,000 milliamps, so the charger's 1.5 A is 1,500 mA. And 1,500 ÷ 20 = **75 LEDs**.
+      b: |
+        **Your guess: about 75. Correct.**
+
+        1.5 A is 1,500 mA, and 1,500 ÷ 20 = 75. You matched the units before comparing, which is the whole skill of this lesson.
+      c: |
+        **Your guess: about 750.**
+
+        Right method, one zero too many. One amp is 1,000 milliamps, so 1.5 A is 1,500 mA, not 15,000.
+
+        1,500 ÷ 20 = **75 LEDs**.
+      d: |
+        **Your guess: they can't be compared.**
+
+        They can. Amps and milliamps both measure current, the way meters and millimeters both measure length. You saw the same current written in all three units at once.
+
+        One amp is 1,000 milliamps, so 1.5 A is 1,500 mA, and 1,500 ÷ 20 = **75 LEDs**.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: One quantity, three sizes of unit
+    body: |
+      **Think of meters and millimeters.** You'd give the length of a room in meters and the thickness of a coin in millimeters. Both are lengths. You pick whichever unit gives a comfortable number.
+
+      Current is the same. The amp is a fairly big unit, and a great deal of electronics runs on a small fraction of one. So two smaller units are in constant use:
+
+      - **milliamp (mA):** a thousandth of an amp. 1 A = 1,000 mA.
+      - **microamp (µA):** a millionth of an amp. 1 mA = 1,000 µA.
+
+      The symbol µ is the Greek letter "mu". Where it can't be typed, you'll see **uA**.
+
+      Some currents, to give a feel for the sizes:
+
+      - A digital watch: a few **µA**
+      - An indicator LED: 10 to 20 **mA**
+      - A phone charging: 1 to 2 **A**
+      - An electric kettle: about 10 **A**
+
+      A milliamp isn't a different kind of thing from an amp. It is the same flow of charge, counted in a smaller unit.
+    breaks: |
+      Lengths have centimeters in between meters and millimeters. Current has no everyday "centiamp". In electronics the units go in steps of a thousand, and nothing in between is used.
+    simpler: |
+      A milliamp is a thousandth of an amp. A microamp is a thousandth of a milliamp.
+
+      Small units for small currents.
+    deeper: |
+      The same prefixes fit every unit in electronics, so they are worth learning once:
+
+      - **micro (µ):** a millionth
+      - **milli (m):** a thousandth
+      - **kilo (k):** a thousand
+      - **mega (M):** a million
+
+      You'll meet millivolts, kilohms, megohms and microfarads, and each one reads the same way. Notice that small m is milli and capital M is mega. Mixing those up is an error of a thousand million.
+
+  - type: teach
+    title: Converting between them
+    figure:
+      scene: ladder
+    body: |
+      Each step between units is a factor of 1,000.
+
+      **Going to a smaller unit, the number gets bigger. Multiply by 1,000.**
+
+      0.25 A = 250 mA
+
+      **Going to a bigger unit, the number gets smaller. Divide by 1,000.**
+
+      400 µA = 0.4 mA
+
+      Multiplying by 1,000 moves the decimal point three places to the right. Dividing moves it three places to the left.
+
+      To check yourself, ask: *is the new unit smaller? Then I need more of them.* It takes a lot of millimeters to make a meter.
+
+      You can try any conversion on the slider above.
+    simpler: |
+      Smaller unit, bigger number: times 1,000.
+
+      Bigger unit, smaller number: divide by 1,000.
+    deeper: |
+      From amps to microamps is two steps, so multiply by 1,000 twice: 0.002 A = 2 mA = 2,000 µA.
+
+      Engineers usually pick the unit that keeps the number between 1 and 999. They'd write 4.7 mA, not 0.0047 A or 4,700 µA.
+
+      Getting a conversion backward is the most common slip there is, and it matters. A part made for 20 mA will be destroyed at once by 20 A.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: to-milli
+    question:
+      kind: numeric
+      prompt: |
+        A small flashlight bulb takes **0.25 A**.
+
+        **Write that in milliamps.**
+      template: "0.25 A = {ma}"
+      blanks:
+        - { id: ma, answer: 250, unit: mA }
+      hints:
+        - Is a milliamp smaller or bigger than an amp? So will you need more of them, or fewer?
+        - Going to a smaller unit, multiply by 1,000.
+      correct: |
+        **Right: 250 mA.**
+
+        A milliamp is the smaller unit, so the number gets bigger: 0.25 × 1,000 = 250.
+      recognized:
+        - when: { ma: 0.00025 }
+          misconception: divides-instead-of-multiplying
+          feedback: |
+            **That's the conversion run backward.** You divided by 1,000.
+
+            A milliamp is *smaller* than an amp, so it takes more of them to make the same current. The number has to get bigger: 0.25 × 1,000 = **250 mA**.
+        - when: { ma: 25 }
+          misconception: wrong-number-of-places
+          feedback: |
+            **Right direction, one place short.** You've multiplied by 100.
+
+            The step from amps to milliamps is 1,000, which moves the decimal point three places: 0.25 → 2.5 → 25 → **250 mA**.
+        - when: { ma: 2500 }
+          misconception: wrong-number-of-places
+          feedback: |
+            **Right direction, one place too far.** You've multiplied by 10,000.
+
+            The step from amps to milliamps is 1,000, which moves the decimal point three places: 0.25 → 2.5 → 25 → **250 mA**.
+      fallback: |
+        **Not quite. Step by step:**
+
+        1. A milliamp is a thousandth of an amp, so 1 A = 1,000 mA.
+        2. Going to the smaller unit, multiply by 1,000.
+        3. 0.25 × 1,000 = 250.
+
+        **0.25 A = 250 mA.**
+      simpler: |
+        Amps to milliamps: times 1,000.
+      deeper: |
+        A quick check is to think in round numbers. A quarter of an amp must be a quarter of 1,000 milliamps, and a quarter of 1,000 is 250.
+    variants:
+      - kind: numeric
+        prompt: |
+          A buzzer takes **0.05 A**.
+
+          **Write that in milliamps.**
+        template: "0.05 A = {ma}"
+        blanks:
+          - { id: ma, answer: 50, unit: mA }
+        hints:
+          - Going to a smaller unit, multiply by 1,000.
+        correct: |
+          **Right: 50 mA.**
+
+          0.05 × 1,000 = 50. Smaller unit, bigger number.
+        recognized:
+          - when: { ma: 0.00005 }
+            misconception: divides-instead-of-multiplying
+            feedback: |
+              **That's the conversion run backward.** You divided by 1,000.
+
+              A milliamp is smaller than an amp, so the number has to get bigger: 0.05 × 1,000 = **50 mA**.
+          - when: { ma: 5 }
+            misconception: wrong-number-of-places
+            feedback: |
+              **Right direction, one place short.** The decimal point moves three places: 0.05 → 0.5 → 5 → **50 mA**.
+          - when: { ma: 500 }
+            misconception: wrong-number-of-places
+            feedback: |
+              **Right direction, one place too far.** The decimal point moves three places: 0.05 → 0.5 → 5 → **50 mA**.
+        fallback: |
+          **Not quite.** 1 A = 1,000 mA, so multiply by 1,000: 0.05 × 1,000 = 50.
+
+          **0.05 A = 50 mA.**
+        simpler: |
+          Amps to milliamps: times 1,000.
+        deeper: |
+          Zeros just after the decimal point are where slips happen. It can help to say the number aloud: 0.05 is "five hundredths", and five hundredths of 1,000 is 50.
+
+  - type: question
+    id: rank
+    question:
+      kind: order
+      prompt: |
+        **Put these in order of current**, smallest at the top.
+      hints:
+        - Look at the units before the numbers.
+        - Any number of microamps here is less than any number of milliamps, which is less than any number of amps.
+      items:
+        - { id: kettle, text: "An electric kettle: 10 A" }
+        - { id: led, text: "An indicator LED: 20 mA" }
+        - { id: watch, text: "A digital watch: 5 µA" }
+        - { id: phone, text: "A phone charging: 1.5 A" }
+      answer: [watch, led, phone, kettle]
+      topLabel: Smallest current
+      bottomLabel: Biggest current
+      correct: |
+        **Right.** Sorted by unit first: microamps, then milliamps, then amps. Between the two in amps, 1.5 comes before 10.
+
+        From the watch to the kettle is a factor of two million.
+      recognized:
+        - order: [phone, watch, kettle, led]
+          misconception: ignores-the-unit
+          feedback: |
+            **That's in order of the numbers alone:** 1.5, 5, 10, 20. The units have been left out, and they matter more than the numbers.
+
+            5 µA is five *millionths* of an amp. 20 mA is twenty *thousandths*. Put everything in amps and it reads 0.000005 A, 0.02 A, 1.5 A, 10 A.
+
+            **Watch, then LED, then phone, then kettle.**
+      fallback: |
+        **Not quite. Put them all into amps and compare.**
+
+        - Digital watch: 5 µA = 0.000005 A
+        - Indicator LED: 20 mA = 0.02 A
+        - Phone charging: 1.5 A
+        - Electric kettle: 10 A
+
+        **Watch, then LED, then phone, then kettle.**
+      simpler: |
+        Micro is smallest, then milli, then plain amps.
+      deeper: |
+        These sizes explain a lot about batteries. A coin cell can run a watch on a few microamps for years. The same cell would be drained by a phone's charging current in minutes, and couldn't supply a kettle's for an instant.
+    variants:
+      - kind: order
+        prompt: |
+          **Put these in order of current**, smallest at the top.
+        hints:
+          - Look at the units before the numbers.
+        items:
+          - { id: m300, text: "300 mA" }
+          - { id: a05, text: "0.5 A" }
+          - { id: u800, text: "800 µA" }
+        answer: [u800, m300, a05]
+        topLabel: Smallest current
+        bottomLabel: Biggest current
+        correct: |
+          **Right.** In milliamps they are 0.8 mA, 300 mA and 500 mA.
+        recognized:
+          - order: [a05, m300, u800]
+            misconception: ignores-the-unit
+            feedback: |
+              **That's in order of the numbers alone:** 0.5, 300, 800. The units turn it upside down.
+
+              Put them all in milliamps: 800 µA is 0.8 mA, and 0.5 A is 500 mA.
+
+              **800 µA, then 300 mA, then 0.5 A.**
+        fallback: |
+          **Not quite. Put them all in milliamps.**
+
+          - 800 µA = 0.8 mA
+          - 300 mA = 300 mA
+          - 0.5 A = 500 mA
+
+          **800 µA, then 300 mA, then 0.5 A.**
+        simpler: |
+          Change them all to the same unit, then compare.
+        deeper: |
+          Putting everything into one unit before comparing is the safest habit in all of electronics. It applies equally to volts, ohms and watts when you reach them.
+
+  - type: question
+    id: micro-to-milli
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        A sensor draws **400 µA** while it is asleep.
+
+        **Write that in milliamps.**
+      template: "400 µA = {ma}"
+      blanks:
+        - { id: ma, answer: 0.4, unit: mA }
+      hints:
+        - Is a milliamp bigger or smaller than a microamp? So will the number go up or down?
+        - Going to a bigger unit, divide by 1,000.
+      correct: |
+        **Right: 0.4 mA.**
+
+        A milliamp is the bigger unit, so the number gets smaller: 400 ÷ 1,000 = 0.4.
+      recognized:
+        - when: { ma: 400000 }
+          misconception: multiplies-instead-of-dividing
+          feedback: |
+            **That's the conversion run backward.** You multiplied by 1,000.
+
+            A milliamp is *bigger* than a microamp, so it takes fewer of them. The number has to get smaller: 400 ÷ 1,000 = **0.4 mA**.
+        - when: { ma: 0.0004 }
+          misconception: converts-too-far
+          feedback: |
+            **One step too far.** 0.0004 is the answer in *amps*. The question asked for milliamps.
+
+            Microamps to milliamps is a single step of 1,000: 400 ÷ 1,000 = **0.4 mA**.
+        - when: { ma: 4 }
+          misconception: wrong-number-of-places
+          feedback: |
+            **Right direction, one place short.** Dividing by 1,000 moves the decimal point three places: 400 → 40 → 4 → **0.4 mA**.
+      fallback: |
+        **Not quite. Step by step:**
+
+        1. 1 mA = 1,000 µA, so a milliamp is the bigger unit.
+        2. Going to a bigger unit, divide by 1,000.
+        3. 400 ÷ 1,000 = 0.4.
+
+        **400 µA = 0.4 mA.**
+      simpler: |
+        Microamps to milliamps: divide by 1,000.
+      deeper: |
+        Sleep currents like this one decide how long battery gadgets last. A sensor that draws 400 µA asleep and 20 mA awake, and is awake for one second in every minute, averages less than 1 mA. Working that out properly is a Chapter 4 skill.
+    variants:
+      - kind: numeric
+        prompt: |
+          A remote control draws **1,500 µA** while a button is held down.
+
+          **Write that in milliamps.**
+        template: "1,500 µA = {ma}"
+        blanks:
+          - { id: ma, answer: 1.5, unit: mA }
+        hints:
+          - Going to a bigger unit, divide by 1,000.
+        correct: |
+          **Right: 1.5 mA.**
+
+          1,500 ÷ 1,000 = 1.5. Bigger unit, smaller number.
+        recognized:
+          - when: { ma: 1500000 }
+            misconception: multiplies-instead-of-dividing
+            feedback: |
+              **That's the conversion run backward.** A milliamp is bigger than a microamp, so the number has to get smaller: 1,500 ÷ 1,000 = **1.5 mA**.
+          - when: { ma: 0.0015 }
+            misconception: converts-too-far
+            feedback: |
+              **One step too far.** 0.0015 is the answer in amps. Microamps to milliamps is a single step: 1,500 ÷ 1,000 = **1.5 mA**.
+        fallback: |
+          **Not quite.** 1 mA = 1,000 µA, so divide by 1,000: 1,500 ÷ 1,000 = 1.5.
+
+          **1,500 µA = 1.5 mA.**
+        simpler: |
+          Microamps to milliamps: divide by 1,000.
+        deeper: |
+          Following the usual habit of keeping the number between 1 and 999, an engineer would write this one as 1.5 mA from the start.
+
+  # Held back from the lesson to keep it short; arrives in the next day's review.
+  - type: question
+    id: same-thing
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A meter is set to **A** and shows **0.150**. Without touching the circuit, you turn the meter's dial to **mA**.
+
+        **What does the display show now, and what has happened in the circuit?**
+      hints:
+        - Did turning the dial change the circuit, or only how the reading is written?
+      options:
+        - id: a
+          text: "It shows 150, and nothing in the circuit has changed."
+          correct: true
+          short: The same current, written in a smaller unit. 0.150 A is 150 mA.
+          feedback: |
+            **Right.** 0.150 A and 150 mA are the same current. Turning the dial changes how the reading is written and nothing else.
+        - id: b
+          text: "It shows 150, because the current is now a thousand times bigger."
+          misconception: unit-change-changes-the-quantity
+          short: The number is a thousand times bigger because the unit is a thousand times smaller. The current is unchanged.
+          feedback: |
+            **Half right.** The display does show 150.
+
+            But the current hasn't grown. The number is a thousand times bigger because the unit is a thousand times smaller. **Nothing in the circuit has changed.**
+        - id: c
+          text: "It still shows 0.150. Milliamps are measured separately from amps."
+          misconception: milliamps-are-a-different-thing
+          short: Milliamps and amps measure the same current. In milliamps, 0.150 A reads 150.
+          feedback: |
+            **Not quite.** Milliamps aren't a separate thing to be measured. They are a smaller unit for the same current.
+
+            In milliamps the number is a thousand times bigger: **150**. The circuit is unchanged.
+        - id: d
+          text: "It shows 0.000150, and nothing in the circuit has changed."
+          misconception: divides-instead-of-multiplying
+          short: Going to a smaller unit makes the number bigger. 0.150 A is 150 mA.
+          feedback: |
+            **Right about the circuit, backward on the number.**
+
+            A milliamp is smaller than an amp, so more of them are needed. The number gets bigger: 0.150 × 1,000 = **150**.
+      simpler: |
+        Same current. Different unit, so a different number.
+      deeper: |
+        Real meters often have separate sockets and settings for amps and milliamps. That isn't because they are different quantities. The meter needs different internal parts to measure very small and very large currents accurately. Section 2.2 covers this before you use one.
+    variants:
+      - kind: choice
+        prompt: |
+          An LED's data sheet says it takes **20 mA**. A shop listing for the same LED says **0.02 A**.
+
+          **Do they disagree?**
+        hints:
+          - Put both into the same unit.
+        options:
+          - id: a
+            text: "No. They are the same current."
+            correct: true
+            short: 0.02 A × 1,000 = 20 mA. One current, written two ways.
+            feedback: |
+              **Right.** 0.02 × 1,000 = 20. It's one current written in two units.
+          - id: b
+            text: "Yes. The data sheet's figure is a thousand times bigger."
+            misconception: ignores-the-unit
+            short: The number 20 is bigger than 0.02, but the unit is a thousand times smaller. The currents are equal.
+            feedback: |
+              **Not quite.** The *number* on the data sheet is a thousand times bigger, but its unit is a thousand times smaller, and the two cancel.
+
+              0.02 A × 1,000 = 20 mA. **They are the same current.**
+          - id: c
+            text: "It's impossible to say. Milliamps and amps can't be compared."
+            misconception: milliamps-are-a-different-thing
+            short: They can always be compared. Both measure current, and 1 A is 1,000 mA.
+            feedback: |
+              **Not quite.** They can always be compared, because both measure current. 1 A is 1,000 mA.
+
+              0.02 A × 1,000 = 20 mA. **They are the same current.**
+        simpler: |
+          0.02 A and 20 mA are the same thing.
+        deeper: |
+          You'll see the same value written both ways on parts, in data sheets and on forums, sometimes within one page. Converting quickly in your head is a real time-saver.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      Amps, milliamps and microamps all measure the same thing. **Each step is a factor of 1,000.**
+    points:
+      - 1 A = 1,000 mA, and 1 mA = 1,000 µA.
+      - Smaller unit, bigger number. Bigger unit, smaller number.
+      - An LED takes about 20 mA, a phone charger 1 to 2 A, a kettle about 10 A.

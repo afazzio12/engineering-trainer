@@ -1,0 +1,384 @@
+id: "1.1.4"
+title: A circuit is a loop
+minutes: 5
+goal: Recognize that charge flows only round a complete, closed path.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        dots: none
+        quiet: true
+        cut: [1]
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+    prompt: |
+      One wire runs from the battery to the bulb. The wire that should lead from the bulb back to the battery is missing.
+
+      **Will the bulb light?**
+    options:
+      - { id: a, text: "Yes. The charge can still get to the bulb." }
+      - { id: b, text: "Yes, but only dimly." }
+      - { id: c, text: "No." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        dots: electron
+        controls: [cut]
+        parts:
+          - { id: sw, kind: switch, closed: true }
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+    intro: |
+      **Here is the complete loop, with the bulb lit.** Now break it.
+
+      Tap a scissors mark to cut the wire there. Tap the same spot again to mend it.
+    tasks:
+      - id: cut
+        text: Cut the wire in two different places (mend it in between)
+        event: cut
+        count: 2
+        caption: Wherever you cut, the bulb goes out and every dot stops, on both sides of the cut.
+      - id: switch
+        text: Mend the wire, then open the switch
+        event: switchOpened
+        caption: Same result. A switch is a tidy way of putting a gap in the loop.
+    responses:
+      a: |
+        **Your guess: yes, the charge can still get to the bulb.**
+
+        This is how most people picture it. Electricity travels from the battery to the bulb and gets used there, so one wire ought to be enough.
+
+        But you saw what a break does. Cut the loop anywhere, even on the far side of the bulb, and nothing moves anywhere. Charge doesn't travel *to* the bulb. It travels *round*, and it needs the whole way round.
+      b: |
+        **Your guess: yes, but dimly.**
+
+        Half the wiring, half the light: it sounds fair.
+
+        But there is no halfway. Cut the loop anywhere and every dot stops, so the bulb is fully dark. Charge needs the whole way round, or it doesn't move at all.
+      c: |
+        **Your guess: no. Correct.**
+
+        And the experiment shows it holds wherever the break is. Here's the puzzle, though: the wire from the battery to the bulb is still in one piece. Why do the dots in *that* wire stop too?
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: No loop, no flow
+    figure:
+      scene: chain
+      config: { broken: true }
+    body: |
+      **Think of a bicycle chain with one link taken out.**
+
+      It isn't only the part after the gap that stops working. The pedals can't drive any of it.
+
+      Electrons in a wire are like the links. An electron can only move along if the ones ahead of it move out of the way, and they can only move if the ones ahead of *them* do, and so on, all the way round and back to the battery.
+
+      Break the path at any point, and the electrons at the break have nowhere to go. They can't heap up there, because electrons push each other apart (lesson 1.1.2). So they stop, and everything behind them stops too.
+
+      That's why one wire to the bulb isn't enough. The bulb doesn't swallow electrons. They have to go *through* it and carry on, back to the battery.
+
+      A complete path like this is called a **circuit**. The word comes from the same root as "circle".
+    breaks: |
+      A chain is a solid object. Take a link out and you can still shove the loose end along a bit. In a broken circuit not even that happens in any way you would notice. The "Go deeper" note says what does happen in the first instant.
+    simpler: |
+      Charges can only go round if there is a full circle to go round. A gap anywhere stops all of them.
+    deeper: |
+      Strictly, a tiny amount of charge does shift in the first instant after a battery is joined to a dead-end wire.
+
+      A few extra electrons crowd onto the wire. Their push back against any more arriving grows until it exactly matches the battery's push. This is over in far less than a millionth of a second, and far too little charge moves to light anything. After that, nothing flows.
+
+      A part called a capacitor, which you'll meet later in the course, is designed to make this small effect big enough to be useful.
+    another: |
+      Picture a ring road so full of cars that they are bumper to bumper all the way round.
+
+      They can all creep forward together. Now close the road at one point. Within moments every car on the ring is stuck, including the ones just past the roadblock, because the cars far ahead of them are the ones queued behind it.
+
+      One block, and the whole ring stops.
+
+  - type: teach
+    title: Closed and open
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        dots: electron
+        parts:
+          - { id: sw, kind: switch, closed: false }
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+    body: |
+      Two terms you'll use from now on:
+
+      - A **closed circuit** is a complete loop. Charge flows.
+      - An **open circuit** has a break in it somewhere. Nothing flows.
+
+      A **switch** is a break you control. Closing it brings two pieces of metal together and completes the loop. Opening it pulls them apart and leaves a gap of air, and air is an insulator.
+
+      *Watch the wording.* A closed door stops people, and a closed tap stops water, but a **closed switch lets charge flow**. Think of a drawbridge: closed means the road is joined up.
+
+      This is also why everything in a circuit has **two connections**. A battery has two ends. A bulb has two metal contacts. Charge has to come in by one and leave by the other, or the part isn't on the loop.
+    simpler: |
+      Closed circuit: a full loop, so it's on. Open circuit: a gap, so it's off.
+
+      A switch makes the gap and takes it away.
+    deeper: |
+      The loop runs through the inside of every part on it.
+
+      In an old-style bulb it runs through the thin wire that glows, called the **filament**. In the battery, charge is carried through the chemicals from one end to the other. When a bulb "burns out", its filament has snapped: there is now an open circuit sealed inside the glass.
+
+      How big must a gap be to stop the flow? That depends on the push. A small battery can't drive charge across even a hair's breadth of air. Lightning crosses kilometers of it.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: open-switch
+    question:
+      kind: choice
+      figure:
+        scene: loop
+        config:
+          volts: 3
+          dots: none
+          quiet: true
+          parts:
+            - { id: sw, kind: switch, closed: false }
+            - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+      prompt: |
+        The switch is open. But follow the wire the other way round from the battery: it reaches the bulb without a break.
+
+        **Does the bulb light?**
+      hints:
+        - Is there a complete loop from one end of the battery, through the bulb, and back to the other end?
+      options:
+        - id: a
+          text: "Yes. One side of the bulb is still joined to the battery."
+          misconception: one-wire-is-enough
+          short: One unbroken wire to the bulb isn't a loop. Charge needs a way through the bulb and back.
+          feedback: |
+            **Not quite.** One side of the bulb is joined to the battery, true. But charge doesn't just travel to the bulb. It has to go through and get back to the battery's other end.
+
+            With the switch open, that way back is blocked. **Nothing flows, and the bulb is dark.**
+        - id: b
+          text: "Dimly. It is getting half of what it needs."
+          misconception: half-a-loop-half-the-flow
+          short: There is no half flow. A loop is either complete or it carries nothing.
+          feedback: |
+            **Not quite.** Half a loop doesn't give half a flow. The electrons can't move at all unless the ones ahead of them can, all the way round.
+
+            With the switch open, **nothing flows and the bulb is fully dark**.
+        - id: c
+          text: "No. The loop is broken, so nothing flows anywhere."
+          correct: true
+          short: An open switch breaks the loop, and a break anywhere stops the flow everywhere.
+          feedback: |
+            **Right.** It makes no difference which side of the bulb the break is on. An open circuit carries nothing, anywhere.
+      simpler: |
+        A gap anywhere means no flow everywhere.
+      deeper: |
+        This is the first rule of fault-finding. When something electrical is dead, you look for the break in the loop: a flat or missing battery, a loose connection, a broken wire, a failed switch, a burnt-out bulb. A multimeter, which you'll learn to use in Chapter 2, can find the break for you.
+    variants:
+      - kind: choice
+        prompt: |
+          A lamp's switch could be fitted in the wire that leads to the bulb, or in the wire that leads back from it.
+
+          **To turn the lamp off, does it matter which?**
+        hints:
+          - In the experiment, did it matter where you cut?
+        options:
+          - id: a
+            text: "No. A break anywhere in the loop stops the flow everywhere."
+            correct: true
+            short: The lamp goes dark wherever the break is.
+            feedback: |
+              **Right.** The lamp doesn't care where the gap is. Any break opens the circuit, and an open circuit carries nothing.
+          - id: b
+            text: "Yes. It has to be in the wire leading to the bulb, to stop the charge arriving."
+            misconception: flow-stops-only-after-a-break
+            short: Charge isn't delivered to the bulb down one wire. It goes round a loop, and a break on either side stops it.
+            feedback: |
+              **Not quite.** This pictures the charge being delivered to the bulb down one wire, so that is the wire to block.
+
+              Charge goes round the whole loop. Block the wire back from the bulb and the flow stops just as completely. **Either position works.**
+          - id: c
+            text: "Yes. It has to be in the wire leading back, to stop the charge getting away."
+            misconception: flow-stops-only-after-a-break
+            short: Blocking the way out doesn't trap a flow in the bulb. With any break, nothing flows at all.
+            feedback: |
+              **Not quite.** Blocking the way out doesn't leave charge flowing into the bulb and stuck there. If it can't get out, it can't go in.
+
+              A break on either side stops everything. **Either position works.**
+        simpler: |
+          Break the loop anywhere and the lamp goes off.
+        deeper: |
+          For lighting the lamp it makes no difference. For *safety* in house wiring it does: electricians put the switch in the supply's "live" wire, so that when the lamp is off its fittings are disconnected from the dangerous side. That is a rule about what you might touch. It doesn't change the loop rule.
+
+  - type: question
+    id: two-contacts
+    question:
+      kind: choice
+      prompt: |
+        A flashlight bulb has two separate metal contacts: one on its tip and one round its side.
+
+        **Why two?**
+      hints:
+        - What has to be true of every part on a loop?
+      options:
+        - id: a
+          text: "Charge flows in through one and out through the other, which puts the bulb on the loop."
+          correct: true
+          short: A part on a loop needs a way in and a way out.
+          feedback: |
+            **Right.** In by one contact, through the filament, out by the other. That makes the bulb a part of the loop.
+        - id: b
+          text: "One is a spare, in case the other wears out."
+          misconception: one-connection-is-enough
+          short: Neither is a spare. With only one contact joined up there is no loop through the bulb.
+          feedback: |
+            **Not quite.** Neither is a spare. Join up only one of them and the bulb stays dark, however good the battery.
+
+            Charge has to **come in by one contact and leave by the other**. One connection is a dead end.
+        - id: c
+          text: "One brings positive charge and the other brings negative charge. They meet inside the bulb and make light."
+          misconception: clashing-currents
+          short: Nothing meets in the middle. One stream of electrons goes in at one contact and out at the other.
+          feedback: |
+            **Not quite**, but this picture has a long history. It's sometimes called the "clashing currents" idea.
+
+            Nothing collides in the bulb. There is one stream of electrons, and it goes **in at one contact, through the bulb, and out at the other**. The light comes from that one-way flow passing through.
+      simpler: |
+        One way in, one way out. That makes a loop through the bulb.
+      deeper: |
+        Parts with more than two connections do exist. A transistor has three. But the loop rule still holds for them: any charge that goes in by one connection has to come out by another. Nothing on a circuit is ever a dead end.
+    variants:
+      - kind: choice
+        prompt: |
+          A battery has two ends. A working circuit is always connected to both.
+
+          **Why isn't one end enough?**
+        hints:
+          - The battery is a part on the loop as well.
+        options:
+          - id: a
+            text: "Charge has to leave from one end and come back to the other, or there is no loop."
+            correct: true
+            short: The battery is on the loop too, so it needs a way out and a way back.
+            feedback: |
+              **Right.** The battery is a part on the loop like any other. Electrons leave from one end, go round, and return to the other.
+          - id: b
+            text: "One end does the work. The other is only there to hold the battery in place."
+            misconception: one-connection-is-enough
+            short: Both ends do electrical work. Disconnect either and the loop is broken.
+            feedback: |
+              **Not quite.** Both ends matter electrically. Disconnect either one and everything stops.
+
+              Charge has to **leave from one end and return to the other**. With one end connected, there's a way out and no way back.
+          - id: c
+            text: "Each end sends out its own kind of electricity, and both kinds are needed at the bulb."
+            misconception: clashing-currents
+            short: The two ends don't each send a stream. One stream leaves one end and returns to the other.
+            feedback: |
+              **Not quite.** The two ends don't each send something out to meet at the bulb.
+
+              There is one stream. Electrons are pushed out of the negative end, go round the loop, and are pulled **back in at the positive end**.
+        simpler: |
+          Out from one end, back to the other. That's the loop.
+        deeper: |
+          Inside the battery the loop continues. Chemical reactions carry charge through the battery from one end to the other, which keeps one end negative and the other positive. The charge never starts anywhere and never finishes anywhere. It goes round.
+
+  - type: question
+    id: string-lights
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        Inside a bulb, the loop runs through a thin wire called the filament.
+
+        An old string of holiday lights has twenty bulbs, all on **one single loop**. In one bulb, the filament snaps.
+
+        **What happens?**
+      hints:
+        - What does a snapped filament do to the loop?
+      options:
+        - id: a
+          text: "All twenty go out."
+          correct: true
+          short: A snapped filament is a break in the one loop, and a break anywhere stops the flow everywhere.
+          feedback: |
+            **Right.** The snapped filament is a gap in the one and only loop, so nothing flows through any bulb. It's why old light strings were so tiresome: one dead bulb, twenty dark ones, and no clue which is to blame.
+        - id: b
+          text: "Only that one bulb goes out."
+          misconception: parts-are-independent
+          short: The bulbs share one loop. A break inside one of them stops the flow through all of them.
+          feedback: |
+            **Not quite.** That would be true if each bulb had its own loop back to the supply, and modern strings are often built that way.
+
+            These twenty share **one loop**. A snapped filament is a break in it, and a break anywhere stops the flow everywhere. **All twenty go out.**
+        - id: c
+          text: "That bulb and the ones after it go out. The ones before it stay lit."
+          misconception: flow-stops-only-after-a-break
+          short: Charge isn't delivered bulb by bulb. With a break anywhere, nothing flows through any of them.
+          feedback: |
+            **Not quite.** This pictures the charge being handed along from bulb to bulb until it reaches the break.
+
+            But the bulbs before the break need a complete loop as much as the ones after it. With a gap anywhere, the electrons can't move at all. **All twenty go out.**
+        - id: d
+          text: "The other nineteen get brighter, sharing out what the broken one was using."
+          misconception: others-share-the-surplus
+          short: Nothing is left over to share. The loop is broken, so nothing flows at all.
+          feedback: |
+            **Not quite.** There is nothing left over to share out. The broken filament hasn't stopped *using* something. It has cut the path.
+
+            With a break in the single loop, nothing flows through any bulb. **All twenty go out.**
+      simpler: |
+        One loop, one break, everything off.
+      deeper: |
+        Parts strung one after another on a single loop are said to be "in series". Give each bulb its own path across the supply and they are "in parallel": then one can fail while the rest stay lit. Your home is wired in parallel, which is why one dead lamp doesn't black out the house. Chapter 3 covers both.
+    variants:
+      - kind: choice
+        prompt: |
+          A bulb is on a single loop with **two** switches, one after the other.
+
+          **When is the bulb lit?**
+        hints:
+          - How many gaps does it take to open a circuit?
+        options:
+          - id: a
+            text: "Only when both switches are closed."
+            correct: true
+            short: Either open switch is a break in the loop. Both must be closed to complete it.
+            feedback: |
+              **Right.** Either switch, if open, is a break in the loop. Both have to be closed before there is a complete path.
+          - id: b
+            text: "When either one of them is closed."
+            misconception: one-path-is-enough
+            short: One closed switch doesn't help if the other still leaves a gap in the same loop.
+            feedback: |
+              **Not quite.** Closing one switch doesn't help while the other is still open on the same loop. One gap is enough to stop everything.
+
+              The bulb lights **only when both are closed**.
+          - id: c
+            text: "When the switch nearer the battery is closed."
+            misconception: nearest-switch-controls
+            short: Position on the loop makes no difference. Any open switch breaks it.
+            feedback: |
+              **Not quite.** Being nearer the battery gives a switch no extra say. A gap is a gap, wherever it sits on the loop.
+
+              The bulb lights **only when both are closed**.
+        simpler: |
+          Two gaps or one gap: still open. Both must be closed.
+        deeper: |
+          This arrangement is a tiny logic circuit. The bulb lights only if switch one AND switch two are closed. Computers are built from billions of electronic switches wired into patterns like this one. Chapter 7 shows how a transistor does the job of the switch.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      Charge flows only round a **complete loop**. A break anywhere stops it everywhere.
+    points:
+      - A complete loop is a closed circuit. A loop with a break is an open circuit.
+      - A switch is a break you can open and close.
+      - Every part needs two connections, so charge can go in by one and out by the other.
