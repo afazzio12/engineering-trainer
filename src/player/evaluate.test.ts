@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readBands, formatOhms } from '../sim/bands';
 import type { BandsQuestion, ChoiceQuestion, NumericQuestion, OrderQuestion } from '../content/schema';
-import { evaluateBands, evaluateChoice, evaluateNumeric, evaluateOrder, parseNumber } from './evaluate';
+import { evaluateBands, evaluateChoice, evaluateNumeric, evaluateOrder, parseNumber, shuffled } from './evaluate';
 
 const extras = { prompt: 'p', simpler: 's', deeper: 'd' };
 
@@ -131,5 +131,25 @@ describe('color bands', () => {
     const v = evaluateBands(q, 47000);
     expect(v.correct).toBe(false);
     expect(v.misconception).toBeTruthy();
+  });
+});
+
+describe('mixing up the options', () => {
+  it('keeps every item, exactly once, and leaves the original list alone', () => {
+    const original = ['a', 'b', 'c', 'd'];
+    const mixed = shuffled(original);
+    expect([...mixed].sort()).toEqual(['a', 'b', 'c', 'd']);
+    expect(original).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('follows the random numbers it is given', () => {
+    expect(shuffled(['a', 'b', 'c', 'd'], () => 0)).toEqual(['b', 'c', 'd', 'a']);
+    expect(shuffled(['a', 'b', 'c', 'd'], () => 0.999)).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('puts each item first about equally often', () => {
+    const first: Record<string, number> = { a: 0, b: 0, c: 0 };
+    for (let i = 0; i < 3000; i++) first[shuffled(['a', 'b', 'c'])[0]]++;
+    for (const n of Object.values(first)) expect(n).toBeGreaterThan(800);
   });
 });

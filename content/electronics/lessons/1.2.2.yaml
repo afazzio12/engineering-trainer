@@ -430,9 +430,9 @@ screens:
         - id: d
           text: Z is highest, then Y, then X
           misconception: each-part-takes-a-share
-          short: The same idea as A, run in the other direction. Nothing is used up from either side.
+          short: The same "each bulb takes a share" idea, run in the other direction. Nothing is used up from either side.
           feedback: |
-            **Not quite.** This is answer A turned around, as if the charges get used up starting from the other side.
+            **Not quite.** This is the "each bulb takes its share" picture turned around, as if the charges get used up starting from the other side.
 
             Whichever way the flow goes, the reasoning is the same: nothing is used up at either bulb, so nothing changes from one meter to the next. **All three match.**
       simpler: |

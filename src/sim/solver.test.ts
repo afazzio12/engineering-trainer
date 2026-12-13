@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { solve } from './solver';
-import { formatAmps, solveLoop } from './loop';
+import { formatAmps, formatVolts, labelVolts, solveLoop } from './loop';
 
 // Every expected number below was worked out by hand with Ohm's law
 // and Kirchhoff's laws, then written here for the solver to match.
@@ -109,5 +109,43 @@ describe('single loop', () => {
     expect(formatAmps(0)).toBe('0.00 A');
     expect(formatAmps(1e-9)).toBe('0.00 A');
     expect(formatAmps(2)).toBe('2.00 A');
+  });
+});
+
+describe('voltages round a single loop', () => {
+  it('puts the whole battery voltage across a single part', () => {
+    const r = solveLoop(4.5, [{ id: 'bulb', ohms: 22.5 }]);
+    expect(r.volts).toHaveLength(2);
+    expect(r.volts[0]).toBeCloseTo(4.5, 6);
+    expect(r.volts[1]).toBe(0);
+    expect(r.current).toBeCloseTo(0.2, 6);
+  });
+
+  it('shares it between two equal parts', () => {
+    const r = solveLoop(6, [
+      { id: 'a', ohms: 15 },
+      { id: 'b', ohms: 15 },
+    ]);
+    expect(r.volts.map((v) => Number(v.toFixed(6)))).toEqual([6, 3, 0]);
+  });
+
+  it('leaves the full voltage across an open switch, and none across the load after it', () => {
+    const r = solveLoop(4.5, [
+      { id: 'switch', ohms: 0, open: true },
+      { id: 'bulb', ohms: 22.5 },
+    ]);
+    expect(r.current).toBe(0);
+    expect(r.volts[0]).toBeCloseTo(4.5, 6);
+    expect(r.volts[1]).toBeCloseTo(0, 6);
+    expect(r.volts[2]).toBe(0);
+  });
+
+  it('formats readings with a real minus sign and no "-0"', () => {
+    expect(formatVolts(4.5)).toBe('4.50 V');
+    expect(formatVolts(-4.5)).toBe('−4.50 V');
+    expect(formatVolts(-0.0000001)).toBe('0.00 V');
+    expect(labelVolts(3)).toBe('3 V');
+    expect(labelVolts(-4.5)).toBe('−4.5 V');
+    expect(labelVolts(0)).toBe('0 V');
   });
 });

@@ -1,0 +1,421 @@
+id: "1.3.3"
+title: "Batteries are pumps, not tanks"
+minutes: 5
+goal: Explain that a battery holds a steady voltage, and the current depends on what you connect to it.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        expectCurrent: 0.2
+        expectVolts: 6
+        voltmeter: { red: 0, black: 1, fixed: true }
+        parts:
+          - { id: load, kind: bulb, label: bulb, ohms: 30 }
+        meters:
+          - { id: a, label: A, segment: 1 }
+    prompt: |
+      A 6 V battery is lighting a bulb. The voltmeter is connected across the battery and reads **6.00 V**. The current meter reads **0.20 A**.
+
+      You unclip the bulb and clip in a small heater instead. The heater is much easier to push charge through than the bulb.
+
+      **What happens to the two readings?**
+    options:
+      - { id: b, text: "Both stay the same. A battery gives out a set current." }
+      - { id: a, text: "The voltage stays at 6 V. The current goes up." }
+      - { id: c, text: "Both go up. The battery pushes harder when more is asked of it." }
+      - { id: d, text: "The current stays at 0.20 A. The voltage drops to make up for the easier path." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        expectCurrent: 0.2
+        voltmeter: { red: 0, black: 1, fixed: true }
+        parts:
+          - id: load
+            kind: bulb
+            label: bulb
+            ohms: 30
+            choices:
+              - { id: bulb, label: Bulb, kind: bulb, ohms: 30 }
+              - { id: buzzer, label: Buzzer, kind: buzzer, ohms: 60 }
+              - { id: motor, label: Motor, kind: motor, ohms: 12 }
+              - { id: heater, label: Heater, kind: heater, ohms: 6 }
+        meters:
+          - { id: a, label: A, segment: 1 }
+    intro: |
+      **One battery, four things to connect.** Tap a name to clip that part into the loop.
+
+      Keep an eye on both meters each time.
+    tasks:
+      - id: heater
+        text: Connect the heater
+        event: load-heater
+        caption: "Still 6.00 V. The current has jumped to 1.00 A."
+      - id: buzzer
+        text: Connect the buzzer
+        event: load-buzzer
+        caption: "Still 6.00 V. Now only 0.10 A flows."
+      - id: motor
+        text: Connect the motor
+        event: load-motor
+        caption: "6.00 V again, and 0.50 A."
+    responses:
+      a: |
+        **Your guess: the voltage stays at 6 V and the current goes up. Correct.**
+
+        The voltmeter never moved: 6.00 V with every part. The current was different each time: 0.10 A for the buzzer, 0.20 A for the bulb, 0.50 A for the motor and 1.00 A for the heater.
+
+        The battery sets the push. What you connect decides how much flows.
+      b: |
+        **Your guess: both stay the same, because a battery gives out a set current.**
+
+        Half of that held. The voltage stayed at 6.00 V every time.
+
+        The current didn't. It was 0.20 A for the bulb, 1.00 A for the heater and only 0.10 A for the buzzer, all from the same battery.
+
+        A battery doesn't hand out a fixed current. It holds a fixed *voltage*, and the current depends on what you connect.
+      c: |
+        **Your guess: both go up, because the battery pushes harder when more is asked.**
+
+        The current did go up: 1.00 A through the heater, five times what the bulb took.
+
+        But the battery didn't push any harder. The voltmeter read 6.00 V throughout. The same push simply drove more charge through an easier path.
+
+        That is the battery's whole job: hold its voltage steady, whatever is connected.
+      d: |
+        **Your guess: the current stays at 0.20 A and the voltage drops.**
+
+        It went the other way round. The *voltage* was the steady one, 6.00 V every time. The *current* was the one that changed: 1.00 A through the heater.
+
+        A battery doesn't aim for a particular current. It holds its voltage, and lets the current be whatever that push produces in the circuit it's given.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The battery sets the push
+    figure:
+      scene: pump
+      config:
+        compare: true
+    body: |
+      **Try the two pipes above.** The pump is the same each time, and it keeps up the same pressure difference. Through the narrow pipe that pressure moves a trickle. Through the wide pipe it moves a lot.
+
+      The pump didn't decide the flow. The pipe did.
+
+      It is tempting to picture a battery as a tank that pours out electricity at a set rate. A better picture is the pump:
+
+      **A battery holds a steady voltage. The circuit decides the current.**
+
+      That's what you saw. One 6 V battery gave 0.10 A to the buzzer and 1.00 A to the heater. It wasn't trying to give either amount. It was holding 6 V, and each part let through whatever current that push could drive.
+
+      So the number printed on a battery is a promise about push, not about flow. "1.5 V" tells you how hard it will push. It can't tell you the current, because the battery doesn't know what you'll connect.
+    breaks: |
+      A real battery can't keep this up without limit. Ask a small one for a very large current and its voltage sags a little, like a pump struggling to keep the pressure up.
+
+      For the gentle loads in these lessons the sag is too small to notice. Chapter 4 returns to it.
+    simpler: |
+      Same battery, same push. Easy path, big current. Hard path, small current.
+    deeper: |
+      Engineers call a battery a **voltage source**: a part whose job is to hold a set voltage between its two ends.
+
+      There is such a thing as a *current* source, which holds a set current and lets the voltage vary. Batteries aren't like that, and nor are wall sockets. Nearly every power supply you'll meet is a voltage source.
+
+  - type: teach
+    title: "Not a tank, but not bottomless"
+    body: |
+      If a battery is a pump, why does it ever go flat?
+
+      Because the pump needs fuel. A battery pushes charge using chemical reactions inside it, and the chemicals get used up. When they are spent, it can't keep its voltage up any more.
+
+      Two things are easy to mix up here:
+
+      - **Charge is not used up.** The charge a battery pushes out of one end comes back in at the other (lesson 1.2.2). A flat battery contains as much charge as a new one.
+      - **Energy is used up.** Every bit of charge the battery pushes round carries away some of its stored energy.
+
+      That gives the experiment a second meaning. The heater took ten times the current the buzzer did. So the battery was pushing charge round ten times as fast, and spending its stored energy ten times as fast.
+
+      **The more current a circuit takes, the sooner the battery runs down.**
+    simpler: |
+      A battery stores energy, not electricity. Bigger current, shorter life.
+    deeper: |
+      This is why a battery lasts for years in a wall clock and for hours in a toy car. It's the same kind of battery with the same voltage. The clock takes a tiny current and the toy takes a large one.
+
+      How much a battery can deliver in total is measured in **amp-hours** (or milliamp-hours, mAh, the number printed on phone batteries). Chapter 4 shows how to use it to work out how long a battery will last.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: how-much
+    question:
+      kind: choice
+      prompt: |
+        A power bank has **5 V** printed on it. A friend asks: *"So how much current does it give out?"*
+
+        **What is the best answer?**
+      hints:
+        - "In the experiment, did the 6 V battery give the same current to every part?"
+      options:
+        - id: a
+          text: "It depends on what you plug into it."
+          correct: true
+          short: "The power bank sets the voltage. What's plugged in decides the current."
+          feedback: |
+            **Right.** The power bank holds 5 V. How much current flows depends on what is plugged in: a little for earbuds, much more for a tablet.
+        - id: b
+          text: "5 A. The number printed on it is its current."
+          misconception: voltage-is-current
+          short: "5 V is the push, not the flow. Volts and amps are different things."
+          feedback: |
+            **Not quite.** The 5 is in volts, so it describes the push, not the flow.
+
+            The current isn't fixed at all. **It depends on what you plug in.**
+        - id: c
+          text: "The same amount every time. Each battery has a current of its own."
+          misconception: battery-fixed-current
+          short: "A battery fixes the voltage. The current changes with what is connected."
+          feedback: |
+            **Not quite.** That's the tank picture: a set flow, whatever is connected. But the 6 V battery in the experiment gave 0.10 A to one part and 1.00 A to another.
+
+            A battery fixes the voltage. The current **depends on what you plug in.**
+        - id: d
+          text: "None, until its voltage has built up."
+          misconception: voltage-needs-current
+          short: "The 5 V is there all the time. Current flows as soon as there is a loop."
+          feedback: |
+            **Not quite.** The voltage doesn't need to build up. It is there the whole time, ready (lesson 1.3.1).
+
+            Once something is plugged in, the current **depends on what that something is.**
+      simpler: |
+        The battery picks the volts. The thing you connect picks the amps.
+      deeper: |
+        Power banks do print a current too, such as "2.4 A max". That is a *limit*: the most it can safely supply. Plug in something that needs less and less will flow.
+    variants:
+      - kind: choice
+        prompt: |
+          A car battery is **12 V**. With only the small light inside the car switched on, about 1 A flows. While the starter motor turns the engine, well over 100 A flows.
+
+          **What explains the difference?**
+        hints:
+          - "The battery is the same in both cases. What isn't?"
+        options:
+          - id: a
+            text: "The battery holds 12 V both times. The starter motor is far easier to push charge through."
+            correct: true
+            short: "Same push, very different loads, very different currents."
+            feedback: |
+              **Right.** The battery's job is to hold 12 V. The light lets only a little current through. The starter motor lets through a great deal.
+          - id: b
+            text: "The battery raises its voltage for the starter motor."
+            misconception: battery-adjusts-voltage
+            short: "The voltage stays at about 12 V. The load changed, not the push."
+            feedback: |
+              **Not quite.** The battery doesn't push harder for a bigger job. It holds about 12 V throughout.
+
+              The difference is in the loads: **the starter motor is far easier to push charge through** than the little light.
+          - id: c
+            text: "That can't be right. One battery gives one current."
+            misconception: battery-fixed-current
+            short: "One battery gives one voltage. The current depends on the load."
+            feedback: |
+              **Not quite.** It is right, and it is normal. A battery has one *voltage*. Its current is whatever the connected part lets through.
+
+              **The starter motor is far easier to push charge through**, so the same 12 V drives a far bigger current.
+        simpler: |
+          Same battery, same volts. Different load, different amps.
+        deeper: |
+          Under a load as heavy as a starter motor, a car battery's voltage does sag for a moment, often to around 10 V. That's the "breaks" note from this lesson in action.
+
+  - type: question
+    id: meter-holds
+    question:
+      kind: numeric
+      figure:
+        scene: loop
+        config:
+          volts: 9
+          showVolts: true
+          expectCurrent: 0.3
+          expectVolts: 9
+          voltmeter: { red: 0, black: 1, fixed: true }
+          parts:
+            - { id: load, kind: bulb, label: bulb, ohms: 30 }
+          meters:
+            - { id: a, label: A, segment: 1 }
+      prompt: |
+        With the bulb connected, the voltmeter reads **9.00 V** and the current meter reads **0.30 A**.
+
+        You swap the bulb for a motor. The current meter now reads **0.90 A**, three times as much.
+
+        **What does the voltmeter read now?**
+      template: "Voltmeter = {volts}"
+      blanks:
+        - { id: volts, answer: 9, unit: V }
+      hints:
+        - "Which of the two meters moved in the experiment, and which stayed put?"
+        - "The voltmeter is across the battery. What is the battery's job?"
+      correct: |
+        **Right: 9 V.**
+
+        The battery holds its voltage whatever is connected. The current tripled because the motor is easier to push charge through, not because the battery pushed any harder.
+      recognized:
+        - when: { volts: 27 }
+          misconception: battery-adjusts-voltage
+          feedback: |
+            **Not quite.** 27 is 9 × 3: the voltage tripling along with the current. But the battery doesn't push harder when more current flows.
+
+            It holds its voltage steady, so the voltmeter still reads **9 V**. The current tripled because the motor is an easier path.
+        - when: { volts: 3 }
+          misconception: battery-adjusts-voltage
+          feedback: |
+            **Not quite.** 3 is 9 ÷ 3: the voltage falling as the current rises, as if the two had to balance. They don't.
+
+            The battery holds its voltage steady, so the voltmeter still reads **9 V**.
+        - when: { volts: 0.9 }
+          misconception: voltage-is-current
+          feedback: |
+            **Not quite.** 0.90 is the current, in amps. The voltmeter measures the push, in volts, and that is a separate thing.
+
+            The battery holds its voltage steady: **9 V**.
+      fallback: |
+        **Not quite.** The voltmeter is connected across the battery, and a battery's job is to hold its voltage steady.
+
+        Changing the load changes the current. It doesn't change the push. The voltmeter still reads **9 V**.
+      simpler: |
+        New load, new current, same voltage.
+      deeper: |
+        The steady voltage is what makes circuits predictable. Because you can count on the battery's voltage, you can work out the current for any load. That calculation is Ohm's law, in section 1.5.
+    variants:
+      - kind: numeric
+        prompt: |
+          A voltmeter across a battery reads **12 V** while a lamp takes **2 A** from it.
+
+          You swap the lamp for a small fan that takes only **0.5 A**.
+
+          **What does the voltmeter read now?**
+        template: "Voltmeter = {volts}"
+        blanks:
+          - { id: volts, answer: 12, unit: V }
+        hints:
+          - "The load changed. Did the battery?"
+        correct: |
+          **Right: 12 V.** The battery holds its voltage. The fan simply lets less current through than the lamp did.
+        recognized:
+          - when: { volts: 3 }
+            misconception: battery-adjusts-voltage
+            feedback: |
+              **Not quite.** 3 is the voltage shrinking by the same factor as the current. But the battery doesn't ease off when less current flows.
+
+              It holds its voltage steady: **12 V**.
+          - when: { volts: 48 }
+            misconception: battery-adjusts-voltage
+            feedback: |
+              **Not quite.** The voltage doesn't rise to balance a falling current. The battery holds it steady: **12 V**.
+          - when: { volts: 0.5 }
+            misconception: voltage-is-current
+            feedback: |
+              **Not quite.** 0.5 is the current, in amps. The voltmeter shows the push, in volts, and the battery holds that steady: **12 V**.
+        fallback: |
+          **Not quite.** The battery holds its voltage whatever is connected. Swapping the load changes the current, not the push: **12 V**.
+        simpler: |
+          New load, new current, same voltage.
+        deeper: |
+          If you ever do see a battery's voltage fall a long way when you connect something, it's telling you one of two things: the battery is nearly flat, or the load is asking for more current than that battery can supply.
+
+  - type: question
+    id: runs-down
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        Two identical fresh batteries are put to work. One runs a wall clock, which takes a tiny current. The other runs a toy car, which takes a large current.
+
+        **Which is true?**
+      hints:
+        - "What is the same about the two batteries, and what is different about their circuits?"
+        - "What does a battery use up as it pushes charge round?"
+      options:
+        - id: a
+          text: "Both push with the same voltage, but the toy car's battery runs down much sooner."
+          correct: true
+          short: "Same push. The bigger current spends the stored energy faster."
+          feedback: |
+            **Right.** Identical batteries hold the same voltage. The toy car takes far more current, so its battery is pushing charge round much faster and spending its stored energy much faster.
+        - id: b
+          text: "Both run down at the same rate. Identical batteries give out the same current."
+          misconception: battery-fixed-current
+          short: "They hold the same voltage, not the same current. The toy takes far more."
+          feedback: |
+            **Not quite.** Identical batteries have the same *voltage*. The current is set by what's connected, and the toy car takes far more than the clock.
+
+            More current spends the stored energy faster. So **the toy car's battery runs down much sooner**.
+        - id: c
+          text: "The toy car's battery has the higher voltage, because it is driving more current."
+          misconception: battery-adjusts-voltage
+          short: "The batteries are identical, so the voltage is the same. The loads differ."
+          feedback: |
+            **Not quite.** More current here doesn't mean more voltage. The batteries are identical, so they push equally hard. The toy car's motor is simply an easier path than the clock.
+
+            What does differ is how long they last: **the toy car's battery runs down much sooner**.
+        - id: d
+          text: "The clock's battery runs down sooner, because it never gets a rest."
+          misconception: wrong-cause
+          short: "What matters is how fast energy is spent. The clock spends it very slowly."
+          feedback: |
+            **Not quite.** A battery doesn't wear out from being switched on. It runs down as its stored energy is spent, and a tiny current spends it very slowly.
+
+            The toy takes far more current, so **the toy car's battery runs down much sooner**.
+      simpler: |
+        Same batteries, same volts. The hungrier circuit empties its battery first.
+      deeper: |
+        Numbers make it vivid. An AA battery can deliver roughly 2 amp-hours in total. A clock taking a ten-thousandth of an amp would run for about two years on that. A toy motor taking half an amp would use it up in about four hours.
+    variants:
+      - kind: choice
+        prompt: |
+          A phone battery runs down far faster while you play a game than while the phone sits with its screen off.
+
+          **Why?**
+        hints:
+          - "The battery is the same. What changes about the circuit it is feeding?"
+        options:
+          - id: a
+            text: "The phone's circuits take much more current during the game, so stored energy is spent faster."
+            correct: true
+            short: "Same battery and voltage. A busier phone takes more current."
+            feedback: |
+              **Right.** The battery holds about the same voltage either way. A bright screen and a busy processor take far more current, and that spends the stored energy faster.
+          - id: b
+            text: "The battery raises its voltage for demanding jobs, and that wears it out."
+            misconception: battery-adjusts-voltage
+            short: "The voltage stays about the same. The current is what rises."
+            feedback: |
+              **Not quite.** The battery's voltage stays about the same whatever the phone is doing.
+
+              What rises is the current: **the phone's circuits take much more of it during a game**, so the stored energy goes faster.
+          - id: c
+            text: "The game uses up the charge stored in the battery, and the screen being off doesn't."
+            misconception: charge-used-up
+            short: "Charge isn't used up. Energy is, and more current spends it faster."
+            feedback: |
+              **Not quite.** Charge is never used up: what leaves one end of the battery returns at the other (lesson 1.2.2). Energy is what gets spent.
+
+              **The phone's circuits take much more current during a game**, and that spends the energy faster.
+        simpler: |
+          Busy phone, bigger current, shorter battery life.
+        deeper: |
+          This is what a phone's "low power mode" does. It dims the screen and slows things down so that the circuits take less current from the same battery.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      A battery holds a steady **voltage**. What you connect to it decides the **current**.
+    points:
+      - The number on a battery is its push. It says nothing about how much will flow.
+      - The same battery gives a small current to one part and a large current to another.
+      - A battery stores energy, not charge. A bigger current runs it down sooner.

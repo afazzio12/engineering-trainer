@@ -1,0 +1,481 @@
+id: "1.3.4"
+title: "Ground: choosing where zero is"
+minutes: 5
+goal: Use a reference point called ground to give the voltage "at" any point in a circuit.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        expectCurrent: 0.2
+        ground: 2
+        parts:
+          - { id: first, kind: bulb, label: bulb 1, ohms: 15 }
+          - { id: second, kind: bulb, label: bulb 2, ohms: 15 }
+        meters:
+          - { id: a, label: A, segment: 1 }
+    prompt: |
+      Engineers pick one wire in a circuit and call it **ground**. Then they measure every other voltage from there.
+
+      In this loop, ground is the wire back to the battery's − end. Measured from it, the three wires are at **6 V**, **3 V** and **0 V**. The meter reads **0.20 A** and both bulbs are lit.
+
+      Now suppose you choose the *middle* wire, between the two bulbs, as ground instead.
+
+      **What happens?**
+    options:
+      - { id: b, text: "Bulb 2 goes out. Current drains away at ground before reaching it." }
+      - { id: c, text: "Both bulbs go out. Ground has to be at the battery's − end." }
+      - { id: d, text: "Both bulbs dim. Each wire is now at a lower voltage." }
+      - { id: a, text: "Only the labels change. The bulbs and the current carry on exactly as before." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        expectCurrent: 0.2
+        ground: 2
+        controls: [ground]
+        parts:
+          - { id: first, kind: bulb, label: bulb 1, ohms: 15 }
+          - { id: second, kind: bulb, label: bulb 2, ohms: 15 }
+        meters:
+          - { id: a, label: A, segment: 1 }
+    intro: |
+      **Move ground and see what changes.** Tap a blue ring to make that wire ground.
+
+      Watch the three voltage labels. Watch the bulbs and the current meter too.
+    tasks:
+      - id: middle
+        text: Move ground to the wire between the bulbs
+        event: ground-1
+        caption: "The labels now read 3 V, 0 V and −3 V. Still 0.20 A, and the bulbs didn't flicker."
+      - id: top
+        text: Move ground to the wire from the battery's + end
+        event: ground-0
+        caption: "Now 0 V, −3 V and −6 V. The bulbs are still just as bright."
+    responses:
+      a: |
+        **Your guess: only the labels change. Correct.**
+
+        Wherever you put ground, the meter stayed on 0.20 A and the bulbs stayed just as bright. Only the labels moved: 6, 3, 0 became 3, 0, −3 and then 0, −3, −6.
+
+        Look at the gaps between the labels. They never changed. Each bulb always had 3 V across it. Ground is a choice of where to count from, and the circuit doesn't care which you make.
+      b: |
+        **Your guess: bulb 2 goes out, because current drains away at ground.**
+
+        Bulb 2 stayed lit, and the meter stayed on 0.20 A wherever ground went.
+
+        The word "ground" does make it sound like a drain. But nothing leaves the circuit there. Moving ground didn't add a wire or take one away. It only changed which wire you call zero, so the labels changed and nothing else did.
+      c: |
+        **Your guess: both bulbs go out, because ground must be at the battery's − end.**
+
+        Both bulbs stayed lit with ground on any of the three wires, and the meter stayed on 0.20 A.
+
+        The − end of the battery is the usual choice for ground, and a sensible one. But it is a habit, not a law. Ground is simply the wire you agree to call zero.
+      d: |
+        **Your guess: both bulbs dim, because each wire is at a lower voltage.**
+
+        The numbers on the labels did go down: 6, 3, 0 became 3, 0, −3. But the bulbs stayed just as bright and the meter stayed on 0.20 A.
+
+        A bulb responds to the voltage *across* it, the difference between its two sides (lesson 1.3.2). That was 3 V for each bulb before, and 3 V after. Changing where you count from doesn't change any difference.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Ground is where we agree zero is
+    figure:
+      scene: heights
+      config:
+        mode: zero
+    body: |
+      **How high is the summit?** Try both buttons above, measuring from the beach and then from the hut.
+
+      Measured from the beach it is 600 m. Measured from the hut it is 300 m. The hill hasn't changed. Only the place you count from has.
+
+      Maps settle this by agreeing on one place to count from: sea level. Once everybody uses the same zero, "the summit is at 600 m" is a complete sentence.
+
+      Circuits do the same. Voltage is always between two points (lesson 1.3.2), and naming both points every time would be tiresome. So one point is picked as the shared second point:
+
+      **Ground is the point in a circuit that we agree to call 0 V.**
+
+      Every other voltage is then measured from there. "This wire is at 6 V" means "this wire is 6 V above ground".
+
+      That is the answer to the question lesson 1.3.2 left open. When someone names a single voltage, the unspoken second point is ground.
+
+      In battery circuits, ground is nearly always the wire joined to the battery's − end.
+    breaks: |
+      Sea level is one shared zero for the whole planet. Ground isn't like that.
+
+      Every circuit picks its own. The ground in a torch has nothing to do with the ground in your phone. Each is just the zero for its own circuit.
+    simpler: |
+      Ground is the circuit's sea level: the place every voltage is measured from.
+    deeper: |
+      When you moved ground in the experiment, some labels went negative. A negative voltage is nothing strange. It means "below ground", just as the beach is at −300 m when you measure from the hut.
+
+      Some circuits use this on purpose. Many audio amplifiers have a +15 V wire, a ground wire, and a −15 V wire, so that the signal can swing both above and below zero.
+
+  - type: teach
+    title: The symbol, and a misleading name
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        ground: 2
+        parts:
+          - { id: first, kind: bulb, label: bulb 1, ohms: 15 }
+          - { id: second, kind: bulb, label: bulb 2, ohms: 15 }
+    body: |
+      Ground has a symbol of its own: a short line down from the wire, ending in three bars that get shorter. You can see it on the bottom wire above.
+
+      With ground marked, each wire can carry one simple label: 6 V, 3 V, 0 V. And any voltage *between* two points is found by subtracting. Across bulb 1: 6 − 3 = 3 V. Across bulb 2: 3 − 0 = 3 V.
+
+      The name deserves a warning, because it suggests two things that aren't true.
+
+      **Ground is not a drain.** Nothing pours away there. Charge passes through the ground wire and on round the loop, like any other wire. The current is the same there as everywhere else in the loop (lesson 1.2.3).
+
+      **Ground doesn't have to touch the earth.** A torch, a phone and a satellite all have a ground, and none is wired to the soil. The name is left over from early telegraph systems, which did use the earth itself as one of their wires.
+    simpler: |
+      Ground is a label that says "count from here". It isn't a place where anything goes.
+    deeper: |
+      Why do the two identical bulbs get 3 V each? The battery's 6 V is shared out across the parts in the loop, and two identical parts take equal shares. Chapter 2 covers how the sharing works when the parts are different.
+
+      One more meaning of the word, for later. The third pin on a mains plug connects to a real rod in the real earth. That is a *safety* connection, and it is a different idea from the "zero point" in this lesson. In British English it has its own name, "earth". Chapter 2's safety lesson covers it.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: label
+    question:
+      kind: choice
+      prompt: |
+        A circuit diagram has one wire labeled **5 V**. Nothing else is said about it.
+
+        **What does the label mean?**
+      hints:
+        - "A voltage needs two points. Which second point goes without saying?"
+      options:
+        - id: a
+          text: "That wire is 5 V above the circuit's ground."
+          correct: true
+          short: "A single voltage label is always measured from ground."
+          feedback: |
+            **Right.** A voltage given for a single point is measured from ground, the agreed zero.
+        - id: b
+          text: "5 volts are stored in that wire."
+          misconception: voltage-at-a-point
+          short: "A wire doesn't store volts. The label compares it with ground."
+          feedback: |
+            **Not quite.** A wire doesn't hold volts. A voltage is always a comparison between two points (lesson 1.3.2).
+
+            With only one point named, the other is ground: **the wire is 5 V above ground.**
+        - id: c
+          text: "5 volts are flowing along that wire."
+          misconception: voltage-flows
+          short: "Voltage doesn't flow. The label gives the wire's level above ground."
+          feedback: |
+            **Not quite.** Voltage doesn't flow (lesson 1.3.1). The label isn't describing movement.
+
+            It gives a level: **the wire is 5 V above ground.**
+        - id: d
+          text: "There is 5 V between the two ends of that wire."
+          misconception: voltage-along-a-wire
+          short: "Along one wire there is no difference. The label is measured from ground."
+          feedback: |
+            **Not quite.** Between two spots on the same wire there is no voltage at all (lesson 1.3.2).
+
+            The label compares the whole wire with ground: **it is 5 V above ground.**
+      simpler: |
+        One voltage on its own always means "measured from ground".
+      deeper: |
+        This shorthand is what keeps big circuit diagrams readable. A diagram with hundreds of parts can show the voltage of every wire with one number each, because they all share the same zero.
+    variants:
+      - kind: choice
+        prompt: |
+          A point in a circuit is labeled **−3 V**.
+
+          **What does that tell you?**
+        hints:
+          - "Think of the beach, measured from the hut."
+        options:
+          - id: a
+            text: "That point is 3 V below ground."
+            correct: true
+            short: "Negative means below the agreed zero."
+            feedback: |
+              **Right.** A negative voltage is below ground, just as the beach is below the hut.
+          - id: b
+            text: "Current is flowing backwards there."
+            misconception: voltage-is-current
+            short: "The label is about level, not flow. Negative means below ground."
+            feedback: |
+              **Not quite.** A voltage label says nothing about which way current goes. It gives a level.
+
+              Negative means **3 V below ground**.
+          - id: c
+            text: "Something is wrong. A voltage can't be less than zero."
+            misconception: zero-is-absolute
+            short: "Zero is only where we chose to count from. Points can be below it."
+            feedback: |
+              **Not quite.** Zero volts isn't "nothing". It's only the level we chose to count from, so points can sit below it.
+
+              −3 V means **3 V below ground**.
+        simpler: |
+          Minus means below ground.
+        deeper: |
+          In the experiment, the same wire was at 0 V, then −3 V, then −6 V, and it did the same job each time. The sign of a label depends on where ground is.
+
+  - type: question
+    id: between
+    question:
+      kind: numeric
+      prompt: |
+        In a small radio, voltages are measured from ground.
+
+        - Point **A** is at **9 V**.
+        - Point **B** is at **4 V**.
+
+        **What is the voltage between A and B?**
+      template: "A is {volts} above B"
+      blanks:
+        - { id: volts, answer: 5, unit: V }
+      hints:
+        - "Both are measured from the same zero. How far apart are they?"
+      correct: |
+        **Right: 5 V.**
+
+        A is 9 V above ground and B is 4 V above ground, so A is 9 − 4 = 5 V above B.
+      recognized:
+        - when: { volts: 13 }
+          misconception: adds-instead-of-difference
+          feedback: |
+            **Not quite.** 13 is the two labels added together. The voltage between two points is the *difference* between their labels.
+
+            9 − 4 = **5 V**.
+        - when: { volts: 9 }
+          misconception: voltage-at-a-point
+          feedback: |
+            **Not quite.** 9 V is how far A is above *ground*. The question asks how far A is above *B*, and B is itself 4 V above ground.
+
+            9 − 4 = **5 V**.
+        - when: { volts: 4 }
+          misconception: voltage-at-a-point
+          feedback: |
+            **Not quite.** 4 V is how far B is above ground. The voltage between A and B is the gap between the two labels.
+
+            9 − 4 = **5 V**.
+      fallback: |
+        **Not quite.** Both labels are measured from the same place, ground. So the voltage between the two points is one label minus the other: 9 − 4 = **5 V**.
+      simpler: |
+        Subtract the labels.
+      deeper: |
+        This is the practical payoff of having a ground. Label every wire once, and you can read off the voltage across any part by subtracting the labels on its two sides.
+    variants:
+      - kind: numeric
+        prompt: |
+          Voltages in a circuit are measured from ground.
+
+          - Point **P** is at **12 V**.
+          - Point **Q** is at **7 V**.
+
+          **What is the voltage between P and Q?**
+        template: "P is {volts} above Q"
+        blanks:
+          - { id: volts, answer: 5, unit: V }
+        hints:
+          - "Subtract one label from the other."
+        correct: |
+          **Right: 5 V.** 12 − 7 = 5.
+        recognized:
+          - when: { volts: 19 }
+            misconception: adds-instead-of-difference
+            feedback: |
+              **Not quite.** 19 is the labels added. The voltage between two points is the difference: 12 − 7 = **5 V**.
+          - when: { volts: 12 }
+            misconception: voltage-at-a-point
+            feedback: |
+              **Not quite.** 12 V is P compared with ground. Compared with Q, which is at 7 V, P is 12 − 7 = **5 V** higher.
+        fallback: |
+          **Not quite.** Both labels are measured from ground, so the voltage between the points is one minus the other: 12 − 7 = **5 V**.
+        simpler: |
+          Subtract the labels.
+        deeper: |
+          The answer would be the same if ground were moved somewhere else. Both labels would shift by the same amount, and the gap between them would stay 5 V.
+
+  - type: question
+    id: torch
+    question:
+      kind: choice
+      prompt: |
+        A torch is lying on a wooden table. No part of it is connected to the earth.
+
+        **Does its circuit have a ground?**
+      hints:
+        - "What is ground: a place, or a choice?"
+      options:
+        - id: a
+          text: "Yes. Ground is whichever point we choose to call 0 V, usually the battery's − end."
+          correct: true
+          short: "Ground is a choice of zero. Any circuit can have one."
+          feedback: |
+            **Right.** Ground is a choice of where to count from. In a torch the natural choice is the battery's − end.
+        - id: b
+          text: "No. Ground means a connection to the actual earth."
+          misconception: ground-is-earth
+          short: "The name is historical. Ground is just the point chosen as zero."
+          feedback: |
+            **Not quite.** The name comes from old telegraph systems that really did use the earth. Today, ground only means the point a circuit's voltages are measured from.
+
+            So **yes**, the torch has a ground: whichever point we call 0 V.
+        - id: c
+          text: "No. That is why a torch battery never drains away."
+          misconception: ground-is-a-drain
+          short: "Ground isn't a drain, so no circuit needs one for that. It's a zero point."
+          feedback: |
+            **Not quite.** Ground doesn't drain anything away in any circuit. It is the point chosen as zero.
+
+            So **yes**, the torch has one: whichever point we call 0 V.
+        - id: d
+          text: "Only while you are holding it, because your body connects it to the earth."
+          misconception: ground-is-earth
+          short: "Ground has nothing to do with touching the earth. It's the chosen zero."
+          feedback: |
+            **Not quite.** Whether anything touches the earth makes no difference. Ground is the point we choose to count voltages from.
+
+            So **yes**, on the table or in your hand, the torch has a ground.
+      simpler: |
+        Ground is a choice, so every circuit can have one.
+      deeper: |
+        An aeroplane has no connection to the earth at all in flight. Its electrical systems use the metal body of the aircraft as ground.
+    variants:
+      - kind: choice
+        prompt: |
+          A friend says: *"Ground is where the used electricity goes at the end of a circuit."*
+
+          **What is the best reply?**
+        hints:
+          - "Is the current at ground any different from the current elsewhere in the loop?"
+        options:
+          - id: a
+            text: "Nothing ends up there. Ground is the point we call 0 V, and the charge carries on round the loop."
+            correct: true
+            short: "Ground is a zero point, and current passes through it like any wire."
+            feedback: |
+              **Right.** Ground is only the agreed zero. Charge flows through it and on round the loop, with the same current as everywhere else.
+          - id: b
+            text: "That's right. A circuit needs somewhere for electricity to drain to."
+            misconception: ground-is-a-drain
+            short: "A circuit is a loop. Nothing drains out of it, at ground or anywhere."
+            feedback: |
+              **Not quite.** A circuit is a closed loop, and charge keeps going round it (lesson 1.1.4). Nothing drains out.
+
+              **Ground is the point we call 0 V**, and the charge carries on past it.
+          - id: c
+            text: "Nearly. The current gets used up in the parts, and what is left goes to ground."
+            misconception: current-used-up
+            short: "Current isn't used up. The same current flows all the way round."
+            feedback: |
+              **Not quite.** Current isn't used up by the parts (lesson 1.2.2), so there are no leftovers to send anywhere.
+
+              **Ground is the point we call 0 V**, and the same current passes through it as through everything else.
+        simpler: |
+          Ground is a label for zero. Nothing collects there.
+        deeper: |
+          What *does* drop to zero at ground is the voltage label, and that may be where the "used up" feeling comes from. By the time charge reaches ground it has handed its energy to the parts. The charge itself is all still there.
+
+  - type: question
+    id: move-ground
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A circuit's three wires are labeled **9 V**, **4 V** and **0 V**. Its lamp is lit.
+
+        An engineer decides to call the 4 V wire ground instead. The labels become **5 V**, **0 V** and **−4 V**.
+
+        **What happens to the lamp?**
+      hints:
+        - "Did the gaps between the labels change?"
+      options:
+        - id: a
+          text: "Nothing. Every difference between the wires is the same as before."
+          correct: true
+          short: "Only the zero moved. The differences, which drive the current, did not."
+          feedback: |
+            **Right.** 9 to 4 was a gap of 5, and so is 5 to 0. 4 to 0 was a gap of 4, and so is 0 to −4. The differences are what drive current, and none of them changed.
+        - id: b
+          text: "It dims. The top wire has fallen from 9 V to 5 V."
+          misconception: voltage-at-a-point
+          short: "Every label fell by 4, so no difference changed. The lamp is the same."
+          feedback: |
+            **Not quite.** The top label fell by 4, but so did every other label. The lamp responds to the difference across it, and no difference changed.
+
+            **Nothing happens to the lamp.**
+        - id: c
+          text: "It goes out. A circuit can't work with a negative voltage in it."
+          misconception: zero-is-absolute
+          short: "Negative only means below the chosen zero. The circuit is unchanged."
+          feedback: |
+            **Not quite.** A negative label only means "below ground". The wire itself is doing what it always did.
+
+            **Nothing happens to the lamp.**
+      simpler: |
+        Changing the zero changes the labels, not the circuit.
+      deeper: |
+        Renaming ground is free on paper. Physically joining the grounds of two different circuits is another matter, because that adds a real wire. Later chapters come back to it.
+    variants:
+      - kind: choice
+        prompt: |
+          A map-maker decides to measure all heights from a mountain hut instead of from sea level.
+
+          **What happens to the height difference between the summit and the hut?**
+        hints:
+          - "Try it with the hillside from this lesson: 600 m and 300 m from the beach."
+        options:
+          - id: a
+            text: "It stays the same."
+            correct: true
+            short: "Moving the zero shifts every label equally. Differences don't change."
+            feedback: |
+              **Right.** Every height on the map shifts by the same amount, so the gap between any two places is unchanged. Moving ground does the same to a circuit's voltages.
+          - id: b
+            text: "It gets smaller, because the summit's number is now smaller."
+            misconception: voltage-at-a-point
+            short: "The hut's number shrank by the same amount. The gap is unchanged."
+            feedback: |
+              **Not quite.** The summit's number did get smaller, but the hut's number shrank by exactly as much (to zero).
+
+              The gap between them **stays the same**.
+          - id: c
+            text: "It can't be measured any more."
+            misconception: zero-is-absolute
+            short: "Any zero works. Differences come out the same whichever you use."
+            feedback: |
+              **Not quite.** Any agreed zero will do. Differences come out the same whichever one you use.
+
+              The gap between summit and hut **stays the same**.
+        simpler: |
+          Move the zero, and every gap stays as it was.
+        deeper: |
+          This is the heart of the lesson. Individual voltage labels depend on a choice. Differences between them don't, and differences are what make things happen in a circuit.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Ground** is the point in a circuit that we agree to call **0 V**. Every other voltage is measured from it.
+    points:
+      - "\"This point is at 5 V\" means 5 V above ground."
+      - Moving ground changes the labels. It changes nothing about how the circuit behaves.
+      - Ground is not a drain, and it needn't be connected to the earth.
+      - A negative voltage is simply below ground.
+    bench:
+      unlocksAfter: "2.2.4"
+      text: |
+        Build a loop with a battery and two resistors. Hold the multimeter's black probe on the battery's − end and note the voltage at each junction.
+
+        Then move the black probe to the junction between the resistors and measure again. Every reading should shift by the same amount.

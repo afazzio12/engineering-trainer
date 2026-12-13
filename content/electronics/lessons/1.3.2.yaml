@@ -1,0 +1,513 @@
+id: "1.3.2"
+title: "Voltage is always between two points"
+minutes: 5
+goal: State any voltage as a difference between two places, never as a property of one.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 4.5
+        showVolts: true
+        expectVolts: 4.5
+        voltmeter: { red: 0, black: 1, fixed: true, near: parts }
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 22.5 }
+    prompt: |
+      A **voltmeter** measures voltage. It has two probes, one red and one black.
+
+      Here the red probe touches the wire from the battery's **+** end, and the black probe touches the wire going back to the **−** end. The meter reads **4.50 V**.
+
+      Now you lift the black probe and touch it to the **same wire as the red one**, a little further along.
+
+      **What will the meter read?**
+    options:
+      - { id: a, text: "Still 4.50 V. That wire has 4.5 volts in it." }
+      - { id: b, text: "0.00 V." }
+      - { id: c, text: "9.00 V. Both probes now pick up 4.5 V, and they add." }
+      - { id: d, text: "A little under 4.50 V, because the probes are closer together." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 4.5
+        showVolts: true
+        voltmeter: {}
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 22.5 }
+    intro: |
+      **Your turn with the voltmeter.** Tap a ring to touch a probe to the wire there.
+
+      The first tap places the red probe and the second places the black one. After that, use the buttons underneath to choose which probe moves next.
+    tasks:
+      - id: across
+        text: Put the red probe before the bulb and the black probe after it
+        event: across-bulb
+        caption: "4.50 V. The probes are on opposite sides of the bulb."
+      - id: same
+        text: Put both probes on the same wire
+        event: probes-same-wire
+        caption: "0.00 V. Anywhere along one wire, there is no difference to measure."
+      - id: flipped
+        text: Swap them over, black before the bulb and red after it
+        event: across-bulb-flipped
+        caption: "−4.50 V. The same difference, measured the other way round."
+    responses:
+      a: |
+        **Your guess: still 4.50 V, because the wire has 4.5 volts in it.**
+
+        With both probes on one wire the meter read **0.00 V**, wherever on that wire you put them.
+
+        If the wire held 4.5 volts, the meter should have found it. It didn't, because a voltmeter never measures what is *in* one place. It measures the **difference between** the two places its probes touch. Along a single wire there is no difference.
+      b: |
+        **Your guess: 0.00 V. Correct.**
+
+        With both probes on one wire, the meter read zero. With one probe on each side of the bulb, it read 4.50 V.
+
+        A voltmeter measures the **difference between** the two places its probes touch. The next screen says why that's the only kind of voltage there is.
+      c: |
+        **Your guess: 9.00 V, the two probes adding up.**
+
+        The meter read **0.00 V**. A voltmeter doesn't add what its probes find. It *compares* them.
+
+        Both probes were touching the same wire, so there was nothing to tell apart. A voltmeter measures the **difference between** two places, and here there wasn't one.
+      d: |
+        **Your guess: a little under 4.50 V, because the probes are closer.**
+
+        The meter read **0.00 V**, and it stays at zero however far apart you put the probes along that one wire.
+
+        Distance isn't what counts. What counts is what lies *between* the probes. With the bulb between them you get 4.50 V. With only wire between them you get nothing.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A difference needs two places
+    figure:
+      scene: heights
+    body: |
+      **How high is ledge A?**
+
+      You can't answer until you say *above what*. It is 5 m above the valley floor, and 3 m above ledge B. Both answers are right. "Height" on its own, with nothing to measure from, means nothing.
+
+      Voltage works the same way. Last lesson called it a push. A push round a circuit comes from a *difference*: the battery holds its two ends at different levels, and charge is driven from one towards the other.
+
+      **So a voltage is always between two points.**
+
+      That's why a voltmeter has two probes. It compares the place the red probe touches with the place the black probe touches, and shows the difference.
+
+      It also explains the zero. Two spots on the same wire are like two spots on the same ledge. Neither is higher than the other, so the meter reads 0.00 V.
+
+      The full name for voltage says all this: **potential difference**. You'll see both names used. They mean the same thing.
+    breaks: |
+      Heights tell you where the drops are. They tell you nothing about how much flows.
+
+      A tall cliff can have a trickle going over it or a torrent. For the amount of flow, the water-loop picture from the last lesson is the better one.
+    simpler: |
+      Voltage is a comparison. It takes two places to compare.
+    deeper: |
+      Why was the meter's reading negative when you swapped the probes?
+
+      A voltmeter always reports "red compared with black". With red on the higher side it shows +4.50 V. With red on the lower side it shows −4.50 V: "red is 4.5 V *below* black".
+
+      The size of the difference is the same either way. The sign tells you which side is the higher one. That's why the probes are different colors.
+    another: |
+      Think of a bank balance compared with a friend's. "I have 50 more than you" is a fact about the two of you together. It says nothing about how much either of you has.
+
+      A voltmeter makes that kind of statement about two points in a circuit.
+
+  - type: teach
+    title: "Across a part, not in a wire"
+    figure:
+      scene: loop
+      config:
+        volts: 4.5
+        showVolts: true
+        voltmeter: { red: 0, black: 1, fixed: true, near: parts }
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 22.5 }
+    body: |
+      Because voltage is between two points, engineers choose their words with care:
+
+      - Current flows **through** a part.
+      - Voltage is **across** a part: from one side of it to the other.
+
+      In the loop above, the probes sit on either side of the bulb, so the meter shows "the voltage across the bulb": 4.50 V.
+
+      Those same two wires also lead to the two ends of the battery. So the meter is showing the voltage across the battery as well. With one bulb in the loop, the two are the same.
+
+      **This makes "the wire has 4.5 volts in it" a sentence with a piece missing.** 4.5 volts compared with where? Compared with the other side of the bulb, yes. Compared with another spot on the same wire, no: there it's zero.
+
+      When someone names a single voltage, there is always a second point they have in mind. Lesson 1.3.4 is about how everyone agrees on it.
+    simpler: |
+      Say "the voltage **across** the bulb". Never "the voltage in the wire".
+    deeper: |
+      Is the difference along a wire *exactly* zero? Not quite. A real wire takes a tiny push to get charge through it, so a very sensitive meter would find a few thousandths of a volt along it.
+
+      Next to the 4.5 V across the bulb that is nothing, so in these lessons wires count as perfectly level. Section 1.4 looks at what gives a wire that small resistance.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: in-the-wire
+    question:
+      kind: choice
+      prompt: |
+        A friend points at one wire in a circuit and says: *"This wire has 9 volts in it."*
+
+        **What is missing from that sentence?**
+      hints:
+        - "How many probes does a voltmeter have, and why?"
+      options:
+        - id: a
+          text: "The second point. A voltage is a difference between two places."
+          correct: true
+          short: "9 V compared with where? A voltage needs two points."
+          feedback: |
+            **Right.** A voltage is always between two points. The wire may be 9 V above the battery's − end, and at the same time 0 V above another spot on the same wire.
+        - id: b
+          text: "Nothing. Each wire holds a set amount of voltage."
+          misconception: voltage-at-a-point
+          short: "A wire doesn't hold voltage. Voltage is a difference between two places."
+          feedback: |
+            **Not quite.** A wire doesn't hold an amount of voltage the way a bottle holds water. Voltage is a comparison between two places, like a height difference.
+
+            So the sentence is missing **the second point**: 9 volts compared with where?
+        - id: c
+          text: "The direction the 9 volts is flowing."
+          misconception: voltage-flows
+          short: "Voltage doesn't flow. It's a difference between two points."
+          feedback: |
+            **Not quite.** Voltage doesn't flow, so it has no direction of travel (lesson 1.3.1). Current flows.
+
+            What the sentence is missing is **the second point**: 9 volts compared with where?
+        - id: d
+          text: "How much current is in the wire."
+          misconception: voltage-is-current
+          short: "Current is a separate measurement. The voltage still needs its second point."
+          feedback: |
+            **Not quite.** Current is a different measurement, and knowing it wouldn't repair the sentence.
+
+            A voltage is a difference, so it needs two places. The sentence is missing **the second point**.
+      simpler: |
+        "9 volts" always means "9 volts compared with somewhere else".
+      deeper: |
+        People say "this wire is at 9 V" all the time, and it's fine, because there is an agreed second point they are leaving unsaid. It's called ground, and lesson 1.3.4 covers it.
+    variants:
+      - kind: choice
+        prompt: |
+          A hiker says: *"That mountain hut is at 800 metres."*
+
+          A voltmeter reading and this sentence have something in common. **What is it?**
+        hints:
+          - "800 metres above what?"
+        options:
+          - id: a
+            text: "Both are a difference from some other place, even when that place isn't named."
+            correct: true
+            short: "800 m above sea level. A voltage, too, is measured from somewhere."
+            feedback: |
+              **Right.** The hut is 800 m above sea level, which the hiker didn't bother to say. A voltage is the same kind of number: a difference from a second place.
+          - id: b
+            text: "Both describe something stored at one place."
+            misconception: voltage-at-a-point
+            short: "Neither is stored. Height and voltage are both comparisons with another place."
+            feedback: |
+              **Not quite.** The hut doesn't contain 800 metres, and a wire doesn't contain volts. Each number compares one place with another.
+
+              **Both are a difference from some other place.**
+          - id: c
+            text: "Both describe something flowing downhill."
+            misconception: voltage-flows
+            short: "Nothing flows in either statement. Each one compares two places."
+            feedback: |
+              **Not quite.** A height isn't a flow, and neither is a voltage. Each is a comparison.
+
+              **Both are a difference from some other place.**
+        simpler: |
+          Heights and voltages are both "compared with where?" numbers.
+        deeper: |
+          Sea level is the hiker's unspoken reference. Circuits have one too, called ground. That's lesson 1.3.4.
+
+  - type: question
+    id: subtract
+    question:
+      kind: numeric
+      prompt: |
+        You keep the black probe on the battery's **−** end and take two readings.
+
+        - Red probe on point **A**: the meter reads **9 V**.
+        - Red probe on point **B**: the meter reads **6 V**.
+
+        Now you put the red probe on **A** and the black probe on **B**.
+
+        **What does the meter read?**
+      template: "Reading = {volts}"
+      blanks:
+        - { id: volts, answer: 3, unit: V }
+      hints:
+        - "Think of the ledges: A is 5 m above the floor and B is 2 m above it. How far is A above B?"
+        - "A is 9 V above the − end. B is 6 V above the − end. How far is A above B?"
+      correct: |
+        **Right: 3 V.**
+
+        A is 9 V above the − end and B is 6 V above it. So A is 9 − 6 = 3 V above B.
+      recognized:
+        - when: { volts: 15 }
+          misconception: adds-instead-of-difference
+          feedback: |
+            **Not quite.** 15 is the two readings added together. A voltmeter compares its two probes; it doesn't add them.
+
+            A is 9 V above the − end and B is 6 V above it, so A is 9 − 6 = **3 V** above B.
+        - when: { volts: 9 }
+          misconception: voltage-at-a-point
+          feedback: |
+            **Not quite.** 9 V was A compared with the battery's − end. The black probe has moved, so the comparison has changed.
+
+            B is itself 6 V above the − end. So A is only 9 − 6 = **3 V** above B.
+        - when: { volts: 6 }
+          misconception: voltage-at-a-point
+          feedback: |
+            **Not quite.** 6 V was B compared with the battery's − end. Now the meter is comparing A with B.
+
+            A is 9 V above the − end and B is 6 V above it, so A is 9 − 6 = **3 V** above B.
+        - when: { volts: -3 }
+          misconception: sign-reversed
+          feedback: |
+            **The size is right, the sign is flipped.** The meter reports red compared with black. Red is on A, the higher point, so the reading is positive: **3 V**.
+
+            You would get −3 V with the probes the other way round.
+      fallback: |
+        **Not quite. Think of the ledges.**
+
+        A is 9 V above the battery's − end. B is 6 V above the same place. So A is 9 − 6 = **3 V** above B, and that difference is what the meter shows.
+      simpler: |
+        9 above the bottom and 6 above the bottom are 3 apart.
+      deeper: |
+        You have just used something that works in every circuit: if you know two points' voltages measured from the same place, the voltage between them is one minus the other. Chapter 3 builds a whole method on it.
+    variants:
+      - kind: numeric
+        prompt: |
+          You keep the black probe on the battery's **−** end and take two readings.
+
+          - Red probe on point **C**: the meter reads **12 V**.
+          - Red probe on point **D**: the meter reads **5 V**.
+
+          Now you put the red probe on **C** and the black probe on **D**.
+
+          **What does the meter read?**
+        template: "Reading = {volts}"
+        blanks:
+          - { id: volts, answer: 7, unit: V }
+        hints:
+          - "Both readings were measured from the same place. How far apart are they?"
+        correct: |
+          **Right: 7 V.** C is 12 V above the − end and D is 5 V above it, so C is 12 − 5 = 7 V above D.
+        recognized:
+          - when: { volts: 17 }
+            misconception: adds-instead-of-difference
+            feedback: |
+              **Not quite.** 17 is the two readings added. A voltmeter compares its probes; it doesn't add them.
+
+              C is 12 V above the − end and D is 5 V above it: 12 − 5 = **7 V**.
+          - when: { volts: 12 }
+            misconception: voltage-at-a-point
+            feedback: |
+              **Not quite.** 12 V was C compared with the − end. Now the black probe is on D, which is itself 5 V above the − end.
+
+              So the meter reads 12 − 5 = **7 V**.
+          - when: { volts: -7 }
+            misconception: sign-reversed
+            feedback: |
+              **The size is right, the sign is flipped.** Red is on C, the higher point, so the reading is positive: **7 V**.
+        fallback: |
+          **Not quite.** C is 12 V above the battery's − end and D is 5 V above the same place. The meter shows the difference: 12 − 5 = **7 V**.
+        simpler: |
+          12 above the bottom and 5 above the bottom are 7 apart.
+        deeper: |
+          Notice that you never needed to know what the circuit looked like. Two readings from a shared starting point were enough.
+
+  - type: question
+    id: backwards
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: loop
+        config:
+          volts: 4.5
+          showVolts: true
+          expectVolts: 4.5
+          voltmeter: { red: 0, black: 1, fixed: true, near: parts }
+          parts:
+            - { id: bulb, kind: bulb, label: bulb, ohms: 22.5 }
+      prompt: |
+        The meter reads **4.50 V** with the probes as shown.
+
+        You swap the two probes over: red goes where black was, and black goes where red was.
+
+        **What does the meter read now?**
+      hints:
+        - "The meter reports red compared with black."
+        - "Is the red probe now on the higher side or the lower side?"
+      options:
+        - id: a
+          text: "−4.50 V"
+          correct: true
+          short: "Same difference, measured the other way. Red is now on the lower side."
+          feedback: |
+            **Right.** The difference between the two wires hasn't changed. But the meter reports red compared with black, and red is now on the lower side, so it shows −4.50 V.
+        - id: b
+          text: "4.50 V, exactly as before"
+          misconception: ignores-probe-order
+          short: "The size is the same, but the meter shows which probe is higher. The sign flips."
+          feedback: |
+            **Close.** The *size* is right: it is still a 4.5 V difference.
+
+            But a voltmeter reports red compared with black. With red now on the lower side, it shows a minus sign: **−4.50 V**.
+        - id: c
+          text: "0.00 V"
+          misconception: voltage-at-a-point
+          short: "The probes are still on two different wires, with the bulb between them."
+          feedback: |
+            **Not quite.** Zero is what you get with both probes on the *same* wire. Here they are still on opposite sides of the bulb, so there is still a 4.5 V difference.
+
+            Measured the other way round, it shows as **−4.50 V**.
+        - id: d
+          text: "Nothing. A voltmeter only works one way round."
+          misconception: meter-direction
+          short: "It works both ways round. The sign tells you which probe is on the higher side."
+          feedback: |
+            **Not quite.** A voltmeter is happy either way round. Swapping the probes just flips the sign of the reading.
+
+            Red is now on the lower side, so it shows **−4.50 V**.
+      simpler: |
+        Swap the probes and the number stays, but its sign flips.
+      deeper: |
+        This is handy on a real bench. If you can't tell which end of a battery is +, touch the probes to it. A positive reading means the red probe is on the + end. A negative one means it's on the − end.
+    variants:
+      - kind: choice
+        prompt: |
+          A voltmeter's red probe is on point **X** and its black probe is on point **Y**. It reads **−2 V**.
+
+          **Which point is at the higher level?**
+        hints:
+          - "The meter reports red compared with black."
+        options:
+          - id: a
+            text: "Y. The reading says X is 2 V below Y."
+            correct: true
+            short: "Red (X) compared with black (Y) is −2 V, so X is the lower one."
+            feedback: |
+              **Right.** The meter reports red compared with black. −2 V means red, on X, is 2 V *below* black, on Y. So Y is higher.
+          - id: b
+            text: "X, because the red probe is always on the higher point."
+            misconception: ignores-probe-order
+            short: "The red probe can go anywhere. The minus sign says it's on the lower point."
+            feedback: |
+              **Not quite.** You can put the red probe wherever you like. The sign of the reading tells you what you found.
+
+              −2 V means red (X) is 2 V below black (Y). So **Y** is higher.
+          - id: c
+            text: "Neither. A negative reading means the meter is broken."
+            misconception: meter-direction
+            short: "A negative reading is normal. It means red is on the lower point."
+            feedback: |
+              **Not quite.** A negative reading is perfectly normal. It only means the red probe is on the lower of the two points.
+
+              Here red is on X, so **Y** is higher.
+        simpler: |
+          A minus sign means the red probe is on the lower point.
+        deeper: |
+          A height difference can be negative in the same way. "The hut is −300 m from the summit" means it is 300 m below it.
+
+  - type: question
+    id: one-probe
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        You touch a voltmeter's red probe to the **+** end of a 9 V battery. The black probe is left lying on the table, touching nothing.
+
+        **Does the meter show the battery's 9 V?**
+      hints:
+        - "What two places is the meter comparing?"
+      options:
+        - id: a
+          text: "No. With one probe touching nothing, there aren't two points to compare."
+          correct: true
+          short: "A voltage needs two points. One probe alone can't measure anything."
+          feedback: |
+            **Right.** A voltmeter compares two places. With only one probe on the battery, it has nothing to compare that place with. To read 9 V, the black probe must go on the − end.
+        - id: b
+          text: "Yes. The + end has 9 V in it, and the red probe is touching it."
+          misconception: voltage-at-a-point
+          short: "The + end is 9 V above the − end. Without touching the − end, the meter can't know."
+          feedback: |
+            **Not quite.** The + end isn't holding 9 volts. It is 9 V *above the − end*.
+
+            The meter can only show that if its other probe is on the − end. With one probe in the air, **there aren't two points to compare**.
+        - id: c
+          text: "It shows half: 4.5 V for the one probe that is connected."
+          misconception: adds-instead-of-difference
+          short: "Probes don't each contribute a share. The meter compares the two places they touch."
+          feedback: |
+            **Not quite.** Each probe doesn't bring in half the reading. The meter compares the two places the probes touch.
+
+            With one probe touching nothing, **there aren't two points to compare**, so there is no proper reading.
+      simpler: |
+        One probe, no comparison, no reading.
+      deeper: |
+        On a real meter you'd see 0.00, or a small number wandering about. The loose probe picks up stray effects from the air and from your hand, and none of it means anything.
+    variants:
+      - kind: choice
+        prompt: |
+          A bird is standing on a single power line, with both feet on the same wire. It is unharmed.
+
+          **Which idea from this lesson explains why?**
+        hints:
+          - "What did the voltmeter read with both probes on the same wire?"
+        options:
+          - id: a
+            text: "Both feet are on the same wire, so there is no voltage between them to drive current through the bird."
+            correct: true
+            short: "Two points on one wire: no difference, so no push through the bird."
+            feedback: |
+              **Right.** The bird's feet are like two probes on one wire: no difference between them. With no voltage across the bird, nothing pushes current through it.
+          - id: b
+            text: "The wire has no voltage in it while the bird is there."
+            misconception: voltage-at-a-point
+            short: "The line is at a very high voltage compared with the earth. The bird just isn't touching the earth."
+            feedback: |
+              **Not quite.** Compared with the earth below, that line is at a very high voltage the whole time.
+
+              What keeps the bird safe is that **both feet are on the same wire**. There is no difference between them, so nothing pushes current through the bird.
+          - id: c
+            text: "Birds don't conduct electricity."
+            misconception: wrong-cause
+            short: "Birds conduct much as we do. The bird is safe because of where its feet are."
+            feedback: |
+              **Not quite.** A bird's body conducts about as well as ours does.
+
+              It is safe because **both feet are on the same wire**, with no voltage between them. Touching the wire and anything else at the same time would be a different story.
+        simpler: |
+          Same wire, no difference, no push.
+        deeper: |
+          This is exactly why power lines are dangerous for people. Someone touching a line while standing on the earth bridges two points with a huge voltage between them. Never go near a fallen line.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      A voltage is always a difference **between two points**. One point alone has no voltage.
+    points:
+      - A voltmeter has two probes because it compares two places.
+      - Two spots on the same wire have no voltage between them.
+      - Voltage is across a part. Current is through it.
+      - Swapping the probes flips the sign of the reading.
+    bench:
+      unlocksAfter: "2.2.4"
+      text: |
+        Set a multimeter to measure volts and touch its probes to the two ends of a battery. Note the reading.
+
+        Swap the probes over. Then hold both probes on the same end. Did you get the three readings this lesson predicts?

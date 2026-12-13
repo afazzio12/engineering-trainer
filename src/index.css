@@ -37,6 +37,10 @@
   --fig-amber-text: #b45309;
   --fig-red: #c8553d;
   --fig-mascot: #14213d;
+  --fig-probe-black: #1a1a1a;
+  --fig-water: #a9c8f5; /* the pipe in the water-loop picture */
+  --fig-land: #d9cfb6; /* hills and ledges */
+  --fig-sea: #bcd6f7;
 }
 
 /* Dark mode: the same names, with colors chosen for a dark page. */
@@ -72,6 +76,10 @@
   --fig-amber-text: #fbbf24;
   --fig-red: #f0866e;
   --fig-mascot: #5b6b95;
+  --fig-probe-black: #6b7690; /* pure black would vanish on the dark page */
+  --fig-water: #2c4a7c;
+  --fig-land: #3b4357;
+  --fig-sea: #1d3157;
 }
 
 html,

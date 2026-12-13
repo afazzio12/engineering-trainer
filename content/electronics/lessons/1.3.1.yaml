@@ -1,0 +1,466 @@
+id: "1.3.1"
+title: "Voltage: the push"
+minutes: 5
+goal: Describe voltage as the push that drives charge round a circuit, measured in volts.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        showVolts: true
+        expectCurrent: 0.2
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+        meters:
+          - { id: a, label: A, segment: 1 }
+    prompt: |
+      The battery in this loop has **3 V** printed on it. With it, the meter reads **0.20 A**.
+
+      You swap it for a battery marked **6 V**. Same bulb, same wires.
+
+      **What do you expect?**
+    options:
+      - { id: b, text: "The same current. The bulb decides how much flows." }
+      - { id: c, text: "The same current, but the battery will last twice as long." }
+      - { id: a, text: "More current, and a brighter bulb." }
+      - { id: d, text: "The meter will read 6. The number on a battery is the current it gives." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        showVolts: true
+        expectCurrent: 0.2
+        controls: [strength]
+        strength: { label: Battery voltage, min: 1.5, max: 6, step: 1.5 }
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+        meters:
+          - { id: a, label: A, segment: 1 }
+    intro: |
+      **The slider changes the battery.** The number on it is the battery's *voltage*.
+
+      Slide it, and watch the meter and the bulb.
+    tasks:
+      - id: up
+        text: Turn the battery up to 6 V
+        event: volts-6.0
+        caption: "0.40 A, and the bulb is brighter. Twice the voltage gave twice the current."
+      - id: down
+        text: Turn it down to 1.5 V
+        event: volts-1.5
+        caption: "0.10 A, and the bulb is dim."
+    responses:
+      a: |
+        **Your guess: more current and a brighter bulb. Correct.**
+
+        At 6 V the meter read 0.40 A, double what it read at 3 V, and the bulb was brighter. At 1.5 V it dropped to 0.10 A.
+
+        The number on the battery says how hard it pushes. The next screen gives that push its name.
+      b: |
+        **Your guess: the same current, because the bulb decides.**
+
+        You're half right, and it's the half most people miss: the bulb does matter. A different bulb would give a different current, and section 1.4 is about exactly that.
+
+        But the battery matters too. With the same bulb, 6 V gave 0.40 A and 1.5 V gave only 0.10 A. The number on the battery says how hard it pushes, and a harder push drives more current through the same bulb.
+      c: |
+        **Your guess: the same current, for twice as long.**
+
+        That treats the number as *how much* is stored in the battery, like the size of a fuel tank. It's a natural reading, but it isn't what volts measure.
+
+        The current changed straight away: 0.40 A at 6 V, 0.10 A at 1.5 V. Volts say how *hard* the battery pushes. How *long* it lasts is a separate number, and Chapter 4 covers it.
+      d: |
+        **Your guess: the meter will read 6.**
+
+        The meter read 0.40 A at 6 V, and 0.10 A at 1.5 V. So the number on the battery isn't the current.
+
+        Volts and amps are different measurements. Amps count the flow (lesson 1.2.1). Volts measure the push that causes it. They rise and fall together in this loop, which is why they're so easy to mix up.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Voltage is the push
+    figure:
+      scene: pump
+    body: |
+      **Picture a loop of pipe, already full of water, with a pump in it.**
+
+      The pump doesn't make water. It pushes on the water that is already there, squeezing it to high pressure on one side and leaving low pressure on the other. That **difference in pressure** is what drives the water round. A stronger pump makes a bigger difference, and more water flows.
+
+      A battery does the same job for charge. The wire is already full of charges (lesson 1.1.1), and the battery pushes them round the loop. How hard it pushes is its **voltage**.
+
+      **Voltage is the push that drives charge round a circuit.**
+
+      It is measured in **volts**, written **V**. A small AA battery is 1.5 V. The rectangular kind with two snap terminals is 9 V. A car battery is 12 V.
+
+      In the experiment, more voltage gave more current: a harder push, a bigger flow.
+
+      One piece of shorthand: in formulas, voltage is written **V** as well. So "V = 3 V" reads "the voltage is 3 volts".
+    breaks: |
+      Cut a water pipe and the water pours out. Cut a wire and nothing pours out: the charges stay inside the metal and the flow simply stops (lesson 1.1.4).
+
+      That's why this pipe is drawn as a closed loop that is always full.
+    simpler: |
+      Voltage is how hard the battery pushes. More volts, harder push, more current.
+    deeper: |
+      "Push" is a good working picture. Here is what a volt measures exactly.
+
+      As a charge goes round the loop, the battery gives it energy, and the bulb takes that energy away again as light and heat (lesson 1.2.2). **Voltage is how much energy each bit of charge is given.**
+
+      One volt means one joule of energy for every coulomb of charge. So a 9 V battery gives each coulomb six times the energy that a 1.5 V battery does.
+
+      The volt is named after Alessandro Volta, who built the first battery in 1800.
+    another: |
+      Think of a playground slide. The taller the slide, the harder you are driven down it.
+
+      Voltage is like the height of the drop. Current is like how many children come down each minute. A battery is the ladder that carries them back to the top.
+
+      The next lesson builds on this picture.
+
+  - type: teach
+    title: A push is not a flow
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        showVolts: true
+        parts:
+          - { id: switch, kind: switch, closed: false }
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+        meters:
+          - { id: a, label: A, segment: 2 }
+    body: |
+      In a simple loop, volts and amps go up and down together, so it is easy to treat them as one thing. They aren't.
+
+      - **Voltage** is the push. It is the cause.
+      - **Current** is the flow the push produces. It is the effect.
+
+      Look at the loop above. The switch is open. It is still a 3 V battery, and it is still pushing. But the meter reads 0.00 A, because there is no complete path to push charge round.
+
+      **You can have voltage with no current at all.** A battery in a drawer has its full voltage and zero current.
+
+      The words follow from this. Charge flows *through* a wire, so "current flows" is right. Voltage doesn't travel anywhere. It is the push behind the flow, so "voltage flows" isn't something that happens.
+    simpler: |
+      Voltage pushes. Current is what moves.
+
+      A push with nowhere to go is still a push. That's a battery with nothing connected.
+    deeper: |
+      A wall socket works the same way. Its voltage (120 V or 230 V, depending on the country) is there all day and all night with nothing plugged in. No current flows until you plug something in and complete a loop.
+
+      What about the other way round, a current with no voltage driving it? In everyday circuits that doesn't happen. Something always has to do the pushing.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: drawer
+    question:
+      kind: choice
+      prompt: |
+        A fresh **9 V** battery is lying in a drawer, connected to nothing.
+
+        **Which is true?**
+      hints:
+        - "Is the battery still able to push? Is there a loop for charge to go round?"
+      options:
+        - id: a
+          text: "It has a voltage of 9 V, and no current."
+          correct: true
+          short: "The push is there. With no loop, nothing flows."
+          feedback: |
+            **Right.** The battery is ready to push with its full 9 V. With no complete loop, there is nowhere for charge to go, so the current is zero.
+        - id: b
+          text: "It has no voltage until something is connected."
+          misconception: voltage-needs-current
+          short: "The voltage is there all the time. Connecting something lets it drive a current."
+          feedback: |
+            **Not quite.** The voltage doesn't switch on when you connect something. It is there all along, which is why a battery works the instant you use it.
+
+            What's missing in the drawer is a loop. So: **9 V, and no current.**
+        - id: c
+          text: "9 V of current is flowing round inside it."
+          misconception: voltage-is-current
+          short: "Volts don't measure current, and nothing is flowing. There's no loop."
+          feedback: |
+            **Not quite.** Two things are tangled here. Volts measure the push, not the flow, so there is no such thing as "9 V of current". And with no loop, nothing is flowing anyway.
+
+            The battery has **9 V, and no current.**
+        - id: d
+          text: "Its voltage is slowly flowing out into the air."
+          misconception: voltage-flows
+          short: "Voltage doesn't flow. It is the push that makes charge flow."
+          feedback: |
+            **Not quite.** Voltage isn't a substance that can flow or leak. It is the push the battery is able to give.
+
+            In the drawer that push is still there, with nothing to drive: **9 V, and no current.**
+      simpler: |
+        A battery always has its push. With nothing connected, nothing moves.
+      deeper: |
+        A battery in a drawer does lose strength over the years, but not by voltage leaking out. Slow chemical reactions inside use up its stored energy. That's why batteries carry a "best before" date.
+    variants:
+      - kind: choice
+        prompt: |
+          A wall socket has nothing plugged into it.
+
+          **What is true of the socket right now?**
+        hints:
+          - "Think of the open switch: was the battery still a 3 V battery?"
+        options:
+          - id: a
+            text: "Its voltage is there, and no current is flowing."
+            correct: true
+            short: "The push is always present. With nothing plugged in, there is no loop."
+            feedback: |
+              **Right.** The socket's voltage is there all the time. With nothing plugged in there is no loop, so no current flows.
+          - id: b
+            text: "It has no voltage until you plug something in."
+            misconception: voltage-needs-current
+            short: "The voltage is there all along. Plugging in gives it a loop to drive current round."
+            feedback: |
+              **Not quite.** The voltage is present the whole time. That's why a lamp lights the moment you plug it in, and why sockets deserve respect even when empty.
+
+              With nothing plugged in: **voltage, but no current.**
+          - id: c
+            text: "Current is flowing out of it into the room."
+            misconception: voltage-flows
+            short: "Nothing flows without a complete loop. The voltage just waits."
+            feedback: |
+              **Not quite.** Nothing flows out of an empty socket. Current needs a complete loop (lesson 1.1.4), and air doesn't provide one.
+
+              The socket has **voltage, but no current.**
+        simpler: |
+          The push is waiting. Nothing moves until there is a loop.
+        deeper: |
+          This is why an electricity bill doesn't grow while sockets sit empty. You pay for energy delivered, and no energy is delivered without a current.
+
+  - type: question
+    id: rank
+    question:
+      kind: order
+      prompt: |
+        Three identical bulbs each have a loop and a battery of their own.
+
+        **Put them in order, brightest bulb first.**
+      hints:
+        - "Same bulb each time. What is different about the three loops?"
+        - "A harder push drives more current through the same bulb."
+      items:
+        - { id: v15, text: "The bulb on a 1.5 V battery" }
+        - { id: v9, text: "The bulb on a 9 V battery" }
+        - { id: v45, text: "The bulb on a 4.5 V battery" }
+      answer: [v9, v45, v15]
+      topLabel: Brightest
+      bottomLabel: Dimmest
+      correct: |
+        **Right.** The bulbs are the same, so the battery makes the difference. The 9 V battery pushes hardest and drives the most current, so its bulb is brightest. Then 4.5 V, then 1.5 V.
+      recognized:
+        - order: [v15, v45, v9]
+          misconception: reversed-order
+          feedback: |
+            **You have them the right way round, but upside down.** This order runs from dimmest to brightest.
+
+            The 9 V battery pushes hardest, so its bulb is brightest and goes at the top. Then 4.5 V, then 1.5 V.
+      fallback: |
+        **Not quite.** The three bulbs are identical, so the only difference is how hard each battery pushes.
+
+        More voltage means a harder push and more current through the same bulb. So: **9 V** brightest, then **4.5 V**, then **1.5 V**.
+      simpler: |
+        Same bulb, bigger voltage, brighter light.
+      deeper: |
+        There is a limit. Every bulb is built for a particular voltage, and well above it the filament overheats and burns out. A torch bulb made for 3 V would give a bright flash on 9 V and then fail. Chapter 4 explains why.
+    variants:
+      - kind: order
+        prompt: |
+          Three identical toy motors each have a loop and a battery of their own.
+
+          **Put them in order, fastest motor first.**
+        hints:
+          - "More push drives more current through the same motor."
+        items:
+          - { id: v6, text: "The motor on a 6 V battery" }
+          - { id: v3, text: "The motor on a 3 V battery" }
+          - { id: v12, text: "The motor on a 12 V battery" }
+        answer: [v12, v6, v3]
+        topLabel: Fastest
+        bottomLabel: Slowest
+        correct: |
+          **Right.** Same motor each time, so the hardest push wins: 12 V, then 6 V, then 3 V.
+        recognized:
+          - order: [v3, v6, v12]
+            misconception: reversed-order
+            feedback: |
+              **Right idea, upside down.** This runs from slowest to fastest.
+
+              The 12 V battery pushes hardest, so that motor is fastest and goes at the top.
+        fallback: |
+          **Not quite.** The motors are identical, so the battery decides. More voltage, more current, a faster motor: **12 V**, then **6 V**, then **3 V**.
+        simpler: |
+          Same motor, bigger voltage, faster spin.
+        deeper: |
+          This is how a simple speed control works. A toy with a "fast" and a "slow" setting may just switch between two battery voltages.
+
+  - type: question
+    id: easier
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        **Loop A** has a 6 V battery, and its meter reads 0.10 A.
+
+        **Loop B** has a 3 V battery, and its meter reads 0.30 A.
+
+        A friend says: *"B has more current, so B's battery must be pushing harder."*
+
+        **What do you tell them?**
+      hints:
+        - "Which number tells you how hard a battery pushes?"
+        - "The two loops may have different things connected."
+      options:
+        - id: a
+          text: "A's battery pushes harder. B's loop must be easier to push charge through."
+          correct: true
+          short: "The push is the voltage: 6 V against 3 V. What is connected also affects the current."
+          feedback: |
+            **Right.** The push is the voltage, and 6 V beats 3 V. B's battery pushes half as hard and still gets three times the current, so whatever is in loop B must be much easier to push charge through.
+
+            The current depends on two things: the push, and what the push is working against.
+        - id: b
+          text: "You're right. More current always means more voltage."
+          misconception: voltage-is-current
+          short: "Current isn't a measure of push. The voltages are printed on the batteries: 6 V and 3 V."
+          feedback: |
+            **Not quite.** How hard each battery pushes is its voltage, and that's given: 6 V for A, 3 V for B. A pushes harder.
+
+            More current doesn't have to mean more push. It can also mean an easier path. Loop B must be **easier to push charge through**.
+        - id: c
+          text: "One of the meters must be faulty. Less voltage can't give more current."
+          misconception: voltage-alone-sets-current
+          short: "It can, if the loops are different. An easier path lets a smaller push drive a bigger current."
+          feedback: |
+            **Not quite.** In the *same* loop, less voltage does give less current. But these are two different loops.
+
+            A gentle push on an easy path can beat a hard push on a difficult one. A's battery pushes harder, and B's loop must be **easier to push charge through**.
+      simpler: |
+        Voltage is the push. Current also depends on what is being pushed through.
+      deeper: |
+        "How hard it is to push charge through something" has a name, **resistance**, and section 1.4 is about it. Voltage, current and resistance are tied together by one short rule, Ohm's law, in section 1.5.
+    variants:
+      - kind: choice
+        prompt: |
+          A powerful pump is joined to a long, very thin hose, and only a dribble comes out.
+
+          A weak pump is joined to a short, fat hose, and a steady stream comes out.
+
+          **Which pump creates the bigger pressure difference?**
+        hints:
+          - "Which is the push, and which is the flow?"
+        options:
+          - id: a
+            text: "The powerful pump."
+            correct: true
+            short: "Pressure difference is the push. The thin hose is why so little flows."
+            feedback: |
+              **Right.** The pressure difference is the push, and the powerful pump makes more of it. It gets less flow only because the thin hose is so hard to push water through.
+
+              In a circuit: the bigger voltage doesn't always get the bigger current.
+          - id: b
+            text: "The weak pump, because more water is flowing."
+            misconception: voltage-is-current
+            short: "Flow isn't push. The fat hose lets a weak push move a lot of water."
+            feedback: |
+              **Not quite.** More water flows from the weak pump, but flow and push are different things. The fat hose is so easy to push through that even a weak pump moves plenty.
+
+              The bigger pressure difference comes from **the powerful pump**.
+          - id: c
+            text: "They must be the same."
+            misconception: voltage-alone-sets-current
+            short: "Different flows here come from different hoses as well as different pumps."
+            feedback: |
+              **Not quite.** Nothing says they are the same. One pump is powerful and one is weak, and the hoses are very different too.
+
+              The bigger pressure difference comes from **the powerful pump**. The thin hose is what holds its flow back.
+        simpler: |
+          Push and flow are separate. A strong push through a thin pipe can still give a small flow.
+        deeper: |
+          A long thin hose behaves like a part with high resistance, and a short fat one like a part with low resistance. Section 1.4 shows that wires follow the same pattern: long and thin resists more than short and fat.
+
+  - type: question
+    id: words
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        **Which sentence uses the words correctly?**
+      hints:
+        - "Which one is the push, and which one is the thing that flows?"
+      options:
+        - id: a
+          text: "A 9 V battery pushes harder than a 1.5 V battery."
+          correct: true
+          short: "Volts measure the push, and 9 is more than 1.5."
+          feedback: |
+            **Right.** Volts measure how hard a battery pushes, so a 9 V battery pushes harder than a 1.5 V one.
+        - id: b
+          text: "9 volts flows through the bulb."
+          misconception: voltage-flows
+          short: "Voltage doesn't flow. Current flows; voltage is the push behind it."
+          feedback: |
+            **Not quite.** Voltage doesn't flow through anything. Current is what flows, and it is measured in amps.
+
+            The correct sentence is the one about the push: **a 9 V battery pushes harder than a 1.5 V battery.**
+        - id: c
+          text: "The bulb is using 9 volts of current."
+          misconception: voltage-is-current
+          short: "Current is measured in amps, not volts, and a bulb doesn't use current up."
+          feedback: |
+            **Not quite.** Current is measured in amps, never in volts. And a bulb doesn't use current up: what goes in comes out (lesson 1.2.2).
+
+            The correct sentence is: **a 9 V battery pushes harder than a 1.5 V battery.**
+      simpler: |
+        Volts are for the push. Amps are for the flow.
+      deeper: |
+        Careful wording matters more than it seems. Engineers say voltage is *across* a part and current is *through* it. The next lesson explains where "across" comes from.
+    variants:
+      - kind: choice
+        prompt: |
+          **Which sentence uses the words correctly?**
+        hints:
+          - "Amps count what flows. Volts measure the push."
+        options:
+          - id: a
+            text: "A current of 0.2 A flows through the bulb."
+            correct: true
+            short: "Current flows, and it is measured in amps."
+            feedback: |
+              **Right.** Current is the thing that flows, and amps are its unit.
+          - id: b
+            text: "A voltage of 3 V flows through the bulb."
+            misconception: voltage-flows
+            short: "Voltage is a push. It doesn't flow."
+            feedback: |
+              **Not quite.** Voltage is the push, and a push doesn't flow. What flows is current.
+
+              The correct sentence is: **a current of 0.2 A flows through the bulb.**
+          - id: c
+            text: "The battery gives out 3 V of current each second."
+            misconception: voltage-is-current
+            short: "Volts aren't a unit of current. Amps are, and they already mean 'per second'."
+            feedback: |
+              **Not quite.** Volts don't measure current. Amps do, and "per second" is already built into what an amp is (lesson 1.2.1).
+
+              The correct sentence is: **a current of 0.2 A flows through the bulb.**
+        simpler: |
+          Current flows. Voltage pushes.
+        deeper: |
+          Everyday speech blurs these. "High voltage" on a warning sign and "it draws a lot of current" on an appliance are describing two different things about a circuit.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Voltage** is the push that drives charge round a circuit. It is measured in **volts (V)**.
+    points:
+      - More voltage means a harder push, and more current through the same circuit.
+      - Voltage is the cause. Current is the effect.
+      - A battery has its voltage even when nothing is connected and no current flows.

@@ -4,7 +4,7 @@
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { LoopConfig, LoopPart } from '../content/schema';
-import { formatAmps, solveLoop, type LoopPartInput } from '../sim/loop';
+import { formatAmps, formatVolts, labelVolts, solveLoop, type LoopPartInput } from '../sim/loop';
 import { MATERIALS } from '../sim/materials';
 
 export type SceneEvent = (event: string, key?: string) => void;
@@ -80,6 +80,7 @@ const DOT_SPEED_PER_AMP = 230;
 const MAX_DOT_SPEED = 300;
 
 // Most colors come from the theme (see index.css), so the drawing follows light and dark mode.
+const PROBE_RED = '#d62828';
 const COLORS = { ink: 'var(--fig-ink)', wire: 'var(--fig-wire)', electron: 'var(--fig-blue)', conventional: '#f59e0b', meter: 'var(--fig-face)', red: 'var(--fig-red)' };
 
 // ---------- The scene ----------
@@ -97,11 +98,42 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
   const [view, setView] = useState<'conventional' | 'electron'>(config.dots === 'electron' ? 'electron' : 'conventional');
   const [volts, setVolts] = useState(config.volts);
   const [spot, setSpot] = useState<number | null>(null);
+  /** Which of a part's swappable loads is clipped in (see `choices` in the lesson file). */
+  const [choice, setChoice] = useState<Record<string, number>>({});
 
   // Layout.
   const positions = useMemo(() => partPositions(config.parts), [config.parts]);
   const bounds = [0, ...positions, EXT];
   const segmentMid = (s: number) => (bounds[Math.min(s, bounds.length - 2)] + bounds[Math.min(s, bounds.length - 2) + 1]) / 2;
+  const lastSegment = config.parts.length;
+  /** Which stretch of wire a point is on: 0 is the wire from the battery's + end. */
+  const segmentAt = (d: number) => positions.filter((p) => p < d).length;
+
+  // Each part as it stands now, with any swapped-in load.
+  const parts: LoopPart[] = config.parts.map((p) => {
+    const c = p.choices?.[choice[p.id] ?? 0];
+    return c ? { ...p, kind: c.kind, label: c.label.toLowerCase(), ohms: c.ohms } : p;
+  });
+
+  // Voltmeter probes, as distances along the wire. A probe set by the lesson sits near the battery end of its wire.
+  const vm = config.voltmeter;
+  const probeHome = (segment: number) => {
+    if (segment > 0 && segment < lastSegment) return segmentMid(segment);
+    if (vm?.near === 'parts') return segment === 0 ? positions[0] - 50 : positions[positions.length - 1] + 50;
+    return segment === 0 ? 26 : EXT - 26;
+  };
+  const [probes, setProbes] = useState<{ red: number | null; black: number | null }>(() => ({
+    red: vm?.red === undefined ? null : probeHome(vm.red),
+    black: vm?.black === undefined ? null : probeHome(vm.black),
+  }));
+  const [placing, setPlacing] = useState<'red' | 'black'>(vm?.red !== undefined && vm?.black === undefined ? 'black' : 'red');
+
+  // Ground: the wire chosen as 0 V.
+  const [ground, setGround] = useState(config.ground);
+  // The voltage label and the ground mark sit either side of the middle of a wire, further apart if a current meter is there too.
+  const spread = (segment: number) => ((config.meters ?? []).some((m) => m.segment === segment) ? 48 : 34);
+  const labelD = (segment: number) => segmentMid(segment) - spread(segment);
+  const groundD = (segment: number) => segmentMid(segment) + spread(segment);
   const fixedMeters = (config.meters ?? []).map((m) => ({ ...m, d: segmentMid(m.segment) }));
   const gateD = config.gate === undefined ? undefined : segmentMid(config.gate) + (fixedMeters.some((m) => m.segment === config.gate) ? 70 : 0);
   const missing: [number, number][] = (config.cut ?? []).map((s) => {
@@ -118,9 +150,10 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
       !inMissing(d),
   );
   const cutSpots = controls.includes('cut') ? spots.filter((_, i) => i % 2 === 1).slice(0, 4) : [];
+  const probeSpots = vm && !vm.fixed ? spots.filter((_, i) => i % 2 === 0) : [];
 
   // Solve the circuit as it currently stands.
-  const inputs: LoopPartInput[] = config.parts.map((p) => {
+  const inputs: LoopPartInput[] = parts.map((p) => {
     if (p.kind === 'switch') return { id: p.id, ohms: 0, open: !closed[p.id] };
     if (p.kind === 'gap') {
       const m = material[p.id] ? MATERIALS[material[p.id] as string] : undefined;
@@ -167,7 +200,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
 
   // Wire, with holes where parts sit, where it has been cut, and where it is missing.
   const holes: [number, number][] = [
-    ...positions.map((p, i): [number, number] => [p - HALF_WIDTH[config.parts[i].kind], p + HALF_WIDTH[config.parts[i].kind]]),
+    ...positions.map((p, i): [number, number] => [p - HALF_WIDTH[parts[i].kind], p + HALF_WIDTH[parts[i].kind]]),
     ...cuts.map((d): [number, number] => [d - 9, d + 9]),
     ...missing,
   ].sort((a, b) => a[0] - b[0]);
@@ -183,6 +216,34 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
   const dotColor = view === 'electron' ? COLORS.electron : COLORS.conventional;
   const swappable = config.parts.find((p) => p.alt);
   const gap = config.parts.find((p) => p.kind === 'gap');
+  const chooser = config.parts.find((p) => p.choices);
+
+  // Voltmeter: the reading is red compared with black.
+  const bothPlaced = probes.red !== null && probes.black !== null;
+  const vmReading = bothPlaced ? result.volts[segmentAt(probes.red as number)] - result.volts[segmentAt(probes.black as number)] : null;
+
+  /** Tell the lesson what the probes are now measuring, so it can tick off its tasks. */
+  const announceProbes = (next: { red: number | null; black: number | null }) => {
+    if (next.red === null || next.black === null) return;
+    const r = segmentAt(next.red);
+    const b = segmentAt(next.black);
+    const key = `${next.red}-${next.black}`;
+    emit('probes-placed', key);
+    if (r === b) emit('probes-same-wire', key);
+    if (r === 0 && b === lastSegment) emit('across-battery');
+    if (r === lastSegment && b === 0) emit('across-battery-flipped');
+    if (b === r + 1) emit(`across-${config.parts[r].id}`);
+    if (r === b + 1) emit(`across-${config.parts[b].id}-flipped`);
+  };
+
+  const placeProbe = (d: number) => {
+    const next = { ...probes, [placing]: d };
+    setProbes(next);
+    // After the first probe goes down, the next tap places the other one.
+    if (placing === 'red' && next.black === null) setPlacing('black');
+    if (placing === 'black' && next.red === null) setPlacing('red');
+    announceProbes(next);
+  };
 
   const toggleSwitch = (id: string) => {
     if (!interactive) return;
@@ -194,14 +255,17 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
   const meterBadge = (d: number, label: string, text: string, movable: boolean) => {
     const p = pointAt(d);
     const n = INWARD[p.leg];
+    // The letter sits just outside the loop: above or below the box, or beside it on an upright wire (the box is wider than it is tall).
+    const bx = p.x - n[0] * 43;
+    const by = p.y - n[1] * 26;
     return (
       <g key={label}>
         <rect x={p.x - 30} y={p.y - 13} width={60} height={26} rx={8} fill={COLORS.meter} stroke={movable ? COLORS.electron : COLORS.ink} strokeWidth={2} strokeDasharray={movable ? '5 3' : undefined} />
         <text x={p.x} y={p.y + 4.5} textAnchor="middle" fontSize={13} fontWeight={700} fill={COLORS.ink} style={{ fontVariantNumeric: 'tabular-nums' }}>
           {text}
         </text>
-        <circle cx={p.x - n[0] * 26} cy={p.y - n[1] * 26} r={10} fill={movable ? COLORS.electron : COLORS.ink} />
-        <text x={p.x - n[0] * 26} y={p.y - n[1] * 26 + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--fig-on-ink)">
+        <circle cx={bx} cy={by} r={10} fill={movable ? COLORS.electron : COLORS.ink} />
+        <text x={bx} y={by + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--fig-on-ink)">
           {label}
         </text>
       </g>
@@ -210,7 +274,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
 
   return (
     <div className="mx-auto w-full max-w-md select-none">
-      <svg viewBox="0 0 400 280" className="w-full" role="img" aria-label={`A circuit: a battery and ${config.parts.map((p) => p.label ?? p.kind).join(', ')} in one loop. Current: ${reading}.`}>
+      <svg viewBox="0 0 400 280" className="w-full" role="img" aria-label={`A circuit: a ${config.showVolts ? `${labelVolts(volts)} ` : ''}battery and ${parts.map((p) => p.label ?? p.kind).join(', ')} in one loop. Current: ${reading}.${vmReading === null ? '' : ` Voltmeter: ${formatVolts(vmReading)}.`}`}>
         <defs>
           <radialGradient id={`glow-${uid}`}>
             <stop offset="0%" stopColor="#ffe066" />
@@ -229,10 +293,17 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
         <rect x={LFT - 17} y={PLUS_Y - 3} width={34} height={MINUS_Y - PLUS_Y + 6} rx={7} fill="var(--fig-battery)" stroke="var(--fig-battery-edge)" strokeWidth={1.5} />
         <text x={LFT} y={PLUS_Y + 15} textAnchor="middle" fontSize={15} fontWeight={700} fill="#ffc300">+</text>
         <text x={LFT} y={MINUS_Y - 4} textAnchor="middle" fontSize={17} fontWeight={700} fill="#fff">−</text>
-        <text x={LFT + 24} y={(PLUS_Y + MINUS_Y) / 2 + 4} fontSize={11} fill={COLORS.ink} opacity={0.7}>battery</text>
+        {config.showVolts ? (
+          <>
+            <text x={LFT + 24} y={(PLUS_Y + MINUS_Y) / 2 - 3} fontSize={11} fill={COLORS.ink} opacity={0.7}>battery</text>
+            <text x={LFT + 24} y={(PLUS_Y + MINUS_Y) / 2 + 12} fontSize={13} fontWeight={700} fill={COLORS.ink}>{labelVolts(volts)}</text>
+          </>
+        ) : (
+          <text x={LFT + 24} y={(PLUS_Y + MINUS_Y) / 2 + 4} fontSize={11} fill={COLORS.ink} opacity={0.7}>battery</text>
+        )}
 
         {/* Parts */}
-        {config.parts.map((part, i) => {
+        {parts.map((part, i) => {
           const p = pointAt(positions[i]);
           const n = INWARD[p.leg];
           const power = result.power[part.id] ?? 0;
@@ -337,16 +408,140 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
           </g>
         )}
 
+        {/* Voltmeter: a box in the middle of the loop with a lead out to each probe */}
+        {vm &&
+          (() => {
+            const box = { x: 200, y: 138 };
+            const tip = (d: number | null, color: string, name: string) => {
+              if (d === null) return null;
+              const p = pointAt(d);
+              return (
+                <g key={name}>
+                  <line x1={box.x} y1={box.y} x2={p.x} y2={p.y} stroke={color} strokeWidth={2.2} strokeLinecap="round" opacity={0.85} />
+                  <circle cx={p.x} cy={p.y} r={6.5} fill={color} stroke="var(--fig-face)" strokeWidth={2} />
+                </g>
+              );
+            };
+            return (
+              <g>
+                {tip(probes.black, 'var(--fig-probe-black)', 'black')}
+                {tip(probes.red, PROBE_RED, 'red')}
+                <rect x={box.x - 44} y={box.y - 16} width={88} height={32} rx={9} fill={COLORS.meter} stroke={COLORS.ink} strokeWidth={2} />
+                <text x={box.x} y={box.y + 5.5} textAnchor="middle" fontSize={15} fontWeight={700} fill={COLORS.ink} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  {vmReading === null ? '– – –' : formatVolts(vmReading)}
+                </text>
+                <text x={box.x} y={box.y - 22} textAnchor="middle" fontSize={10.5} fill={COLORS.ink} opacity={0.7}>
+                  voltmeter
+                </text>
+                {interactive && !vm.fixed && !bothPlaced && (
+                  <text x={box.x} y={box.y + 34} textAnchor="middle" fontSize={11} fill={COLORS.electron} fontWeight={600}>
+                    Tap a ring to place the {placing} probe
+                  </text>
+                )}
+              </g>
+            );
+          })()}
+
+        {/* Places a probe can touch */}
+        {interactive &&
+          probeSpots.map((d) => {
+            if (probes.red === d || probes.black === d) return null;
+            const p = pointAt(d);
+            return (
+              <g key={`probe-${d}`} role="button" tabIndex={0} aria-label={`Touch the ${placing} probe here, on wire ${segmentAt(d) + 1}`} style={{ cursor: 'pointer' }} onClick={() => placeProbe(d)} onKeyDown={(e) => e.key === 'Enter' && placeProbe(d)}>
+                <circle cx={p.x} cy={p.y} r={20} fill="transparent" />
+                <circle className="hotspot" cx={p.x} cy={p.y} r={7} fill="none" stroke={placing === 'red' ? PROBE_RED : COLORS.ink} strokeWidth={2.5} />
+              </g>
+            );
+          })}
+
+        {/* Ground: every wire labeled with its voltage, measured from the wire marked as ground */}
+        {ground !== undefined &&
+          Array.from({ length: lastSegment + 1 }, (_, s) => {
+            const p = pointAt(labelD(s));
+            const out: Pt = [-INWARD[p.leg][0], -INWARD[p.leg][1]];
+            return (
+              <text key={`volts-${s}`} x={p.x + out[0] * 14} y={p.y + out[1] * 17 + 5} textAnchor={out[0] > 0 ? 'start' : out[0] < 0 ? 'end' : 'middle'} fontSize={14} fontWeight={700} fill={COLORS.ink} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                {labelVolts(result.volts[s] - result.volts[ground])}
+              </text>
+            );
+          })}
+        {ground !== undefined &&
+          (() => {
+            const p = pointAt(groundD(ground));
+            // The symbol always points down. On the bottom wire it hangs below; elsewhere it sits just inside the loop.
+            const stem: Pt = p.leg === 3 ? [0, 14] : p.leg === 1 ? [0, 14] : [INWARD[p.leg][0] * 16, 0];
+            const x = p.x + stem[0];
+            const y = p.y + stem[1] + (stem[1] === 0 ? 8 : 0);
+            return (
+              <g stroke={COLORS.ink} strokeWidth={2.2} strokeLinecap="round">
+                <path d={stem[1] === 0 ? `M${p.x} ${p.y} H${x} V${y}` : `M${p.x} ${p.y} V${y}`} fill="none" />
+                <path d={`M${x - 10} ${y} H${x + 10} M${x - 6} ${y + 5} H${x + 6} M${x - 2.5} ${y + 10} H${x + 2.5}`} />
+                <text x={p.leg === 2 ? x - 14 : x + 14} y={y + 9} textAnchor={p.leg === 2 ? 'end' : 'start'} fontSize={10.5} stroke="none" fill={COLORS.ink} opacity={0.75}>
+                  ground
+                </text>
+              </g>
+            );
+          })()}
+        {interactive &&
+          controls.includes('ground') &&
+          ground !== undefined &&
+          Array.from({ length: lastSegment + 1 }, (_, s) => {
+            if (s === ground) return null;
+            const p = pointAt(groundD(s));
+            const move = () => {
+              setGround(s);
+              emit(`ground-${s}`);
+            };
+            return (
+              <g key={`ground-${s}`} role="button" tabIndex={0} aria-label={`Move ground to wire ${s + 1}`} style={{ cursor: 'pointer' }} onClick={move} onKeyDown={(e) => e.key === 'Enter' && move()}>
+                <circle cx={p.x} cy={p.y} r={20} fill="transparent" />
+                <circle className="hotspot" cx={p.x} cy={p.y} r={7} fill="none" stroke={COLORS.electron} strokeWidth={2.5} />
+              </g>
+            );
+          })}
+
         {/* A plain-language note when nothing flows */}
-        {result.open && !config.quiet && !(config.movableMeter && spot === null && interactive) && (
+        {result.open && !config.quiet && !vm && !(config.movableMeter && spot === null && interactive) && (
           <text x={200} y={204} textAnchor="middle" fontSize={12} fill={COLORS.red} fontWeight={600}>
             The loop is open: nothing flows
           </text>
         )}
       </svg>
 
-      {interactive && (swappable || gap || controls.includes('strength') || controls.includes('direction')) && (
+      {interactive && (swappable || gap || chooser || (vm && !vm.fixed) || controls.includes('strength') || controls.includes('direction') || controls.includes('ground')) && (
         <div className="mt-1 mb-4 flex flex-col items-center gap-2">
+          {vm && !vm.fixed && (
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-ink-soft">Next tap places:</span>
+              <div className="flex overflow-hidden rounded-full border border-mist font-medium" role="radiogroup" aria-label="Which probe to place">
+                {(['red', 'black'] as const).map((name) => (
+                  <button key={name} role="radio" aria-checked={placing === name} className={`flex items-center gap-1.5 px-3 py-1.5 ${placing === name ? 'bg-ink text-on-ink' : 'bg-card'}`} onClick={() => setPlacing(name)}>
+                    <span className="inline-block h-2.5 w-2.5 rounded-full border border-mist" style={{ background: name === 'red' ? PROBE_RED : 'var(--fig-probe-black)' }} />
+                    {name === 'red' ? 'Red probe' : 'Black probe'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {controls.includes('ground') && <p className="text-sm text-ink-soft">Tap a blue ring to move ground to that wire.</p>}
+          {chooser?.choices && (
+            <div className="flex flex-wrap items-center justify-center gap-1.5 text-sm">
+              <span className="text-ink-soft">Connect:</span>
+              {chooser.choices.map((c, i) => (
+                <button
+                  key={c.id}
+                  className={`rounded-full border px-3 py-1.5 ${(choice[chooser.id] ?? 0) === i ? 'border-ink bg-ink text-on-ink' : 'border-mist bg-card'}`}
+                  onClick={() => {
+                    setChoice({ ...choice, [chooser.id]: i });
+                    emit(`load-${c.id}`);
+                  }}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          )}
           {swappable && (
             <button
               className="rounded-full border border-mist bg-card px-4 py-2 text-sm font-medium"
@@ -378,7 +573,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
           )}
           {controls.includes('strength') && config.strength && (
             <label className="flex w-full max-w-xs flex-col items-center gap-1 text-sm font-medium">
-              {config.strength.label}
+              {config.showVolts ? `${config.strength.label}: ${labelVolts(volts)}` : config.strength.label}
               <input
                 type="range"
                 className="w-full accent-ink"
@@ -390,6 +585,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
                   const v = Number(e.target.value);
                   setVolts(v);
                   emit('strength', String(v));
+                  emit(`volts-${v.toFixed(1)}`);
                   const now = solveLoop(v, inputs).current;
                   emit(`reads-${now.toFixed(2)}`);
                 }}

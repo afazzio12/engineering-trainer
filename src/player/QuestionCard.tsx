@@ -10,7 +10,7 @@ import { OHM_UNITS } from '../sim/bands';
 import type { Outcome } from '../state/progress';
 import { Button, ConfusedButton, DepthControls, Panel } from '../ui/common';
 import { RichText } from '../ui/RichText';
-import { evaluateBands, evaluateChoice, evaluateNumeric, evaluateOrder, parseNumber, type Verdict } from './evaluate';
+import { evaluateBands, evaluateChoice, evaluateNumeric, evaluateOrder, parseNumber, shuffled, type Verdict } from './evaluate';
 
 export interface QuestionResult {
   correct: boolean;
@@ -33,7 +33,9 @@ interface Props {
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
-export function QuestionCard({ question: q, lessonId, heading, where, continueLabel = 'Continue', footer, onDone }: Props) {
+export function QuestionCard({ question: asked, lessonId, heading, where, continueLabel = 'Continue', footer, onDone }: Props) {
+  // Multiple-choice options are mixed up once, when the question first appears, and then stay put.
+  const [q] = useState<QuestionBody>(() => (asked.kind === 'choice' ? { ...asked, options: shuffled(asked.options) } : asked));
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [hints, setHints] = useState(0);
   const [guessed, setGuessed] = useState(false);

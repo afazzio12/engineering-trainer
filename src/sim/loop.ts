@@ -1,6 +1,6 @@
 /**
  * A single-loop circuit: one battery and a chain of parts, one after another.
- * This is the only circuit shape the first eight lessons need. It is solved
+ * This is the only circuit shape Chapter 1 needs. It is solved
  * by the general solver, so the numbers on screen always come from the
  * physics and never from the lesson text.
  */
@@ -21,6 +21,13 @@ export interface LoopResult {
   open: boolean;
   /** Power turned to heat/light/motion in each part, in watts. */
   power: Record<string, number>;
+  /**
+   * Voltage of each stretch of wire, measured from the battery's minus end.
+   * Stretch 0 is the wire from the battery's plus end to the first part,
+   * stretch 1 is between the first and second parts, and so on. The last
+   * stretch is the wire back to the minus end, so it is always 0.
+   */
+  volts: number[];
 }
 
 /** Anything below this is shown and treated as "no current". */
@@ -50,7 +57,24 @@ export function solveLoop(volts: number, parts: LoopPartInput[]): LoopResult {
   const power: Record<string, number> = {};
   for (const part of parts) power[part.id] = part.open || part.ohms <= 0 ? 0 : current * current * part.ohms;
 
-  return { current, open, power };
+  const wireVolts = Array.from({ length: nodeCount }, (_, s) => {
+    const v = solution.voltages[s + 1 === nodeCount ? 0 : s + 1];
+    return Math.abs(v) < 1e-6 ? 0 : v;
+  });
+
+  return { current, open, power, volts: wireVolts };
+}
+
+/** "4.50 V": the way a voltmeter in these lessons shows a voltage. Uses a proper minus sign. */
+export function formatVolts(volts: number, decimals = 2): string {
+  const shown = Math.abs(volts) < 0.5 * Math.pow(10, -decimals) ? 0 : volts;
+  return `${shown.toFixed(decimals).replace('-', '\u2212')} V`;
+}
+
+/** "6 V", "4.5 V", "\u22123 V": a voltage as a label, without trailing zeros. */
+export function labelVolts(volts: number): string {
+  const shown = Math.abs(volts) < 0.005 ? 0 : Math.round(volts * 100) / 100;
+  return `${String(shown).replace('-', '\u2212')} V`;
 }
 
 /** "0.20 A": the way a meter in these lessons shows a current. */

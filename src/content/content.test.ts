@@ -23,8 +23,18 @@ function startingCurrent(config: LoopConfig): number {
 const KNOWN_EVENTS = [
   'meterMoved', 'switchOpened', 'switchClosed', 'swapped', 'swappedBack', 'conductor', 'insulator', 'cut', 'mended',
   'view-electron', 'view-conventional', 'strength', 'pushed', 'same', 'opposite', 'zone-A', 'zone-mA', 'zone-uA',
+  'probes-placed', 'probes-same-wire', 'across-battery', 'across-battery-flipped',
 ];
-const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/];
+const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/];
+
+/** What the voltmeter in a loop figure reads at the start (red probe compared with black). */
+function startingVolts(config: LoopConfig): number | undefined {
+  const vm = config.voltmeter;
+  if (!vm || vm.red === undefined || vm.black === undefined) return undefined;
+  const inputs: LoopPartInput[] = config.parts.map((p) => (p.kind === 'switch' ? { id: p.id, ohms: 0, open: p.closed === false } : { id: p.id, ohms: p.ohms as number }));
+  const volts = solveLoop(config.volts, inputs).volts;
+  return volts[vm.red] - volts[vm.black];
+}
 
 const written = lessonOrder.filter((id) => lessons[id]);
 
@@ -82,6 +92,21 @@ describe.each(written)('lesson %s', (id) => {
       for (const c of config.cut ?? []) expect(c).toBeLessThanOrEqual(config.parts.length);
       if (config.gate !== undefined) expect(config.gate).toBeLessThanOrEqual(config.parts.length);
       if (config.controls?.includes('strength')) expect(config.strength, 'a strength control needs its settings').toBeDefined();
+      for (const p of config.parts) {
+        if (!p.choices) continue;
+        expect({ kind: p.choices[0].kind, ohms: p.choices[0].ohms }, `the first choice for "${p.id}" must be the part as it starts`).toEqual({ kind: p.kind, ohms: p.ohms });
+      }
+      for (const probe of [config.voltmeter?.red, config.voltmeter?.black]) if (probe !== undefined) expect(probe).toBeLessThanOrEqual(config.parts.length);
+      if (config.ground !== undefined) expect(config.ground).toBeLessThanOrEqual(config.parts.length);
+      if (config.controls?.includes('ground')) expect(config.ground, 'a movable ground needs a starting wire').toBeDefined();
+      if (config.expectVolts !== undefined) {
+        expect(startingVolts(config), 'expectVolts needs a voltmeter with both probes placed').toBeDefined();
+        expect(startingVolts(config) as number).toBeCloseTo(config.expectVolts, 4);
+        if (text !== undefined) {
+          const forms = [config.expectVolts.toFixed(2), String(config.expectVolts)];
+          expect(forms.some((f) => text.includes(f)), `the text beside this circuit should mention ${forms[1]} V`).toBe(true);
+        }
+      }
       if (config.expectCurrent !== undefined) {
         // The solver decides the truth; the lesson must agree with it.
         expect(startingCurrent(config)).toBeCloseTo(config.expectCurrent, 4);

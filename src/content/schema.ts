@@ -25,13 +25,23 @@ export const loopPartSchema = z
     alt: z.object({ label: z.string(), ohms: z.number().positive() }).optional(),
     /** Gap only: the material clipped in at the start (a key from MATERIALS), if any. */
     material: z.string().optional(),
+    /**
+     * Loads the learner can clip in, in place of this part. The first one must be
+     * the part as it starts out (same kind and ohms).
+     */
+    choices: z
+      .array(z.object({ id: z.string(), label: z.string(), kind: z.enum(['bulb', 'motor', 'buzzer', 'heater']), ohms: z.number().positive() }).strict())
+      .min(2)
+      .optional(),
   })
   .strict();
 
 export const loopConfigSchema = z
   .object({
-    /** Battery voltage. Never shown to the learner in these lessons. */
+    /** Battery voltage. Hidden from the learner unless `showVolts` is set. */
     volts: z.number().positive(),
+    /** Print the battery's voltage on the picture (from section 1.3 on). */
+    showVolts: z.boolean().optional(),
     /** Parts in order, starting from the battery's + end. */
     parts: z.array(loopPartSchema).min(1),
     /** Fixed meters. `segment` 0 is the wire leaving the battery, 1 is after the first part, and so on. */
@@ -43,7 +53,24 @@ export const loopConfigSchema = z
     /** Wire segments that are missing from the start. */
     cut: z.array(z.number().int().min(0)).optional(),
     /** Interactive extras: let the learner cut wires, switch the flow view, change battery strength. */
-    controls: z.array(z.enum(['cut', 'direction', 'strength'])).optional(),
+    controls: z.array(z.enum(['cut', 'direction', 'strength', 'ground'])).optional(),
+    /**
+     * A voltmeter. `red` and `black` say which wire segment each probe starts on
+     * (numbered like meters: 0 is the wire from the battery's + end). Leave one out
+     * and the learner places it. `fixed` stops the learner moving them.
+     */
+    voltmeter: z
+      .object({
+        red: z.number().int().min(0).optional(),
+        black: z.number().int().min(0).optional(),
+        fixed: z.boolean().optional(),
+        /** Where on their wires the probes are drawn: next to the battery (the default) or next to the parts. */
+        near: z.enum(['battery', 'parts']).optional(),
+      })
+      .strict()
+      .optional(),
+    /** The wire segment chosen as ground (0 V). Every wire is then labeled with its voltage measured from there. */
+    ground: z.number().int().min(0).optional(),
     strength: z.object({ label: z.string(), min: z.number(), max: z.number(), step: z.number() }).strict().optional(),
     /** Which way the moving dots go, or 'none' to hide them. Default: conventional. */
     dots: z.enum(['conventional', 'electron', 'none']).optional(),
@@ -53,12 +80,14 @@ export const loopConfigSchema = z
     quiet: z.boolean().optional(),
     /** The current the lesson text claims for this circuit. The tests check it against the solver. */
     expectCurrent: z.number().optional(),
+    /** The voltmeter reading the lesson text claims at the start. Checked the same way. */
+    expectVolts: z.number().optional(),
   })
   .strict();
 
 export const figureSchema = z
   .object({
-    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor']),
+    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights']),
     config: z.record(z.string(), z.unknown()).optional(),
     caption: z.string().optional(),
   })

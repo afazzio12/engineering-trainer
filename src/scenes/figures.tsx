@@ -337,3 +337,140 @@ export function ResistorFigure({ config }: FigureProps) {
     </svg>
   );
 }
+
+// ---------- Water loop: a pump pushing water round a closed, already-full pipe ----------
+
+/**
+ * config.push: 'high' makes the pump push harder (faster flow).
+ * config.compare: adds a narrow pipe / wide pipe switch. The pressure gauges stay put; the flow changes.
+ */
+export function PumpFigure({ config }: FigureProps) {
+  const compare = config?.compare === true;
+  const [wide, setWide] = useState(false);
+  const seconds = compare ? (wide ? 3 : 9) : config?.push === 'high' ? 3 : 6;
+  // The pipe runs clockwise: up the left side from the pump, along the top, down through the narrow part, back along the bottom.
+  const main = 'M330 132 V150 Q330 170 310 170 H90 Q70 170 70 150 V70 Q70 50 90 50 H310 Q330 50 330 70 V88';
+  const narrow = 'M330 88 V132';
+  const squeeze = compare && wide ? 13 : 7;
+  const drops = 14;
+  const gauge = (x: number, y: number, high: boolean) => (
+    <g>
+      <circle cx={x} cy={y} r={13} fill={FACE} stroke={INK} strokeWidth={2} />
+      <line x1={x} y1={y} x2={x + (high ? 8 : -8)} y2={y - 6} stroke={RED} strokeWidth={2.2} strokeLinecap="round" />
+      <circle cx={x} cy={y} r={2} fill={INK} />
+    </g>
+  );
+  return (
+    <div className="mx-auto w-full max-w-md">
+      <svg viewBox="0 0 400 218" className="w-full" role="img" aria-label="A pump pushing water round a closed loop of pipe, with a narrow section. A gauge shows high pressure after the pump and low pressure before it.">
+        <path d={main} fill="none" stroke={INK} strokeWidth={20} />
+        <path d={main} fill="none" stroke="var(--fig-water)" strokeWidth={16} />
+        <path d={narrow} fill="none" stroke={INK} strokeWidth={squeeze + 4} />
+        <path d="M319 88 H341 M319 132 H341" fill="none" stroke={INK} strokeWidth={2} strokeLinecap="round" />
+        <path d="M330 86 V134" fill="none" stroke="var(--fig-water)" strokeWidth={squeeze} />
+        <g key={seconds}>
+          {Array.from({ length: drops }, (_, i) => (
+            <circle key={i} r={2.5} fill={BLUE}>
+              <animateMotion dur={`${seconds}s`} begin={`${(-(i / drops) * seconds).toFixed(2)}s`} repeatCount="indefinite" path={`${main} V132`} />
+            </circle>
+          ))}
+        </g>
+        {/* pump */}
+        <circle cx={70} cy={110} r={21} fill={FACE} stroke={INK} strokeWidth={2.5} />
+        <g className="spin" style={{ animationDuration: `${seconds / 3}s`, transformOrigin: '70px 110px', transformBox: 'view-box' }}>
+          <path d="M70 110 L70 95 M70 110 L83 117.5 M70 110 L57 117.5" stroke={INK} strokeWidth={3.5} strokeLinecap="round" />
+        </g>
+        <circle cx={70} cy={110} r={3} fill={INK} />
+        <text x={100} y={96} fontSize={11.5} fill={INK} opacity={0.8}>pump</text>
+        <text x={100} y={110} fontSize={11.5} fill={INK} opacity={0.8}>= battery</text>
+        <text x={312} y={96} textAnchor="end" fontSize={11.5} fill={INK} opacity={0.8}>{compare && wide ? 'wide pipe' : 'narrow pipe'}</text>
+        <text x={312} y={110} textAnchor="end" fontSize={11.5} fill={INK} opacity={0.8}>{compare ? '= what you connect' : '= bulb'}</text>
+        {gauge(200, 26, true)}
+        {gauge(200, 194, false)}
+        <text x={220} y={30} fontSize={11.5} fontWeight={600} fill={INK}>high pressure</text>
+        <text x={220} y={198} fontSize={11.5} fontWeight={600} fill={INK}>low pressure</text>
+        <text x={200} y={137} textAnchor="middle" fontSize={12} fontWeight={700} fill={INK}>{compare ? 'same pressure difference' : 'pressure difference = voltage'}</text>
+        <text x={200} y={153} textAnchor="middle" fontSize={12} fontWeight={700} fill={BLUE}>{compare ? (wide ? 'flow: a lot' : 'flow: a trickle') : 'flow = current'}</text>
+      </svg>
+      {compare && (
+        <div className="mt-1 flex justify-center">
+          <div className="flex overflow-hidden rounded-full border border-mist text-sm font-medium" role="radiogroup" aria-label="Which pipe is connected">
+            {[false, true].map((w) => (
+              <button key={String(w)} role="radio" aria-checked={wide === w} className={`px-4 py-2 ${wide === w ? 'bg-ink text-on-ink' : 'bg-card'}`} onClick={() => setWide(w)}>
+                {w ? 'Wide pipe' : 'Narrow pipe'}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Heights: a difference needs two places, and zero is a choice ----------
+
+/**
+ * config.mode 'ledges' (default): three levels with the height differences between them.
+ * config.mode 'zero': a hillside where the learner chooses which level counts as zero.
+ */
+export function HeightsFigure({ config }: FigureProps) {
+  const [zero, setZero] = useState<'beach' | 'hut'>('beach');
+  const arrow = (x: number, y1: number, y2: number) => (
+    <g stroke={AMBER} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" fill="none">
+      <line x1={x} y1={y1 + 3} x2={x} y2={y2 - 3} />
+      <path d={`M${x - 5} ${y1 + 9} L${x} ${y1 + 3} L${x + 5} ${y1 + 9}`} />
+      <path d={`M${x - 5} ${y2 - 9} L${x} ${y2 - 3} L${x + 5} ${y2 - 9}`} />
+    </g>
+  );
+
+  if (config?.mode === 'zero') {
+    const metres = { summit: 600, hut: 300, beach: 0 };
+    const shown = (place: keyof typeof metres) => `${String(metres[place] - metres[zero]).replace('-', '−')} m`;
+    const zeroY = zero === 'beach' ? 180 : 120;
+    return (
+      <div className="mx-auto w-full max-w-md">
+        <svg viewBox="0 0 400 232" className="w-full" role="img" aria-label={`A hillside with a beach, a hut and a summit. Measured from the ${zero}: summit ${shown('summit')}, hut ${shown('hut')}, beach ${shown('beach')}.`}>
+          <rect x={0} y={180} width={140} height={34} fill="var(--fig-sea)" />
+          <path d="M130 180 L210 120 H240 L320 60 L400 130 V214 H110 Z" fill="var(--fig-land)" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+          <line x1={0} y1={zeroY} x2={400} y2={zeroY} stroke={BLUE} strokeWidth={2} strokeDasharray="6 5" />
+          <text x={8} y={zeroY - 6} fontSize={11.5} fontWeight={700} fill={BLUE}>zero is here</text>
+          <circle cx={320} cy={60} r={4.5} fill={INK} />
+          <circle cx={225} cy={120} r={4.5} fill={INK} />
+          <circle cx={132} cy={180} r={4.5} fill={INK} />
+          <text x={320} y={42} textAnchor="middle" fontSize={12.5} fill={INK}>summit: <tspan fontWeight={700}>{shown('summit')}</tspan></text>
+          <text x={204} y={108} textAnchor="end" fontSize={12.5} fill={INK}>hut: <tspan fontWeight={700}>{shown('hut')}</tspan></text>
+          <text x={122} y={156} textAnchor="end" fontSize={12.5} fill={INK}>beach: <tspan fontWeight={700}>{shown('beach')}</tspan></text>
+          <text x={200} y={228} textAnchor="middle" fontSize={12} fill={INK} opacity={0.85}>The summit is 300 m above the hut, whichever zero you pick.</text>
+        </svg>
+        <div className="mt-1 flex justify-center">
+          <div className="flex overflow-hidden rounded-full border border-mist text-sm font-medium" role="radiogroup" aria-label="Where heights are measured from">
+            {(['beach', 'hut'] as const).map((place) => (
+              <button key={place} role="radio" aria-checked={zero === place} className={`px-4 py-2 ${zero === place ? 'bg-ink text-on-ink' : 'bg-card'}`} onClick={() => setZero(place)}>
+                {place === 'beach' ? 'From the beach' : 'From the hut'}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 400 220" className="mx-auto w-full max-w-md" role="img" aria-label="Three levels: a valley floor, ledge B two metres above it, and ledge A five metres above it. Ledge A is three metres above ledge B.">
+      <path d="M0 190 H150 V130 H260 V70 H400 V216 H0 Z" fill="var(--fig-land)" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+      <line x1={100} y1={70} x2={260} y2={70} stroke={INK} strokeWidth={1.2} strokeDasharray="4 4" opacity={0.6} />
+      <line x1={48} y1={130} x2={150} y2={130} stroke={INK} strokeWidth={1.2} strokeDasharray="4 4" opacity={0.6} />
+      {arrow(110, 70, 190)}
+      {arrow(60, 130, 190)}
+      {arrow(232, 70, 130)}
+      <text x={117} y={112} fontSize={13} fontWeight={700} fill={INK}>5 m</text>
+      <text x={53} y={166} textAnchor="end" fontSize={13} fontWeight={700} fill={INK}>2 m</text>
+      <text x={225} y={105} textAnchor="end" fontSize={13} fontWeight={700} fill={INK}>3 m</text>
+      <text x={330} y={92} textAnchor="middle" fontSize={12.5} fontWeight={600} fill={INK}>ledge A</text>
+      <text x={205} y={152} textAnchor="middle" fontSize={12.5} fontWeight={600} fill={INK}>ledge B</text>
+      <text x={75} y={208} textAnchor="middle" fontSize={12.5} fontWeight={600} fill={INK}>valley floor</text>
+      <text x={10} y={24} fontSize={13} fontWeight={700} fill={INK}>How high is ledge A?</text>
+      <text x={10} y={42} fontSize={12} fill={INK} opacity={0.85}>5 m above the floor. 3 m above ledge B.</text>
+    </svg>
+  );
+}

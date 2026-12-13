@@ -1,7 +1,7 @@
 import type { Figure } from '../content/schema';
 import { loopConfigOf } from '../content/load';
 import { LoopScene, type SceneEvent } from './LoopScene';
-import { ChainFigure, ChargesFigure, LadderFigure, LanesFigure, MarblesFigure, ResistorFigure, SeatsFigure } from './figures';
+import { ChainFigure, ChargesFigure, HeightsFigure, LadderFigure, LanesFigure, MarblesFigure, PumpFigure, ResistorFigure, SeatsFigure } from './figures';
 
 /** Draws whichever picture or simulation a lesson screen asks for. */
 export function FigureView({ figure, interactive = false, onEvent }: { figure: Figure; interactive?: boolean; onEvent?: SceneEvent }) {
@@ -16,6 +16,8 @@ export function FigureView({ figure, interactive = false, onEvent }: { figure: F
       {figure.scene === 'seats' && <SeatsFigure {...props} />}
       {figure.scene === 'ladder' && <LadderFigure {...props} />}
       {figure.scene === 'resistor' && <ResistorFigure {...props} />}
+      {figure.scene === 'pump' && <PumpFigure {...props} />}
+      {figure.scene === 'heights' && <HeightsFigure {...props} />}
       {figure.caption && <figcaption className="mt-1 text-center text-sm text-ink-soft">{figure.caption}</figcaption>}
     </figure>
   );

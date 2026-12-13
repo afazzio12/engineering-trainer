@@ -16,6 +16,20 @@ export interface Verdict {
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
+/**
+ * The same items in a random order. Used to mix up the options of a multiple-choice
+ * question each time it is shown, so the right answer has no usual position.
+ * `random` can be swapped for a fixed sequence in tests.
+ */
+export function shuffled<T>(items: readonly T[], random: () => number = Math.random): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 export function evaluateChoice(q: ChoiceQuestion, optionId: string): Verdict {
   const chosen = q.options.find((o) => o.id === optionId);
   if (!chosen) throw new Error(`No option "${optionId}" in this question.`);
