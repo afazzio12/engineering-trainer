@@ -59,4 +59,13 @@ Reviews come due the day after a lesson. To see one without waiting, open **Sett
 
 ## Your progress
 
-Progress is stored only in the browser you use, on that device. **Settings → Save a backup file** makes a copy you can keep or move to another device with **Restore from a file**.
+Progress is stored only in the browser you use, on that device. Nothing is uploaded.
+
+To bring another device up to date, open **Settings → Move progress between devices**:
+
+1. On the device with the progress, tap **Send to another device** and pick AirDrop, Messages or Mail.
+2. On the other device, open the app's Settings, tap **Bring in from a file**, choose the file, then tap **Combine them**.
+
+Combining keeps everything from both devices: lessons done on either count as done, XP is added up without counting anything twice, and the streak is worked out from every day you were active on either one. To make the two devices match exactly, send it back the other way as well. Dark mode and the explanation level stay separate on each device.
+
+The rules for combining are in `src/state/merge.ts`, explained at the top of the file. **Save a backup file to keep** makes a copy for safekeeping.

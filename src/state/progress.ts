@@ -27,6 +27,8 @@ export interface ReviewItem {
   retired: boolean;
   /** Why it is in review. 'held' means the lesson saved this question for review on purpose. */
   reason: Exclude<Outcome, 'clean'> | 'held';
+  /** When this item last changed (date and time). Combining two devices keeps the newer copy. */
+  at?: string;
 }
 
 export interface Streak {
@@ -63,6 +65,18 @@ export interface Progress {
   misconceptions: Record<string, number>;
   notebook: NotebookEntry[];
   settings: Settings;
+
+  // The rest is bookkeeping for combining progress from two devices (see merge.ts).
+  /** XP earned on each device. `xp` is always the total of these. */
+  xpParts?: Record<string, number>;
+  /** Every day the learner was active, oldest first. Lets the streak be worked out afresh when two devices are combined. */
+  activeDays?: string[];
+  /** When the notebook was last cleared. Notes older than this stay gone. */
+  notebookClearedAt?: string;
+}
+
+export function emptyStreak(): Streak {
+  return { current: 0, best: 0, restDays: MAX_REST_DAYS, lastActive: null, towardRest: 0, totalDays: 0 };
 }
 
 export function emptyProgress(): Progress {
@@ -71,7 +85,7 @@ export function emptyProgress(): Progress {
     xp: 0,
     lessons: {},
     review: {},
-    streak: { current: 0, best: 0, restDays: MAX_REST_DAYS, lastActive: null, towardRest: 0, totalDays: 0 },
+    streak: emptyStreak(),
     misconceptions: {},
     notebook: [],
     settings: { defaultDepth: 'standard', theme: 'system' },

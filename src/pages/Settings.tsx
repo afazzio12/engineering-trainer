@@ -1,38 +1,83 @@
 import { useRef, useState } from 'react';
 import { lessons } from '../content/load';
-import { emptyProgress } from '../state/progress';
+import { merge, sameData } from '../state/merge';
+import { emptyProgress, type Progress } from '../state/progress';
 import { backupText, parseBackup, today, useStore } from '../state/store';
 import { Button, Card } from '../ui/common';
+
+/** "3 lessons done · 45 XP · 2 questions in review" */
+function summary(p: Progress): string {
+  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const inReview = Object.values(p.review).filter((item) => !item.retired).length;
+  return [count(Object.keys(p.lessons).length, 'lesson done', 'lessons done'), `${p.xp} XP`, count(inReview, 'question in review', 'questions in review')].join(' · ');
+}
 
 export function Settings({ go }: { go: (path: string) => void }) {
   const progress = useStore((s) => s.progress);
   const update = useStore((s) => s.update);
-  const replace = useStore((s) => s.replace);
+  const startOver = useStore((s) => s.startOver);
+  const combineWith = useStore((s) => s.combineWith);
   const dayOffset = useStore((s) => s.dayOffset);
   const skipDays = useStore((s) => s.skipDays);
   const fileInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<string | null>(null);
+  /** Progress read from a file, waiting for the learner to choose what to do with it. */
+  const [incoming, setIncoming] = useState<Progress | null>(null);
 
-  const exportBackup = () => {
-    const blob = new Blob([backupText()], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
+  const progressFile = () => new File([backupText()], `engineering-trainer-progress-${today()}.json`, { type: 'application/json' });
+
+  const saveFile = () => {
+    const url = URL.createObjectURL(progressFile());
     const link = document.createElement('a');
     link.href = url;
-    link.download = `engineering-trainer-backup-${today()}.json`;
+    link.download = progressFile().name;
     link.click();
     URL.revokeObjectURL(url);
-    setMessage('Backup file saved to your downloads.');
   };
 
-  const importBackup = async (file: File) => {
+  /** Open the device's share menu (AirDrop, Messages, Mail...) with the progress file attached. */
+  const send = async () => {
+    const file = progressFile();
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Engineering Trainer progress' });
+        setMessage('Sent. On the other device, open Settings here and tap "Bring in from a file".');
+      } catch (err) {
+        // "AbortError" means the share menu was closed without choosing anything. Anything else: fall back to a plain file.
+        if ((err as Error).name !== 'AbortError') {
+          saveFile();
+          setMessage('The share menu did not work, so the file was saved to your downloads instead.');
+        }
+      }
+    } else {
+      saveFile();
+      setMessage('This browser has no share menu, so the file was saved to your downloads. Send it to your other device (AirDrop, Messages or email), then tap "Bring in from a file" there.');
+    }
+  };
+
+  const readFile = async (file: File) => {
     try {
-      const imported = parseBackup(await file.text());
-      if (!window.confirm('Replace the progress on this device with the backup file? This cannot be undone.')) return;
-      replace(imported);
-      setMessage('Backup restored.');
+      setIncoming(parseBackup(await file.text()));
+      setMessage(null);
     } catch (err) {
+      setIncoming(null);
       setMessage((err as Error).message);
     }
+  };
+
+  const combine = () => {
+    if (!incoming) return;
+    combineWith(incoming);
+    setIncoming(null);
+    setMessage(`Combined. This device now has: ${summary(useStore.getState().progress)}.`);
+  };
+
+  const replaceWithFile = () => {
+    if (!incoming) return;
+    if (!window.confirm("Throw away this device's progress and use the file's instead? This cannot be undone.")) return;
+    startOver(incoming);
+    setIncoming(null);
+    setMessage("Replaced. This device now has the file's progress.");
   };
 
   const exportNotebook = () => {
@@ -98,14 +143,14 @@ export function Settings({ go }: { go: (path: string) => void }) {
       </Card>
 
       <Card className="space-y-3">
-        <h2 className="font-bold">Backup</h2>
-        <p className="text-sm text-ink-soft">Your progress is stored only on this device. A backup file lets you keep a copy, or move your progress to another device.</p>
+        <h2 className="font-bold">Move progress between devices</h2>
+        <p className="text-sm text-ink-soft">
+          Progress is kept on each device separately. To bring another device up to date, send it your progress from here, then tap "Bring in from a file" there. Nothing is overwritten: progress from both devices is combined.
+        </p>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={exportBackup}>
-            Save a backup file
-          </Button>
+          <Button onClick={() => void send()}>Send to another device</Button>
           <Button variant="secondary" onClick={() => fileInput.current?.click()}>
-            Restore from a file
+            Bring in from a file
           </Button>
           <input
             ref={fileInput}
@@ -114,11 +159,57 @@ export function Settings({ go }: { go: (path: string) => void }) {
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0];
-              if (file) void importBackup(file);
+              if (file) void readFile(file);
               e.target.value = '';
             }}
           />
         </div>
+        {incoming && (
+          <div className="rise-in space-y-3 rounded-2xl border border-mist bg-paper p-4 text-sm" role="group" aria-label="What to do with the file">
+            <dl className="space-y-2">
+              <div>
+                <dt className="font-semibold">In the file</dt>
+                <dd className="text-ink-soft">{summary(incoming)}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold">On this device</dt>
+                <dd className="text-ink-soft">{summary(progress)}</dd>
+              </div>
+            </dl>
+            {sameData(merge(progress, incoming), progress) ? (
+              <>
+                <p>This device already has everything in the file, so there is nothing to bring in.</p>
+                <Button variant="secondary" onClick={() => setIncoming(null)}>
+                  OK
+                </Button>
+              </>
+            ) : (
+              <>
+                <div className="space-y-1">
+                  <Button onClick={combine}>Combine them</Button>
+                  <p className="text-ink-soft">Keeps everything from both. Lessons done on either count as done, and XP is added up without counting anything twice.</p>
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1">
+                  <Button variant="quiet" onClick={replaceWithFile}>
+                    Replace this device's progress instead
+                  </Button>
+                  <Button variant="quiet" onClick={() => setIncoming(null)}>
+                    Cancel
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+        <Button
+          variant="quiet"
+          onClick={() => {
+            saveFile();
+            setMessage('Backup file saved to your downloads.');
+          }}
+        >
+          Save a backup file to keep
+        </Button>
       </Card>
 
       <Card className="space-y-3">
@@ -179,7 +270,7 @@ export function Settings({ go }: { go: (path: string) => void }) {
             onClick={() => {
               if (window.confirm('Erase all progress on this device and start again? This cannot be undone.')) {
                 // Lessons, XP and reviews go. Preferences such as dark mode stay.
-                replace({ ...emptyProgress(), settings: progress.settings });
+                startOver({ ...emptyProgress(), settings: progress.settings });
                 setMessage('Progress erased.');
               }
             }}
