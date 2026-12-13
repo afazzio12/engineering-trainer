@@ -8,7 +8,7 @@ void initStore();
 
 // Offline support, only in the built app (not while developing).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js'));
+  window.addEventListener('load', () => void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`));
 }
 
 createRoot(document.getElementById('root') as HTMLElement).render(
