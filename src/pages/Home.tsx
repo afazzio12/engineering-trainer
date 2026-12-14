@@ -1,8 +1,19 @@
+import { useState, type ReactNode } from 'react';
 import { course, lessons, lessonOrder } from '../content/load';
 import { countDue, viewStreak } from '../state/progress';
 import { today, useStore } from '../state/store';
 import { Blink } from '../ui/Blink';
 import { Button, Card } from '../ui/common';
+
+/** Which folders the learner has opened or closed by hand. Kept until the tab is closed, so coming back from a lesson finds the list as it was left. */
+const FOLDERS_KEY = 'blink-folders';
+function readFolders(): Record<string, boolean> {
+  try {
+    return JSON.parse(sessionStorage.getItem(FOLDERS_KEY) ?? '{}');
+  } catch {
+    return {};
+  }
+}
 
 export function Home({ go }: { go: (path: string) => void }) {
   const progress = useStore((s) => s.progress);
@@ -15,13 +26,31 @@ export function Home({ go }: { go: (path: string) => void }) {
   const allDone = !nextId && lessonOrder.some((id) => lessons[id]);
   const returning = progress.streak.lastActive !== null && streak.current === 0;
 
+  // Folders: the ones leading to the next lesson start open, and the rest start closed. A tap overrides that.
+  const [chosen, setChosen] = useState(readFolders);
+  const nextChapter = course.chapters.find((c) => c.sections.some((sec) => nextId !== undefined && sec.lessons.includes(nextId)));
+  const nextSection = nextChapter?.sections.find((sec) => nextId !== undefined && sec.lessons.includes(nextId));
+  const startsOpen = (key: string) => key === 'subject' || key === `c${nextChapter?.id}` || key === `s${nextSection?.id}`;
+  const isOpen = (key: string) => chosen[key] ?? startsOpen(key);
+  const toggle = (key: string) => {
+    const next = { ...chosen, [key]: !isOpen(key) };
+    setChosen(next);
+    try {
+      sessionStorage.setItem(FOLDERS_KEY, JSON.stringify(next));
+    } catch {
+      // Nothing to do: the folders still work, they just won't be remembered.
+    }
+  };
+  const doneIn = (ids: string[]) => ids.filter((id) => progress.lessons[id]).length;
+  const chapterLessons = (chapter: (typeof course.chapters)[number]) => chapter.sections.flatMap((sec) => sec.lessons);
+
   return (
     <div className="mx-auto max-w-2xl space-y-5 px-4 pb-12 pt-5">
       <header className="flex items-center gap-3">
         <Blink size={60} glow={streak.doneToday ? 1 : 0.45} />
         <div className="flex-1">
           <h1 className="text-xl font-bold leading-tight">Blink</h1>
-          <p className="text-sm text-ink-soft">{course.subject}</p>
+          <p className="text-sm text-ink-soft">Short lessons that explain why</p>
         </div>
         <button onClick={() => go('/settings')} aria-label="Settings" className="flex h-10 w-10 items-center justify-center rounded-full border border-mist bg-card text-lg">
           ⚙
@@ -88,40 +117,59 @@ export function Home({ go }: { go: (path: string) => void }) {
         </Card>
       )}
 
-      {course.chapters.map((chapter) => (
-        <section key={chapter.id} className="space-y-3">
-          <h2 className="text-lg font-bold">
-            Chapter {chapter.id}: {chapter.title}
-          </h2>
-          {chapter.sections.map((section) => (
-            <div key={section.id}>
-              <h3 className="mb-1.5 text-sm font-semibold text-ink-soft">
-                {section.id} {section.title}
-              </h3>
-              <ul className="overflow-hidden rounded-2xl border border-mist bg-card">
-                {section.lessons.map((id, i) => {
-                  const lesson = lessons[id];
-                  const done = progress.lessons[id];
-                  return (
-                    <li key={id} className={i > 0 ? 'border-t border-mist' : ''}>
-                      <button disabled={!lesson} onClick={() => go(`/lesson/${id}`)} className="flex w-full items-center gap-3 p-3 text-left disabled:opacity-50">
-                        <span
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${done ? 'bg-leaf text-on-leaf' : id === nextId ? 'bg-glow text-on-glow' : 'bg-mist text-ink-soft'}`}
-                        >
-                          {done ? '✓' : i + 1}
-                        </span>
-                        <span className="flex-1 leading-snug">{lesson ? lesson.title : `Lesson ${id} (not written yet)`}</span>
-                        {lesson && <span className="text-xs text-ink-soft">{lesson.minutes} min</span>}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+      <section className="overflow-hidden rounded-2xl border border-mist bg-card">
+        <Folder level={0} label="Subject" title={course.subject} done={doneIn(lessonOrder)} total={lessonOrder.length} bar open={isOpen('subject')} onToggle={() => toggle('subject')}>
+          {course.chapters.map((chapter) => (
+            <div key={chapter.id} className="border-t border-mist">
+              <Folder
+                level={1}
+                label={`Chapter ${chapter.id}`}
+                title={chapter.title}
+                done={doneIn(chapterLessons(chapter))}
+                total={chapterLessons(chapter).length}
+                current={chapter === nextChapter}
+                open={isOpen(`c${chapter.id}`)}
+                onToggle={() => toggle(`c${chapter.id}`)}
+              >
+                {chapter.sections.map((section) => (
+                  <div key={section.id} className="border-t border-mist">
+                    <Folder
+                      level={2}
+                      title={`${section.id} ${section.title}`}
+                      done={doneIn(section.lessons)}
+                      total={section.lessons.length}
+                      current={section === nextSection}
+                      open={isOpen(`s${section.id}`)}
+                      onToggle={() => toggle(`s${section.id}`)}
+                    >
+                      <ul>
+                        {section.lessons.map((id, i) => {
+                          const lesson = lessons[id];
+                          const done = progress.lessons[id];
+                          return (
+                            <li key={id} className="border-t border-mist">
+                              <button disabled={!lesson} onClick={() => go(`/lesson/${id}`)} className="flex w-full items-center gap-3 py-2.5 pl-12 pr-4 text-left disabled:opacity-50">
+                                <span
+                                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${done ? 'bg-leaf text-on-leaf' : id === nextId ? 'bg-glow text-on-glow' : 'bg-mist text-ink-soft'}`}
+                                >
+                                  {done ? '✓' : i + 1}
+                                </span>
+                                <span className="flex-1 leading-snug">{lesson ? lesson.title : `Lesson ${id} (not written yet)`}</span>
+                                {lesson && <span className="text-xs text-ink-soft">{lesson.minutes} min</span>}
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </Folder>
+                  </div>
+                ))}
+              </Folder>
             </div>
           ))}
-        </section>
-      ))}
-      {course.comingNext && <p className="text-center text-sm text-ink-soft">{course.comingNext}</p>}
+          {course.comingNext && <p className="border-t border-mist px-4 py-3 text-center text-sm text-ink-soft">{course.comingNext}</p>}
+        </Folder>
+      </section>
     </div>
   );
 }
@@ -134,5 +182,63 @@ function Stat({ value, label }: { value: string; label: string }) {
       </div>
       <div className="text-xs leading-tight text-ink-soft">{label}</div>
     </div>
+  );
+}
+
+/** One row that opens and closes: a subject, a chapter or a section. What is inside shows only while it is open. */
+function Folder({
+  level,
+  label,
+  title,
+  done,
+  total,
+  current = false,
+  bar = false,
+  open,
+  onToggle,
+  children,
+}: {
+  level: 0 | 1 | 2;
+  label?: string;
+  title: string;
+  done: number;
+  total: number;
+  current?: boolean;
+  bar?: boolean;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  const complete = total > 0 && done === total;
+  const space = level === 0 ? 'p-4' : level === 1 ? 'py-3 pl-4 pr-4' : 'py-2.5 pl-8 pr-4';
+  const weight = level === 0 ? 'text-lg font-bold' : level === 1 ? 'font-bold' : 'text-[0.95rem] font-semibold';
+  return (
+    <>
+      <button aria-expanded={open} onClick={onToggle} className={`flex w-full items-center gap-2.5 text-left ${space}`}>
+        <svg viewBox="0 0 16 16" width={14} height={14} aria-hidden className="shrink-0 text-ink-soft" style={{ transform: open ? 'rotate(90deg)' : undefined, transition: 'transform 150ms' }}>
+          <path d="M5.5 2.5 L11 8 L5.5 13.5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="min-w-0 flex-1">
+          {label && <span className="block text-[0.68rem] font-bold uppercase tracking-wide text-ink-soft">{label}</span>}
+          <span className={`block leading-snug ${weight}`}>{title}</span>
+          {bar && (
+            <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-mist">
+              <span className="block h-full rounded-full bg-leaf" style={{ width: `${total > 0 ? (100 * done) / total : 0}%` }} />
+            </span>
+          )}
+        </span>
+        {complete ? (
+          <span aria-label="All done" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-leaf text-xs font-bold text-on-leaf">
+            ✓
+          </span>
+        ) : (
+          <span className="flex shrink-0 items-center gap-1.5 text-xs text-ink-soft" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {current && <span aria-label="You are here" className="h-2 w-2 rounded-full bg-glow" />}
+            {done} of {total}
+          </span>
+        )}
+      </button>
+      {open && children}
+    </>
   );
 }
