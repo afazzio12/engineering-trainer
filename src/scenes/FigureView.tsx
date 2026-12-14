@@ -9,6 +9,8 @@ import { EnergyFigure, HeatFigure, PacksFigure, PowerFigure, RatingsFigure, Runt
 import { BucketFigure, CapSumFigure, RippleFigure } from './capuse';
 import { CapCodeFigure, CapFitFigure } from './capparts';
 import { CurvesFigure, RcFigure } from './capacitor';
+import { DiodePartsFigure, IvCurveFigure } from './diode';
+import { DatasheetFigure, StdValuesFigure, ValveFigure } from './ledparts';
 import { ChainFigure, ChargesFigure, ColorsFigure, FamilyFigure, GraphFigure, HeightsFigure, LadderFigure, LanesFigure, MarblesFigure, OhmLabFigure, PumpFigure, ResistorFigure, SeatsFigure, SeriesFigure, StrawsFigure, SymbolsFigure, ToleranceFigure, WireFigure } from './figures';
 
 /** Draws whichever picture or simulation a lesson screen asks for. */
@@ -57,6 +59,11 @@ export function FigureView({ figure, interactive = false, onEvent }: { figure: F
       {figure.scene === 'capfit' && <CapFitFigure {...props} />}
       {figure.scene === 'rc' && <RcFigure {...props} />}
       {figure.scene === 'curves' && <CurvesFigure {...props} />}
+      {figure.scene === 'ivcurve' && <IvCurveFigure {...props} />}
+      {figure.scene === 'diodeparts' && <DiodePartsFigure {...props} />}
+      {figure.scene === 'valve' && <ValveFigure {...props} />}
+      {figure.scene === 'datasheet' && <DatasheetFigure {...props} />}
+      {figure.scene === 'stdvalues' && <StdValuesFigure {...props} />}
       {figure.caption && <figcaption className="mt-1 mb-3 text-center text-sm text-ink-soft">{figure.caption}</figcaption>}
     </figure>
   );

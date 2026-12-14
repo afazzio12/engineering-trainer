@@ -1,0 +1,639 @@
+id: "6.2.3"
+title: "Choosing a real resistor for an LED"
+minutes: 6
+goal: Turn a calculated LED resistor into a part you can buy, and check that it can handle its power.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: stdvalues
+      config:
+        target: 350
+        hide: true
+        expect: { up: 390, down: 330 }
+      caption: "The values a shop sells. The arrow marks the 350 Ω you calculated."
+    prompt: |
+      Lesson 6.2.2 worked out a resistor for a red LED on a 9 V battery: **350 Ω**, for 20 mA.
+
+      Nobody sells a 350 Ω resistor. The picture shows the values you can buy. The two nearest are **330 Ω** and **390 Ω**.
+
+      **Which one do you fit?**
+    options:
+      - { id: a, text: "330 Ω. It is the nearest value, only 20 Ω away." }
+      - { id: b, text: "390 Ω. A little too much resistance errs on the safe side." }
+      - { id: c, text: "Neither. The sum said 350 Ω, so the LED needs exactly that." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: stdvalues
+      config:
+        target: 350
+        supply: 9
+        vf: 2
+        maxMilliamps: 20
+        power: true
+        expect: { up: 390, down: 330, current: { 330: 21.2, 390: 17.9, 560: 12.5 } }
+    intro: |
+      **Here are the same standard values. This time they answer back.**
+
+      Tap a value and the picture works out the current it would give this LED: a red one, 2 V, on a 9 V battery. It also says how much heat the resistor has to get rid of.
+
+      The design was for 20 mA. See which side of that each choice lands on.
+    tasks:
+      - id: down
+        text: Tap 330 Ω, the value just below the mark
+        event: chose-down
+        caption: "21.2 mA. Rounding down gives more current than you designed for."
+      - id: up
+        text: Tap 390 Ω, the value just above the mark
+        event: chose-up
+        caption: "17.9 mA. Rounding up gives a little less current. The LED is safe, and it will look just as bright."
+      - id: far-up
+        text: Now tap 560 Ω, two sizes further up
+        event: value-560
+        caption: "12.5 mA. Still plenty to light an LED. Going up costs brightness slowly, and it never does harm."
+    responses:
+      b: |
+        **Your guess: 390 Ω, erring on the safe side. Correct.**
+
+        330 Ω gave 21.2 mA, over the 20 mA you designed for. 390 Ω gave 17.9 mA, under it.
+
+        The resistor's job is to hold the current down. A slightly bigger one does that job slightly harder, and the only cost is a sliver of brightness.
+
+        **For an LED's resistor, round up to the next standard value.**
+      a: |
+        **Your guess: 330 Ω, the nearest value.**
+
+        Nearest is a good rule in general, and lesson 1.4.5 used it. It works when a little more or a little less makes no difference.
+
+        Here the two directions are not equal. 330 Ω gave 21.2 mA, **over** the 20 mA you designed for. 390 Ω gave 17.9 mA, under it. The figure you designed for was a limit, and 330 Ω steps past it.
+
+        **For an LED's resistor, round up to the next standard value.**
+      c: |
+        **Your guess: neither, because the LED needs exactly 350 Ω.**
+
+        The sum does say 350 Ω. But look at how little the exact figure matters. 390 Ω gave 17.9 mA, and even 560 Ω gave 12.5 mA. The LED lights well on any of them.
+
+        The one thing to avoid is going **below** the calculated value. 330 Ω gave 21.2 mA, over the 20 mA you designed for.
+
+        **For an LED's resistor, round up to the next standard value.**
+
+  # ------------------------------------------------------------ Teach
+  - type: teach
+    title: Round up, not to the nearest
+    figure:
+      scene: stdvalues
+      config:
+        target: 350
+        supply: 9
+        vf: 2
+        maxMilliamps: 20
+        start: 390
+        expect: { up: 390, down: 330, current: { 390: 17.9 } }
+      caption: "350 Ω falls between two standard values. Take the one above."
+    body: |
+      Lesson 1.4.5 explained why resistors come only in certain values, such as 330 Ω and 390 Ω. It gave a general rule: pick the **nearest** standard value, because a few percent either way rarely matters.
+
+      **An LED's resistor is the exception.** The value you calculated is the smallest resistance that keeps the current at or under your limit. So the two directions are not equal:
+
+      - **Go below it,** and the current is higher than you chose.
+      - **Go above it,** and the current is a little lower than you chose.
+
+      A little less current costs almost nothing. A little more eats into your safety margin. So:
+
+      **For a current-limiting resistor, take the next standard value up.**
+
+      Buying shoes for a growing child works the same way. If no pair is the exact size, you take the next size up. The size down is the one that hurts.
+
+      For 350 Ω, the next value up is **390 Ω**, and the LED gets 17.9 mA.
+
+      There is a second reason to lean upward. Lesson 1.4.5 also said a real resistor can be a few percent off its marked value. A 330 Ω resistor that happens to be 5% low is really about 314 Ω, and the current climbs to more than 22 mA.
+    breaks: |
+      A shoe one size too big is a nuisance. A resistor one size too big is no trouble at all: the LED just runs a little cooler.
+    simpler: |
+      If the exact value isn't sold, buy the next one up. Never the one below.
+    deeper: |
+      If the calculated value lands exactly on a standard value, use it. A red LED on 5 V at 20 mA needs 150 Ω, and 150 Ω is in the list.
+
+      Many builders skip the sum for an indicator light and reach for 1 kΩ. On any supply from 5 V to 12 V, a red LED with 1 kΩ gets between 3 mA and 10 mA, which is safe and easy to see.
+
+  - type: teach
+    title: Check the resistor's power
+    figure:
+      scene: stdvalues
+      config:
+        target: 350
+        supply: 9
+        vf: 2
+        maxMilliamps: 20
+        power: true
+        start: 390
+        expect: { up: 390, down: 330, current: { 390: 17.9 } }
+      caption: "With 390 Ω chosen, the resistor has to shed about an eighth of a watt."
+    body: |
+      The resistor holds the current back by turning the spare voltage into heat. So before you fit it, check that it can stand the heat. Lesson 4.1.5 gave the method: **work out the watts, then pick a rating with room to spare.**
+
+      Use the voltage across the resistor and the current through it. Lesson 4.1.3 gave the power as V × I.
+
+      For the red LED on 9 V with 390 Ω:
+
+      1. Voltage across the resistor: 9 − 2 = 7 V
+      2. Current: 17.9 mA, which is 0.0179 A
+      3. Power: 7 V × 0.0179 A = about **0.126 W**, or 126 mW
+
+      An ⅛ W resistor is rated for 0.125 W, so it would be right at its limit. A **¼ W** resistor, the usual size in a kit, handles it. The 126 mW is about half of its 250 mW rating, which is the margin lesson 4.1.5 asked for.
+
+      **On low voltages, a ¼ W resistor is nearly always enough.** On 5 V, the resistor has only 3 V across it, and 3 V × 0.02 A is 0.06 W.
+
+      **On higher voltages, check.** Run the same LED from 24 V and the resistor has 22 V across it. At about 0.02 A that is 22 × 0.02 = 0.44 W. A ¼ W resistor would overheat. This one needs a 1 W part.
+    simpler: |
+      Multiply the resistor's voltage by its current. If the answer is over about an eighth of a watt, a ¼ W resistor is too small.
+    deeper: |
+      All of that heat is wasted. On 24 V, the resistor turns 0.44 W into heat so that the LED can use 2 V × 0.02 A = 0.04 W. More than nine tenths of the power never reaches the LED. Lesson 4.3.3 called that share the efficiency, and here it is under 10%.
+
+      That waste is why lesson 6.2.4 looks at putting several LEDs in a row on a high supply. Each extra LED uses voltage that the resistor would otherwise burn off.
+
+  - type: teach
+    title: Half the current is not half the brightness
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        milli: true
+        wires: [[0, 0, 1, 0], [2, 0, 3, 0], [0, 2, 4, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+          - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 390 }
+          - { id: m, kind: meter, at: [3, 0, 4, 0] }
+          - { id: led, kind: led, color: red, at: [4, 0, 4, 2], label: LED }
+        sliders:
+          - { part: r, label: Resistor, values: [390, 1000, 2200, 4700] }
+        checks:
+          - { amps: { r: 0.017949 }, lit: [led] }
+          - { set: { r: 1000 }, amps: { r: 0.007 }, lit: [led] }
+          - { set: { r: 2200 }, amps: { r: 0.003182 }, lit: [led] }
+          - { set: { r: 4700 }, amps: { r: 0.001489 }, lit: [led] }
+      caption: "Slide the resistor up and watch the meter and the glow."
+    body: |
+      Slide the resistor in the picture from 390 Ω up to 1,000 Ω. The current falls from about 18 mA to 7 mA, well under half. The LED is dimmer, but nowhere near half as bright.
+
+      **Brightness does not follow the current in step.** There are two reasons.
+
+      - **Your eyes squash big differences.** They judge brightness by ratios. A light that puts out half as much still looks most of the way to full.
+      - **An LED at a few milliamps is already bright.** Modern LEDs make a lot of light from very little current.
+
+      So a "20 mA" LED is clearly lit at 5 mA, and many are easy to see at 1 mA.
+
+      That changes how you choose a resistor. **The calculated value is a floor, not a target.** You can go well above it:
+
+      - Want it bright? Use the next standard value up from your sum.
+      - Want a calm indicator light, or longer battery life? Use a resistor two to five times bigger. The LED will still be plain to see.
+
+      **Too big a resistor gives a dim LED. Too small a resistor gives a dead one.** Only one of those mistakes costs you a part.
+    simpler: |
+      An LED on half the current still looks nearly as bright. So if you aren't sure, use a bigger resistor.
+    deeper: |
+      Battery life is the practical gain. A red LED on a 9 V battery through 390 Ω draws about 18 mA. Through 2.2 kΩ it draws about 3 mA and still shows clearly indoors. Lesson 4.2.2 worked out run time as capacity ÷ current, so the same battery lasts about six times as long.
+
+      In daylight the eye has much more light to compare with, and an indicator needs more current to stand out. Outdoor signs run their LEDs hard for that reason.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: pick-the-standard-value
+    question:
+      kind: choice
+      figure:
+        scene: stdvalues
+        config:
+          target: 500
+          hide: true
+          expect: { up: 560, down: 470 }
+        caption: "The standard values near 500 Ω."
+      prompt: |
+        A red LED (2 V) is to run at 20 mA from a 12 V supply. The sum gives (12 − 2) ÷ 0.02 = **500 Ω**.
+
+        500 Ω is not a standard value.
+
+        **Which resistor do you fit?**
+      hints:
+        - "Which neighbor gives less current than you designed for, and which gives more?"
+        - "A smaller resistor lets more current through."
+      options:
+        - id: a
+          text: "470 Ω"
+          misconception: rounds-led-resistor-down
+          short: "470 Ω gives 21.3 mA, over the 20 mA you designed for."
+          feedback: |
+            **Not quite.** 470 Ω is the nearer value, but it is below 500 Ω. Less resistance means more current: 10 V ÷ 470 Ω is 21.3 mA, over your 20 mA.
+
+            **560 Ω,** the next value up, gives 10 V ÷ 560 Ω = 17.9 mA. That is the safe side.
+        - id: b
+          text: "560 Ω"
+          correct: true
+          short: "The next value up: 17.9 mA, just under the design figure."
+          feedback: |
+            **Right.** 560 Ω is the next standard value above 500 Ω. It gives 10 V ÷ 560 Ω = 17.9 mA, just under the 20 mA you designed for. The LED will look as bright as it would at 20 mA.
+        - id: c
+          text: "It has to be exactly 500 Ω, so two 250 Ω resistors in series."
+          misconception: led-needs-exact-resistance
+          short: "No need. Any value a little above 500 Ω works as well."
+          feedback: |
+            **Not quite.** The LED doesn't need exactly 500 Ω. It needs **at least** 500 Ω. And 250 Ω is not a standard value either.
+
+            **560 Ω,** the next value up, gives 17.9 mA. The LED will look just as bright.
+        - id: d
+          text: "220 Ω, to make sure the LED is bright enough."
+          misconception: smaller-resistor-is-safer
+          short: "220 Ω gives 45 mA, far over the limit."
+          feedback: |
+            **Not quite.** A smaller resistor means more current. 10 V ÷ 220 Ω is about 45 mA, more than twice the design figure, and enough to ruin a small LED.
+
+            **560 Ω,** the next value up from 500 Ω, gives 17.9 mA. That is bright and safe.
+      simpler: |
+        500 Ω isn't sold. Take the next one up: 560 Ω.
+      deeper: |
+        The two neighbors are not equally far from 500 Ω: 470 Ω is 30 Ω below and 560 Ω is 60 Ω above. The rule still says 560 Ω. For this resistor, "which side" matters more than "how near."
+    variants:
+      - kind: choice
+        figure:
+          scene: stdvalues
+          config:
+            target: 133
+            hide: true
+            expect: { up: 150, down: 120 }
+          caption: "The standard values near 133 Ω."
+        prompt: |
+          A white LED (3 V) is to run at 15 mA from a 5 V supply. The sum gives (5 − 3) ÷ 0.015 = about **133 Ω**.
+
+          133 Ω is not a standard value.
+
+          **Which resistor do you fit?**
+        hints:
+          - "Which neighbor gives less current than you designed for, and which gives more?"
+          - "A smaller resistor lets more current through."
+        options:
+          - id: a
+            text: "150 Ω"
+            correct: true
+            short: "The next value up: 13.3 mA, just under the design figure."
+            feedback: |
+              **Right.** 150 Ω is the next standard value above 133 Ω. It gives 2 V ÷ 150 Ω = 13.3 mA, just under the 15 mA you designed for.
+          - id: b
+            text: "120 Ω"
+            misconception: rounds-led-resistor-down
+            short: "120 Ω gives 16.7 mA, over the 15 mA you designed for."
+            feedback: |
+              **Not quite.** 120 Ω is the nearer value, but it is below 133 Ω. Less resistance means more current: 2 V ÷ 120 Ω is 16.7 mA, over your 15 mA.
+
+              **150 Ω,** the next value up, gives 13.3 mA. That is the safe side.
+          - id: c
+            text: "100 Ω, to make sure the LED is bright enough."
+            misconception: smaller-resistor-is-safer
+            short: "100 Ω gives 20 mA, a third more than you designed for."
+            feedback: |
+              **Not quite.** A smaller resistor means more current. 2 V ÷ 100 Ω is 20 mA, a third more than the 15 mA you chose.
+
+              **150 Ω,** the next value up from 133 Ω, gives 13.3 mA. The LED will look just as bright.
+        simpler: |
+          133 Ω isn't sold. Take the next one up: 150 Ω.
+        deeper: |
+          Here the resistor has only 2 V across it, because the LED takes 3 V of the 5 V. With so little room, a small error in the LED's forward voltage shifts the current more than it would on a 9 V or 12 V supply. Rounding up matters most in tight designs like this one.
+
+  - type: question
+    id: power-in-the-led-resistor
+    question:
+      kind: numeric
+      prompt: |
+        A red LED runs from a 12 V supply through a 560 Ω resistor. The resistor has **10 V** across it and carries **18 mA** (0.018 A).
+
+        **How much power does the resistor turn into heat?**
+      template: "Power = {mw}"
+      blanks:
+        - { id: mw, answer: 180, tolerance: 1, unit: mW }
+      hints:
+        - "Power = voltage × current, using the resistor's own voltage."
+        - "10 V × 0.018 A gives the power in watts."
+        - "0.18 W is how many milliwatts?"
+      correct: |
+        **Right: 180 mW.**
+
+        10 V × 0.018 A = 0.18 W, which is 180 mW. A ¼ W resistor is rated for 250 mW, so it survives. It is well over half its rating, though, so it runs hot. A ½ W part would run cooler.
+      recognized:
+        - when: { mw: 0.18 }
+          misconception: answers-in-watts
+          feedback: |
+            **Right value, different unit.** 0.18 is the power in watts. The question asks for milliwatts.
+
+            0.18 W = **180 mW**.
+        - when: { mw: 216 }
+          misconception: uses-supply-voltage-for-resistor-power
+          feedback: |
+            **Not quite.** 216 mW is 12 V × 18 mA. That is the power the whole circuit takes from the supply.
+
+            The resistor has only 10 V across it. The LED has the other 2 V. 10 V × 0.018 A = 0.18 W = **180 mW**.
+        - when: { mw: 36 }
+          misconception: uses-led-voltage-for-resistor-power
+          feedback: |
+            **Not quite.** 36 mW is 2 V × 18 mA. That is the power in the LED.
+
+            The resistor has 10 V across it. 10 V × 0.018 A = 0.18 W = **180 mW**.
+      fallback: |
+        **Not quite.** Use the resistor's own voltage and current.
+
+        10 V × 0.018 A = 0.18 W.
+
+        One watt is 1,000 milliwatts, so that is **180 mW**.
+      simpler: |
+        10 × 0.018 = 0.18 W. That is 180 mW.
+      deeper: |
+        The supply delivers 12 V × 0.018 A = 216 mW in all. The resistor turns 180 mW of it into heat and the LED gets 36 mW. Five sixths of the power is spent on holding the current down.
+    variants:
+      - kind: numeric
+        prompt: |
+          A red LED runs from a 24 V supply. Its resistor has **22 V** across it and carries **20 mA** (0.02 A).
+
+          **How much power does the resistor turn into heat?**
+        template: "Power = {mw}"
+        blanks:
+          - { id: mw, answer: 440, tolerance: 1, unit: mW }
+        hints:
+          - "Power = voltage × current, using the resistor's own voltage."
+          - "22 V × 0.02 A gives the power in watts."
+          - "0.44 W is how many milliwatts?"
+        correct: |
+          **Right: 440 mW.**
+
+          22 V × 0.02 A = 0.44 W, which is 440 mW. That is far too much for a ¼ W resistor. A ½ W part would be near its limit. This job calls for a 1 W resistor.
+        recognized:
+          - when: { mw: 0.44 }
+            misconception: answers-in-watts
+            feedback: |
+              **Right value, different unit.** 0.44 is the power in watts. The question asks for milliwatts.
+
+              0.44 W = **440 mW**.
+          - when: { mw: 480 }
+            misconception: uses-supply-voltage-for-resistor-power
+            feedback: |
+              **Not quite.** 480 mW is 24 V × 20 mA. That is the power the whole circuit takes from the supply.
+
+              The resistor has 22 V across it. 22 V × 0.02 A = 0.44 W = **440 mW**.
+        fallback: |
+          **Not quite.** Use the resistor's own voltage and current.
+
+          22 V × 0.02 A = 0.44 W.
+
+          One watt is 1,000 milliwatts, so that is **440 mW**.
+        simpler: |
+          22 × 0.02 = 0.44 W. That is 440 mW.
+        deeper: |
+          A ¼ W resistor in this circuit would be asked for nearly twice its rating. It would scorch within minutes. The resistance would be perfectly correct the whole time. Only its size would be wrong.
+
+  - type: question
+    id: half-the-current
+    question:
+      kind: choice
+      prompt: |
+        An LED is running at 20 mA. You swap its resistor for a bigger one, and the current falls to **10 mA**.
+
+        **How does the LED look now?**
+      hints:
+        - "In the lesson's picture, the current fell from 18 mA to 7 mA. Did the glow fall as far?"
+        - "Your eye does not measure light the way a meter measures current."
+      options:
+        - id: a
+          text: "Exactly half as bright. Half the current makes half the light, and that is what you see."
+          misconception: brightness-proportional-to-current
+          short: "Your eye squashes the difference. It looks only a little dimmer."
+          feedback: |
+            **Not quite.** That sounds like it should be true. But your eye judges brightness by ratios, and it squashes big differences. Half the light does not look half as bright.
+
+            **The LED looks a little dimmer, and is still clearly lit.**
+        - id: b
+          text: "A little dimmer, but still clearly lit."
+          correct: true
+          short: "Brightness falls much more slowly than current."
+          feedback: |
+            **Right.** The current halved, but what you see changes far less. Your eye squashes big differences in light, and an LED at 10 mA is still very bright. This is why going up a resistor size or two costs so little.
+        - id: c
+          text: "It goes out. An LED needs its full 20 mA to light at all."
+          misconception: led-needs-full-rated-current
+          short: "20 mA is a comfortable upper figure. LEDs light on far less."
+          feedback: |
+            **Not quite.** 20 mA is a comfortable upper figure for a small LED. It is not a minimum. LEDs light on 5 mA, and many are easy to see at 1 mA.
+
+            At 10 mA **the LED looks a little dimmer, and is still clearly lit.**
+      simpler: |
+        Half the current looks nearly as bright as before.
+      deeper: |
+        A meter for light would report about half as much at 10 mA. The squashing happens in the eye and brain. It is the same reason a room lit by two lamps doesn't look twice as bright as a room lit by one.
+    variants:
+      - kind: choice
+        prompt: |
+          A red power-on light runs from a 9 V battery through a 390 Ω resistor. It works, but it is glaring in a dim room, and the battery runs down quickly.
+
+          **What is the sensible fix?**
+        hints:
+          - "Which way must the current go to make the LED calmer?"
+          - "How bright is an LED at a few milliamps?"
+        options:
+          - id: a
+            text: "Fit a much bigger resistor, such as 2.2 kΩ. A few milliamps is still easy to see."
+            correct: true
+            short: "About 3 mA: calmer, still clear, and far kinder to the battery."
+            feedback: |
+              **Right.** With 2.2 kΩ the current is 7 V ÷ 2,200 Ω, about 3 mA. The LED is calmer but still plain to see, and it draws about a sixth of the current it did before.
+          - id: b
+            text: "Fit a smaller resistor, so that less voltage reaches the LED."
+            misconception: smaller-resistor-lowers-led-voltage
+            short: "A smaller resistor means more current and a brighter LED."
+            feedback: |
+              **Not quite.** A smaller resistor lets more current through. The LED would be brighter still, and the battery would drain faster.
+
+              **A much bigger resistor, such as 2.2 kΩ,** drops the current to about 3 mA. That is still easy to see.
+          - id: c
+            text: "Nothing can be done. The LED has to have its 20 mA."
+            misconception: led-needs-full-rated-current
+            short: "20 mA is an upper figure. A few milliamps is plenty."
+            feedback: |
+              **Not quite.** 20 mA is a comfortable upper figure. It is not something the LED must have.
+
+              **A much bigger resistor, such as 2.2 kΩ,** drops the current to about 3 mA. The LED is calmer, still clear, and the battery lasts far longer.
+        simpler: |
+          Too bright? Use a bigger resistor. The LED will still be easy to see.
+        deeper: |
+          The resistor's heat falls too. At 3 mA it turns 7 V × 0.003 A = about 21 mW into heat, where the 390 Ω resistor was turning 126 mW into heat.
+
+  # ------------------------------------------------------------ Held for review
+  - type: question
+    id: rating-for-the-heat
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        An LED's resistor has to turn **0.3 W** into heat. Lesson 4.1.5's habit is to run a resistor at no more than about half its rating.
+
+        **Which rating do you choose?**
+      hints:
+        - "What is double 0.3 W?"
+        - "The common sizes are ⅛ W, ¼ W, ½ W, 1 W and 2 W."
+      options:
+        - id: a
+          text: "¼ W"
+          misconception: ignores-power-rating
+          short: "¼ W is 0.25 W, less than the 0.3 W it must handle."
+          feedback: |
+            **Not quite.** ¼ W is 0.25 W. The resistor has to handle 0.3 W, so this one would overheat.
+
+            Double 0.3 W is 0.6 W. The next common size above that is **1 W**.
+        - id: b
+          text: "½ W"
+          misconception: rating-with-no-margin
+          short: "It survives, but at 60% of its rating it runs very hot."
+          feedback: |
+            **Close.** A ½ W resistor would survive 0.3 W. But that is 60% of its rating, so it would run hot enough to burn a finger.
+
+            The habit is about half the rating or less. Double 0.3 W is 0.6 W, and the next common size above that is **1 W**.
+        - id: c
+          text: "1 W"
+          correct: true
+          short: "Double 0.3 W is 0.6 W. The next size above that is 1 W."
+          feedback: |
+            **Right.** Double 0.3 W is 0.6 W, and the next common size above that is 1 W. At 0.3 W the 1 W part is running at under a third of its rating, so it stays cool.
+      simpler: |
+        Double the watts, then take the next size up. Double 0.3 is 0.6, so 1 W.
+      deeper: |
+        A resistor that needs 1 W to light one small LED is a sign the supply voltage is high for the job. Lesson 6.2.4 shows one way round it: a row of LEDs shares the voltage, and far less is left for the resistor to burn off.
+    variants:
+      - kind: choice
+        prompt: |
+          An LED's resistor has to turn **0.1 W** into heat. Lesson 4.1.5's habit is to run a resistor at no more than about half its rating.
+
+          **Which is the smallest rating that fits the habit?**
+        hints:
+          - "What is double 0.1 W?"
+          - "The common sizes are ⅛ W, ¼ W, ½ W, 1 W and 2 W."
+        options:
+          - id: a
+            text: "⅛ W"
+            misconception: rating-with-no-margin
+            short: "⅛ W is 0.125 W. That leaves almost no margin."
+            feedback: |
+              **Close.** An ⅛ W resistor is rated for 0.125 W, so it would survive 0.1 W. But it would be at 80% of its rating, and hot.
+
+              Double 0.1 W is 0.2 W. The next common size above that is **¼ W**.
+          - id: b
+            text: "¼ W"
+            correct: true
+            short: "Double 0.1 W is 0.2 W. The next size above that is ¼ W."
+            feedback: |
+              **Right.** Double 0.1 W is 0.2 W, and ¼ W is 0.25 W, the next common size above that. The resistor runs at 40% of its rating.
+          - id: c
+            text: "2 W"
+            misconception: biggest-rating-always-needed
+            short: "It would work, but it is far bigger than the job needs."
+            feedback: |
+              **Not quite.** A 2 W resistor would work, and it would run stone cold. But it is big and costs more, and the question asks for the smallest that fits.
+
+              Double 0.1 W is 0.2 W. The next common size above that is **¼ W**.
+        simpler: |
+          Double the watts, then take the next size up. Double 0.1 is 0.2, so ¼ W.
+        deeper: |
+          A bigger rating never does electrical harm. The resistance is the same, so the current is the same. The only costs are size and price, which is why the ¼ W resistors in a kit are used for nearly everything.
+
+  - type: question
+    id: current-with-the-real-value
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A blue LED (3 V) on a 9 V battery needs (9 − 3) ÷ 0.02 = 300 Ω for 20 mA. You round up and fit **330 Ω**.
+
+        **What current does the LED actually get?** Give it to one decimal place.
+      template: "Current = {ma}"
+      blanks:
+        - { id: ma, answer: 18.2, tolerance: 0.1, unit: mA }
+      hints:
+        - "The resistor still has 9 − 3 = 6 V across it."
+        - "I = V ÷ R = 6 ÷ 330, in amps."
+        - "0.0182 A is how many milliamps?"
+      correct: |
+        **Right: about 18.2 mA.**
+
+        The resistor has 6 V across it, and 6 V ÷ 330 Ω = 0.0182 A. That is 18.2 mA, a little under the 20 mA you designed for, which is where you want to be.
+      recognized:
+        - when: { ma: 27.3 }
+          misconception: divides-whole-supply-by-resistance
+          feedback: |
+            **Not quite.** 27.3 mA is 9 V ÷ 330 Ω. That forgets the LED's 3 V.
+
+            The resistor has 9 − 3 = 6 V across it, and 6 ÷ 330 = 0.0182 A = **18.2 mA**.
+        - when: { ma: 20 }
+          misconception: assumes-design-current-unchanged
+          feedback: |
+            **Not quite.** 20 mA is what 300 Ω would give. You fitted 330 Ω, and a bigger resistor passes a little less.
+
+            6 V ÷ 330 Ω = 0.0182 A = **18.2 mA**.
+      fallback: |
+        **Not quite.** Run the sum with the resistor you really fitted.
+
+        The resistor has 9 − 3 = 6 V across it.
+
+        6 V ÷ 330 Ω = 0.0182 A, which is **18.2 mA**.
+      simpler: |
+        6 ÷ 330 = 0.0182 A. That is 18.2 mA.
+      deeper: |
+        Rounding up by 10% in resistance lowered the current by about 9%. Your eye would not notice. It is worth running this sum once after rounding, just to know what the circuit really does.
+    variants:
+      - kind: numeric
+        prompt: |
+          A red LED (2 V) on a 5 V supply needs (5 − 2) ÷ 0.018 = about 167 Ω for 18 mA. You round up and fit **180 Ω**.
+
+          **What current does the LED actually get?** Give it to one decimal place.
+        template: "Current = {ma}"
+        blanks:
+          - { id: ma, answer: 16.7, tolerance: 0.1, unit: mA }
+        hints:
+          - "The resistor still has 5 − 2 = 3 V across it."
+          - "I = V ÷ R = 3 ÷ 180, in amps."
+          - "0.0167 A is how many milliamps?"
+        correct: |
+          **Right: about 16.7 mA.**
+
+          The resistor has 3 V across it, and 3 V ÷ 180 Ω = 0.0167 A. That is 16.7 mA, a little under the 18 mA you designed for.
+        recognized:
+          - when: { ma: 27.8 }
+            misconception: divides-whole-supply-by-resistance
+            feedback: |
+              **Not quite.** 27.8 mA is 5 V ÷ 180 Ω. That forgets the LED's 2 V.
+
+              The resistor has 5 − 2 = 3 V across it, and 3 ÷ 180 = 0.0167 A = **16.7 mA**.
+        fallback: |
+          **Not quite.** Run the sum with the resistor you really fitted.
+
+          The resistor has 5 − 2 = 3 V across it.
+
+          3 V ÷ 180 Ω = 0.0167 A, which is **16.7 mA**.
+        simpler: |
+          3 ÷ 180 = 0.0167 A. That is 16.7 mA.
+        deeper: |
+          Rounding up always leaves you slightly under the design current. That is the point of the habit: every error is on the side that cannot hurt the LED.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Round an LED's resistor up to the next standard value, check its power, and remember that a bigger resistor costs very little brightness.**
+    points:
+      - "The calculated resistance is a floor. Going below it gives more current than you chose."
+      - "Resistor power = the voltage across the resistor × the current. Keep it to about half the resistor's rating."
+      - "On 5 V to 12 V, a ¼ W resistor is nearly always enough for one small LED. On higher voltages, check."
+      - "Half the current looks only a little dimmer. An LED is clearly lit on a few milliamps."
+    bench:
+      text: |
+        Light a red LED from a 9 V battery with three resistors in turn: 470 Ω, 1 kΩ and 2.2 kΩ. The LED's longer leg goes toward the battery's + side.
+
+        Before each one, work out the current: 7 V divided by the resistance. You should get about 15 mA, 7 mA and 3 mA.
+
+        Compare the brightness by eye. The current falls to a fifth, and the LED stays easy to see.

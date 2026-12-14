@@ -1,0 +1,643 @@
+id: "6.1.5"
+title: "Limits: too much current, too much reverse voltage"
+minutes: 6
+goal: Name a diode's two main limits, and pick a diode whose ratings suit a circuit.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 3
+        rows: 2
+        wires: [[0, 0, 1, 0], [3, 2, 0, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12, label: "12 V" }
+          - { id: d, kind: diode, at: [1, 0, 2, 0], label: diode, reversed: true }
+          - { id: r, kind: resistor, at: [2, 0, 3, 0], ohms: 12, label: "12 Ω" }
+          - { id: m, kind: meter, at: [3, 0, 3, 2] }
+        checks:
+          - { amps: { m: 0 }, blocking: [d], conducting: [] }
+      caption: "A diode facing backward, blocking 12 V."
+    prompt: |
+      This diode faces backward, so it blocks. The meter reads zero.
+
+      Suppose the battery is swapped for bigger and bigger ones: 24 V, then 48 V, then hundreds of volts.
+
+      **Does the diode go on blocking?**
+    options:
+      - { id: a, text: "Yes. A backward diode blocks, however big the voltage." }
+      - { id: b, text: "No. Every diode has a limit. Past it, the diode gives way." }
+      - { id: c, text: "It never fully blocks. More and more leaks through as the voltage rises, as with a resistor." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 3
+        rows: 2
+        wires: [[0, 0, 1, 0], [3, 2, 0, 2]]
+        flippable: [d]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+          - { id: d, kind: diode, at: [1, 0, 2, 0], label: diode, maxAmps: 1, maxReverse: 30 }
+          - { id: r, kind: resistor, at: [2, 0, 3, 0], ohms: 12, label: "12 Ω" }
+          - { id: m, kind: meter, at: [3, 0, 3, 2] }
+        sliders:
+          - { part: b, label: Battery voltage, values: [6, 12, 24, 48] }
+        checks:
+          - { amps: { m: 0.4417 }, conducting: [d], burnt: [] }
+          - { set: { b: 12 }, amps: { m: 0.9417 }, conducting: [d], burnt: [] }
+          - { set: { b: 24 }, burnt: [d] }
+          - { flip: [d], set: { b: 12 }, amps: { m: 0 }, blocking: [d], burnt: [] }
+          - { flip: [d], set: { b: 24 }, blocking: [d], burnt: [] }
+          - { flip: [d], set: { b: 48 }, burnt: [d] }
+    intro: |
+      **This diode starts facing forward.** It is a small one. Its maker says it can carry up to **1 A** forward, and block up to **30 V** backward.
+
+      The slider changes the battery. The button turns the diode round.
+
+      In this app nothing can really burn, so go looking for both limits. **Don't try this with real parts.**
+    tasks:
+      - id: near
+        text: Slide the battery up to 12 V
+        event: slide-b-12
+        caption: "0.94 A. That is close to the diode's 1 A limit, but inside it."
+      - id: over
+        text: Slide up again, to 24 V
+        event: burnt-d
+        caption: "The circuit asked for nearly 2 A, twice what the diode can carry. It has burned out."
+      - id: mend
+        text: Slide back down to 12 V, then fit a new diode
+        event: replaced-d
+        caption: "A fresh diode, and a current back inside its limit."
+      - id: turn
+        text: Turn the diode round
+        event: flip-d
+        caption: "Now it blocks. No current flows, and the whole battery voltage sits across the diode, backward."
+      - id: back
+        text: With the diode still backward, slide the battery up to 48 V
+        event: slide-b-48
+        caption: "Backward, it held at 24 V. But 48 V is more than the 30 V this diode can block, and it has failed."
+    responses:
+      b: |
+        **Your guess: every diode has a limit, and past it the diode gives way. Correct.**
+
+        Facing backward, this diode blocked 12 V and 24 V with no trouble. At 48 V it failed, because 48 V is more than the 30 V it is built to block.
+
+        You found a second limit as well. Facing forward, the diode burned out when the circuit asked it to carry nearly 2 A. Its limit is 1 A.
+
+        **A diode has two limits: how much current it can carry forward, and how much voltage it can block backward.**
+      a: |
+        **Your guess: a backward diode blocks, however big the voltage.**
+
+        It blocked 12 V and 24 V with no trouble. At 48 V it failed. This diode is built to block up to 30 V, and no more.
+
+        You found a second limit as well. Facing forward, the diode burned out when the circuit asked it to carry nearly 2 A. Its limit is 1 A.
+
+        **A diode has two limits: how much current it can carry forward, and how much voltage it can block backward.**
+      c: |
+        **Your guess: it never fully blocks, and leaks more and more as the voltage rises.**
+
+        The meter stayed at zero at 12 V and at 24 V. A backward diode doesn't behave like a resistor. It blocks, right up to its limit.
+
+        Then, at 48 V, it failed all at once. This diode is built to block up to 30 V, and no more.
+
+        You found a second limit as well. Facing forward, the diode burned out when the circuit asked it to carry nearly 2 A. Its limit is 1 A.
+
+        **A diode has two limits: how much current it can carry forward, and how much voltage it can block backward.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Two ways to break a diode
+    figure:
+      scene: valve
+      config:
+        push: right
+        expect: blocked
+      caption: "Pushed from the wrong side, the flap holds. But only up to the pressure it was built for."
+    body: |
+      **Go back to the one-way valve from lesson 6.1.1.** Its flap is a thin sheet on a hinge. Two things can wreck it.
+
+      **1. Too much flow the right way.** Force a torrent through a small valve and it is battered to pieces.
+
+      **2. Too much pressure the wrong way.** The flap holds back water pushed from the wrong side. Push hard enough, and the flap tears. After that it holds back nothing.
+
+      A diode has the same two limits, and its maker prints both.
+
+      **Maximum forward current.** A conducting diode keeps about 0.7 V, and it turns that toll into heat. Lesson 4.1.2 gave the sum: power = voltage × current.
+
+      At 1 A that is 0.7 V × 1 A = **0.7 W**, in a part smaller than a grain of rice. Much more current, and it overheats and is destroyed. Lesson 4.1.5 saw a resistor cooked the same way.
+
+      **Maximum reverse voltage.** A blocking diode has to stand up to the voltage pushing backward across it. In a simple loop like the one in the experiment, that is the **whole supply voltage**, because with no current flowing the other parts drop nothing.
+
+      Go over the limit and the diode **breaks down**: it suddenly conducts backward, a large current flows, and an ordinary diode is usually ruined.
+
+      **A diode blocks backward voltage only up to its rating.**
+    breaks: |
+      A torn valve flap just flaps about. A diode that has failed can end up either way: as a permanent gap that passes nothing, or as a permanent short that passes current in both directions. This app draws a failed diode as a gap.
+    simpler: |
+      Too much current forward: the diode overheats. Too much voltage backward: the diode gives way. The maker's figures tell you how much is too much.
+    deeper: |
+      Breaking down doesn't have to be fatal. What kills an ordinary diode is the heat from the large backward current. A Zener diode is built to break down at a chosen voltage and survive it, as long as a resistor limits the current. Lesson 6.3.2 puts that to use.
+
+      Datasheets list more limits than these two: a higher current allowed for a brief surge, the highest working temperature, and how fast the diode can switch from conducting to blocking.
+
+  - type: teach
+    title: Choosing a diode from its figures
+    figure:
+      scene: datasheet
+      config:
+        need:
+          - { label: Max forward current, value: 0.5, unit: A, text: 0.5 A forward }
+          - { label: Max reverse voltage, value: 24, unit: V, text: 24 V backward }
+        parts:
+          - { id: p, name: "DK-20", rows: [{ label: Max forward current, value: 1, unit: A }, { label: Max reverse voltage, value: 20, unit: V }] }
+          - { id: q, name: "DK-100", rows: [{ label: Max forward current, value: 1, unit: A }, { label: Max reverse voltage, value: 100, unit: V }] }
+          - { id: r, name: "SG-100", rows: [{ label: Max forward current, value: 0.2, unit: A }, { label: Max reverse voltage, value: 100, unit: V }] }
+        tap: true
+        verdicts: true
+        expect: { suitable: [q] }
+      caption: "Three made-up diodes. Tap each one to check it against the circuit."
+    body: |
+      A maker's sheet of facts and figures for a part is called its **datasheet**. For a diode, two lines matter first.
+
+      **Choosing takes two questions about your circuit, and two checks.**
+
+      1. **What is the most current the diode will carry forward?** The diode's maximum forward current must be **more** than that.
+      2. **What is the most voltage it will have to block backward?** The diode's maximum reverse voltage must be **more** than that.
+
+      **Both must pass.** A diode that is generous on one line and short on the other will still fail.
+
+      The cards show three made-up diodes. The circuit will put 0.5 A through the diode when it conducts, and 24 V across it when it blocks. Tap each card.
+
+      - **DK-20** carries 1 A, which is plenty. But it blocks only 20 V, and the circuit needs 24 V. It fails.
+      - **SG-100** blocks 100 V, which is plenty. But it carries only 0.2 A. It fails.
+      - **DK-100** passes on both lines.
+
+      **A bigger rating does no harm.** DK-100 can block 100 V, and here it is asked to block 24 V. That is fine. Lesson 4.1.5 made the same point about resistors: a rating is a limit, and the circuit decides what the part actually handles.
+
+      **Leave a margin.** Sensible designs don't run a part right at its limit. A diode rated for about twice the current and twice the voltage the circuit needs will run cool and last.
+    simpler: |
+      Work out the most current and the most backward voltage your circuit will give the diode. Pick a diode whose two figures are both bigger.
+    deeper: |
+      Real datasheets use short codes for these lines. Forward current is usually written I<sub>F</sub>, and the reverse voltage limit V<sub>RRM</sub> or V<sub>R</sub>.
+
+      A very common family of real diodes shows how the ratings go. The 1N4001 carries 1 A and blocks 50 V. The 1N4007 looks identical, carries the same 1 A, and blocks 1,000 V. They cost about the same, so many hobbyists simply keep the 1N4007.
+    another: |
+      Think of choosing a rope to hold a load. You ask how heavy the load is, then buy a rope rated for more. A rope rated for ten times the load holds it just as well. A rope rated for a little less may hold today and snap tomorrow.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: pick-the-diode
+    question:
+      kind: choice
+      figure:
+        scene: datasheet
+        config:
+          need:
+            - { label: Max forward current, value: 0.8, unit: A, text: 0.8 A forward }
+            - { label: Max reverse voltage, value: 40, unit: V, text: 40 V backward }
+          parts:
+            - { id: p, name: "RT-30", rows: [{ label: Max forward current, value: 1, unit: A }, { label: Max reverse voltage, value: 30, unit: V }] }
+            - { id: q, name: "RT-100", rows: [{ label: Max forward current, value: 1, unit: A }, { label: Max reverse voltage, value: 100, unit: V }] }
+            - { id: r, name: "MS-200", rows: [{ label: Max forward current, value: 0.3, unit: A }, { label: Max reverse voltage, value: 200, unit: V }] }
+          hide: true
+          expect: { suitable: [q] }
+      prompt: |
+        A circuit will put **0.8 A** through its diode when it conducts, and **40 V** across it when it blocks.
+
+        **Which of these diodes suits it?**
+      hints:
+        - "Check each card's two lines against the two things the circuit needs."
+        - "Both lines must be bigger than what the circuit asks for."
+      options:
+        - id: a
+          text: "RT-100"
+          correct: true
+          short: "1 A covers the 0.8 A, and 100 V covers the 40 V. Both lines pass."
+          feedback: |
+            **Right.** RT-100 can carry 1 A, more than the 0.8 A needed. It can block 100 V, more than the 40 V needed. Both lines pass, and that is the test.
+        - id: b
+          text: "RT-30"
+          misconception: checks-current-only
+          short: "Its current is fine, but it blocks only 30 V and the circuit needs 40 V."
+          feedback: |
+            **Not quite.** RT-30 passes on current: 1 A covers the 0.8 A. But it can block only 30 V, and this circuit puts 40 V across it backward. It would break down.
+
+            **RT-100** passes on both lines.
+        - id: c
+          text: "MS-200. It has the highest voltage rating, so it is the safest."
+          misconception: checks-voltage-only
+          short: "It blocks plenty, but it carries only 0.3 A and the circuit needs 0.8 A."
+          feedback: |
+            **Not quite.** MS-200 has voltage to spare, but it can carry only 0.3 A. This circuit puts 0.8 A through it. It would overheat.
+
+            A big figure on one line can't make up for a small one on the other. **RT-100** passes on both.
+        - id: d
+          text: "None of them. No card says exactly 0.8 A and 40 V."
+          misconception: rating-must-match-exactly
+          short: "A rating is a limit. It needs to be above what the circuit asks, not equal to it."
+          feedback: |
+            **Not quite.** A rating is the most the part can stand. It doesn't have to match the circuit. It only has to be bigger.
+
+            **RT-100** carries up to 1 A and blocks up to 100 V, so 0.8 A and 40 V are well inside its limits.
+      simpler: |
+        Find the card where both numbers are bigger than what the circuit needs.
+      deeper: |
+        RT-100 also leaves a margin on the voltage: 100 V against 40 V. On current it is closer, 1 A against 0.8 A. A careful designer would look for a 2 A version, so the diode runs cooler.
+    variants:
+      - kind: choice
+        figure:
+          scene: datasheet
+          config:
+            need:
+              - { label: Max forward current, value: 2, unit: A, text: 2 A forward }
+              - { label: Max reverse voltage, value: 12, unit: V, text: 12 V backward }
+            parts:
+              - { id: p, name: "HV-400", rows: [{ label: Max forward current, value: 1, unit: A }, { label: Max reverse voltage, value: 400, unit: V }] }
+              - { id: q, name: "PW-40", rows: [{ label: Max forward current, value: 3, unit: A }, { label: Max reverse voltage, value: 40, unit: V }] }
+              - { id: r, name: "PW-10", rows: [{ label: Max forward current, value: 3, unit: A }, { label: Max reverse voltage, value: 10, unit: V }] }
+            hide: true
+            expect: { suitable: [q] }
+        prompt: |
+          A circuit will put **2 A** through its diode when it conducts, and **12 V** across it when it blocks.
+
+          **Which of these diodes suits it?**
+        hints:
+          - "Both lines on the card must be bigger than what the circuit asks for."
+        options:
+          - id: a
+            text: "PW-40"
+            correct: true
+            short: "3 A covers the 2 A, and 40 V covers the 12 V. Both lines pass."
+            feedback: |
+              **Right.** PW-40 can carry 3 A, more than the 2 A needed. It can block 40 V, more than the 12 V needed.
+          - id: b
+            text: "HV-400. It has by far the highest voltage rating."
+            misconception: checks-voltage-only
+            short: "It blocks plenty, but it carries only 1 A and the circuit needs 2 A."
+            feedback: |
+              **Not quite.** HV-400 could block this circuit's 12 V thirty times over. But it can carry only 1 A, and the circuit puts 2 A through it. It would overheat.
+
+              **PW-40** passes on both lines.
+          - id: c
+            text: "PW-10"
+            misconception: checks-current-only
+            short: "Its current is fine, but it blocks only 10 V and the circuit needs 12 V."
+            feedback: |
+              **Not quite.** PW-10 passes on current. But it can block only 10 V, and this circuit puts 12 V across it backward. Being close isn't enough: it would break down.
+
+              **PW-40** passes on both lines.
+          - id: d
+            text: "PW-10 or PW-40. Both carry 3 A, and that is what matters."
+            misconception: checks-current-only
+            short: "Current is only one of the two checks. PW-10 fails on voltage."
+            feedback: |
+              **Not quite.** Both do pass on current. But there are two checks, and PW-10 fails the other one: it blocks only 10 V, and the circuit needs 12 V.
+
+              Only **PW-40** passes on both lines.
+        simpler: |
+          Find the card where both numbers are bigger than what the circuit needs.
+        deeper: |
+          Diodes built for high voltage and diodes built for high current are made differently inside, which is why no single part is best at everything.
+
+  - type: question
+    id: which-limit-was-broken
+    question:
+      kind: choice
+      prompt: |
+        A diode is rated for **1 A** forward and **50 V** backward.
+
+        In its circuit it carries **0.3 A** when it conducts. When it blocks, it has **80 V** across it. After a few seconds of use, it fails.
+
+        **Why did it fail?**
+      hints:
+        - "Compare each of the circuit's two figures with the matching rating."
+      options:
+        - id: a
+          text: "It had more backward voltage across it than it can block."
+          correct: true
+          short: "80 V backward is over its 50 V limit. The 0.3 A was well inside 1 A."
+          feedback: |
+            **Right.** The current was no trouble: 0.3 A against a 1 A limit. But 80 V backward is well over the 50 V the diode can block, so it broke down.
+        - id: b
+          text: "It carried too much current."
+          misconception: only-current-destroys-a-diode
+          short: "0.3 A is well inside its 1 A limit. The voltage is what was over."
+          feedback: |
+            **Not quite.** The diode carried 0.3 A, and it is rated for 1 A. That limit was never close.
+
+            The other one was broken: **80 V backward is more than the 50 V it can block.**
+        - id: c
+          text: "Nothing in those figures explains it. A diode blocks any backward voltage."
+          misconception: diode-blocks-any-reverse-voltage
+          short: "It blocks only up to its rating: here, 50 V."
+          feedback: |
+            **Not quite.** A diode blocks backward voltage only up to its rating. Past that it breaks down, conducts backward, and is usually ruined.
+
+            Here **80 V backward is more than the 50 V it can block.**
+        - id: d
+          text: "80 V is more than 0.7 V, so far too much current flowed forward."
+          misconception: confuses-forward-voltage-with-reverse-voltage
+          short: "The 80 V is across it while it blocks. Conducting, it keeps only about 0.7 V."
+          feedback: |
+            **Not quite.** The 80 V is across the diode while it is **blocking**, with no current flowing. While it conducts, it keeps only about 0.7 V and carries 0.3 A.
+
+            The trouble is on the blocking side: **80 V backward is more than the 50 V it can block.**
+      simpler: |
+        Two limits, two checks. 0.3 A is under 1 A: fine. 80 V is over 50 V: not fine.
+      deeper: |
+        The fix is a diode with a higher reverse voltage rating, say 200 V. Its forward current rating can stay at 1 A.
+    variants:
+      - kind: choice
+        prompt: |
+          A diode is rated for **0.5 A** forward and **100 V** backward.
+
+          In its circuit it has **20 V** across it when it blocks. When it conducts, it carries **1.5 A**. It soon fails.
+
+          **Why did it fail?**
+        hints:
+          - "Compare each of the circuit's two figures with the matching rating."
+        options:
+          - id: a
+            text: "It carried more current than it can stand, and overheated."
+            correct: true
+            short: "1.5 A is three times its 0.5 A limit. The 20 V was well inside 100 V."
+            feedback: |
+              **Right.** Blocking 20 V was no trouble for a diode rated at 100 V. But 1.5 A is three times its forward current limit, and the heat destroyed it.
+          - id: b
+            text: "It had too much backward voltage across it."
+            misconception: only-reverse-voltage-destroys-a-diode
+            short: "20 V is well inside its 100 V limit. The current is what was over."
+            feedback: |
+              **Not quite.** The diode had 20 V across it backward, and it can block 100 V. That limit was never close.
+
+              The other one was broken: **1.5 A is three times the 0.5 A it can carry.**
+          - id: c
+            text: "It shouldn't have failed. A diode in the right way round can carry any current."
+            misconception: forward-diode-has-no-limit
+            short: "A conducting diode makes heat, and too much current overheats it."
+            feedback: |
+              **Not quite.** A conducting diode keeps about 0.7 V and turns it into heat. The more current, the more heat, and a small part can only shed so much.
+
+              Here **1.5 A is three times the 0.5 A it can carry.**
+        simpler: |
+          Two limits, two checks. 20 V is under 100 V: fine. 1.5 A is over 0.5 A: not fine.
+        deeper: |
+          At 1.5 A the diode was turning roughly 0.7 V × 1.5 A = about 1 W into heat, in a body built to shed a third of that.
+
+  - type: question
+    id: bigger-rating-than-needed
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A circuit needs a diode to carry **0.2 A** and block **9 V**.
+
+        The only diode in the drawer is rated for **3 A** and **400 V**.
+
+        **Can it be used?**
+      hints:
+        - "Is a rating what the part does, or the most it can stand?"
+      options:
+        - id: a
+          text: "Yes. Both ratings are above what the circuit needs."
+          correct: true
+          short: "A rating is a limit. The circuit decides the current and the voltage."
+          feedback: |
+            **Right.** The ratings say what the diode can stand. The circuit decides what it is actually given: 0.2 A and 9 V, both far inside the limits. The diode will run cool. It is only bigger and dearer than it needs to be.
+        - id: b
+          text: "No. A 3 A diode will pull 3 A through the circuit."
+          misconception: rating-sets-the-current
+          short: "The rest of the circuit sets the current. The diode only has a limit."
+          feedback: |
+            **Not quite.** A diode doesn't pull its rated current. The rest of the circuit sets the current, here 0.2 A, and the rating only says how much the diode could stand.
+
+            **Yes, it can be used.** Both ratings are above what the circuit needs.
+        - id: c
+          text: "No. A 400 V diode needs 400 V before it works."
+          misconception: reverse-rating-is-an-operating-voltage
+          short: "400 V is the most it can block backward. It conducts forward at about 0.7 V like any other."
+          feedback: |
+            **Not quite.** 400 V is the most backward voltage the diode can block. It says nothing about what is needed to make it conduct. Facing forward, it opens at about 0.7 V like any silicon diode.
+
+            **Yes, it can be used.** Both ratings are above what the circuit needs.
+        - id: d
+          text: "No. Ratings should match the circuit as closely as possible."
+          misconception: rating-must-match-exactly
+          short: "Ratings need to be above the circuit's needs. Well above is fine."
+          feedback: |
+            **Not quite.** A rating only has to be bigger than what the circuit asks for. Running a part far inside its limits does it nothing but good.
+
+            **Yes, it can be used.** Both ratings are above what the circuit needs.
+      simpler: |
+        A diode that can stand more than you need is fine. One that can stand less is not.
+      deeper: |
+        The costs of an oversized diode are size, price, and sometimes a slightly higher forward voltage or slower switching. In a hobby circuit none of those usually matters.
+    variants:
+      - kind: choice
+        prompt: |
+          A battery charger needs a diode to carry **1.5 A** and block **15 V**.
+
+          **Which diode is the better choice?**
+        hints:
+          - "Both ratings must be above what the circuit needs. A margin is welcome."
+        options:
+          - id: a
+            text: "One rated for 3 A and 50 V."
+            correct: true
+            short: "Both ratings are above the circuit's needs, with room to spare."
+            feedback: |
+              **Right.** 3 A is twice the 1.5 A needed, and 50 V is more than three times the 15 V. The diode will work well inside both limits.
+          - id: b
+            text: "One rated for 1.5 A and 15 V, to match the circuit exactly."
+            misconception: rating-must-match-exactly
+            short: "That runs the diode right at both limits, with no margin."
+            feedback: |
+              **Not quite.** A diode rated for exactly what the circuit asks is running flat out the whole time. Any small surge takes it over the limit.
+
+              **The 3 A, 50 V diode** has both ratings above the circuit's needs, with room to spare.
+          - id: c
+            text: "One rated for 1 A and 1,000 V. The huge voltage rating makes up for the current."
+            misconception: checks-voltage-only
+            short: "Spare voltage rating can't make up for too little current rating."
+            feedback: |
+              **Not quite.** The two limits are separate. However much backward voltage it can block, this diode can carry only 1 A, and the charger puts 1.5 A through it.
+
+              **The 3 A, 50 V diode** passes on both.
+        simpler: |
+          Pick the one where both numbers are comfortably bigger than the circuit's.
+        deeper: |
+          A diode carrying 1.5 A turns about 1 W into heat. Diodes for this kind of job have thick leads, and the leads carry the heat away into the circuit board.
+
+  - type: question
+    id: heat-in-a-conducting-diode
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A conducting diode keeps **0.7 V** and carries **2 A**.
+
+        **How much power does it turn into heat?**
+      template: "Power = {w}"
+      blanks:
+        - { id: w, answer: 1.4, tolerance: 0.01, unit: W }
+      hints:
+        - "Power = voltage × current."
+        - "Use the voltage across the diode itself: 0.7 V."
+      correct: |
+        **Right: 1.4 W.**
+
+        Power = voltage × current = 0.7 V × 2 A = 1.4 W. That is a lot of heat for a small part, and it is why forward current has a limit.
+      recognized:
+        - when: { w: 2.86 }
+          misconception: divides-instead-of-multiplies
+          feedback: |
+            **Not quite.** 2.86 is 2 ÷ 0.7. Power is voltage **times** current.
+
+            0.7 V × 2 A = **1.4 W**.
+        - when: { w: 0.35 }
+          misconception: divides-instead-of-multiplies
+          feedback: |
+            **Not quite.** 0.35 is 0.7 ÷ 2. Power is voltage **times** current.
+
+            0.7 V × 2 A = **1.4 W**.
+        - when: { w: 2.7 }
+          misconception: adds-voltage-and-current
+          feedback: |
+            **Not quite.** 2.7 is 0.7 + 2. Power is voltage **times** current.
+
+            0.7 V × 2 A = **1.4 W**.
+      fallback: |
+        **Not quite.** Lesson 4.1.2 gave the rule: power = voltage × current.
+
+        The diode keeps 0.7 V and carries 2 A, so it turns 0.7 V × 2 A = **1.4 W** into heat.
+      simpler: |
+        Multiply the diode's 0.7 V by its current.
+      deeper: |
+        The supply voltage doesn't come into it. Whether the circuit runs from 5 V or 500 V, a diode carrying 2 A keeps about 0.7 V and makes about 1.4 W of heat.
+    variants:
+      - kind: numeric
+        prompt: |
+          A conducting diode keeps **0.7 V** and carries **0.5 A**.
+
+          **How much power does it turn into heat?**
+        template: "Power = {w}"
+        blanks:
+          - { id: w, answer: 0.35, tolerance: 0.005, unit: W }
+        hints:
+          - "Power = voltage × current."
+        correct: |
+          **Right: 0.35 W.**
+
+          Power = voltage × current = 0.7 V × 0.5 A = 0.35 W.
+        recognized:
+          - when: { w: 1.4 }
+            misconception: divides-instead-of-multiplies
+            feedback: |
+              **Not quite.** 1.4 is 0.7 ÷ 0.5. Power is voltage **times** current.
+
+              0.7 V × 0.5 A = **0.35 W**.
+          - when: { w: 1.2 }
+            misconception: adds-voltage-and-current
+            feedback: |
+              **Not quite.** 1.2 is 0.7 + 0.5. Power is voltage **times** current.
+
+              0.7 V × 0.5 A = **0.35 W**.
+        fallback: |
+          **Not quite.** Power = voltage × current.
+
+          The diode keeps 0.7 V and carries 0.5 A, so it turns 0.7 V × 0.5 A = **0.35 W** into heat.
+        simpler: |
+          Multiply the diode's 0.7 V by its current.
+        deeper: |
+          Half an amp through a small diode makes about as much heat as a ¼ W resistor running a little over its rating. It is noticeable to the touch.
+
+  - type: question
+    id: blocks-only-up-to-its-rating
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A diode faces backward in a circuit, blocking a **20 V** supply. It is rated to block **100 V**.
+
+        The supply is turned up to **200 V**.
+
+        **What happens?**
+      hints:
+        - "Compare the new backward voltage with the diode's rating."
+      options:
+        - id: a
+          text: "The diode breaks down. It conducts backward and is probably ruined."
+          correct: true
+          short: "200 V is twice what it can block."
+          feedback: |
+            **Right.** The diode can block up to 100 V. At 200 V it breaks down, a large backward current flows, and an ordinary diode doesn't survive that.
+        - id: b
+          text: "It goes on blocking. Backward is backward."
+          misconception: diode-blocks-any-reverse-voltage
+          short: "It blocks only up to its rating, which is 100 V."
+          feedback: |
+            **Not quite.** A diode blocks backward voltage only up to its rating. This one is built for 100 V.
+
+            At 200 V **it breaks down**, conducts backward, and is probably ruined.
+        - id: c
+          text: "It lets a small current through, ten times what leaked at 20 V."
+          misconception: reverse-diode-acts-like-resistor
+          short: "A blocking diode doesn't leak in step with voltage. It holds, then gives way all at once."
+          feedback: |
+            **Not quite.** A backward diode doesn't behave like a resistor, passing a little more for each extra volt. It holds almost perfectly up to its limit, and then gives way all at once.
+
+            At 200 V, twice its rating, **it breaks down** and is probably ruined.
+      simpler: |
+        A diode rated to block 100 V can't be trusted with 200 V.
+      deeper: |
+        Where a circuit must block more than one diode can stand, the simple answer is a diode with a higher rating. They are made for thousands of volts.
+    variants:
+      - kind: choice
+        prompt: |
+          A circuit runs from a **48 V** supply. When its diode blocks, the whole 48 V is across it backward.
+
+          **Which reverse voltage rating is a sensible choice?**
+        hints:
+          - "The rating must be above 48 V, and a margin is welcome."
+        options:
+          - id: a
+            text: "100 V"
+            correct: true
+            short: "Above 48 V, with about twice the voltage in hand."
+            feedback: |
+              **Right.** 100 V is above the 48 V the diode must block, with a margin of about two times.
+          - id: b
+            text: "40 V. It is close enough."
+            misconception: close-enough-rating
+            short: "40 V is below 48 V. The diode would break down."
+            feedback: |
+              **Not quite.** Close doesn't count when the rating is on the wrong side. 48 V backward is more than a 40 V diode can block.
+
+              **100 V** is above what is needed, with room to spare.
+          - id: c
+            text: "0.7 V. That is the voltage a diode works at."
+            misconception: confuses-forward-voltage-with-reverse-voltage
+            short: "0.7 V is what it keeps while conducting. The rating here is about blocking."
+            feedback: |
+              **Not quite.** About 0.7 V is what a diode keeps while it **conducts**. The reverse voltage rating is a different figure: the most it can **block**.
+
+              It must be above 48 V, so **100 V** is the sensible choice.
+        simpler: |
+          Pick a rating comfortably above the voltage the diode has to block.
+        deeper: |
+          Circuits with motors or coils can throw brief backward spikes several times the supply voltage, which is one more reason for a generous margin.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A diode has two limits: the most current it can carry forward, and the most voltage it can block backward. Choose one whose ratings are both above what the circuit asks.**
+    points:
+      - "Too much forward current overheats a diode. It turns about 0.7 V × its current into heat."
+      - "A diode blocks backward voltage only up to its rating. Past that it breaks down."
+      - "Check both lines of the datasheet. A big figure on one can't make up for a small one on the other."
+      - "A rating is a limit. A bigger one does no harm, and a margin of about two times is sensible."

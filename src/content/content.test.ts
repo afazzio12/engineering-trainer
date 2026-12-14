@@ -6,12 +6,14 @@ import { describe, expect, it } from 'vitest';
 import { bandsFor, readBands } from '../sim/bands';
 import { JUMPER_OHMS, solveLoop, type LoopPartInput } from '../sim/loop';
 import { MATERIALS } from '../sim/materials';
-import { analyze, blownFuses, drawingsOf, hotParts, litParts, settle, type Changes } from '../sim/schematic';
+import { analyze, blownFuses, checkDiodeSetup, checkDiodeState, drawingsOf, flippedOf, hotParts, litParts, settle, type Changes, type DiodeCheck } from '../sim/schematic';
 import { analyzeBoard, netOf, parseHole, type BoardPart } from '../sim/breadboard';
 import { efficiency, joules, runHours, wattHours, wireHeat, type TimeUnit } from '../sim/power';
 import { CAPS_EVENTS, checkBucket, checkCapSum, checkRipple } from '../sim/caps';
 import { CAPPARTS_EVENTS, checkCapCode, checkCapFit } from '../sim/capcode';
 import { RC_EVENTS, checkCurves, checkRc } from '../sim/rc';
+import { DIODE_EVENTS, checkDiodeParts, checkIvCurve } from '../sim/diode';
+import { LEDPARTS_EVENTS, checkDatasheet, checkStdValues, checkValve } from '../sim/ledparts';
 import { allFigures, course, lessonOrder, lessons, loopConfigOf, questionScreens } from './load';
 import type { Figure, LoopConfig, QuestionBody } from './schema';
 
@@ -35,7 +37,7 @@ const KNOWN_EVENTS = [
   'slide', 'turn', 'cell-flipped', 'shorted', 'revealed-all',
   'hole', 'hole-row', 'hole-rail', 'xray-on', 'xray-off', 'placed', 'mismatch', 'unsafe', 'ohms-live', 'ohms-safe', 'beep', 'no-beep', 'found', 'sorted',
 ];
-const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/, /^node(-\w+)?$/, /^switch-\w+-(closed|open)$/, /^button-\w+$/, /^(lit|dark)-\w+$/, /^drawing-\d$/, /^symbol(-\w+)?$/, /^board-(short|same-row|over|lit|backward)$/, /^dial-(off|volts|ohms|beep|amps)$/, /^lead-[va]$/, /^ready-(volts|ohms|beep|amps)$/, /^slide-\w+-\d+(\.\d+)?$/, /^fault-\w+-(open|short|off)$/, /^reading-\w+-\d+(\.\d+)?$/, /^step-\d$/, /^turn-\d+$/, /^pack-\d+(\.\d+)?$/, /^cells-\d$/, /^mode-(series|parallel)$/, /^watts-\w+-\d+(\.\d+)?$/, /^(hot|cool|blown|replaced)-\w+$/, /^joules-\w+-\d+$/, /^pv-\d+(\.\d+)?-\d+(\.\d+)?$/, /^power-\d+(\.\d+)?$/, /^hours-\d+(\.\d+)?$/, /^drain-\d+-\d+(\.\d+)?$/, /^reveal-\w+$/, /^wire-\d+(\.\d+)?-\d+(\.\d+)?$/, /^temp-(cool|warm|hot|danger)$/, /^device-\w+$/, ...CAPS_EVENTS, ...CAPPARTS_EVENTS, ...RC_EVENTS];
+const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/, /^node(-\w+)?$/, /^switch-\w+-(closed|open)$/, /^button-\w+$/, /^(lit|dark)-\w+$/, /^drawing-\d$/, /^symbol(-\w+)?$/, /^board-(short|same-row|over|lit|backward)$/, /^dial-(off|volts|ohms|beep|amps)$/, /^lead-[va]$/, /^ready-(volts|ohms|beep|amps)$/, /^slide-\w+-\d+(\.\d+)?$/, /^fault-\w+-(open|short|off)$/, /^reading-\w+-\d+(\.\d+)?$/, /^step-\d$/, /^turn-\d+$/, /^pack-\d+(\.\d+)?$/, /^cells-\d$/, /^mode-(series|parallel)$/, /^watts-\w+-\d+(\.\d+)?$/, /^(hot|cool|blown|replaced)-\w+$/, /^joules-\w+-\d+$/, /^pv-\d+(\.\d+)?-\d+(\.\d+)?$/, /^power-\d+(\.\d+)?$/, /^hours-\d+(\.\d+)?$/, /^drain-\d+-\d+(\.\d+)?$/, /^reveal-\w+$/, /^wire-\d+(\.\d+)?-\d+(\.\d+)?$/, /^temp-(cool|warm|hot|danger)$/, /^device-\w+$/, ...CAPS_EVENTS, ...CAPPARTS_EVENTS, ...RC_EVENTS, ...DIODE_EVENTS, ...LEDPARTS_EVENTS, /^(flip|conducts|blocks|burnt|glow)-\w+$/];
 
 /** What the voltmeter in a loop figure reads at the start (red probe compared with black). */
 function startingVolts(config: LoopConfig): number | undefined {
@@ -158,6 +160,7 @@ describe.each(written)('lesson %s', (id) => {
         }
         for (const p of d.parts) for (const [x, y] of [[p.at[0], p.at[1]], [p.at[2], p.at[3]]]) expect(x >= 0 && x <= d.cols && y >= 0 && y <= d.rows, `part "${p.id}" is off the grid`).toBe(true);
         expect(new Set(d.parts.map((p) => p.id)).size, 'part ids must be different').toBe(d.parts.length);
+        expect(checkDiodeSetup(d, config), 'diodes and LEDs in the drawing').toEqual([]);
         expect(() => analyze(d)).not.toThrow();
         for (const p of d.parts) {
           // Power ratings belong to the parts that get hot; current limits belong to fuses.
@@ -165,7 +168,7 @@ describe.each(written)('lesson %s', (id) => {
             expect(p.kind === 'resistor' || p.kind === 'lamp', `"${p.id}" has a power rating, but only resistors and lamps can have one`).toBe(true);
             expect(p.maxWatts, `the power rating of "${p.id}"`).toBeGreaterThan(0);
           }
-          if (p.maxAmps !== undefined) expect(p.kind, `"${p.id}" has a current limit, but only fuses can have one`).toBe('fuse');
+          if (p.maxAmps !== undefined) expect(['fuse', 'diode', 'zener', 'led'], `"${p.id}" has a current limit, but only fuses, diodes and LEDs can have one`).toContain(p.kind);
           if (p.kind === 'fuse') expect(p.maxAmps, `fuse "${p.id}" needs the current it blows at (maxAmps)`).toBeGreaterThan(0);
         }
       }
@@ -207,6 +210,7 @@ describe.each(written)('lesson %s', (id) => {
           ohms: Object.fromEntries(Object.entries(c.set ?? {}).filter(([id]) => !isBattery(id))),
           volts: Object.fromEntries(Object.entries(c.set ?? {}).filter(([id]) => isBattery(id))),
           fault: { ...(config.fault as Changes['fault']), ...c.fault },
+          flipped: flippedOf(c as DiodeCheck),
         };
         // Any fuse over its limit blows first, as it does on screen.
         const { result, changes } = settle(d, c.closed ?? {}, asked);
@@ -227,6 +231,7 @@ describe.each(written)('lesson %s', (id) => {
         if (c.hot !== undefined) expect(hotParts(d, result), 'the parts that overheat').toEqual([...c.hot].sort());
         if (c.blown !== undefined) expect(blownFuses(d, changes), 'the fuses that have blown').toEqual([...c.blown].sort());
         if (c.short !== undefined) expect(result.short).toBe(c.short);
+        expect(checkDiodeState(d, c as DiodeCheck, { result, changes }), 'which diodes conduct, block or have burned out').toEqual([]);
       }
       if (config.sameTotal === true) {
         // Every stage of a simplification must look the same to the battery.
@@ -372,6 +377,11 @@ describe.each(written)('lesson %s', (id) => {
       capfit: checkCapFit,
       rc: checkRc,
       curves: checkCurves,
+      ivcurve: checkIvCurve,
+      diodeparts: checkDiodeParts,
+      valve: checkValve,
+      datasheet: checkDatasheet,
+      stdvalues: checkStdValues,
     };
     for (const figure of allFigures(lesson)) {
       const check = checkers[figure.scene];

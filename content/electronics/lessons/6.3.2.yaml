@@ -1,0 +1,688 @@
+id: "6.3.2"
+title: "Zener diodes: holding a voltage steady"
+minutes: 7
+goal: Explain how a Zener diode and a series resistor hold an output near one fixed voltage, and work out what the resistor has to carry.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        milli: true
+        wires: [[0, 0, 1, 0], [2, 0, 3, 0], [3, 0, 5, 0], [0, 2, 3, 2], [3, 2, 5, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+          - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 390, label: 390 Ω }
+          - { id: z, kind: zener, at: [3, 2, 3, 0], vz: 5.1, label: Zener }
+          - { id: v, kind: voltmeter, at: [5, 0, 5, 2] }
+        checks:
+          - { volts: { v: 5.1, r: 3.9 }, amps: { r: 0.01 }, conducting: [z] }
+    prompt: |
+      This circuit has a new part: a **Zener diode**. Its symbol is a diode with small bent ends on the bar. Notice that it is drawn with its bar toward the battery's + end, which is backward for an ordinary diode.
+
+      The supply is 9 V. The voltmeter across the Zener reads **5.1 V**.
+
+      Now suppose the supply rises from 9 V to **15 V**.
+
+      **What does the voltmeter read then?**
+    options:
+      - { id: a, text: "About 11.1 V. The resistor still takes 3.9 V, and the rest reaches the output." }
+      - { id: b, text: "About 8.5 V. The output is the same fraction of the supply as before." }
+      - { id: c, text: "Still about 5.1 V. The Zener holds its own voltage." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        milli: true
+        sliders:
+          - { part: b, label: Supply, values: [3, 5, 7, 9, 12, 15] }
+        wires: [[0, 0, 1, 0], [2, 0, 3, 0], [3, 0, 5, 0], [0, 2, 3, 2], [3, 2, 5, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9 }
+          - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 390, label: 390 Ω }
+          - { id: z, kind: zener, at: [3, 2, 3, 0], vz: 5.1, label: Zener }
+          - { id: v, kind: voltmeter, at: [5, 0, 5, 2] }
+        checks:
+          - { volts: { v: 5.1, r: 3.9 }, amps: { r: 0.01 }, conducting: [z] }
+          - { set: { b: 15 }, volts: { v: 5.1, r: 9.9 }, amps: { r: 0.02538 }, conducting: [z] }
+          - { set: { b: 12 }, volts: { v: 5.1, r: 6.9 }, conducting: [z] }
+          - { set: { b: 7 }, volts: { v: 5.1, r: 1.9 }, conducting: [z] }
+          - { set: { b: 5 }, volts: { v: 5, r: 0 }, amps: { r: 0 }, blocking: [z] }
+          - { set: { b: 3 }, volts: { v: 3, r: 0 }, amps: { r: 0 }, blocking: [z] }
+    intro: |
+      **Here is the circuit, with a slider for the supply.** The voltmeter shows the output: the voltage across the Zener.
+
+      The supply starts at 9 V and the output is 5.1 V.
+    tasks:
+      - id: up
+        text: Slide the supply up to 15 V
+        event: slide-b-15
+        caption: "The output is still 5.1 V. The supply went up by 6 V and the output didn't move. The extra 6 V is all across the resistor."
+      - id: seven
+        text: Now bring the supply down to 7 V
+        event: slide-b-7
+        caption: "Still 5.1 V. Anywhere from 7 V to 15 V in, the same 5.1 V comes out."
+      - id: five
+        text: Go down one more step, to 5 V
+        event: slide-b-5
+        caption: "5.0 V. The supply is now below 5.1 V, so the Zener has stopped conducting. The output is just the supply."
+      - id: three
+        text: Slide all the way down to 3 V
+        event: slide-b-3
+        caption: "3.0 V. The Zener can hold a voltage down. It can't lift one up."
+    responses:
+      c: |
+        **Your guess: still about 5.1 V, because the Zener holds its own voltage. Correct.**
+
+        From 7 V to 15 V the output stayed at 5.1 V. Everything above 5.1 V ended up across the resistor.
+
+        Below 5.1 V it was a different story. The Zener stopped conducting, and the output simply followed the supply down. **A Zener holds the output at its own voltage, as long as the supply is higher than that.**
+      a: |
+        **Your guess: about 11.1 V, because the resistor still takes 3.9 V.**
+
+        It is the other way round. The **Zener's** voltage is the fixed one. The resistor takes whatever is left over, and that changed: 3.9 V with a 9 V supply, and 9.9 V with a 15 V supply. The output stayed at 5.1 V.
+
+        Below 5.1 V the Zener stopped conducting, and the output simply followed the supply down. **A Zener holds the output at its own voltage, as long as the supply is higher than that.**
+      b: |
+        **Your guess: about 8.5 V, because the output is the same fraction of the supply.**
+
+        Two resistors would behave that way. Lesson 3.1.5 called that a voltage divider, and its output is always the same fraction of the supply. A Zener isn't a resistor. From 7 V to 15 V the output stayed at 5.1 V.
+
+        Below 5.1 V the Zener stopped conducting, and the output simply followed the supply down. **A Zener holds the output at its own voltage, as long as the supply is higher than that.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A diode built to break down
+    figure:
+      scene: diodeparts
+      config:
+        items:
+          - { id: d, kind: diode }
+          - { id: z, kind: zener }
+        symbol: true
+        names: true
+    body: |
+      Lesson 6.1.5 gave every diode a maximum reverse voltage. Push an ordinary diode past it and the diode **breaks down**: it suddenly conducts backward, and it is usually destroyed.
+
+      **A Zener diode is made to break down on purpose, at a low and exact voltage, and to survive it.** That voltage is printed in its data. Common ones are 3.3 V, 5.1 V, 9.1 V and 12 V.
+
+      The useful part is what happens once it has broken down. **The voltage across it stays almost the same, however much current flows through it.** A little current or a lot: about 5.1 V either way.
+
+      **Picture an overflow weir.** A stream runs into a pond with a low wall at one end. The pond fills to the top of the wall, and no higher. If more water arrives, more pours over the wall, and the level hardly changes. The height of the wall sets the level. The stream only decides how much spills.
+
+      The Zener is the wall. Its breakdown voltage is the wall's height, and the current through it is the water spilling over.
+
+      **So a Zener goes in "backward".** In the symbol, the bar with the bent ends is the cathode. It points toward the supply's **+** side. An ordinary diode facing that way would simply block. A Zener blocks too, until the voltage across it reaches its own figure. Then it conducts and holds.
+
+      The real part looks just like an ordinary small diode, with a stripe at the cathode end. Only the printing on it and the symbol tell them apart.
+    breaks: |
+      A weir needs enough water arriving to reach the top of the wall. In a dry spell the pond sits below it, and the wall does nothing. A Zener is the same: with a supply below its voltage it does not conduct, and holds nothing. The experiment showed that at 5 V and 3 V.
+    simpler: |
+      A Zener is a diode fitted backward on purpose. It lets the voltage across it rise to one set figure, and then holds it there.
+    deeper: |
+      Fitted the ordinary way round, a Zener behaves like an ordinary diode: it conducts with about 0.7 V across it. So a Zener put in the wrong way gives an output of about 0.7 V, which is the usual sign of the mistake.
+
+      "Almost the same" is worth a second look. A real 5.1 V Zener might show 5.0 V at a small current and 5.2 V at a large one. The pictures in this lesson hold exactly 5.1 V to keep the sums clean.
+
+  - type: teach
+    title: The resistor takes up the difference
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        milli: true
+        sliders:
+          - { part: b, label: Supply, values: [9, 12, 15] }
+        wires: [[0, 0, 1, 0], [2, 0, 3, 0], [3, 0, 5, 0], [0, 2, 3, 2], [3, 2, 5, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9 }
+          - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 390, label: 390 Ω }
+          - { id: z, kind: zener, at: [3, 2, 3, 0], vz: 5.1, label: 5.1 V }
+          - { id: v, kind: voltmeter, at: [5, 0, 5, 2] }
+        checks:
+          - { volts: { r: 3.9, v: 5.1 }, amps: { r: 0.01 }, conducting: [z] }
+          - { set: { b: 12 }, volts: { r: 6.9, v: 5.1 }, amps: { r: 0.01769 } }
+          - { set: { b: 15 }, volts: { r: 9.9, v: 5.1 }, amps: { r: 0.02538 } }
+    body: |
+      The supply gives 9 V. The Zener allows only 5.1 V across itself. **The other 3.9 V has to be somewhere, and it is across the resistor.**
+
+      **Voltage across the resistor = supply − Zener voltage**
+
+      9 − 5.1 = **3.9 V**
+
+      That is lesson 3.1.4 again: the voltages round a loop add up to the supply's.
+
+      Ohm's law then gives the current:
+
+      **Current = voltage across the resistor ÷ its resistance**
+
+      3.9 V ÷ 390 Ω = 0.01 A = **10 mA**
+
+      Raise the supply to 15 V and the Zener still holds 5.1 V. The resistor now has 15 − 5.1 = 9.9 V across it, and passes 9.9 ÷ 390 = about 25 mA. **The resistor soaks up every change in the supply, and the Zener carries away the extra current.**
+
+      **The resistor is essential.** Leave it out, and the supply insists on 9 V while the Zener insists on 5.1 V, with nothing between them to take the 3.9 V. The current shoots up until something gives, and the Zener is what burns out. It is the same reason an LED needs its resistor, from lesson 6.2.2.
+
+      The resistor also has a power to handle. From lesson 4.1.2, P = V × I. At 15 V in, that is 9.9 V × 0.025 A = about 0.25 W, which is right at the limit of a small ¼ W resistor. Lesson 4.1.5 said to keep to about half the rating, so this one wants a ½ W part.
+    simpler: |
+      The Zener keeps 5.1 V. The resistor gets the rest of the supply. Divide that by the resistance to find the current.
+    deeper: |
+      So far nothing is connected to the output. In real use, a **load** is connected across the Zener, and it takes its current out of what the resistor passes. The Zener gets only what is left over.
+
+      With 10 mA coming through the resistor, a load that takes 4 mA leaves 6 mA for the Zener, and the output holds. A load that wants more than 10 mA leaves the Zener nothing. It stops conducting, and the output sags, just like the loaded divider of lesson 3.3.4.
+
+      So the resistor is chosen to pass a little more than the largest current the load will ever take. This simple circuit suits small loads. For anything bigger, designers use a regulator chip, which does the same job with far less waste.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: which-way-round
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          drawings:
+            - label: First circuit
+              cols: 3
+              rows: 2
+              wires: [[0, 0, 1, 0], [2, 0, 3, 0], [0, 2, 3, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+                - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 390 }
+                - { id: z, kind: zener, at: [3, 2, 3, 0], vz: 5.1 }
+            - label: Second circuit
+              cols: 3
+              rows: 2
+              wires: [[0, 0, 1, 0], [2, 0, 3, 0], [0, 2, 3, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+                - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 390 }
+                - { id: z, kind: zener, at: [3, 0, 3, 2], vz: 5.1 }
+          checks:
+            - { drawing: 1, volts: { r: 3.9 }, conducting: [z] }
+            - { drawing: 2, volts: { r: 8.3 }, conducting: [z] }
+      prompt: |
+        Both circuits use the same parts: a 9 V battery, a 390 Ω resistor and a **5.1 V** Zener. The only difference is which way the Zener faces.
+
+        **Which circuit has 5.1 V across its Zener?**
+      hints:
+        - "A Zener holds its voltage when it is fitted backward: bar toward the + side."
+        - "Find the bar with the bent ends in each drawing. Which one faces the battery's + end?"
+      options:
+        - id: a
+          text: "The first circuit, where the Zener's bar is toward the battery's + end."
+          correct: true
+          short: "A Zener holds its voltage when it faces backward: bar toward +."
+          feedback: |
+            **Right.** A Zener does its job backward, with its bar toward the + side. In the first circuit it breaks down and holds 5.1 V. In the second it faces forward, so it conducts like any diode with only about 0.7 V across it.
+        - id: b
+          text: "The second circuit, where the Zener's arrow points the way the current goes."
+          misconception: zener-fitted-like-ordinary-diode
+          short: "Facing forward, a Zener is only an ordinary diode with about 0.7 V across it."
+          feedback: |
+            **Not quite.** That is the right way round for an ordinary diode. A Zener facing forward behaves like one, and has only about 0.7 V across it.
+
+            Its special voltage appears when it is fitted backward. **The first circuit** has 5.1 V across its Zener.
+        - id: c
+          text: "Both. A 5.1 V Zener holds 5.1 V whichever way it faces."
+          misconception: zener-direction-does-not-matter
+          short: "Backward it holds 5.1 V. Forward it holds only about 0.7 V."
+          feedback: |
+            **Not quite.** A Zener has two different behaviors. Backward, it holds its printed voltage. Forward, it is an ordinary diode with about 0.7 V across it.
+
+            Only **the first circuit** has 5.1 V across its Zener.
+        - id: d
+          text: "Neither. The resistor uses up the voltage before it reaches the Zener."
+          misconception: resistor-uses-up-voltage-first
+          short: "The resistor takes only what is left over once the Zener has its 5.1 V."
+          feedback: |
+            **Not quite.** The resistor doesn't get first pick. The Zener sets its own voltage, and the resistor takes whatever is left: 3.9 V in the first circuit.
+
+            **The first circuit** has 5.1 V across its Zener.
+      simpler: |
+        A Zener works backward. Look for the bar facing the + side.
+      deeper: |
+        In the second circuit the resistor has 9 − 0.7 = 8.3 V across it, and passes about 21 mA. Nothing is damaged. The output is just far lower than the builder wanted, which makes this an easy fault to find with a meter.
+    variants:
+      - kind: choice
+        prompt: |
+          A builder wants a steady 5.1 V. She wires a resistor and a 5.1 V Zener across a 9 V battery, and measures the voltage across the Zener.
+
+          The meter reads about **0.7 V**.
+
+          **What is the most likely mistake?**
+        hints:
+          - "Which kind of diode behavior gives about 0.7 V?"
+        options:
+          - id: a
+            text: "The Zener is in the ordinary way round. It needs to be turned to face backward."
+            correct: true
+            short: "About 0.7 V is the forward voltage of a diode. The Zener is facing forward."
+            feedback: |
+              **Right.** About 0.7 V across a diode means it is conducting forward. A Zener facing forward is just an ordinary diode. Turned round, with its bar toward the + side, it will hold 5.1 V.
+          - id: b
+            text: "The resistor is too big, and is taking most of the voltage."
+            misconception: resistor-uses-up-voltage-first
+            short: "A resistor that was too big would leave the output short of 5.1 V, but not sitting at 0.7 V."
+            feedback: |
+              **Not quite.** With nothing else connected, even a large resistor lets the Zener reach 5.1 V. A reading of about 0.7 V is the mark of a diode conducting forward.
+
+              **The Zener is in the ordinary way round.** It needs to face backward.
+          - id: c
+            text: "The battery is nearly flat."
+            misconception: blames-supply-for-forward-zener
+            short: "A weak battery would give a low reading, but landing on 0.7 V points at a forward diode."
+            feedback: |
+              **Not quite.** A tired battery could pull the output under 5.1 V. But about 0.7 V is too neat to be chance. It is the forward voltage of a diode.
+
+              **The Zener is in the ordinary way round.** It needs to face backward.
+          - id: d
+            text: "The Zener has burned out."
+            misconception: low-reading-means-dead-part
+            short: "A dead part would not show a tidy 0.7 V. This one is conducting forward."
+            feedback: |
+              **Not quite.** A Zener that had burned open would leave the meter reading the full 9 V. One that reads about 0.7 V is working, as an ordinary forward diode.
+
+              **The Zener is in the ordinary way round.** It needs to face backward.
+        simpler: |
+          0.7 V means forward. A Zener has to go in backward.
+        deeper: |
+          That reading is useful. If you are not sure which end of a Zener is which, wire it up with a resistor and measure. About 0.7 V means it is forward. Its printed voltage means it is backward, the way you want it.
+
+  - type: question
+    id: resistor-voltage-and-current
+    question:
+      kind: numeric
+      prompt: |
+        A **12 V** supply feeds a **5.1 V** Zener through a **690 Ω** resistor. Nothing else is connected.
+
+        **Find the voltage across the resistor, and the current through it.**
+      template: "Voltage across the resistor = {v}\nCurrent = {ma}"
+      blanks:
+        - { id: v, answer: 6.9, unit: V }
+        - { id: ma, answer: 10, unit: mA }
+      hints:
+        - "The Zener keeps 5.1 V. The resistor gets the rest of the supply."
+        - "Current = voltage across the resistor ÷ its resistance. Then turn amps into milliamps."
+      correct: |
+        **Right: 6.9 V and 10 mA.**
+
+        The resistor gets what the Zener leaves: 12 − 5.1 = 6.9 V. Then 6.9 V ÷ 690 Ω = 0.01 A, which is 10 mA.
+      recognized:
+        - when: { v: 12 }
+          misconception: resistor-gets-whole-supply
+          feedback: |
+            **Not quite.** 12 V is the whole supply. The Zener holds 5.1 V of it, so the resistor has only the rest.
+
+            12 − 5.1 = **6.9 V**, and 6.9 V ÷ 690 Ω = 0.01 A = **10 mA**.
+        - when: { v: 5.1 }
+          misconception: confuses-zener-share-with-resistor-share
+          feedback: |
+            **Not quite.** 5.1 V is what the **Zener** holds. The resistor gets the rest of the supply.
+
+            12 − 5.1 = **6.9 V**, and 6.9 V ÷ 690 Ω = 0.01 A = **10 mA**.
+        - when: { v: 6.9, ma: 0.01 }
+          misconception: amps-written-as-milliamps
+          feedback: |
+            **Close.** The voltage is right. But 0.01 is the current in **amps**. In milliamps it is 1,000 times that.
+
+            6.9 V ÷ 690 Ω = 0.01 A = **10 mA**.
+        - when: { v: 6.9, ma: 17.4 }
+          misconception: uses-supply-voltage-for-current
+          feedback: |
+            **Close.** The voltage is right. But 17.4 mA comes from 12 V ÷ 690 Ω. Ohm's law needs the voltage across the resistor itself, which is 6.9 V.
+
+            6.9 V ÷ 690 Ω = 0.01 A = **10 mA**.
+        - when: { v: 17.1 }
+          misconception: adds-zener-voltage
+          feedback: |
+            **Not quite.** 17.1 is 12 + 5.1. The Zener's share comes **out of** the supply.
+
+            12 − 5.1 = **6.9 V**, and 6.9 V ÷ 690 Ω = 0.01 A = **10 mA**.
+      fallback: |
+        **Not quite.** Take it in two steps.
+
+        1. The Zener keeps 5.1 V, so the resistor has 12 − 5.1 = **6.9 V** across it.
+        2. Ohm's law: 6.9 V ÷ 690 Ω = 0.01 A = **10 mA**.
+      simpler: |
+        Supply minus Zener voltage gives the resistor's volts. Divide by the ohms for the current.
+      deeper: |
+        690 Ω isn't a value you can buy. Lesson 6.2.3 showed how to pick a real one. Here 680 Ω is the nearest, and it gives 6.9 ÷ 680 = about 10.1 mA, which is close enough.
+    variants:
+      - kind: numeric
+        prompt: |
+          A **9 V** battery feeds a **3.3 V** Zener through a **570 Ω** resistor. Nothing else is connected.
+
+          **Find the voltage across the resistor, and the current through it.**
+        template: "Voltage across the resistor = {v}\nCurrent = {ma}"
+        blanks:
+          - { id: v, answer: 5.7, unit: V }
+          - { id: ma, answer: 10, unit: mA }
+        hints:
+          - "The Zener keeps 3.3 V. What is left for the resistor?"
+          - "Current = voltage across the resistor ÷ its resistance."
+        correct: |
+          **Right: 5.7 V and 10 mA.**
+
+          9 − 3.3 = 5.7 V across the resistor. Then 5.7 V ÷ 570 Ω = 0.01 A = 10 mA.
+        recognized:
+          - when: { v: 3.3 }
+            misconception: confuses-zener-share-with-resistor-share
+            feedback: |
+              **Not quite.** 3.3 V is what the **Zener** holds. The resistor gets the rest.
+
+              9 − 3.3 = **5.7 V**, and 5.7 V ÷ 570 Ω = 0.01 A = **10 mA**.
+          - when: { v: 9 }
+            misconception: resistor-gets-whole-supply
+            feedback: |
+              **Not quite.** 9 V is the whole supply. The Zener holds 3.3 V of it.
+
+              9 − 3.3 = **5.7 V**, and 5.7 V ÷ 570 Ω = 0.01 A = **10 mA**.
+          - when: { v: 5.7, ma: 0.01 }
+            misconception: amps-written-as-milliamps
+            feedback: |
+              **Close.** The voltage is right. But 0.01 is the current in **amps**.
+
+              5.7 V ÷ 570 Ω = 0.01 A = **10 mA**.
+        fallback: |
+          **Not quite.** Take it in two steps.
+
+          1. 9 − 3.3 = **5.7 V** across the resistor.
+          2. 5.7 V ÷ 570 Ω = 0.01 A = **10 mA**.
+        simpler: |
+          9 minus 3.3 is 5.7 V. Divide by 570 Ω to get 10 mA.
+        deeper: |
+          The resistor's power is 5.7 V × 0.01 A = 0.057 W. A ¼ W resistor handles that with plenty of room.
+
+  - type: question
+    id: supply-below-the-zener-voltage
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A **5.1 V** Zener and its resistor run from a battery. Nothing else is connected. As the battery wears out, its voltage falls to **4 V**.
+
+        **What is the voltage across the Zener now?**
+      hints:
+        - "Has the voltage across the Zener reached 5.1 V? If not, does it conduct?"
+        - "With no current through the resistor, how much voltage is across the resistor?"
+      options:
+        - id: a
+          text: "About 4 V. The Zener isn't conducting, so the output is just the battery's voltage."
+          correct: true
+          short: "Below 5.1 V the Zener doesn't conduct. No current, so nothing is lost in the resistor."
+          feedback: |
+            **Right.** 4 V is not enough to make the Zener break down, so it passes no current. With no current, the resistor has no voltage across it, and all 4 V appears at the output. The Zener is no longer holding anything.
+        - id: b
+          text: "Still 5.1 V. Holding 5.1 V is what the Zener is for."
+          misconception: zener-creates-its-voltage
+          short: "A Zener can hold a voltage down to 5.1 V. It can't raise 4 V up to it."
+          feedback: |
+            **Not quite.** A Zener doesn't make voltage. It only stops the voltage across it from rising past 5.1 V. A 4 V battery never gets there.
+
+            The Zener doesn't conduct, and the output is **about 4 V**.
+        - id: c
+          text: "0 V. Once the supply drops below 5.1 V, the Zener shuts the output off."
+          misconception: zener-switches-output-off
+          short: "A Zener that isn't conducting is like a part that isn't there. The output is still joined to the battery through the resistor."
+          feedback: |
+            **Not quite.** When the Zener stops conducting, it just stops doing anything. The output is still connected to the battery through the resistor, and with no current flowing, the resistor loses nothing.
+
+            The output is **about 4 V**.
+        - id: d
+          text: "About 0.7 V, like any diode."
+          misconception: zener-fitted-like-ordinary-diode
+          short: "0.7 V is what it shows when it conducts forward. Here it faces backward and isn't conducting at all."
+          feedback: |
+            **Not quite.** About 0.7 V appears across a diode that is conducting **forward**. This Zener faces backward, and 4 V is too little to make it break down. It isn't conducting either way.
+
+            The output is **about 4 V**.
+      simpler: |
+        Below its voltage, the Zener does nothing. The output just follows the battery.
+      deeper: |
+        This is why the supply must always sit comfortably above the Zener voltage. A 9 V battery is counted as finished at around 6 V, so a 5.1 V Zener keeps working for nearly all of its life. A 6 V pack would drop out of range long before it was flat.
+    variants:
+      - kind: choice
+        prompt: |
+          A designer needs a steady **9.1 V** and has a 9.1 V Zener and a resistor.
+
+          **Which supply can this circuit work from?**
+        hints:
+          - "The supply has to be higher than the Zener voltage, with something left over for the resistor."
+        options:
+          - id: a
+            text: "A 12 V supply"
+            correct: true
+            short: "12 V is above 9.1 V, with 2.9 V left for the resistor."
+            feedback: |
+              **Right.** The supply must be above the Zener's voltage. 12 V leaves 12 − 9.1 = 2.9 V across the resistor, so current flows and the Zener holds.
+          - id: b
+            text: "A 9 V battery"
+            misconception: zener-creates-its-voltage
+            short: "9 V is below 9.1 V, so the Zener never conducts."
+            feedback: |
+              **Not quite.** A 9 V battery is just under the Zener's 9.1 V. The Zener never breaks down, and the output is simply the battery's voltage, sagging as the battery wears out.
+
+              It needs a supply above 9.1 V, such as **12 V**.
+          - id: c
+            text: "A 5 V supply. The Zener steps it up to 9.1 V."
+            misconception: zener-creates-its-voltage
+            short: "A Zener can only hold a voltage down. It cannot step one up."
+            feedback: |
+              **Not quite.** Nothing in this circuit can raise a voltage. The Zener only stops the output from going **above** 9.1 V.
+
+              It needs a supply above 9.1 V, such as **12 V**.
+          - id: d
+            text: "Any of them. The Zener sets the output whatever the supply is."
+            misconception: zener-creates-its-voltage
+            short: "Only while the supply is higher than the Zener voltage."
+            feedback: |
+              **Not quite.** The Zener holds its voltage only when the supply is higher. Below that, it doesn't conduct and the output follows the supply.
+
+              It needs a supply above 9.1 V, such as **12 V**.
+        simpler: |
+          The supply must be bigger than the Zener's voltage.
+        deeper: |
+          How much bigger? Enough that the resistor always has a volt or two across it, even when the supply is at its lowest. That keeps some current in the Zener at all times.
+
+  - type: question
+    id: resistor-power
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        In a Zener circuit, the series resistor has **9.9 V** across it and carries **30 mA**.
+
+        **How much power does the resistor turn into heat, in milliwatts?**
+      template: "Power = {mw}"
+      blanks:
+        - { id: mw, answer: 297, tolerance: 3, unit: mW }
+      hints:
+        - "Power = voltage × current."
+        - "Volts × milliamps gives milliwatts directly."
+      correct: |
+        **Right: 297 mW, or about 0.3 W.**
+
+        9.9 V × 30 mA = 297 mW. That is more than a small ¼ W resistor can take. This one needs a ½ W part, or better still a 1 W one.
+      recognized:
+        - when: { mw: 0.297 }
+          misconception: watts-written-as-milliwatts
+          feedback: |
+            **Close.** 0.297 is the power in **watts**. The blank asks for milliwatts.
+
+            9.9 V × 30 mA = **297 mW**.
+        - when: { mw: 330 }
+          misconception: divides-instead-of-multiplying
+          feedback: |
+            **Not quite.** 330 is 9.9 ÷ 0.03, which is the resistor's resistance in ohms. Power is voltage **times** current.
+
+            9.9 V × 30 mA = **297 mW**.
+        - when: { mw: 0.33 }
+          misconception: divides-instead-of-multiplying
+          feedback: |
+            **Not quite.** 0.33 is 9.9 ÷ 30. Power is voltage **times** current.
+
+            9.9 V × 30 mA = **297 mW**.
+      fallback: |
+        **Not quite.** Lesson 4.1.2 gave the rule: power = voltage × current.
+
+        9.9 V × 30 mA = **297 mW**, which is about 0.3 W.
+      simpler: |
+        Multiply the volts by the milliamps: 9.9 × 30 = 297 mW.
+      deeper: |
+        The Zener heats up too. It has 5.1 V across it, and with no load it carries the same 30 mA: 5.1 V × 30 mA = 153 mW. Zeners carry a power rating for exactly this reason.
+    variants:
+      - kind: numeric
+        prompt: |
+          In a Zener circuit, the series resistor has **6 V** across it and carries **20 mA**.
+
+          **How much power does the resistor turn into heat, in milliwatts?**
+        template: "Power = {mw}"
+        blanks:
+          - { id: mw, answer: 120, unit: mW }
+        hints:
+          - "Volts × milliamps gives milliwatts."
+        correct: |
+          **Right: 120 mW.**
+
+          6 V × 20 mA = 120 mW. That is just under half of what a ¼ W (250 mW) resistor is rated for, so a ¼ W part is a sound choice.
+        recognized:
+          - when: { mw: 0.12 }
+            misconception: watts-written-as-milliwatts
+            feedback: |
+              **Close.** 0.12 is the power in **watts**. The blank asks for milliwatts.
+
+              6 V × 20 mA = **120 mW**.
+          - when: { mw: 300 }
+            misconception: divides-instead-of-multiplying
+            feedback: |
+              **Not quite.** 300 is 6 ÷ 0.02, which is the resistor's resistance in ohms. Power is voltage **times** current.
+
+              6 V × 20 mA = **120 mW**.
+        fallback: |
+          **Not quite.** Power = voltage × current.
+
+          6 V × 20 mA = **120 mW**.
+        simpler: |
+          6 × 20 = 120 mW.
+        deeper: |
+          All of that power is wasted as heat, all the time the circuit is on. It is the price of this simple way of holding a voltage steady.
+
+  - type: question
+    id: why-the-resistor
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        To save a part, a builder leaves out the resistor and connects a **5.1 V** Zener straight across a **9 V** battery, facing backward.
+
+        **What happens?**
+      hints:
+        - "The battery wants 9 V across its ends. The Zener wants 5.1 V across its ends. They are the same two points."
+        - "With no resistor, what limits the current?"
+      options:
+        - id: a
+          text: "A very large current flows, and the Zener overheats and is destroyed."
+          correct: true
+          short: "Nothing takes up the 3.9 V difference, so nothing limits the current."
+          feedback: |
+            **Right.** The battery pushes for 9 V and the Zener tries to hold 5.1 V, across the same two points. With no resistor to take the 3.9 V between them, the current climbs until the Zener burns out.
+        - id: b
+          text: "The output is a steady 5.1 V, and the circuit wastes less power."
+          misconception: zener-needs-no-resistor
+          short: "The Zener can only hold 5.1 V if something else takes up the other 3.9 V."
+          feedback: |
+            **Not quite.** The 9 V has to go somewhere. In the proper circuit the resistor takes the extra 3.9 V and sets the current. Without it, nothing limits the current at all.
+
+            **A very large current flows, and the Zener is destroyed.**
+        - id: c
+          text: "Nothing. A backward diode blocks, so no current flows."
+          misconception: zener-fitted-like-ordinary-diode
+          short: "A Zener blocks only up to its own voltage. 9 V is well past 5.1 V."
+          feedback: |
+            **Not quite.** An ordinary diode would block 9 V. A 5.1 V Zener blocks only until the voltage across it reaches 5.1 V, and then it conducts.
+
+            With no resistor to limit it, **a very large current flows, and the Zener is destroyed.**
+        - id: d
+          text: "The output settles at 7 V, halfway between the two."
+          misconception: voltages-average-out
+          short: "Two parts in a tug of war don't meet in the middle. The current rises until one fails."
+          feedback: |
+            **Not quite.** Nothing here averages the two voltages. The battery keeps pushing more current to lift the voltage, and the Zener keeps passing more to hold it down.
+
+            **A very large current flows, and the Zener is destroyed.**
+      simpler: |
+        No resistor means nothing to hold the current back. The Zener burns out.
+      deeper: |
+        A real battery has a little internal resistance, from lesson 3.3.6, and that is all that limits the current. For a fresh 9 V battery it is an ohm or two, so the current would be well over an amp through a part built for a few tens of milliamps.
+    variants:
+      - kind: choice
+        prompt: |
+          In a Zener circuit, the supply rises from 9 V to 12 V. The output stays at 5.1 V.
+
+          **Where do the extra 3 volts go?**
+        hints:
+          - "The voltages round the loop must still add up to the supply."
+        options:
+          - id: a
+            text: "Across the resistor. Its voltage goes up by 3 V."
+            correct: true
+            short: "The Zener's share is fixed, so the resistor's share takes all of the change."
+            feedback: |
+              **Right.** The Zener holds 5.1 V. Whatever the supply adds has to appear across the resistor: 3.9 V before, 6.9 V after. More current flows, and the Zener carries the extra away.
+          - id: b
+            text: "Across the Zener. That is how it protects the output."
+            misconception: zener-voltage-follows-supply
+            short: "The voltage across the Zener is the output, and it stayed at 5.1 V."
+            feedback: |
+              **Not quite.** The output is the voltage across the Zener, and the question says it stayed at 5.1 V.
+
+              The extra 3 V appears **across the resistor**.
+          - id: c
+            text: "Nowhere. The Zener stops the supply from rising."
+            misconception: zener-holds-the-supply-down
+            short: "The supply really is 12 V now. The Zener only fixes its own 5.1 V."
+            feedback: |
+              **Not quite.** The Zener holds the voltage across **itself**. It can't hold the supply down, because the resistor sits between them.
+
+              The extra 3 V appears **across the resistor**.
+          - id: d
+            text: "They are shared equally between the resistor and the Zener."
+            misconception: diode-shares-like-a-resistor
+            short: "Two resistors would share a change. A Zener takes none of it."
+            feedback: |
+              **Not quite.** Two resistors would split the change between them. A Zener's voltage hardly moves, so it takes none.
+
+              All of the extra 3 V appears **across the resistor**.
+        simpler: |
+          The Zener's voltage is fixed. So the resistor takes all the change.
+        deeper: |
+          This is also why the resistor must be there. It is the part that is free to have any voltage across it, so it can absorb whatever the supply does.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A Zener diode, fitted backward with a resistor in series, holds the voltage across itself at one fixed figure, as long as the supply is higher than that.**
+    points:
+      - A Zener is made to break down at a set voltage and survive. Its bar faces the + side.
+      - "The resistor takes up the difference: its voltage = supply − Zener voltage. Without it, the Zener burns out."
+      - Below the Zener voltage it doesn't conduct, and the output just follows the supply.
+      - "That completes Chapter 6: diodes, LEDs and their resistors, and diodes that protect and steady a circuit. Chapter 7 is about transistors used as switches."
+    bench:
+      text: |
+        **Hold 5.1 V from a 9 V battery.** You need a 9 V battery with a clip, a 470 Ω resistor, a 5.1 V Zener diode and a multimeter.
+
+        Wire the battery, the resistor and the Zener in one loop. The Zener's **striped end** goes toward the battery's + side, through the resistor. That is backward for an ordinary diode, and right for a Zener.
+
+        Set the meter to DC volts and measure across the Zener. It should read close to 5.1 V.
+
+        Now measure across the resistor. The two readings should add up to the battery's voltage.
+
+        Last, turn the Zener round and measure across it again. About 0.7 V: it is now only an ordinary diode. Put it back the right way when you have seen it.

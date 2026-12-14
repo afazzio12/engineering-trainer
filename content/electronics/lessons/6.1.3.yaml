@@ -1,0 +1,737 @@
+id: "6.1.3"
+title: "Forward voltage: the toll"
+minutes: 6
+goal: Account for the roughly 0.7 V a conducting silicon diode keeps for itself.
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 4
+        blank: [vd, vr]
+        wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 0, 4, 0], [2, 2, 4, 2], [2, 4, 4, 4]]
+        dots: [[2, 0], [2, 2], [2, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: d, kind: diode, at: [2, 0, 2, 2], label: diode }
+          - { id: r, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "1 kΩ" }
+          - { id: vd, kind: voltmeter, at: [4, 0, 4, 2] }
+          - { id: vr, kind: voltmeter, at: [4, 2, 4, 4] }
+        checks:
+          - { volts: { vd: 0.7, vr: 8.3 }, conducting: [d] }
+      caption: "A diode and a resistor in one loop, each with a voltmeter across it. Both readings are hidden."
+    prompt: |
+      A diode and a 1 kΩ resistor are in series on a 9 V battery. The diode faces forward, so current is flowing.
+
+      A voltmeter is connected across the diode.
+
+      **What does the voltmeter across the diode read?**
+    options:
+      - { id: a, text: "0 V. A conducting diode is like a plain wire, with no voltage across it." }
+      - { id: b, text: "A small, fixed amount: less than 1 V." }
+      - { id: c, text: "4.5 V. Two parts in series share the battery's voltage equally." }
+      - { id: d, text: "9 V. The whole battery voltage appears across the diode." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 4
+        wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 0, 4, 0], [2, 2, 4, 2], [2, 4, 4, 4]]
+        dots: [[2, 0], [2, 2], [2, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: battery }
+          - { id: d, kind: diode, at: [2, 0, 2, 2], label: diode }
+          - { id: r, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "1 kΩ" }
+          - { id: vd, kind: voltmeter, at: [4, 0, 4, 2] }
+          - { id: vr, kind: voltmeter, at: [4, 2, 4, 4] }
+        sliders:
+          - { part: b, label: Battery, values: [0.5, 1.5, 3, 6, 9] }
+        checks:
+          - { volts: { vd: 0.7, vr: 8.3 }, amps: { r: 0.0083 }, conducting: [d] }
+          - { set: { b: 6 }, volts: { vd: 0.7, vr: 5.3 }, conducting: [d] }
+          - { set: { b: 3 }, volts: { vd: 0.7, vr: 2.3 }, conducting: [d] }
+          - { set: { b: 1.5 }, volts: { vd: 0.7, vr: 0.8 }, conducting: [d] }
+          - { set: { b: 0.5 }, volts: { vd: 0.5 }, amps: { r: 0 }, blocking: [d] }
+    intro: |
+      **Turn the battery down and watch both voltmeters.** The top meter is across the diode. The bottom one is across the resistor.
+
+      The battery starts at 9 V. The slider under the drawing changes it.
+    tasks:
+      - id: three
+        text: Set the battery to 3 V
+        event: reading-vr-2.3
+        caption: "Diode: 0.7 V. Resistor: 2.3 V. The diode's reading hasn't moved."
+      - id: one-half
+        text: Set the battery to 1.5 V
+        event: reading-vr-0.8
+        caption: "Diode: 0.7 V, still. The resistor is down to 0.8 V."
+      - id: half
+        text: Set the battery to 0.5 V
+        event: blocks-d
+        caption: "The resistor reads 0 V. With less than 0.7 V to offer, no current flows at all."
+    responses:
+      a: |
+        **Your guess: 0 V, like a plain wire.**
+
+        A conducting diode does let current through easily, so this is a fair guess. But the meter across it read 0.7 V, and it kept reading 0.7 V whatever the battery was set to.
+
+        **A conducting diode keeps about 0.7 V for itself.** The resistor gets what is left.
+      b: |
+        **Your guess: a small, fixed amount. Correct.**
+
+        The meter across the diode read 0.7 V at 9 V, at 3 V and at 1.5 V.
+
+        **A conducting diode keeps about 0.7 V for itself.** The resistor gets what is left.
+      c: |
+        **Your guess: half the battery's voltage.**
+
+        Two equal resistors would share that way. A diode doesn't take a share. It took 0.7 V when the battery was 9 V, and 0.7 V when the battery was 1.5 V.
+
+        **A conducting diode keeps about 0.7 V for itself.** The resistor gets what is left.
+      d: |
+        **Your guess: the whole 9 V.**
+
+        That is what a diode in reverse would show, because a blocking diode is like an open switch. This one is forward and conducting, and its meter read only 0.7 V.
+
+        **A conducting diode keeps about 0.7 V for itself.** The resistor gets what is left.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "A valve with a spring"
+    figure:
+      scene: valve
+      config:
+        spring: true
+        pressures: [0.2, 0.5, 1, 3, 5]
+        opensAt: 0.7
+        startPressure: 3
+        expect: flows
+      caption: "A spring holds this flap shut. Slide the pressure down and see when the water stops."
+    body: |
+      Lesson 6.1.1 pictured a diode as a flap in a pipe. A better picture adds one thing: **a spring holding the flap shut.**
+
+      Now a gentle push in the right direction isn't enough. The water has to push hard enough to beat the spring. And once the flap is open, the water keeps spending that much pressure to hold it open. The pressure after the valve is lower than the pressure before it, by the amount the spring takes.
+
+      A diode has the same two habits:
+
+      - It needs a certain voltage in the forward direction before it conducts.
+      - While it conducts, it keeps that voltage across itself.
+
+      That voltage is the diode's **forward voltage**. For an ordinary silicon diode it is **about 0.7 V**.
+    simpler: |
+      Think of a toll bridge. Crossing costs a fixed fee, the same for everyone. If you can't pay the fee, you don't cross.
+
+      For a silicon diode the fee is about 0.7 V.
+    deeper: |
+      "Silicon" is the material nearly all ordinary diodes are made from, and the 0.7 V comes from the material. Diodes made of other materials have other forward voltages. LEDs are the common example: theirs run from about 2 V to about 3 V, depending on color (lesson 6.2.1).
+
+      Data sheets write forward voltage as V with a small F after it.
+    breaks: |
+      A real spring-loaded flap opens a little under a small push and wider under a big one. A diode is much sharper than that. Below its forward voltage it passes almost nothing, and above it, it passes whatever the rest of the circuit allows. Lesson 6.1.4 draws the curve.
+
+  - type: teach
+    title: "Subtract the toll"
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 4
+        wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 0, 4, 0], [2, 2, 4, 2], [2, 4, 4, 4]]
+        dots: [[2, 0], [2, 2], [2, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: d, kind: diode, at: [2, 0, 2, 2], label: diode }
+          - { id: r, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "1 kΩ" }
+          - { id: vd, kind: voltmeter, at: [4, 0, 4, 2] }
+          - { id: vr, kind: voltmeter, at: [4, 2, 4, 4] }
+        checks:
+          - { volts: { vd: 0.7, vr: 8.3 }, amps: { r: 0.0083 } }
+      caption: "0.7 V across the diode. The other 8.3 V across the resistor."
+    body: |
+      **The rest of the circuit gets the supply voltage minus the diode's 0.7 V.**
+
+      Lesson 3.1.4 gave the rule that makes this work: the voltage drops round a loop add up to the battery's voltage. The diode's drop is fixed at about 0.7 V, so the rest is easy to find.
+
+      For the circuit above:
+
+      - Across the resistor: 9 V − 0.7 V = **8.3 V**
+
+      Once you know the resistor's voltage, Ohm's law gives the current, as in lesson 1.5.2:
+
+      - Current: 8.3 V ÷ 1,000 Ω = 0.0083 A = **8.3 mA**
+
+      Notice which voltage went into Ohm's law. It was the 8.3 V across the resistor, not the battery's 9 V. That is the step people skip.
+    simpler: |
+      Take 0.7 V off the battery's voltage. What is left belongs to the resistor.
+
+      9 V − 0.7 V = 8.3 V.
+    deeper: |
+      Two forward diodes in one loop each take their own toll. With two in series on a 9 V battery, the resistor is left with 9 V − 0.7 V − 0.7 V = 7.6 V.
+
+      On a high supply voltage the toll hardly shows: 0.7 V out of 24 V is about 3%. On a low one it is a big bite: 0.7 V out of a 1.5 V cell is nearly half.
+    another: |
+      Think of a paycheck with a fixed fee taken out before you see it. Whether you earn a lot or a little, the fee is the same, and you spend what is left.
+
+  - type: teach
+    title: "Not a wire, and not a resistor"
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 4
+        wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 0, 4, 0], [2, 2, 4, 2], [2, 4, 4, 4]]
+        dots: [[2, 0], [2, 2], [2, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 3, label: battery }
+          - { id: d, kind: diode, at: [2, 0, 2, 2], label: diode }
+          - { id: r, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "1 kΩ" }
+          - { id: vd, kind: voltmeter, at: [4, 0, 4, 2] }
+          - { id: vr, kind: voltmeter, at: [4, 2, 4, 4] }
+        sliders:
+          - { part: b, label: Battery, values: [0.5, 3, 9] }
+        checks:
+          - { volts: { vd: 0.7, vr: 2.3 } }
+          - { set: { b: 9 }, volts: { vd: 0.7, vr: 8.3 } }
+          - { set: { b: 0.5 }, volts: { vd: 0.5 }, amps: { r: 0 }, blocking: [d] }
+      caption: "At 3 V and at 9 V the diode keeps 0.7 V. At 0.5 V it doesn't conduct."
+    body: |
+      A conducting diode is easy to mistake for two other things.
+
+      **It is not a plain wire.** A wire has no voltage across it. A conducting diode has about 0.7 V across it, and that 0.7 V is missing from the rest of the circuit.
+
+      **It is not a resistor.** The voltage across a resistor goes up and down with the current through it. The voltage across a conducting diode stays at about 0.7 V, whether the current is small or large.
+
+      And there is a third case. **If the supply can't reach 0.7 V, the diode doesn't conduct at all**, even facing forward. With a 0.5 V supply, no current flows and the resistor has 0 V across it. The whole 0.5 V sits across the diode, which is acting as an open switch.
+    simpler: |
+      Enough voltage to pay the toll: the diode conducts and keeps 0.7 V.
+
+      Not enough: it doesn't conduct, and nothing flows.
+    deeper: |
+      The word "about" matters. A real silicon diode shows roughly 0.6 V at small currents and climbs toward 0.8 V or more at large ones. It also drifts a little as the diode warms up. 0.7 V is the round figure that is close enough for planning a circuit.
+
+      If you measure 0.62 V or 0.74 V across a diode on your bench, nothing is wrong with the diode or the meter.
+    breaks: |
+      The toll picture can suggest the 0.7 V is lost for no reason. It isn't lost. A part with voltage across it and current through it turns electrical energy into heat, as in Chapter 4, and a conducting diode gets slightly warm.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: what-the-resistor-gets
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 4
+          blank: [vr]
+          wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 0, 4, 0], [2, 2, 4, 2], [2, 4, 4, 4]]
+          dots: [[2, 0], [2, 2], [2, 4]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 5, label: "5 V" }
+            - { id: d, kind: diode, at: [2, 0, 2, 2], label: diode }
+            - { id: r, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "1 kΩ" }
+            - { id: vd, kind: voltmeter, at: [4, 0, 4, 2] }
+            - { id: vr, kind: voltmeter, at: [4, 2, 4, 4] }
+          checks:
+            - { volts: { vd: 0.7, vr: 4.3 } }
+        caption: "The meter across the diode reads 0.7 V. The other reading is hidden."
+      prompt: |
+        A silicon diode and a resistor are in series on a **5 V** supply. The diode is conducting, with 0.7 V across it.
+
+        **What is the voltage across the resistor?**
+      template: "Across the resistor = {v}"
+      blanks:
+        - { id: v, answer: 4.3, tolerance: 0.05, unit: V }
+      hints:
+        - "The two voltages have to add up to the supply's 5 V."
+        - "5 V − 0.7 V"
+      correct: |
+        **Right: 4.3 V.**
+
+        The diode keeps 0.7 V. The resistor gets the rest: 5 V − 0.7 V = 4.3 V.
+      recognized:
+        - when: { v: 5 }
+          misconception: conducting-diode-is-a-wire
+          feedback: |
+            **Not quite.** That would be right if the diode were a plain wire. A conducting diode keeps about 0.7 V for itself.
+
+            The resistor gets the rest: 5 V − 0.7 V = **4.3 V**.
+        - when: { v: 0.7 }
+          misconception: gives-diode-voltage
+          feedback: |
+            **Not quite.** 0.7 V is the voltage across the diode. The question asks for the resistor's.
+
+            The resistor gets what is left: 5 V − 0.7 V = **4.3 V**.
+        - when: { v: 5.7 }
+          misconception: adds-forward-voltage
+          feedback: |
+            **Not quite.** The diode takes voltage away from the rest of the circuit. It doesn't add any. No part of the loop can have more than the supply's 5 V.
+
+            Subtract: 5 V − 0.7 V = **4.3 V**.
+        - when: { v: 2.5 }
+          misconception: diode-shares-like-resistor
+          feedback: |
+            **Not quite.** Two equal resistors would split 5 V in half. A diode doesn't take a share. It takes a fixed 0.7 V.
+
+            The resistor gets the rest: 5 V − 0.7 V = **4.3 V**.
+      fallback: |
+        **Not quite.** The diode keeps 0.7 V, and the two voltages add up to the supply.
+
+        5 V − 0.7 V = **4.3 V**.
+      simpler: |
+        Supply minus toll: 5 − 0.7 = 4.3.
+      deeper: |
+        The size of the resistor doesn't come into it. Swap the 1 kΩ for 10 kΩ and the diode still keeps 0.7 V, so the resistor still gets 4.3 V. Only the current changes.
+    variants:
+      - kind: numeric
+        figure:
+          scene: schematic
+          config:
+            cols: 4
+            rows: 4
+            blank: [vr]
+            wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 0, 4, 0], [2, 2, 4, 2], [2, 4, 4, 4]]
+            dots: [[2, 0], [2, 2], [2, 4]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 12, label: "12 V" }
+              - { id: d, kind: diode, at: [2, 0, 2, 2], label: diode }
+              - { id: r, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "1 kΩ" }
+              - { id: vd, kind: voltmeter, at: [4, 0, 4, 2] }
+              - { id: vr, kind: voltmeter, at: [4, 2, 4, 4] }
+            checks:
+              - { volts: { vd: 0.7, vr: 11.3 } }
+          caption: "The meter across the diode reads 0.7 V. The other reading is hidden."
+        prompt: |
+          A silicon diode and a resistor are in series on a **12 V** supply. The diode is conducting, with 0.7 V across it.
+
+          **What is the voltage across the resistor?**
+        template: "Across the resistor = {v}"
+        blanks:
+          - { id: v, answer: 11.3, tolerance: 0.05, unit: V }
+        hints:
+          - "The two voltages have to add up to the supply's 12 V."
+          - "12 V − 0.7 V"
+        correct: |
+          **Right: 11.3 V.**
+
+          The diode keeps 0.7 V. The resistor gets the rest: 12 V − 0.7 V = 11.3 V.
+        recognized:
+          - when: { v: 12 }
+            misconception: conducting-diode-is-a-wire
+            feedback: |
+              **Not quite.** That would be right if the diode were a plain wire. A conducting diode keeps about 0.7 V for itself.
+
+              The resistor gets the rest: 12 V − 0.7 V = **11.3 V**.
+          - when: { v: 0.7 }
+            misconception: gives-diode-voltage
+            feedback: |
+              **Not quite.** 0.7 V is the voltage across the diode. The question asks for the resistor's.
+
+              The resistor gets what is left: 12 V − 0.7 V = **11.3 V**.
+          - when: { v: 12.7 }
+            misconception: adds-forward-voltage
+            feedback: |
+              **Not quite.** The diode takes voltage away from the rest of the circuit. It doesn't add any.
+
+              Subtract: 12 V − 0.7 V = **11.3 V**.
+          - when: { v: 6 }
+            misconception: diode-shares-like-resistor
+            feedback: |
+              **Not quite.** Two equal resistors would split 12 V in half. A diode doesn't take a share. It takes a fixed 0.7 V.
+
+              The resistor gets the rest: 12 V − 0.7 V = **11.3 V**.
+        fallback: |
+          **Not quite.** The diode keeps 0.7 V, and the two voltages add up to the supply.
+
+          12 V − 0.7 V = **11.3 V**.
+        simpler: |
+          Supply minus toll: 12 − 0.7 = 11.3.
+        deeper: |
+          The toll is the same 0.7 V as on a 5 V supply. Out of 12 V it is a smaller slice, so it matters less.
+
+  - type: question
+    id: current-after-the-toll
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 2
+          milli: true
+          blank: [m]
+          wires: [[0, 0, 2, 0], [4, 2, 3, 2], [1, 2, 0, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+            - { id: d, kind: diode, at: [2, 0, 4, 0], label: diode }
+            - { id: r, kind: resistor, at: [4, 0, 4, 2], ohms: 530, label: "530 Ω" }
+            - { id: m, kind: meter, at: [3, 2, 1, 2] }
+          checks:
+            - { amps: { m: 0.01 }, volts: { d: 0.7 }, conducting: [d] }
+        caption: "The meter's reading is hidden."
+      prompt: |
+        A silicon diode (0.7 V) and a **530 Ω** resistor are in series on a **6 V** battery. The diode faces forward.
+
+        **What current flows?**
+      template: "Current = {i}"
+      blanks:
+        - { id: i, answer: 10, tolerance: 0.2, unit: mA }
+      hints:
+        - "First find the voltage across the resistor: the battery's voltage minus the diode's 0.7 V."
+        - "Then use Ohm's law on the resistor: 5.3 V ÷ 530 Ω."
+        - "5.3 ÷ 530 = 0.01 A. Give it in milliamps."
+      correct: |
+        **Right: 10 mA.**
+
+        The resistor gets 6 V − 0.7 V = 5.3 V. Then 5.3 V ÷ 530 Ω = 0.01 A, which is 10 mA.
+      recognized:
+        - when: { i: 11.3 }
+          misconception: conducting-diode-is-a-wire
+          feedback: |
+            **Not quite.** That is 6 V ÷ 530 Ω, which treats the diode as a plain wire. The diode keeps 0.7 V, so the resistor has only 5.3 V across it.
+
+            5.3 V ÷ 530 Ω = 0.01 A = **10 mA**.
+        - when: { i: 0.01 }
+          misconception: amps-for-milliamps
+          feedback: |
+            **Right value, different unit.** 0.01 is the current in amps. The answer box is in milliamps.
+
+            0.01 A = **10 mA**.
+        - when: { i: 1.3 }
+          misconception: uses-diode-voltage-in-ohms-law
+          feedback: |
+            **Not quite.** That is 0.7 V ÷ 530 Ω. The 0.7 V is across the diode, not the resistor. Ohm's law for the resistor needs the resistor's own voltage.
+
+            The resistor has 6 V − 0.7 V = 5.3 V. Then 5.3 V ÷ 530 Ω = **10 mA**.
+      fallback: |
+        **Not quite.** Take the diode's 0.7 V off first: 6 V − 0.7 V = 5.3 V across the resistor.
+
+        Then Ohm's law: 5.3 V ÷ 530 Ω = 0.01 A = **10 mA**.
+      simpler: |
+        Two steps. Subtract the toll: 6 − 0.7 = 5.3 V. Then divide by the resistance: 5.3 ÷ 530 = 0.01 A, which is 10 mA.
+      deeper: |
+        Forgetting the toll gives 11.3 mA instead of 10 mA, which is 13% too high. On a 3 V supply the same slip would be much worse. This sum is the one lesson 6.2.2 uses to choose a resistor for an LED.
+    variants:
+      - kind: numeric
+        figure:
+          scene: schematic
+          config:
+            cols: 4
+            rows: 2
+            milli: true
+            blank: [m]
+            wires: [[0, 0, 2, 0], [4, 2, 3, 2], [1, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+              - { id: d, kind: diode, at: [2, 0, 4, 0], label: diode }
+              - { id: r, kind: resistor, at: [4, 0, 4, 2], ohms: 415, label: "415 Ω" }
+              - { id: m, kind: meter, at: [3, 2, 1, 2] }
+            checks:
+              - { amps: { m: 0.02 }, volts: { d: 0.7 }, conducting: [d] }
+          caption: "The meter's reading is hidden."
+        prompt: |
+          A silicon diode (0.7 V) and a **415 Ω** resistor are in series on a **9 V** battery. The diode faces forward.
+
+          **What current flows?**
+        template: "Current = {i}"
+        blanks:
+          - { id: i, answer: 20, tolerance: 0.4, unit: mA }
+        hints:
+          - "First find the voltage across the resistor: the battery's voltage minus the diode's 0.7 V."
+          - "Then use Ohm's law on the resistor: 8.3 V ÷ 415 Ω."
+          - "8.3 ÷ 415 = 0.02 A. Give it in milliamps."
+        correct: |
+          **Right: 20 mA.**
+
+          The resistor gets 9 V − 0.7 V = 8.3 V. Then 8.3 V ÷ 415 Ω = 0.02 A, which is 20 mA.
+        recognized:
+          - when: { i: 21.7 }
+            misconception: conducting-diode-is-a-wire
+            feedback: |
+              **Not quite.** That is 9 V ÷ 415 Ω, which treats the diode as a plain wire. The diode keeps 0.7 V, so the resistor has only 8.3 V across it.
+
+              8.3 V ÷ 415 Ω = 0.02 A = **20 mA**.
+          - when: { i: 0.02 }
+            misconception: amps-for-milliamps
+            feedback: |
+              **Right value, different unit.** 0.02 is the current in amps. The answer box is in milliamps.
+
+              0.02 A = **20 mA**.
+          - when: { i: 1.7 }
+            misconception: uses-diode-voltage-in-ohms-law
+            feedback: |
+              **Not quite.** That is 0.7 V ÷ 415 Ω. The 0.7 V is across the diode, not the resistor.
+
+              The resistor has 9 V − 0.7 V = 8.3 V. Then 8.3 V ÷ 415 Ω = **20 mA**.
+        fallback: |
+          **Not quite.** Take the diode's 0.7 V off first: 9 V − 0.7 V = 8.3 V across the resistor.
+
+          Then Ohm's law: 8.3 V ÷ 415 Ω = 0.02 A = **20 mA**.
+        simpler: |
+          Two steps. Subtract the toll: 9 − 0.7 = 8.3 V. Then divide by the resistance: 8.3 ÷ 415 = 0.02 A, which is 20 mA.
+        deeper: |
+          415 Ω isn't a value you can buy. Real resistors come in a fixed list of values, and lesson 6.2.3 shows how to pick the nearest suitable one.
+
+  - type: question
+    id: supply-below-the-toll
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A silicon diode and a 1 kΩ resistor are in series on a **0.5 V** supply. The diode faces forward.
+
+        **What current flows?**
+      hints:
+        - "How much voltage does a silicon diode need before it conducts?"
+        - "Think of the valve with the spring, when the pressure was set below 0.7."
+      options:
+        - id: none
+          text: "None. 0.5 V isn't enough to make the diode conduct."
+          correct: true
+          short: "Below about 0.7 V, a forward diode still doesn't conduct."
+          feedback: |
+            **Right.** A silicon diode needs about 0.7 V before it conducts. The supply only has 0.5 V to offer, so the diode stays shut and no current flows, even though it faces the right way.
+        - id: ohm
+          text: "0.5 mA. That is 0.5 V ÷ 1,000 Ω."
+          short: "That treats the diode as a wire. It isn't even conducting."
+          misconception: conducting-diode-is-a-wire
+          feedback: |
+            **Not quite.** 0.5 V ÷ 1,000 Ω would be right if the diode were a plain wire. But a diode needs about 0.7 V before it conducts, and the supply has only 0.5 V.
+
+            **No current flows.**
+        - id: negative
+          text: "A small current backward. The resistor is left with 0.5 V − 0.7 V = −0.2 V."
+          short: "The toll can't be more than the supply has. The diode just stays shut."
+          misconception: subtracts-toll-without-checking
+          feedback: |
+            **Not quite.** "Subtract 0.7 V" only applies when the diode is conducting, and it can't conduct here. The supply never reaches the 0.7 V it needs. A diode also can't push current backward. It has no energy of its own.
+
+            **No current flows.**
+        - id: partial
+          text: "A reduced current. The diode opens partway, in proportion to the voltage."
+          short: "At this level a diode is shut below its forward voltage, not partly open."
+          misconception: diode-opens-in-proportion
+          feedback: |
+            **Not quite.** A diode doesn't open in proportion, the way a resistor passes current in proportion. Below about 0.7 V it passes next to nothing.
+
+            **No current flows.**
+      simpler: |
+        Can't pay the toll, can't cross. 0.5 V is less than 0.7 V, so nothing flows.
+      deeper: |
+        Check the supply against the forward voltage before you subtract. If the supply is bigger, subtract and carry on. If it is smaller, the answer is zero current and there is nothing left to work out.
+    variants:
+      - kind: choice
+        prompt: |
+          A silicon diode and a 1 kΩ resistor are in series on a **0.3 V** supply. The diode faces forward. A voltmeter is across the **resistor**.
+
+          **What does the voltmeter read?**
+        hints:
+          - "Is 0.3 V enough to make a silicon diode conduct?"
+          - "With no current through a resistor, what is the voltage across it?"
+        options:
+          - id: all
+            text: "0.3 V. The diode faces forward, so it passes the supply straight to the resistor."
+            short: "Facing forward isn't enough. The diode needs about 0.7 V to conduct."
+            misconception: conducting-diode-is-a-wire
+            feedback: |
+              **Not quite.** A forward diode isn't a plain wire. It needs about 0.7 V before it conducts, and the supply has 0.3 V.
+
+              No current flows, so the resistor has **0 V** across it.
+          - id: zero
+            text: "0 V. The diode isn't conducting, so no current flows through the resistor."
+            correct: true
+            short: "No current through a resistor means no voltage across it."
+            feedback: |
+              **Right.** 0.3 V is less than the 0.7 V the diode needs, so it doesn't conduct. With no current, the resistor has no voltage across it. The whole 0.3 V sits across the diode.
+          - id: negative
+            text: "−0.4 V. That is 0.3 V − 0.7 V."
+            short: "Only subtract the toll when the diode is conducting."
+            misconception: subtracts-toll-without-checking
+            feedback: |
+              **Not quite.** "Subtract 0.7 V" only applies when the diode is conducting. Here the supply never reaches 0.7 V, so the diode stays shut.
+
+              No current flows, so the resistor has **0 V** across it.
+          - id: half
+            text: "0.15 V. The diode and the resistor share the supply."
+            short: "A diode doesn't share like a resistor. Here it isn't conducting."
+            misconception: diode-shares-like-resistor
+            feedback: |
+              **Not quite.** A diode doesn't take a share the way a second resistor would. Below about 0.7 V it doesn't conduct.
+
+              No current flows, so the resistor has **0 V** across it.
+        simpler: |
+          0.3 V can't pay a 0.7 V toll. No current. No current means 0 V across the resistor.
+        deeper: |
+          A resistor's voltage is its current times its resistance, from lesson 1.5.2. Zero current times any resistance is zero volts. So the supply's 0.3 V has to be across the only other part in the loop: the diode.
+
+  - type: question
+    id: diode-swapped-for-wire
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A forward silicon diode and a 1 kΩ resistor are in series on a 9 V battery.
+
+        The diode is taken out, and a plain wire is put in its place.
+
+        **What happens to the voltage across the resistor?**
+      hints:
+        - "What was across the resistor while the diode was there?"
+        - "How much voltage does a plain wire keep for itself?"
+      options:
+        - id: rises
+          text: "It rises from 8.3 V to 9 V."
+          correct: true
+          short: "The wire keeps nothing, so the resistor gets the 0.7 V back."
+          feedback: |
+            **Right.** The diode was keeping 0.7 V, which left 8.3 V for the resistor. A plain wire keeps nothing, so the resistor now gets the full 9 V.
+        - id: same
+          text: "It stays the same. A conducting diode was already acting as a plain wire."
+          short: "A conducting diode keeps about 0.7 V. A wire keeps none."
+          misconception: conducting-diode-is-a-wire
+          feedback: |
+            **Not quite.** A conducting diode isn't the same as a wire. It keeps about 0.7 V for itself, and a wire keeps nothing.
+
+            With the wire in place the resistor's voltage **rises from 8.3 V to 9 V**.
+        - id: falls
+          text: "It falls. The diode was helping to push the current along."
+          short: "A diode adds no push. It takes 0.7 V away."
+          misconception: adds-forward-voltage
+          feedback: |
+            **Not quite.** A diode isn't a source of voltage. It takes 0.7 V away from the rest of the loop.
+
+            Remove it and the resistor's voltage **rises from 8.3 V to 9 V**.
+      simpler: |
+        With the diode: 9 − 0.7 = 8.3 V. With a wire: the full 9 V.
+      deeper: |
+        The current rises as well, from 8.3 mA to 9 mA. And the circuit has lost its one-way gate: with a wire there, it would work just the same with the battery turned round.
+    variants:
+      - kind: choice
+        prompt: |
+          A forward silicon diode is conducting in a circuit. You put a voltmeter across it.
+
+          **What does the meter read?**
+        hints:
+          - "Think of the top voltmeter in the experiment."
+        options:
+          - id: zero
+            text: "0 V. A part that conducts freely has no voltage across it."
+            short: "That describes a wire. A conducting diode keeps about 0.7 V."
+            misconception: conducting-diode-is-a-wire
+            feedback: |
+              **Not quite.** A plain wire or a closed switch would read 0 V. A conducting diode keeps a fixed voltage for itself.
+
+              The meter reads **about 0.7 V**.
+          - id: toll
+            text: "About 0.7 V."
+            correct: true
+            short: "A conducting silicon diode has about 0.7 V across it."
+            feedback: |
+              **Right.** A conducting silicon diode keeps about 0.7 V across itself, whatever the rest of the circuit is doing.
+          - id: supply
+            text: "The full supply voltage."
+            short: "That is what a blocking diode shows, not a conducting one."
+            misconception: confuses-forward-with-reverse
+            feedback: |
+              **Not quite.** A diode in reverse, passing no current, has the whole supply across it. This one is conducting.
+
+              The meter reads **about 0.7 V**.
+        simpler: |
+          Conducting silicon diode: about 0.7 V across it.
+        deeper: |
+          This makes a handy bench check. About 0.7 V across a diode means it is conducting. 0 V means there is no supply, or the diode has failed as a short. The full supply voltage means it is blocking, or broken open.
+
+  - type: question
+    id: toll-stays-fixed
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A forward silicon diode and a resistor are in series on a 6 V battery. The diode has 0.7 V across it.
+
+        The battery is swapped for a **12 V** one.
+
+        **What is the voltage across the diode now?**
+      hints:
+        - "In the experiment, what did the diode's meter do as the battery changed?"
+      options:
+        - id: same
+          text: "Still about 0.7 V. The resistor takes all of the extra."
+          correct: true
+          short: "The diode's share is fixed. The resistor's goes from 5.3 V to 11.3 V."
+          feedback: |
+            **Right.** A conducting diode keeps about 0.7 V whatever the supply. The resistor's voltage is what changes: from 6 V − 0.7 V = 5.3 V to 12 V − 0.7 V = 11.3 V.
+        - id: double
+          text: "1.4 V. Twice the battery voltage means twice the voltage across each part."
+          short: "That is how resistors behave. A diode's voltage is fixed."
+          misconception: diode-shares-like-resistor
+          feedback: |
+            **Not quite.** Two resistors would each double. A diode doesn't take a proportion. It takes a fixed amount.
+
+            The diode still has **about 0.7 V** across it, and the resistor goes up to 11.3 V.
+        - id: extra
+          text: "6.7 V. The diode absorbs the extra 6 V."
+          short: "The resistor absorbs the extra, not the diode."
+          misconception: diode-absorbs-extra
+          feedback: |
+            **Not quite.** A conducting diode can't hold more than its forward voltage. Extra supply voltage goes to the rest of the loop.
+
+            The diode still has **about 0.7 V** across it, and the resistor goes up to 11.3 V.
+      simpler: |
+        The toll doesn't change with the size of the supply. Still 0.7 V.
+      deeper: |
+        In a real diode the voltage creeps up slightly as the current rises, by a few hundredths of a volt here. Next to the 6 V change in the supply, that is nothing.
+    variants:
+      - kind: choice
+        prompt: |
+          A forward silicon diode and a 1 kΩ resistor are in series on a 9 V battery. The diode has 0.7 V across it.
+
+          The resistor is swapped for a **10 kΩ** one, so much less current flows.
+
+          **What is the voltage across the diode now?**
+        hints:
+          - "Does a diode's voltage follow the current, the way a resistor's does?"
+        options:
+          - id: tenth
+            text: "0.07 V. A tenth of the current gives a tenth of the voltage."
+            short: "That is Ohm's law for a resistor. A diode doesn't follow it."
+            misconception: diode-obeys-ohms-law
+            feedback: |
+              **Not quite.** Voltage in proportion to current is how a resistor behaves. A conducting diode keeps about the same voltage at a small current as at a large one.
+
+              The diode still has **about 0.7 V** across it.
+          - id: same
+            text: "Still about 0.7 V."
+            correct: true
+            short: "A conducting diode keeps about 0.7 V at small currents and large ones."
+            feedback: |
+              **Right.** The resistor still gets 9 V − 0.7 V = 8.3 V. With 10 kΩ that makes a current of 0.83 mA instead of 8.3 mA, and the diode keeps about 0.7 V either way.
+          - id: more
+            text: "More than 0.7 V. A bigger resistor leaves the diode a bigger share."
+            short: "The diode's share doesn't depend on the resistor."
+            misconception: diode-shares-like-resistor
+            feedback: |
+              **Not quite.** The diode isn't sharing the supply with the resistor in proportion. It keeps its fixed amount, and the resistor has the rest.
+
+              The diode still has **about 0.7 V** across it.
+        simpler: |
+          Change the resistor and the current changes. The diode's 0.7 V doesn't.
+        deeper: |
+          A real diode would show a little less at the smaller current: nearer 0.6 V than 0.7 V. It is a small shift, and nothing like the drop to a tenth that a resistor would show.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: "A conducting silicon diode keeps about 0.7 V for itself, and the rest of the circuit gets what is left."
+    points:
+      - "**Forward voltage** is the voltage a diode needs before it conducts, and keeps while it conducts. For silicon it is about 0.7 V."
+      - "Subtract it first: supply voltage − 0.7 V is what the rest of the loop gets. Use that voltage in Ohm's law."
+      - "The 0.7 V stays about the same whether the current is small or large. A diode is not a wire, and not a resistor."
+      - "If the supply is below about 0.7 V, a forward diode doesn't conduct and no current flows."
+    bench:
+      text: |
+        If you built the diode circuit from lesson 6.1.1, set your multimeter to DC volts and measure across the diode while the LED is lit, the way lesson 2.2.4 measured across a part. Expect something between 0.6 V and 0.8 V. Then measure across the battery and note how small the diode's piece is.

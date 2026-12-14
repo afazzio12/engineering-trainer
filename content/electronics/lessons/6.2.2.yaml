@@ -1,0 +1,561 @@
+id: "6.2.2"
+title: "The current-limiting resistor"
+minutes: 6
+goal: Calculate the resistor an LED needs, and explain why the LED cannot be left to set its own current.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        milli: true
+        wires: [[0, 0, 1, 0], [2, 0, 4, 0], [0, 2, 4, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+          - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 350, label: 350 Ω }
+          - { id: led, kind: led, color: red, at: [4, 0, 4, 2], label: LED }
+        checks:
+          - { amps: { r: 0.02 }, volts: { led: 2 }, lit: [led] }
+      caption: "A red LED lit from a 9 V battery, through a 350 Ω resistor."
+    prompt: |
+      This red LED is glowing happily. It has about 2 V across it, as lesson 6.2.1 said a red LED does.
+
+      Now suppose the resistor is taken out and a plain piece of wire goes in its place. The LED is connected straight across the 9 V battery.
+
+      **What happens to the LED?**
+    options:
+      - { id: a, text: "It glows a little brighter. An LED only takes the 2 V it needs." }
+      - { id: b, text: "It burns out. With the resistor gone, nothing holds the current back." }
+      - { id: c, text: "It goes dark. 9 V is the wrong voltage for a 2 V part, so it can't work." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        milli: true
+        wires: [[0, 0, 1, 0], [2, 0, 3, 0], [0, 2, 4, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+          - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 350 }
+          - { id: m, kind: meter, at: [3, 0, 4, 0] }
+          - { id: led, kind: led, color: red, maxAmps: 0.03, at: [4, 0, 4, 2], label: LED }
+        sliders:
+          - { part: r, label: Resistor, values: [100, 270, 350, 680, 1000] }
+        checks:
+          - { amps: { r: 0.02 }, volts: { led: 2 }, lit: [led], burnt: [] }
+          - { set: { r: 1000 }, amps: { r: 0.007 }, lit: [led], burnt: [] }
+          - { set: { r: 270 }, amps: { r: 0.025926 }, lit: [led], burnt: [] }
+          - { set: { r: 100 }, burnt: [led], lit: [] }
+    intro: |
+      **Here is the same circuit, with a slider on the resistor.** The meter shows the current through the LED. It starts at 350 Ω and 20 mA.
+
+      This LED is built for about 20 mA. Above 30 mA it is damaged.
+
+      Taking the resistor out altogether would end the experiment at once. So shrink it a step at a time, and watch the meter.
+
+      **Burning out an LED on purpose is for the app only.** Here a new one is a tap away.
+    tasks:
+      - id: bigger
+        text: Slide the resistor up to 1,000 Ω
+        event: slide-r-1000
+        caption: "7 mA. A bigger resistor lets less current through, and the LED is dimmer. It is still lit."
+      - id: smaller
+        text: Now slide it down to 270 Ω
+        event: slide-r-270
+        caption: "About 26 mA. A smaller resistor, more current. The LED is brighter, and getting close to its 30 mA limit."
+      - id: too-small
+        text: Slide it all the way down to 100 Ω
+        event: burnt-led
+        caption: "70 mA, more than twice the limit. The LED has burned out, and it did nothing to save itself."
+      - id: again
+        text: Press "Fit a new LED" with the resistor still at 100 Ω
+        event: replaced-led
+        caption: "The new LED burns out the same way. A fresh LED doesn't cure a resistor that is too small. Slide the resistor back up first."
+    responses:
+      b: |
+        **Your guess: it burns out, because nothing holds the current back. Correct.**
+
+        You saw the trend before you reached the end of it. At 1,000 Ω the meter read 7 mA. At 350 Ω it read 20 mA. At 270 Ω it read 26 mA. At 100 Ω it read 70 mA, and the LED was gone.
+
+        Every step of the way, **the resistor decided the current.** The LED never pushed back. Take the resistor away completely and the current is far higher still.
+      a: |
+        **Your guess: it glows a little brighter, because an LED only takes the 2 V it needs.**
+
+        Half of that is right. A lit LED does keep about 2 V across itself. But it has no say over the **current**.
+
+        At 350 Ω the meter read 20 mA. At 270 Ω it read 26 mA. At 100 Ω it read 70 mA, and the LED burned out. With no resistor at all, the current would be far higher than that.
+
+        **An LED takes its 2 V, and then lets through whatever current the rest of the circuit will supply.**
+      c: |
+        **Your guess: it goes dark, because 9 V is the wrong voltage.**
+
+        It does end up dark, but only because it has been destroyed. For an instant it lights far too brightly.
+
+        In the experiment, each smaller resistor gave more current: 20 mA, then 26 mA, then 70 mA, and the LED burned out. Nothing in the LED refused the extra current.
+
+        **Too much voltage doesn't stop an LED from working. It lets too much current through, and the current ruins it.**
+
+  # ------------------------------------------------------------ Teach
+  - type: teach
+    title: The LED will not limit itself
+    figure:
+      scene: ivcurve
+      config:
+        parts:
+          - { id: l, kind: led, color: red, label: Red LED }
+        volts: [1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2]
+        startVolts: 2
+        expect: { l: 10 }
+      caption: "A red LED's curve. Slide the voltage and watch the current."
+    body: |
+      Lesson 6.1.4 showed a diode's curve: almost nothing, and then a steep climb. An LED's curve has the same shape. It just starts climbing at about 2 V.
+
+      Slide the voltage in the picture. Look at how little it takes:
+
+      - At 2.0 V the LED carries 10 mA.
+      - At 2.1 V it carries 20 mA.
+      - At 2.2 V it carries 40 mA, which is over the limit.
+
+      **One tenth of a volt doubles the current.**
+
+      So you cannot run an LED safely by giving it "the right voltage." A supply that is a fraction of a volt high would overload it. And no two LEDs are quite alike, so the right voltage for one is wrong for the next.
+
+      Think of the one-way valve again. **Once the valve is open, it does nothing to hold the flow back.** If you want a gentle, steady flow, you fit a tap in the same pipe.
+
+      **The resistor is that tap.** It goes in series with the LED, so the same current flows through both, and the resistor decides how much.
+
+      This also settles an old question: **a 2 V LED on a 2 V supply still needs care.** With nothing in series, the smallest rise in the supply sends the current soaring.
+    simpler: |
+      An LED can't control its own current. A tiny bit more voltage means a lot more current. A resistor in series does the controlling.
+    deeper: |
+      The curve also shifts as the LED warms up: a warm LED passes more current at the same voltage. More current makes it warmer still. With no resistor, that loop can run away until the LED fails.
+
+      You may have seen an LED lit straight from a small coin cell with no resistor. That works because a coin cell has a lot of internal resistance, the kind lesson 3.3.6 described inside every battery. The resistor is still there. It is hidden inside the cell.
+    another: |
+      Picture a ball at the edge of a cliff. On the flat ground before the edge, a small push moves it a little. At the edge, the same small push sends it all the way down. An LED at its forward voltage is at that edge. A resistor is a fence a safe distance back.
+
+  - type: teach
+    title: Working out the resistor
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        milli: true
+        wires: [[0, 0, 1, 0], [2, 0, 4, 0], [0, 2, 4, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+          - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 350, label: 350 Ω }
+          - { id: led, kind: led, color: red, at: [4, 0, 4, 2], label: 2 V }
+        checks:
+          - { amps: { r: 0.02, led: 0.02 }, volts: { led: 2 }, lit: [led] }
+      caption: "9 V supply. The LED keeps 2 V. The resistor gets the other 7 V."
+    body: |
+      Three short steps find the resistor for any LED.
+
+      **1. Find the voltage across the resistor.** The LED keeps its forward voltage. Lesson 3.1.4 said the voltages round a loop add up to the battery's, so the resistor gets whatever is left.
+
+      9 V − 2 V = **7 V**
+
+      **2. Choose the current.** A standard small LED is happy at 20 mA. In amps, that is 0.02 A.
+
+      **3. Use Ohm's law on the resistor.** Lesson 1.5.3 gave it as R = V ÷ I.
+
+      7 V ÷ 0.02 A = **350 Ω**
+
+      In one line:
+
+      **R = (supply voltage − forward voltage) ÷ current**
+
+      Two more, to see the pattern:
+
+      - A blue LED (3 V) on 9 V: (9 − 3) ÷ 0.02 = 6 ÷ 0.02 = **300 Ω**
+      - A red LED (2 V) on 5 V: (5 − 2) ÷ 0.02 = 3 ÷ 0.02 = **150 Ω**
+
+      **Subtract first.** The most common slip is to divide the whole supply voltage by the current. That forgets the LED's share.
+
+      **What is the resistor for?** It is tempting to say "to lower the voltage for the LED." But the LED sets its own voltage, at about 2 V, whatever resistor you fit. What the resistor sets is the **current**. Change the resistor and the LED's voltage barely moves, while the current changes a lot.
+    simpler: |
+      Take the LED's voltage away from the supply. Divide what is left by 0.02. That is the resistor in ohms.
+    deeper: |
+      The 20 mA figure is a common limit for small indicator LEDs, and a comfortable place to start. Many modern LEDs are bright enough at 5 mA or less. Lesson 6.2.3 looks at choosing a real resistor, and at how little the brightness changes when the current does.
+
+      The forward voltages used here, 2 V and 3 V, are round figures. A real LED's data sheet gives its own, and it varies a little from one LED to the next. The resistor soaks up that variation: a tenth of a volt more or less across 350 Ω changes the current by less than half a milliamp.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: resistor-for-a-red-led
+    question:
+      kind: numeric
+      prompt: |
+        A red LED has a forward voltage of 2 V. You want to run it at 20 mA (0.02 A) from a **5 V** supply.
+
+        **What resistor does it need?**
+      template: "Voltage across the resistor = {volts}\nResistor = {ohms}"
+      blanks:
+        - { id: volts, answer: 3, unit: V }
+        - { id: ohms, answer: 150, unit: Ω }
+      hints:
+        - "The LED keeps 2 V of the supply. What is left for the resistor?"
+        - "5 − 2 = 3 V across the resistor."
+        - "R = V ÷ I = 3 ÷ 0.02."
+      correct: |
+        **Right: 3 V and 150 Ω.**
+
+        The LED keeps 2 V, so the resistor has 5 − 2 = 3 V across it. Then 3 V ÷ 0.02 A = 150 Ω.
+      recognized:
+        - when: { ohms: 250 }
+          misconception: divides-whole-supply-by-current
+          feedback: |
+            **Not quite.** 250 Ω is 5 V ÷ 0.02 A. That gives the whole supply to the resistor and forgets the LED's share.
+
+            The LED keeps 2 V. The resistor gets 5 − 2 = **3 V**, and 3 ÷ 0.02 = **150 Ω**.
+        - when: { ohms: 100 }
+          misconception: uses-led-voltage-for-resistor
+          feedback: |
+            **Not quite.** 100 Ω is 2 V ÷ 0.02 A. But 2 V is the voltage across the LED, not across the resistor.
+
+            The resistor gets what is left: 5 − 2 = **3 V**. Then 3 ÷ 0.02 = **150 Ω**.
+        - when: { ohms: 0.15 }
+          misconception: milliamps-used-as-amps
+          feedback: |
+            **Nearly.** 0.15 is 3 ÷ 20. The current has to be in amps for the answer to come out in ohms.
+
+            20 mA is 0.02 A, and 3 ÷ 0.02 = **150 Ω**. The voltage across the resistor is **3 V**.
+      fallback: |
+        **Not quite.** Take it in two steps.
+
+        The LED keeps its 2 V, so the resistor has 5 − 2 = **3 V** across it.
+
+        Then use Ohm's law on the resistor: 3 V ÷ 0.02 A = **150 Ω**.
+      simpler: |
+        5 − 2 = 3. Then 3 ÷ 0.02 = 150.
+      deeper: |
+        Check it the other way. With 150 Ω fitted, the current is 3 V ÷ 150 Ω = 0.02 A, which is 20 mA. Working a design backward like this is a quick way to catch a slip.
+    variants:
+      - kind: numeric
+        prompt: |
+          A blue LED has a forward voltage of 3 V. You want to run it at 20 mA (0.02 A) from a **12 V** supply.
+
+          **What resistor does it need?**
+        template: "Voltage across the resistor = {volts}\nResistor = {ohms}"
+        blanks:
+          - { id: volts, answer: 9, unit: V }
+          - { id: ohms, answer: 450, unit: Ω }
+        hints:
+          - "The LED keeps 3 V of the supply. What is left for the resistor?"
+          - "12 − 3 = 9 V across the resistor."
+          - "R = V ÷ I = 9 ÷ 0.02."
+        correct: |
+          **Right: 9 V and 450 Ω.**
+
+          The LED keeps 3 V, so the resistor has 12 − 3 = 9 V across it. Then 9 V ÷ 0.02 A = 450 Ω.
+        recognized:
+          - when: { ohms: 600 }
+            misconception: divides-whole-supply-by-current
+            feedback: |
+              **Not quite.** 600 Ω is 12 V ÷ 0.02 A. That gives the whole supply to the resistor and forgets the LED's share.
+
+              The LED keeps 3 V. The resistor gets 12 − 3 = **9 V**, and 9 ÷ 0.02 = **450 Ω**.
+          - when: { ohms: 150 }
+            misconception: uses-led-voltage-for-resistor
+            feedback: |
+              **Not quite.** 150 Ω is 3 V ÷ 0.02 A. But 3 V is the voltage across the LED, not across the resistor.
+
+              The resistor gets what is left: 12 − 3 = **9 V**. Then 9 ÷ 0.02 = **450 Ω**.
+        fallback: |
+          **Not quite.** Take it in two steps.
+
+          The LED keeps its 3 V, so the resistor has 12 − 3 = **9 V** across it.
+
+          Then use Ohm's law on the resistor: 9 V ÷ 0.02 A = **450 Ω**.
+        simpler: |
+          12 − 3 = 9. Then 9 ÷ 0.02 = 450.
+        deeper: |
+          Notice how much of the 12 V the resistor takes: 9 V of it. On a high supply, most of the power goes into the resistor as heat. Lesson 6.2.3 checks that the resistor can stand it.
+
+  - type: question
+    id: matching-supply-needs-no-resistor
+    question:
+      kind: choice
+      prompt: |
+        A friend has a red LED with a forward voltage of about 2 V, and a supply that gives 2 V.
+
+        "The voltages match," they say. "So I can leave the resistor out."
+
+        **What is wrong with that plan?**
+      hints:
+        - "Think of the LED's curve. How much does the current change for a tenth of a volt?"
+        - "Is any supply exactly 2.0 V? Is any LED exactly a 2.0 V LED?"
+      options:
+        - id: a
+          text: "Nothing sets the current. If the supply is slightly high, or this LED's forward voltage is slightly low, far too much current flows."
+          correct: true
+          short: "The curve is steep. A tiny mismatch is a huge change in current."
+          feedback: |
+            **Right.** On the LED's curve, one tenth of a volt doubled the current. A supply at 2.2 V in place of 2.0 V would push 40 mA through this LED. Without a resistor, the current depends on tiny differences that nobody controls.
+        - id: b
+          text: "Nothing is wrong. With matching voltages, exactly the right current flows."
+          misconception: matched-voltage-needs-no-resistor
+          short: "\"About 2 V\" is not exact, and a tenth of a volt doubles the current."
+          feedback: |
+            **Not quite.** It would work only if the match were perfect, and it never is. "About 2 V" might be 1.9 V for this LED, and the supply might be 2.1 V.
+
+            On the LED's curve, each tenth of a volt doubles the current. **Nothing in this circuit sets the current,** so a tiny mismatch can overload the LED.
+        - id: c
+          text: "The LED will stay dark. It needs much more than its forward voltage before it lights."
+          misconception: led-needs-far-more-than-forward-voltage
+          short: "At its forward voltage an LED is already lit."
+          feedback: |
+            **Not quite.** At its forward voltage an LED is already conducting and lit. On the curve, the red LED carried 10 mA at 2.0 V.
+
+            The trouble is the opposite one. **Nothing sets the current,** and a supply only slightly above 2 V pushes far too much through.
+        - id: d
+          text: "The resistor is needed to protect the supply, not the LED."
+          misconception: resistor-protects-the-supply
+          short: "The resistor is there for the LED. It sets the LED's current."
+          feedback: |
+            **Not quite.** An LED draws a few hundredths of an amp. That is no threat to a supply.
+
+            The resistor is there for the LED. With no resistor, **nothing sets the current,** and a supply only slightly above 2 V overloads the LED.
+      simpler: |
+        Without a resistor, a tiny bit too much voltage means far too much current. Nobody can match the voltages that closely.
+      deeper: |
+        A supply meant for LEDs solves this a different way. It controls the current directly, and lets the voltage settle wherever the LED wants it. Power LEDs in lamps are usually run from supplies like that. For a small LED on a battery, a resistor does the job for a cent.
+    variants:
+      - kind: choice
+        prompt: |
+          A red LED is connected to a supply with **no resistor**. At exactly 2.0 V it carries 10 mA.
+
+          The supply drifts up by one tenth of a volt, to 2.1 V.
+
+          **What happens to the current, going by the LED's curve?**
+        hints:
+          - "The curve was almost flat, then very steep. Which part is 2.0 V on?"
+          - "In the lesson, the current was 10 mA at 2.0 V and 20 mA at 2.1 V."
+        options:
+          - id: a
+            text: "It rises by about 5%, in step with the voltage."
+            misconception: treats-led-like-a-resistor
+            short: "That is how a resistor behaves. An LED's curve is far steeper."
+            feedback: |
+              **Not quite.** A resistor does that: 5% more voltage, 5% more current. An LED has no fixed resistance.
+
+              On its curve, one tenth of a volt took the current from 10 mA to 20 mA. **It roughly doubles.**
+          - id: b
+            text: "It roughly doubles, to about 20 mA."
+            correct: true
+            short: "On the steep part of the curve, a tenth of a volt doubles the current."
+            feedback: |
+              **Right.** 2.0 V is on the steep part of the curve. There, a tenth of a volt took the current from 10 mA to 20 mA. Another tenth would take it to 40 mA, past the limit. That is why an LED is never run without something to set its current.
+          - id: c
+            text: "It stays at 10 mA. An LED draws the current it needs and no more."
+            misconception: led-draws-only-what-it-needs
+            short: "An LED has no way to refuse current."
+            feedback: |
+              **Not quite.** An LED has no way of refusing current. It passes whatever its curve says for the voltage across it.
+
+              At 2.1 V the curve says about 20 mA. **The current roughly doubles.**
+        simpler: |
+          A little more voltage, a lot more current. One tenth of a volt doubles it.
+        deeper: |
+          With a resistor in series, the same drift does almost nothing. Suppose a 9 V supply rises by a tenth of a volt, with a 350 Ω resistor and the LED. The extra tenth lands across the resistor, and the current rises from 20 mA to about 20.3 mA.
+
+  - type: question
+    id: double-the-resistor
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A red LED runs from a 9 V battery through a 350 Ω resistor. The current is 20 mA, and the LED has 2 V across it.
+
+        The 350 Ω resistor is swapped for a **700 Ω** one.
+
+        **What changes?**
+      hints:
+        - "Which does the LED set for itself: its voltage or its current?"
+        - "The resistor still has 9 − 2 = 7 V across it."
+        - "7 V ÷ 700 Ω = 0.01 A."
+      options:
+        - id: a
+          text: "The LED's voltage drops to 1 V. A bigger resistor takes a bigger share of the 9 V."
+          misconception: resistor-lowers-led-voltage
+          short: "The LED keeps about 2 V. The resistor changes the current."
+          feedback: |
+            **Not quite.** Two resistors in series would share the voltage that way. A lit LED doesn't. It keeps about 2 V whatever the resistor is.
+
+            The resistor still has 7 V across it, and 7 V ÷ 700 Ω = 0.01 A. **The current halves to 10 mA, and the LED still has about 2 V.**
+        - id: b
+          text: "The current halves to 10 mA. The LED still has about 2 V across it."
+          correct: true
+          short: "The resistor sets the current. The LED sets its own voltage."
+          feedback: |
+            **Right.** The LED still keeps about 2 V, so the resistor still has 7 V across it. Now 7 V ÷ 700 Ω = 0.01 A, which is 10 mA. The resistor changed the current and left the LED's voltage alone.
+        - id: c
+          text: "Nothing changes. The LED goes on drawing the 20 mA it needs."
+          misconception: led-draws-only-what-it-needs
+          short: "The LED doesn't choose its current. The resistor does."
+          feedback: |
+            **Not quite.** An LED doesn't draw a fixed current. It passes whatever the rest of the circuit allows.
+
+            The resistor has 7 V across it, and 7 V ÷ 700 Ω = 0.01 A. **The current halves to 10 mA, and the LED still has about 2 V.**
+        - id: d
+          text: "The current doubles to 40 mA."
+          misconception: more-resistance-more-current
+          short: "More resistance means less current."
+          feedback: |
+            **Not quite.** That is the wrong way round. More resistance means less current.
+
+            The resistor has 7 V across it, and 7 V ÷ 700 Ω = 0.01 A. **The current halves to 10 mA, and the LED still has about 2 V.**
+      simpler: |
+        Twice the resistor, half the current. The LED keeps its 2 V.
+      deeper: |
+        At 10 mA the LED is not half as bright to your eye. It looks only a little dimmer. Lesson 6.2.3 comes back to that, because it makes choosing a resistor much more forgiving than the sums suggest.
+    variants:
+      - kind: choice
+        prompt: |
+          A red LED runs from a 9 V battery through a 350 Ω resistor. The current is 20 mA, and the LED has 2 V across it. This LED is damaged by more than 30 mA.
+
+          The 350 Ω resistor is swapped for a **175 Ω** one.
+
+          **What happens?**
+        hints:
+          - "The LED still keeps about 2 V. What is across the resistor?"
+          - "7 V ÷ 175 Ω = 0.04 A."
+        options:
+          - id: a
+            text: "The current doubles to 40 mA, which is over the LED's limit."
+            correct: true
+            short: "Half the resistor, twice the current: 40 mA is too much."
+            feedback: |
+              **Right.** The resistor still has 7 V across it, and 7 V ÷ 175 Ω = 0.04 A, which is 40 mA. That is over the 30 mA limit. The LED did nothing to stop it, because the resistor is the only thing that sets the current.
+          - id: b
+            text: "The LED's voltage rises to 4 V, and the current stays at 20 mA."
+            misconception: resistor-lowers-led-voltage
+            short: "The LED keeps about 2 V. The resistor changes the current."
+            feedback: |
+              **Not quite.** A lit LED keeps about 2 V whatever the resistor is. What changes is the current.
+
+              The resistor has 7 V across it, and 7 V ÷ 175 Ω = 0.04 A. **The current doubles to 40 mA, which is over the limit.**
+          - id: c
+            text: "Nothing changes. The LED goes on drawing the 20 mA it needs."
+            misconception: led-draws-only-what-it-needs
+            short: "The LED doesn't choose its current. The resistor does."
+            feedback: |
+              **Not quite.** An LED doesn't draw a fixed current. It passes whatever the rest of the circuit allows.
+
+              The resistor has 7 V across it, and 7 V ÷ 175 Ω = 0.04 A. **The current doubles to 40 mA, which is over the limit.**
+        simpler: |
+          Half the resistor, twice the current. 40 mA is too much for this LED.
+        deeper: |
+          This is how LEDs usually die on a breadboard: a resistor ten times too small, picked by misreading a color band. A 35 Ω resistor in this circuit would pass 200 mA. It is worth reading the bands (lesson 1.4.4) a second time before the battery goes on.
+
+  # ------------------------------------------------------------ Held for review
+  - type: question
+    id: current-from-the-resistor
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A blue LED (forward voltage 3 V) runs from a 9 V battery through a **600 Ω** resistor.
+
+        **What current flows through the LED?**
+      template: "Current = {ma}"
+      blanks:
+        - { id: ma, answer: 10, unit: mA }
+      hints:
+        - "First find the voltage across the resistor: 9 − 3."
+        - "I = V ÷ R = 6 ÷ 600, in amps."
+        - "0.01 A is how many milliamps?"
+      correct: |
+        **Right: 10 mA.**
+
+        The resistor has 9 − 3 = 6 V across it. 6 V ÷ 600 Ω = 0.01 A, and that is 10 mA. The same current flows through the LED, because the two are in series.
+      recognized:
+        - when: { ma: 15 }
+          misconception: divides-whole-supply-by-resistance
+          feedback: |
+            **Not quite.** 15 mA is 9 V ÷ 600 Ω. That puts the whole supply across the resistor and forgets the LED's 3 V.
+
+            The resistor has 9 − 3 = 6 V across it, and 6 ÷ 600 = 0.01 A = **10 mA**.
+        - when: { ma: 0.01 }
+          misconception: answers-in-amps
+          feedback: |
+            **Right value, different unit.** 0.01 is the current in amps. The question asks for milliamps.
+
+            0.01 A = **10 mA**.
+        - when: { ma: 5 }
+          misconception: uses-led-voltage-for-resistor
+          feedback: |
+            **Not quite.** 5 mA is 3 V ÷ 600 Ω. But 3 V is across the LED, not the resistor.
+
+            The resistor has 9 − 3 = 6 V across it, and 6 ÷ 600 = 0.01 A = **10 mA**.
+      fallback: |
+        **Not quite.** Work on the resistor, because Ohm's law applies to it.
+
+        The LED keeps 3 V, so the resistor has 9 − 3 = 6 V across it.
+
+        6 V ÷ 600 Ω = 0.01 A, which is **10 mA**. The LED is in series, so it carries the same 10 mA.
+      simpler: |
+        9 − 3 = 6. Then 6 ÷ 600 = 0.01 A, which is 10 mA.
+      deeper: |
+        This is the design sum run backward. Going forward, you choose the current and find the resistor. Going backward, you know the resistor and find the current. It is the sum to do when a circuit is already built and you want to know how hard it is driving its LED.
+    variants:
+      - kind: numeric
+        prompt: |
+          A red LED (forward voltage 2 V) runs from a 5 V supply through a **150 Ω** resistor.
+
+          **What current flows through the LED?**
+        template: "Current = {ma}"
+        blanks:
+          - { id: ma, answer: 20, unit: mA }
+        hints:
+          - "First find the voltage across the resistor: 5 − 2."
+          - "I = V ÷ R = 3 ÷ 150, in amps."
+          - "0.02 A is how many milliamps?"
+        correct: |
+          **Right: 20 mA.**
+
+          The resistor has 5 − 2 = 3 V across it. 3 V ÷ 150 Ω = 0.02 A, and that is 20 mA.
+        recognized:
+          - when: { ma: 0.02 }
+            misconception: answers-in-amps
+            feedback: |
+              **Right value, different unit.** 0.02 is the current in amps. The question asks for milliamps.
+
+              0.02 A = **20 mA**.
+        fallback: |
+          **Not quite.** Work on the resistor, because Ohm's law applies to it.
+
+          The LED keeps 2 V, so the resistor has 5 − 2 = 3 V across it.
+
+          3 V ÷ 150 Ω = 0.02 A, which is **20 mA**.
+        simpler: |
+          5 − 2 = 3. Then 3 ÷ 150 = 0.02 A, which is 20 mA.
+        deeper: |
+          20 mA is right at the usual design figure for a small LED. A 5 V supply, a red LED and 150 Ω is one of the most common LED circuits there is.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **An LED sets its own voltage, and nothing else. A resistor in series sets the current: R = (supply voltage − forward voltage) ÷ current.**
+    points:
+      - "An LED's curve is so steep that a tenth of a volt can double its current. It cannot limit itself."
+      - "Subtract the LED's forward voltage from the supply first. The resistor gets what is left."
+      - "For a small LED, design for about 20 mA, which is 0.02 A."
+      - "A bigger resistor means less current and a dimmer LED. Too small a resistor burns the LED out."
+    bench:
+      text: |
+        Light a red LED from a 9 V battery through a 470 Ω resistor. The LED's longer leg goes toward the battery's + side.
+
+        Measure the voltage across the LED, then across the resistor. The two should add up to the battery's voltage. Divide the resistor's voltage by 470 to find the current.
+
+        Swap in a 1 kΩ resistor and measure again. The LED's voltage should hardly move, while the resistor's current roughly halves.
+
+        Never connect an LED to a battery with no resistor to see what happens. It can overheat and crack. That experiment belongs in the app.

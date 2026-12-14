@@ -1,0 +1,644 @@
+id: "6.1.2"
+title: "Anode, cathode and the stripe"
+minutes: 5
+goal: Identify a diode's two ends on the symbol and on the real part.
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: diodeparts
+      config:
+        items:
+          - { id: d, kind: diode }
+        symbol: true
+      caption: "A real diode, with its symbol drawn underneath."
+    prompt: |
+      This is what a real diode looks like: a small cylinder with a wire at each end, and a **stripe** painted near one end.
+
+      Its symbol is drawn underneath, lined up with it. The bar of the symbol sits under the stripe.
+
+      Lesson 6.1.1 showed that current can pass through a diode one way only.
+
+      **Which way does it pass through this one?**
+    options:
+      - { id: a, text: "From left to right: in at the plain end, and out at the end with the stripe." }
+      - { id: b, text: "From right to left: in at the end with the stripe, and out at the plain end." }
+      - { id: c, text: "You can't tell by looking. You would have to try it in a circuit." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: diodeparts
+      config:
+        items:
+          - { id: d, kind: diode }
+        symbol: true
+        ends: true
+    intro: |
+      **Tap each end of the diode.** The line under the picture tells you that end's name, and what the current does there.
+    tasks:
+      - id: plain
+        text: Tap the plain end, the one without the stripe
+        event: end-anode
+        caption: "The plain end is the anode. Current goes in here."
+      - id: stripe
+        text: Tap the end with the stripe
+        event: end-cathode
+        caption: "The striped end is the cathode. Current comes out here."
+    responses:
+      a: |
+        **Your guess: in at the plain end, out at the striped end. Correct.**
+
+        The plain end is the **anode**, where current goes in. The striped end is the **cathode**, where it comes out.
+
+        **The stripe marks the cathode, and the triangle of the symbol points toward it.**
+      b: |
+        **Your guess: in at the striped end.**
+
+        It is the other way round. Current goes in at the plain end, the **anode**, and comes out at the striped end, the **cathode**.
+
+        The symbol says so too. **The triangle points the way current can pass**, and it points at the bar, which sits under the stripe.
+      c: |
+        **Your guess: you can't tell by looking.**
+
+        You can, and that is what the stripe is for. Current goes in at the plain end, the **anode**, and comes out at the striped end, the **cathode**.
+
+        **The stripe on the part is the bar of the symbol.** Find one and you have found the other.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Two ends, two names"
+    figure:
+      scene: diodeparts
+      config:
+        items:
+          - { id: d, kind: diode }
+        symbol: true
+        names: true
+        arrow: true
+      caption: "Anode on the plain end. Cathode on the striped end, where the symbol has its bar."
+    body: |
+      A resistor has two ends that are the same. A diode's two ends are different, so each has a name.
+
+      - **Anode:** the end where current goes in. On the symbol it is the flat back of the triangle.
+      - **Cathode:** the end where current comes out. On the symbol it is the bar.
+
+      On the real part there is no triangle. There is a stripe instead.
+
+      **The stripe marks the cathode.**
+
+      An easy way to hold on to it: the stripe on the part looks like the bar on the symbol, and they are the same end.
+    simpler: |
+      Stripe = bar = cathode = the way out.
+
+      The other end is the anode, the way in.
+    deeper: |
+      The stripe is a different color on different diodes. Small glass diodes often have a black stripe on an orange body. Larger black plastic ones have a silver or white stripe. Whatever the colors, a single stripe near one end marks the cathode.
+
+      The symbol is often labeled with a letter as well. Anode is A. Cathode is usually K, since C is the letter used for capacitors.
+    another: |
+      Think of a one-way street. The triangle is the arrow painted on the road. The bar is the "no entry" sign you would see if you came at it from the wrong end.
+
+  - type: teach
+    title: "What the arrow shows"
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        milli: true
+        wires: [[0, 0, 2, 0], [4, 2, 3, 2], [1, 2, 0, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+          - { id: d, kind: diode, at: [2, 0, 4, 0], label: diode }
+          - { id: l, kind: lamp, at: [4, 0, 4, 2], ohms: 100, label: lamp }
+          - { id: m, kind: meter, at: [3, 2, 1, 2] }
+        checks:
+          - { amps: { m: 0.083 }, conducting: [d], lit: [l] }
+      caption: "The anode is on the side joined to +. The triangle points round the loop toward −."
+    body: |
+      **The triangle is an arrowhead. It points the way conventional current passes: from anode to cathode.**
+
+      Conventional current is the direction from lesson 1.2.3: out of the battery's + end, round the circuit, and back to the − end. It is the direction every circuit diagram uses.
+
+      That gives a rule for fitting a diode so that it conducts:
+
+      - **Anode toward +.**
+      - **Cathode, the striped end, toward −.**
+
+      Lesson 1.2.3 also said that the electrons in the wire drift the other way, from − round to +. That is still true here. Inside a conducting diode the electrons go in at the cathode and come out at the anode, **against the arrow**.
+
+      So the arrow doesn't show where the electrons go. It shows conventional current, like every other arrow on a diagram.
+    simpler: |
+      The arrow points from + toward −.
+
+      Anode faces +. Stripe faces −. Then the diode conducts.
+    deeper: |
+      "Toward +" doesn't mean joined straight to the battery. There can be a lamp, a resistor or a switch in between. It means that if you follow the wire from the anode, away from the diode, you arrive at the battery's + end.
+
+      This is the same test as in lesson 6.1.1, said with the new names. Tracing the loop from +, you should enter a diode at its anode and leave at its cathode.
+    breaks: |
+      A one-way street sign is a rule, and a driver could ignore it. A diode isn't a rule. Current pushed at the cathode end simply doesn't get through.
+
+  - type: teach
+    title: "An LED has the same two ends"
+    figure:
+      scene: diodeparts
+      config:
+        items:
+          - { id: d, kind: diode, label: diode }
+          - { id: e, kind: led, color: red, label: LED }
+        symbol: true
+        names: true
+      caption: "A diode has a stripe at its cathode. An LED has a short leg and a flat edge there."
+    body: |
+      An LED is a diode that gives off light, so it has an anode and a cathode too. It has no room for a stripe, and marks its ends another way.
+
+      - **Long leg: anode.** It goes toward +.
+      - **Short leg: cathode.** It goes toward −.
+      - The rim of the plastic has a **flat edge** on the cathode side.
+
+      This is the rule from lesson 2.2.2, where the LED's long leg went toward +. Now you know the reason. The long leg is the anode, the end where current has to go in.
+
+      The LED's symbol is a diode symbol with two small arrows added for the light. The triangle and the bar mean the same as before.
+    simpler: |
+      Diode: the stripe is the cathode.
+
+      LED: the short leg is the cathode.
+
+      Either way, the cathode goes toward −.
+    deeper: |
+      The flat edge is there for when the legs have been cut to the same length, which happens as soon as an LED is soldered into something. The legs no longer tell you anything, but the flat edge still does.
+
+      Lesson 6.2.1 looks at LEDs properly: why they glow, and why different colors behave differently.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: find-the-cathode
+    question:
+      kind: choice
+      figure:
+        scene: diodeparts
+        config:
+          items:
+            - { id: d, kind: diode, flipped: true }
+          hide: true
+        caption: "A diode lying on the bench."
+      prompt: |
+        You pick this diode out of a parts box.
+
+        **Which end is the cathode?**
+      hints:
+        - "One end has a mark painted on it. What is that mark for?"
+      options:
+        - id: left
+          text: "The left end, the one with the stripe."
+          correct: true
+          short: "The stripe marks the cathode, whichever way the part is lying."
+          feedback: |
+            **Right.** The stripe marks the cathode. This diode happens to be lying with its stripe on the left, so the cathode is on the left.
+        - id: right
+          text: "The right end. The cathode is always drawn on the right."
+          short: "Go by the stripe, not by left and right."
+          misconception: cathode-always-on-right
+          feedback: |
+            **Not quite.** Many drawings do show the cathode on the right, but a real part can lie any way round. The stripe is what tells you.
+
+            The stripe is on the left, so the cathode is **the left end**.
+        - id: plain
+          text: "The right end. The stripe marks the anode, where current goes in."
+          short: "The stripe marks the cathode, where current comes out."
+          misconception: stripe-marks-anode
+          feedback: |
+            **Not quite.** It is the other way round. The stripe matches the bar of the symbol, and the bar is the cathode, where current comes out.
+
+            The cathode is **the left end**, the one with the stripe.
+        - id: either
+          text: "Either. A diode's ends only get their names once it is in a circuit."
+          short: "The ends are fixed when the part is made. The stripe shows which is which."
+          misconception: ends-named-by-circuit
+          feedback: |
+            **Not quite.** The two ends of a diode are built differently, and they keep their names wherever the part goes. A diode put in backward still has the same cathode. It just blocks.
+
+            The cathode is **the left end**, the one with the stripe.
+      simpler: |
+        Find the stripe. That end is the cathode.
+      deeper: |
+        Whether a diode is forward or reverse depends on the circuit. Which end is the cathode never does.
+    variants:
+      - kind: choice
+        figure:
+          scene: diodeparts
+          config:
+            items:
+              - { id: e, kind: led, color: green }
+            hide: true
+          caption: "An LED with its two legs."
+        prompt: |
+          You pick this LED out of a parts box.
+
+          **Which leg is the anode?**
+        hints:
+          - "The two legs are different lengths. Lesson 2.2.2 put one of them toward +."
+        options:
+          - id: long
+            text: "The long leg."
+            correct: true
+            short: "Long leg: anode. It goes toward +."
+            feedback: |
+              **Right.** On an LED the long leg is the anode, the end where current goes in. It goes toward +.
+          - id: short
+            text: "The short leg."
+            short: "The short leg is the cathode."
+            misconception: short-leg-is-anode
+            feedback: |
+              **Not quite.** The short leg is the cathode, the end where current comes out. It goes toward −.
+
+              The anode is **the long leg**.
+          - id: flat
+            text: "The leg on the side with the flat edge."
+            short: "The flat edge is on the cathode side."
+            misconception: flat-edge-marks-anode
+            feedback: |
+              **Not quite.** The flat edge on the rim marks the cathode, the same side as the short leg.
+
+              The anode is the other one: **the long leg**.
+          - id: either
+            text: "Either. The legs are only different lengths so that it fits a breadboard."
+            short: "The lengths are a marking: long for the anode, short for the cathode."
+            misconception: led-legs-not-a-marking
+            feedback: |
+              **Not quite.** The different lengths are there on purpose, as a marking. An LED is a diode, and it lights only one way round.
+
+              The anode is **the long leg**.
+        simpler: |
+          Long leg: anode, toward +. Short leg: cathode, toward −.
+        deeper: |
+          An LED has two markings that agree: the short leg and the flat edge are both on the cathode side. If the legs have been trimmed, the flat edge is the one to trust.
+
+  - type: question
+    id: which-lamp-lights
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 4
+          unlit: true
+          wires: [[0, 0, 3, 0], [3, 0, 5, 0], [0, 4, 3, 4], [3, 4, 5, 4]]
+          dots: [[3, 0], [3, 4]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+            - { id: d1, kind: diode, at: [3, 0, 3, 2] }
+            - { id: l1, kind: lamp, at: [3, 2, 3, 4], ohms: 100, label: lamp 1 }
+            - { id: d2, kind: diode, at: [5, 2, 5, 0] }
+            - { id: l2, kind: lamp, at: [5, 2, 5, 4], ohms: 100, label: lamp 2 }
+          checks:
+            - { conducting: [d1], blocking: [d2], lit: [l1] }
+        caption: "Two branches, each with a diode and a lamp. The battery's + end is at the top."
+      prompt: |
+        Each branch has its own diode and its own lamp. The lamps are drawn unlit so as not to give the answer away.
+
+        **Which lamps are lit?**
+      hints:
+        - "The top wire is joined to +. Current would travel down each branch."
+        - "In each branch, is the anode (the back of the triangle) on the + side?"
+      options:
+        - id: first
+          text: "Only lamp 1."
+          correct: true
+          short: "Lamp 1's diode has its anode toward +. Lamp 2's has its cathode toward +."
+          feedback: |
+            **Right.** Current travels down each branch from the top wire. In the first branch the triangle points down, with the anode toward +. That diode conducts, and lamp 1 lights.
+
+            In the second branch the triangle points up, and the bar faces +. That diode is in reverse, so lamp 2 stays dark.
+        - id: second
+          text: "Only lamp 2."
+          short: "Lamp 2's diode has its bar toward +, which is backward."
+          misconception: cathode-toward-plus
+          feedback: |
+            **Not quite.** A diode conducts with its anode toward + and its cathode, the bar, toward −. Lamp 2's diode has its bar toward +. It blocks.
+
+            Lamp 1's diode points down, away from +. It conducts, so the answer is **only lamp 1**.
+        - id: both
+          text: "Both. Each branch is joined to the battery."
+          short: "Being joined to the battery isn't enough. Each diode has to face forward."
+          misconception: diode-works-either-way
+          feedback: |
+            **Not quite.** Both branches are joined to the battery, but a diode passes current one way only. The diode in the second branch points up, against the current coming down from +.
+
+            That one blocks. **Only lamp 1** is lit.
+        - id: neither
+          text: "Neither. One backward diode stops the whole circuit."
+          short: "Each branch is its own path. A blocked branch doesn't stop the other."
+          misconception: one-block-stops-parallel
+          feedback: |
+            **Not quite.** That would be true if the two diodes were in one loop, one after the other. Here each branch is a separate path from the top wire to the bottom wire.
+
+            The second branch is blocked. The first is not, so **only lamp 1** is lit.
+      simpler: |
+        Current comes down from the top. The first triangle points down: on. The second points up: off.
+      deeper: |
+        Branches side by side each get the full battery voltage and work by themselves, as in Chapter 3. A reversed diode stops the current in its own branch only.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            cols: 5
+            rows: 4
+            unlit: true
+            wires: [[0, 0, 3, 0], [3, 0, 5, 0], [0, 4, 3, 4], [3, 4, 5, 4]]
+            dots: [[3, 0], [3, 4]]
+            parts:
+              - { id: b, kind: battery, at: [0, 4, 0, 0], volts: 9, label: "9 V" }
+              - { id: d1, kind: diode, at: [3, 0, 3, 2] }
+              - { id: l1, kind: lamp, at: [3, 2, 3, 4], ohms: 100, label: lamp 1 }
+              - { id: d2, kind: diode, at: [5, 2, 5, 0] }
+              - { id: l2, kind: lamp, at: [5, 2, 5, 4], ohms: 100, label: lamp 2 }
+            checks:
+              - { conducting: [d2], blocking: [d1], lit: [l2] }
+          caption: "Two branches, each with a diode and a lamp. Look closely at which way round the battery is."
+        prompt: |
+          Each branch has its own diode and its own lamp. This time the battery's **+ end is at the bottom**. The lamps are drawn unlit so as not to give the answer away.
+
+          **Which lamps are lit?**
+        hints:
+          - "The bottom wire is joined to +. Current would travel up each branch."
+          - "In each branch, does the triangle point up, the way the current travels?"
+        options:
+          - id: first
+            text: "Only lamp 1."
+            short: "With + at the bottom, lamp 1's diode points against the current."
+            misconception: ignores-battery-direction
+            feedback: |
+              **Not quite.** That would be right with + at the top. Here + is at the bottom, so current travels up each branch.
+
+              Lamp 1's diode points down, against it, and blocks. Lamp 2's diode points up and conducts. The answer is **only lamp 2**.
+          - id: second
+            text: "Only lamp 2."
+            correct: true
+            short: "Current travels up, and only lamp 2's diode points up."
+            feedback: |
+              **Right.** With + at the bottom, current travels up each branch. Lamp 2's diode points up, so its anode is toward +. It conducts, and lamp 2 lights.
+
+              Lamp 1's diode points down, against the current, so lamp 1 stays dark.
+          - id: both
+            text: "Both. Each branch is joined to the battery."
+            short: "Being joined to the battery isn't enough. Each diode has to face forward."
+            misconception: diode-works-either-way
+            feedback: |
+              **Not quite.** A diode passes current one way only. Lamp 1's diode points down, against the current coming up from +, so it blocks.
+
+              **Only lamp 2** is lit.
+          - id: neither
+            text: "Neither. One backward diode stops the whole circuit."
+            short: "Each branch is its own path. A blocked branch doesn't stop the other."
+            misconception: one-block-stops-parallel
+            feedback: |
+              **Not quite.** Each branch is a separate path between the two wires. The first branch is blocked. The second isn't.
+
+              **Only lamp 2** is lit.
+        simpler: |
+          Current comes up from the bottom. The first triangle points down: off. The second points up: on.
+        deeper: |
+          Two diodes facing opposite ways, each with its own lamp, make a simple tester: one lamp lights for a battery put in one way round, and the other lights for a battery put in the other way.
+
+  - type: question
+    id: arrow-and-electrons
+    question:
+      kind: choice
+      prompt: |
+        A diode is conducting.
+
+        **Which way are the electrons moving through it?**
+      hints:
+        - "The triangle points the way conventional current goes. What did lesson 1.2.3 say about electrons?"
+      options:
+        - id: against
+          text: "From cathode to anode, against the way the triangle points."
+          correct: true
+          short: "Electrons drift opposite to conventional current, so against the arrow."
+          feedback: |
+            **Right.** The triangle shows conventional current, which goes from anode to cathode. Electrons drift the opposite way to conventional current, so inside the diode they go from cathode to anode.
+        - id: along
+          text: "From anode to cathode, the way the triangle points."
+          short: "The triangle shows conventional current, not the electrons."
+          misconception: arrow-shows-electron-flow
+          feedback: |
+            **Not quite.** The triangle points the way **conventional current** passes: from + round to −. Electrons drift the other way.
+
+            So the electrons move **from cathode to anode**, against the arrow.
+        - id: both
+          text: "Both ways at once, which is why the symbol has a triangle and a bar."
+          short: "A conducting diode carries charge one way only."
+          misconception: diode-works-either-way
+          feedback: |
+            **Not quite.** A diode carries charge one way only. The triangle shows the direction of conventional current, and the bar marks the end it can't enter from.
+
+            The electrons move **from cathode to anode**, against the arrow.
+      simpler: |
+        Arrow: conventional current, + to −. Electrons: the other way.
+      deeper: |
+        You never need the electrons' direction to work out whether a diode conducts. Use conventional current and the arrow, and the answer comes out right every time.
+    variants:
+      - kind: choice
+        prompt: |
+          A classmate says: "The triangle in the diode symbol is an arrow. It shows which way the electrons go."
+
+          **What does the triangle really show?**
+        hints:
+          - "Every arrow on a circuit diagram uses the same direction: the one from lesson 1.2.3."
+        options:
+          - id: electrons
+            text: "The classmate is right. It shows the way the electrons travel."
+            short: "Electrons travel against the arrow."
+            misconception: arrow-shows-electron-flow
+            feedback: |
+              **Not quite.** Electrons drift from − round to +, and in a conducting diode that is from cathode to anode: against the arrow.
+
+              The triangle shows the way **conventional current** can pass, from anode to cathode.
+          - id: conventional
+            text: "The way conventional current can pass: from anode to cathode."
+            correct: true
+            short: "The triangle points the way conventional current passes."
+            feedback: |
+              **Right.** The triangle points from anode to cathode, the way conventional current passes. The electrons drift the other way.
+          - id: plus
+            text: "Which end to join to the battery's + end: the end it points at."
+            short: "It points at the cathode, which goes toward −."
+            misconception: cathode-toward-plus
+            feedback: |
+              **Not quite.** The triangle points at the bar, the cathode, and the cathode goes toward −. It is the back of the triangle, the anode, that goes toward +.
+
+              The triangle shows the way **conventional current** can pass, from anode to cathode.
+        simpler: |
+          The arrow is for conventional current: + to −. Not for electrons.
+        deeper: |
+          Every arrow in circuit drawing follows conventional current, and the diode's triangle is one of them. Keeping to one direction everywhere is what lets you read a diagram without stopping to think about electrons.
+
+  - type: question
+    id: anode-faces-plus
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        You want a diode to **conduct**.
+
+        **Which end should be on the side of the battery's + end?**
+      hints:
+        - "Conventional current leaves the battery at +. Which end of a diode does current go in at?"
+      options:
+        - id: anode
+          text: "The anode, the end without the stripe."
+          correct: true
+          short: "Current goes in at the anode, so the anode faces +."
+          feedback: |
+            **Right.** Conventional current comes from +, and it has to enter the diode at the anode. So the anode goes toward +, and the striped cathode toward −.
+        - id: cathode
+          text: "The cathode, the end with the stripe."
+          short: "The cathode is where current comes out. It faces −."
+          misconception: cathode-toward-plus
+          feedback: |
+            **Not quite.** The cathode is the end current comes out of, so it goes toward −. With its cathode toward +, a diode blocks.
+
+            **The anode** goes toward +.
+        - id: either
+          text: "Either. The diode conducts as long as it is in the loop."
+          short: "A diode conducts one way round only."
+          misconception: diode-works-either-way
+          feedback: |
+            **Not quite.** A diode conducts one way round only. The other way, it blocks.
+
+            To conduct, **the anode** goes toward +.
+      simpler: |
+        Anode to +. Stripe to −.
+      deeper: |
+        There are circuits where you want a diode to block, and then you fit it the other way on purpose. Lesson 6.3.1 has one.
+    variants:
+      - kind: choice
+        prompt: |
+          You want a diode to **conduct**.
+
+          **Which side should its stripe be on?**
+        hints:
+          - "The stripe marks the cathode. Is that where current goes in, or comes out?"
+        options:
+          - id: plus
+            text: "The side of the battery's + end. The stripe shows where current goes in."
+            short: "The stripe is the cathode, where current comes out."
+            misconception: stripe-marks-anode
+            feedback: |
+              **Not quite.** The stripe marks the cathode, the end current comes out of. With its stripe toward +, a diode blocks.
+
+              The stripe goes on the side of the battery's **− end**.
+          - id: minus
+            text: "The side of the battery's − end."
+            correct: true
+            short: "Stripe = cathode, and the cathode faces −."
+            feedback: |
+              **Right.** The stripe marks the cathode. Current comes out there and carries on round to the battery's − end.
+          - id: either
+            text: "It doesn't matter. The stripe is only there to show the part is a diode."
+            short: "The stripe tells you which way round the diode goes."
+            misconception: stripe-is-decoration
+            feedback: |
+              **Not quite.** The stripe is the diode's direction mark. It shows which end is the cathode, and the diode conducts only one way round.
+
+              The stripe goes on the side of the battery's **− end**.
+        simpler: |
+          Stripe toward −.
+        deeper: |
+          Circuit boards often have a matching stripe printed where a diode goes. Line the stripe on the part up with the stripe on the board.
+
+  - type: question
+    id: stripe-toward-plus
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A diode, a resistor and a lamp are in one loop with a battery.
+
+        Following the wire from the diode's **striped end**, you arrive at the battery's **+ end**.
+
+        **What does the lamp do?**
+      hints:
+        - "Which end does the stripe mark?"
+        - "Which end has to be on the + side for a diode to conduct?"
+      options:
+        - id: dark
+          text: "It stays dark. The cathode is toward +, so the diode is in reverse."
+          correct: true
+          short: "Stripe toward + means the diode is backward."
+          feedback: |
+            **Right.** The stripe marks the cathode. With the cathode toward +, the diode is in reverse and blocks. No current flows, and the lamp stays dark.
+        - id: lit
+          text: "It lights. The stripe marks the end that goes toward +."
+          short: "The stripe marks the cathode, which goes toward −."
+          misconception: stripe-marks-anode
+          feedback: |
+            **Not quite.** The stripe marks the cathode, and the cathode goes toward −. Here it is toward +, so the diode is backward.
+
+            **The lamp stays dark.**
+        - id: dim
+          text: "It lights dimly. A diode the wrong way round passes less current."
+          short: "A reversed diode passes no current."
+          misconception: reverse-diode-reduces-current
+          feedback: |
+            **Not quite.** You're right that the diode is the wrong way round. But a reversed diode passes no current, not less.
+
+            **The lamp stays dark.**
+      simpler: |
+        Stripe toward + is backward. Backward means off.
+      deeper: |
+        This is the first thing to check when a circuit with a diode in it is dead: find the stripe, and follow its wire to see which end of the battery it leads to.
+    variants:
+      - kind: choice
+        prompt: |
+          A diode, a resistor and a lamp are in one loop with a battery.
+
+          Following the wire from the diode's **striped end**, you arrive at the battery's **− end**.
+
+          **What does the lamp do?**
+        hints:
+          - "Which end does the stripe mark?"
+        options:
+          - id: dark
+            text: "It stays dark. The stripe should face +."
+            short: "The stripe is the cathode. Facing − is correct."
+            misconception: stripe-marks-anode
+            feedback: |
+              **Not quite.** The stripe marks the cathode, and the cathode belongs on the − side. This diode is the right way round.
+
+              **The lamp lights.**
+          - id: lit
+            text: "It lights. The cathode is toward −, so the diode is forward."
+            correct: true
+            short: "Stripe toward − means the diode is forward."
+            feedback: |
+              **Right.** The stripe marks the cathode. With the cathode toward − and the anode toward +, the diode is forward. It conducts, and the lamp lights.
+          - id: depends
+            text: "You can't say without knowing where in the loop the diode sits."
+            short: "Position in the loop doesn't matter. Only which way the diode faces."
+            misconception: position-in-loop-matters
+            feedback: |
+              **Not quite.** A diode can sit anywhere in a single loop. All that matters is which way it faces, and its cathode is toward −, which is forward.
+
+              **The lamp lights.**
+        simpler: |
+          Stripe toward − is forward. Forward means on.
+        deeper: |
+          The resistor and the lamp can be on either side of the diode. They don't have a direction, so they don't change which way the diode faces.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: "Current goes in at the anode and out at the cathode, and the stripe marks the cathode."
+    points:
+      - "On the symbol, the triangle is the anode side and the bar is the cathode. On the real part, the **stripe** is the cathode."
+      - "The triangle points the way **conventional current** passes. Electrons drift the other way."
+      - "To conduct: anode toward +, cathode toward −."
+      - "An LED follows the same rule. Its long leg is the anode, and its short leg and flat edge mark the cathode."
+    bench:
+      text: |
+        Take a diode and an LED from your kit. On the diode, find the stripe and say out loud which end is the cathode. On the LED, find the long leg, then turn it over and look for the flat edge on the rim. Check that the flat edge is on the short-leg side.

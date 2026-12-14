@@ -1,0 +1,688 @@
+id: "6.3.1"
+title: "Protecting against a backward battery"
+minutes: 6
+goal: Add a diode in series so that a battery fitted backward does no harm, and work out the voltage that protection costs.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        blank: [v]
+        wires: [[0, 0, 1, 0], [2, 0, 3, 0], [3, 0, 5, 0], [0, 2, 3, 2], [3, 2, 5, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+          - { id: d, kind: diode, at: [1, 0, 2, 0], label: diode }
+          - { id: lamp, kind: lamp, at: [3, 0, 3, 2], ohms: 83, label: lamp }
+          - { id: v, kind: voltmeter, at: [5, 0, 5, 2] }
+        checks:
+          - { volts: { lamp: 8.3 }, conducting: [d], lit: [lamp] }
+    prompt: |
+      Sooner or later, somebody puts a battery in the wrong way round. Many circuits are damaged when that happens.
+
+      A common defense is the one in the picture: **a diode in series with the battery**. If the battery goes in backward, the diode blocks, and no current can flow.
+
+      Here the battery is the right way round, so the diode conducts and the lamp is lit. The lamp stands in for whatever circuit you want to protect. The voltmeter's reading is hidden.
+
+      **How much voltage reaches the lamp?**
+    options:
+      - { id: a, text: "The full 9 V. A conducting diode is as good as a piece of wire." }
+      - { id: b, text: "A little less than 9 V. The diode keeps some for itself." }
+      - { id: c, text: "About 4.5 V. The diode and the lamp share the voltage equally." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        flippable: [b]
+        sliders:
+          - { part: b, label: Battery, values: [3, 6, 9, 12] }
+        wires: [[0, 0, 1, 0], [2, 0, 3, 0], [3, 0, 5, 0], [0, 2, 3, 2], [3, 2, 5, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9 }
+          - { id: d, kind: diode, at: [1, 0, 2, 0], label: diode }
+          - { id: lamp, kind: lamp, at: [3, 0, 3, 2], ohms: 83, label: lamp }
+          - { id: v, kind: voltmeter, at: [5, 0, 5, 2] }
+        checks:
+          - { volts: { lamp: 8.3 }, amps: { lamp: 0.1 }, conducting: [d], lit: [lamp] }
+          - { flip: [b], volts: { lamp: 0 }, amps: { lamp: 0 }, blocking: [d], lit: [] }
+          - { set: { b: 12 }, volts: { lamp: 11.3 }, conducting: [d] }
+          - { set: { b: 3 }, volts: { lamp: 2.3 }, conducting: [d] }
+    intro: |
+      **Here is the same circuit, with the voltmeter showing.** Read it before you touch anything.
+
+      The button under the drawing takes the battery out and puts it back the other way round. The slider swaps the battery for a different one.
+    tasks:
+      - id: backward
+        text: Turn the battery round, so it is in backward
+        event: flip-b
+        caption: "0.0 V, and the lamp is dark. The diode is facing against the battery now, so it blocks. Nothing reaches the lamp, and nothing is harmed."
+      - id: forward
+        text: Turn the battery back the right way
+        event: flip-b
+        count: 2
+        caption: "The lamp is lit again, with nothing to repair or replace. The meter is back at 8.3 V. That is 0.7 V short of the battery's 9 V."
+      - id: bigger
+        text: Slide the battery up to 12 V
+        event: slide-b-12
+        caption: "11.3 V. A bigger battery, and the lamp is still exactly 0.7 V short."
+      - id: smaller
+        text: Now slide the battery down to 3 V
+        event: slide-b-3
+        caption: "2.3 V. The same 0.7 V is missing, but out of 3 V that is nearly a quarter of what the battery had to give."
+    responses:
+      b: |
+        **Your guess: a little less than 9 V, because the diode keeps some for itself. Correct.**
+
+        The meter read 8.3 V. The diode kept 0.7 V, and it kept the same 0.7 V whether the battery was 3 V, 9 V or 12 V.
+
+        Turned backward, the battery got nothing through at all. **The diode gives full protection, and charges 0.7 V for it.**
+      a: |
+        **Your guess: the full 9 V, because a conducting diode is as good as a wire.**
+
+        The meter read 8.3 V. A conducting diode is close to a wire, but not the same: it keeps about 0.7 V across itself. Lesson 6.1.3 called that its forward voltage.
+
+        It kept the same 0.7 V whether the battery was 3 V, 9 V or 12 V. Turned backward, the battery got nothing through at all. **The diode gives full protection, and charges 0.7 V for it.**
+      c: |
+        **Your guess: about 4.5 V, because the diode and the lamp share the voltage equally.**
+
+        Two equal resistors would share it that way. A diode is not a resistor. While it conducts it keeps about 0.7 V, and leaves the rest. The meter read 8.3 V.
+
+        It kept the same 0.7 V whether the battery was 3 V, 9 V or 12 V. Turned backward, the battery got nothing through at all. **The diode gives full protection, and charges 0.7 V for it.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A one-way valve at the inlet
+    figure:
+      scene: capfit
+      config:
+        rating: 16
+        volts: 9
+        reversed: true
+        still: true
+        expect: reversed
+    body: |
+      **Why does a backward battery matter?** Because many parts only work one way round, and some are ruined by the other.
+
+      The picture is from lesson 5.2.4: a can-shaped capacitor fitted backward. It fails. Most chips are the same. Feed them a backward supply and they are damaged in an instant.
+
+      A battery is easy to fit the wrong way. A battery clip can be touched on backward for a moment, and loose cells can be dropped into a holder facing the wrong way.
+
+      **The fix is one diode, in series, right where the power comes in.**
+
+      Think of a one-way valve fitted at the inlet of a water system. Water arriving the right way pushes it open. Water arriving the wrong way pushes it shut, and nothing behind the valve ever feels it.
+
+      The diode does that for current, as lesson 6.1.1 showed:
+
+      - **Battery the right way round:** the diode faces forward. It conducts, and the circuit runs.
+      - **Battery backward:** the diode faces against it. It blocks, **no current flows anywhere**, and every part behind it is safe.
+
+      **Which way does it face?** Its arrow points the way the current should go: away from the battery's + end and into the circuit.
+
+      Nothing wears out when it blocks. Put the battery right and the circuit works again. A blown fuse has to be replaced. A diode just waits.
+    breaks: |
+      A water valve that is shut holds back any pressure the pipe itself can stand. A diode has a limit. Lesson 6.1.5 called it the maximum reverse voltage. For this job it has to be higher than the battery's voltage, and for any common diode and a small battery it is, with plenty to spare.
+    simpler: |
+      Put a diode in the wire from the battery. A battery the right way round gets through. A backward battery gets nothing through.
+    deeper: |
+      The diode also has to carry everything the circuit draws, all the time. So its maximum forward current, from lesson 6.1.5, must be above the circuit's current.
+
+      It can go in the wire from the battery's + end or in the wire back to its − end. Either way it is in series with everything, so either way it can stop the current. The + wire is the usual choice.
+    another: |
+      Many battery holders have a shaped slot so the battery only fits one way. That is the same idea done with plastic. A diode does the job for clips, loose wires and plugs, where nothing stops a wrong connection.
+
+  - type: teach
+    title: "The cost: 0.7 V, all the time"
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        sliders:
+          - { part: b, label: Battery, values: [3, 5, 9, 12] }
+        wires: [[0, 0, 1, 0], [2, 0, 3, 0], [3, 0, 5, 0], [0, 2, 3, 2], [3, 2, 5, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 5 }
+          - { id: d, kind: diode, at: [1, 0, 2, 0], label: diode }
+          - { id: lamp, kind: lamp, at: [3, 0, 3, 2], ohms: 83, label: lamp }
+          - { id: v, kind: voltmeter, at: [5, 0, 5, 2] }
+        checks:
+          - { volts: { lamp: 4.3 }, conducting: [d] }
+          - { set: { b: 3 }, volts: { lamp: 2.3 } }
+          - { set: { b: 9 }, volts: { lamp: 8.3 } }
+          - { set: { b: 12 }, volts: { lamp: 11.3 } }
+    body: |
+      **Protection is not free.** A conducting silicon diode keeps about 0.7 V across itself. So the circuit behind it never sees the whole battery:
+
+      **Voltage the circuit gets = battery voltage − 0.7 V**
+
+      With the 5 V supply in the picture: 5 − 0.7 = **4.3 V**. Try the slider. The missing part is 0.7 V every time.
+
+      **How much that matters depends on the battery.**
+
+      - From **12 V**, the circuit gets 11.3 V. It has lost about 6%. Most circuits won't notice.
+      - From **3 V**, the circuit gets 2.3 V. It has lost nearly a quarter. A circuit built for 3 V may not run at all.
+
+      So before adding the diode, check: **does the circuit still work on 0.7 V less?**
+
+      **It costs power too.** The diode has 0.7 V across it and the circuit's whole current through it. Lesson 4.1.2 gave the rule: P = V × I. With 0.1 A flowing, the diode turns 0.7 V × 0.1 A = 0.07 W into heat. That is small. At 2 A it is 1.4 W, and the diode gets hot.
+    simpler: |
+      The diode takes 0.7 V as its fee. A 9 V battery can spare it easily. A 3 V battery can't.
+    deeper: |
+      There are diodes made to charge a smaller fee. A **Schottky diode** (say "shot-key") has a forward voltage of roughly 0.2 V to 0.4 V, so it wastes less than half as much. It is the usual choice for protecting low-voltage circuits. The price is that it lets a little more current leak backward, and it stands less reverse voltage.
+
+      When even that is too much, designers use a transistor as the one-way valve. It can lose only a few hundredths of a volt. Transistors are the subject of Chapter 7.
+
+      There is also a second layout: put the diode **across** the supply, facing backward, with a fuse in the battery wire. In normal use the diode does nothing and costs nothing. A backward battery makes it conduct heavily, and the fuse blows. The circuit keeps its full voltage, but a fuse has to be replaced afterward.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: voltage-after-the-diode
+    question:
+      kind: numeric
+      prompt: |
+        A circuit runs from a **5 V** supply. A silicon diode is added in series to protect it from a backward connection.
+
+        The supply is connected the right way round.
+
+        **What voltage does the circuit get?**
+      template: "Circuit gets {v}"
+      blanks:
+        - { id: v, answer: 4.3, unit: V }
+      hints:
+        - "A conducting silicon diode keeps about 0.7 V across itself."
+        - "Take the diode's share away from the supply."
+      correct: |
+        **Right: 4.3 V.**
+
+        The diode keeps 0.7 V. The circuit gets what is left: 5 − 0.7 = 4.3 V.
+      recognized:
+        - when: { v: 5 }
+          misconception: protection-is-free
+          feedback: |
+            **Not quite.** 5 V would mean the diode takes nothing. A conducting diode is not a plain wire. It keeps about 0.7 V across itself for as long as current flows.
+
+            5 − 0.7 = **4.3 V**.
+        - when: { v: 5.7 }
+          misconception: adds-forward-voltage
+          feedback: |
+            **Not quite.** 5.7 is 5 + 0.7. A diode can't add voltage. It takes its 0.7 V **out of** what the supply gives.
+
+            5 − 0.7 = **4.3 V**.
+        - when: { v: 0.7 }
+          misconception: confuses-diode-share-with-circuit-share
+          feedback: |
+            **Not quite.** 0.7 V is what the **diode** keeps. The question asks what is left for the circuit.
+
+            5 − 0.7 = **4.3 V**.
+        - when: { v: 2.5 }
+          misconception: diode-shares-like-a-resistor
+          feedback: |
+            **Not quite.** 2.5 V is an equal share, the way two matching resistors would split 5 V. A diode doesn't split by ratio. It keeps about 0.7 V and leaves the rest.
+
+            5 − 0.7 = **4.3 V**.
+      fallback: |
+        **Not quite.** A conducting silicon diode keeps about 0.7 V. The circuit gets the supply voltage minus that.
+
+        5 − 0.7 = **4.3 V**.
+      simpler: |
+        Supply minus 0.7 V. That is 4.3 V.
+      deeper: |
+        Many 5 V chips are only promised to work down to 4.5 V. At 4.3 V this one might misbehave. It is a case for a lower-loss diode, which the "Go deeper" note in the lesson describes.
+    variants:
+      - kind: numeric
+        prompt: |
+          A toy runs from a **6 V** battery pack. A silicon diode in series protects it from cells put in backward.
+
+          The cells are in the right way round.
+
+          **What voltage does the toy get?**
+        template: "Toy gets {v}"
+        blanks:
+          - { id: v, answer: 5.3, unit: V }
+        hints:
+          - "The diode keeps about 0.7 V while it conducts."
+        correct: |
+          **Right: 5.3 V.**
+
+          6 − 0.7 = 5.3 V. The diode's share is the same whatever the battery is.
+        recognized:
+          - when: { v: 6 }
+            misconception: protection-is-free
+            feedback: |
+              **Not quite.** A conducting diode keeps about 0.7 V across itself. The toy gets what is left.
+
+              6 − 0.7 = **5.3 V**.
+          - when: { v: 6.7 }
+            misconception: adds-forward-voltage
+            feedback: |
+              **Not quite.** The diode takes 0.7 V away. It can't add any.
+
+              6 − 0.7 = **5.3 V**.
+          - when: { v: 0.7 }
+            misconception: confuses-diode-share-with-circuit-share
+            feedback: |
+              **Not quite.** 0.7 V is the diode's share. The toy gets the rest.
+
+              6 − 0.7 = **5.3 V**.
+        fallback: |
+          **Not quite.** Take the diode's 0.7 V away from the battery's voltage.
+
+          6 − 0.7 = **5.3 V**.
+        simpler: |
+          6 V minus 0.7 V is 5.3 V.
+        deeper: |
+          As the cells run down, the toy stops working a little sooner than it would without the diode. It reaches its lowest working voltage while the pack still has 0.7 V more to give.
+
+  - type: question
+    id: battery-in-backward
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 2
+          unlit: true
+          blank: [v]
+          wires: [[0, 0, 1, 0], [2, 0, 3, 0], [3, 0, 5, 0], [0, 2, 3, 2], [3, 2, 5, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V, reversed: true }
+            - { id: d, kind: diode, at: [1, 0, 2, 0], label: diode }
+            - { id: lamp, kind: lamp, at: [3, 0, 3, 2], ohms: 83, label: lamp }
+            - { id: v, kind: voltmeter, at: [5, 0, 5, 2] }
+          checks:
+            - { volts: { lamp: 0 }, amps: { lamp: 0 }, blocking: [d], lit: [] }
+      prompt: |
+        This is the protected circuit, but look at the battery's + mark. **The battery has been fitted backward.**
+
+        **What happens?**
+      hints:
+        - "Which way would the battery try to push current? Which way does the diode let it go?"
+        - "A diode facing against the push blocks. How much current is that?"
+      options:
+        - id: a
+          text: "No current flows. The diode blocks, and the lamp gets nothing."
+          correct: true
+          short: "The battery pushes against the diode's arrow, so the diode blocks. The loop carries no current."
+          feedback: |
+            **Right.** The backward battery tries to push current against the diode's arrow. The diode blocks. With no current in the loop, the lamp has no voltage across it and nothing behind the diode is stressed.
+        - id: b
+          text: "A small current flows backward. The diode holds most of it back, like a big resistor."
+          misconception: reversed-diode-acts-like-resistor
+          short: "A blocking diode doesn't thin the current down. It stops it."
+          feedback: |
+            **Not quite.** A resistor lets a reduced current through. A diode facing the wrong way lets through so little that it counts as none. Lesson 6.1.1 showed that.
+
+            **No current flows, and the lamp gets nothing.**
+        - id: c
+          text: "The diode burns out, like a fuse. That is how it saves the rest."
+          misconception: protection-diode-is-sacrificed
+          short: "A fuse protects by failing. This diode protects by blocking, and it is unharmed."
+          feedback: |
+            **Not quite.** A fuse has to melt to do its job. A series diode does not. It blocks, carries no current, and makes no heat. Turn the battery round and it conducts again.
+
+            **No current flows, and the lamp gets nothing.**
+        - id: d
+          text: "The lamp gets 8.3 V backward. The diode only ever takes 0.7 V."
+          misconception: diode-drops-point-seven-both-ways
+          short: "0.7 V is what it keeps while conducting. Facing backward, it doesn't conduct at all."
+          feedback: |
+            **Not quite.** The 0.7 V is the diode's share while it is **conducting**. Facing against the battery it doesn't conduct. It takes the whole battery voltage across itself, and passes no current.
+
+            **No current flows, and the lamp gets nothing.**
+      simpler: |
+        Backward battery, blocking diode, no current. Everything behind the diode is safe.
+      deeper: |
+        Where has the battery's 9 V gone? All of it sits across the diode, backward. The diode's maximum reverse voltage, from lesson 6.1.5, must be more than that. Common small diodes stand 50 V or more, so a 9 V battery is no trouble.
+    variants:
+      - kind: choice
+        prompt: |
+          A gadget has a protection diode in series with its battery. Its owner fits the battery backward, notices an hour later, and turns it the right way round.
+
+          **What needs doing before the gadget will work?**
+        hints:
+          - "What did the diode do for that hour? Did any current flow?"
+        options:
+          - id: a
+            text: "Nothing. It works as soon as the battery is the right way round."
+            correct: true
+            short: "The diode blocked for an hour with no current and no heat. Nothing wore out."
+            feedback: |
+              **Right.** For that hour the diode blocked, and no current flowed. Nothing heated up and nothing wore out. With the battery the right way round the diode conducts again.
+          - id: b
+            text: "The diode must be replaced. It was used up blocking the battery."
+            misconception: protection-diode-is-sacrificed
+            short: "That describes a fuse. A blocking diode is not damaged by blocking."
+            feedback: |
+              **Not quite.** A fuse is used up when it acts. A diode is not. Blocking is something it can do for as long as you like.
+
+              **Nothing needs doing.** The gadget works as soon as the battery is right.
+          - id: c
+            text: "The battery will be flat. It spent an hour driving current into the diode."
+            misconception: reversed-diode-acts-like-resistor
+            short: "No current flowed, so the battery gave up no energy."
+            feedback: |
+              **Not quite.** A blocking diode passes no current, so the battery supplied nothing for that hour. It is as full as it was.
+
+              **Nothing needs doing.** The gadget works as soon as the battery is right.
+          - id: d
+            text: "The gadget's parts need checking. They had backward voltage on them for an hour."
+            misconception: blocking-diode-still-passes-voltage
+            short: "With no current flowing, the parts behind the diode had no voltage across them."
+            feedback: |
+              **Not quite.** The diode took the whole backward voltage across itself. With no current flowing, the parts behind it had nothing across them at all.
+
+              **Nothing needs doing.** The gadget works as soon as the battery is right.
+        simpler: |
+          The diode blocked, and nothing happened. Turn the battery round and carry on.
+        deeper: |
+          This is the main reason to prefer a series diode over a fuse for this job. A mistake costs the owner nothing, and they may never know they made one.
+
+  - type: question
+    id: enough-voltage-left
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A small radio runs from **three 1.5 V cells in series**. Its maker says it needs **at least 4 V** to work.
+
+        A designer wants to add a silicon diode in series, to protect it from cells fitted backward.
+
+        **Will the radio still work with fresh cells?**
+      hints:
+        - "First find the pack's voltage: cells in series add."
+        - "Then take away what the diode keeps, and compare with 4 V."
+      options:
+        - id: a
+          text: "No. It gets 3.8 V, which is below the 4 V it needs."
+          correct: true
+          short: "3 × 1.5 V = 4.5 V. Minus the diode's 0.7 V leaves 3.8 V."
+          feedback: |
+            **Right.** Three cells in series give 4.5 V. The diode keeps 0.7 V, so the radio gets 4.5 − 0.7 = 3.8 V. That is under its 4 V minimum, even with fresh cells.
+
+            The designer needs a fourth cell, or a diode with a smaller forward voltage.
+        - id: b
+          text: "Yes. It gets the full 4.5 V, because the diode only acts when the cells are backward."
+          misconception: protection-is-free
+          short: "The diode is in the current's path all the time, and keeps 0.7 V all the time."
+          feedback: |
+            **Not quite.** The diode isn't waiting on the sidelines. Every bit of the radio's current passes through it, and while it conducts it keeps about 0.7 V.
+
+            4.5 − 0.7 = 3.8 V. That is below 4 V, so **the radio won't work**.
+        - id: c
+          text: "Yes. It gets 4.3 V, which is above 4 V."
+          misconception: subtracts-from-wrong-voltage
+          short: "4.3 V would be right for a 5 V supply. This pack gives 4.5 V."
+          feedback: |
+            **Not quite.** 4.3 V is 5 − 0.7. The pack here is three 1.5 V cells, which is 4.5 V.
+
+            4.5 − 0.7 = 3.8 V. That is below 4 V, so **the radio won't work**.
+        - id: d
+          text: "No. One diode takes 0.7 V from each cell, leaving 2.4 V."
+          misconception: forward-voltage-per-cell
+          short: "One diode keeps 0.7 V once, however many cells are behind it."
+          feedback: |
+            **Not quite.** The diode keeps 0.7 V once. It doesn't matter how many cells make up the pack.
+
+            You are right that it won't work, but the figure is 4.5 − 0.7 = **3.8 V**, just under the 4 V it needs.
+      simpler: |
+        4.5 V from the cells. 0.7 V to the diode. 3.8 V for the radio, and it wanted 4 V.
+      deeper: |
+        Lesson 3.3.5 showed what an unprotected pack does with one cell backward: it loses twice that cell's voltage, and a 4.5 V pack gives only 1.5 V. That would not hurt this radio. A whole pack fitted backward is the dangerous case, and that is what the diode is for.
+    variants:
+      - kind: choice
+        prompt: |
+          Two circuits each get a silicon protection diode in series.
+
+          - The first runs from **12 V** and works on anything above 10 V.
+          - The second runs from **3 V** and works on anything above 2.7 V.
+
+          **Which of them still works?**
+        hints:
+          - "Each one loses the same 0.7 V. Work out what each is left with."
+        options:
+          - id: a
+            text: "Only the 12 V circuit."
+            correct: true
+            short: "11.3 V clears 10 V easily. 2.3 V falls short of 2.7 V."
+            feedback: |
+              **Right.** The 12 V circuit gets 11.3 V, well above its 10 V minimum. The 3 V circuit gets 2.3 V, which is below its 2.7 V minimum.
+
+              The same 0.7 V is a small bite out of 12 V and a big one out of 3 V.
+          - id: b
+            text: "Both. A diode costs nothing until the battery is backward."
+            misconception: protection-is-free
+            short: "It keeps 0.7 V whenever current flows through it."
+            feedback: |
+              **Not quite.** The diode keeps about 0.7 V the whole time the circuit is running.
+
+              12 − 0.7 = 11.3 V, which is fine. 3 − 0.7 = 2.3 V, which is below 2.7 V. **Only the 12 V circuit works.**
+          - id: c
+            text: "Only the 3 V circuit. A diode takes a bigger share from a bigger voltage."
+            misconception: diode-shares-like-a-resistor
+            short: "The diode's share is fixed at about 0.7 V. It doesn't grow with the supply."
+            feedback: |
+              **Not quite.** A resistor's share grows with the supply. A diode's doesn't. It is about 0.7 V in both circuits.
+
+              12 − 0.7 = 11.3 V, which is fine. 3 − 0.7 = 2.3 V, which is below 2.7 V. **Only the 12 V circuit works.**
+          - id: d
+            text: "Neither. Any series diode stops a circuit from working properly."
+            misconception: any-loss-breaks-the-circuit
+            short: "The 12 V circuit has 1.3 V to spare after paying the diode."
+            feedback: |
+              **Not quite.** A circuit with room to spare doesn't mind. The 12 V one gets 11.3 V and needs only 10 V.
+
+              The 3 V one gets 2.3 V and needs 2.7 V. **Only the 12 V circuit works.**
+        simpler: |
+          Take 0.7 V off each. 11.3 V is plenty. 2.3 V is not enough.
+        deeper: |
+          For the 3 V circuit, a lower-loss diode with a forward voltage of 0.3 V would leave 2.7 V, right on the limit. A designer would want more room than that, and would look at another way to protect it.
+
+  - type: question
+    id: heat-in-the-diode
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A protection diode keeps **0.7 V** across itself. The circuit behind it draws **0.5 A**, and all of that passes through the diode.
+
+        **How much power does the diode turn into heat?**
+      template: "Power = {w}"
+      blanks:
+        - { id: w, answer: 0.35, unit: W }
+      hints:
+        - "Power = voltage × current, using the voltage across the diode and the current through it."
+      correct: |
+        **Right: 0.35 W.**
+
+        P = V × I = 0.7 V × 0.5 A = 0.35 W. That is enough to make a small diode warm to the touch.
+      recognized:
+        - when: { w: 350 }
+          misconception: milliwatts-written-as-watts
+          feedback: |
+            **Close.** 350 is the answer in **milliwatts**. The blank asks for watts.
+
+            0.7 V × 0.5 A = **0.35 W**.
+        - when: { w: 1.4 }
+          misconception: divides-instead-of-multiplying
+          feedback: |
+            **Not quite.** 1.4 is 0.7 ÷ 0.5. Power is voltage **times** current.
+
+            0.7 V × 0.5 A = **0.35 W**.
+        - when: { w: 1.2 }
+          misconception: adds-volts-and-amps
+          feedback: |
+            **Not quite.** 1.2 is 0.7 + 0.5. Power is voltage **times** current.
+
+            0.7 V × 0.5 A = **0.35 W**.
+      fallback: |
+        **Not quite.** Lesson 4.1.2 gave the rule: power = voltage × current. Use the voltage across the diode and the current through it.
+
+        0.7 V × 0.5 A = **0.35 W**.
+      simpler: |
+        Multiply the diode's volts by its amps: 0.7 × 0.5 = 0.35 W.
+      deeper: |
+        That power comes out of the battery and does nothing useful, so it also shortens the battery's life a little. It is the second part of the price, after the lost voltage.
+    variants:
+      - kind: numeric
+        prompt: |
+          A protection diode keeps **0.7 V** across itself and carries **2 A** to a motor.
+
+          **How much power does the diode turn into heat?**
+        template: "Power = {w}"
+        blanks:
+          - { id: w, answer: 1.4, unit: W }
+        hints:
+          - "Power = voltage × current."
+        correct: |
+          **Right: 1.4 W.**
+
+          0.7 V × 2 A = 1.4 W. A small diode would get very hot. This job needs a larger diode, built to shed that heat.
+        recognized:
+          - when: { w: 0.35 }
+            misconception: divides-instead-of-multiplying
+            feedback: |
+              **Not quite.** 0.35 is 0.7 ÷ 2. Power is voltage **times** current.
+
+              0.7 V × 2 A = **1.4 W**.
+          - when: { w: 2.7 }
+            misconception: adds-volts-and-amps
+            feedback: |
+              **Not quite.** 2.7 is 0.7 + 2. Power is voltage **times** current.
+
+              0.7 V × 2 A = **1.4 W**.
+        fallback: |
+          **Not quite.** Power = voltage × current.
+
+          0.7 V × 2 A = **1.4 W**.
+        simpler: |
+          0.7 × 2 = 1.4 W.
+        deeper: |
+          A lower-loss diode with a 0.35 V forward voltage would halve this to 0.7 W. At high currents that saving is the main reason designers choose one.
+
+  - type: question
+    id: diode-fitted-backward
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 2
+          unlit: true
+          blank: [v]
+          wires: [[0, 0, 1, 0], [2, 0, 3, 0], [3, 0, 5, 0], [0, 2, 3, 2], [3, 2, 5, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+            - { id: d, kind: diode, at: [1, 0, 2, 0], label: diode, reversed: true }
+            - { id: lamp, kind: lamp, at: [3, 0, 3, 2], ohms: 83, label: lamp }
+            - { id: v, kind: voltmeter, at: [5, 0, 5, 2] }
+          checks:
+            - { volts: { lamp: 0 }, amps: { lamp: 0 }, blocking: [d], lit: [] }
+      prompt: |
+        A builder adds a protection diode to a circuit. The battery is in **the right way round**, with its + end at the top, but the lamp stays dark.
+
+        Look at the diode in the picture.
+
+        **What has gone wrong?**
+      hints:
+        - "Current leaves the battery's + end. Which way does the diode's arrow point?"
+      options:
+        - id: a
+          text: "The diode is in backward. It is blocking the battery it should let through."
+          correct: true
+          short: "The arrow points back toward the battery's + end, against the current."
+          feedback: |
+            **Right.** The diode's arrow should point away from the battery's + end and into the circuit. This one points back at the battery, so it blocks the right-way battery. Turn the diode round and the lamp lights.
+        - id: b
+          text: "Nothing is wrong with the wiring. A protection diode makes the lamp too dim to see."
+          misconception: any-loss-breaks-the-circuit
+          short: "Losing 0.7 V from 9 V barely dims a lamp. This lamp has no current at all."
+          feedback: |
+            **Not quite.** A diode facing the right way would leave the lamp 8.3 V, and it would look almost as bright as before.
+
+            Here the arrow points back toward the battery's + end. **The diode is in backward**, so it blocks.
+        - id: c
+          text: "The diode has burned out from carrying the lamp's current."
+          misconception: protection-diode-is-sacrificed
+          short: "Nothing has burned out. The diode is simply facing the wrong way."
+          feedback: |
+            **Not quite.** A sensible diode carries a lamp's current without trouble. The clue is in the drawing: the arrow points back toward the battery's + end.
+
+            **The diode is in backward**, so it blocks the battery it should let through.
+        - id: d
+          text: "The battery is the real problem. It must be backward after all."
+          misconception: ignores-diode-direction
+          short: "The battery's + is at the top, as it should be. The diode is the part facing the wrong way."
+          feedback: |
+            **Not quite.** The + mark is at the top, so the battery is right. Follow the current from there. It meets the diode's bar first, the end it can't enter.
+
+            **The diode is in backward.**
+      simpler: |
+        The arrow must point from the battery's + end toward the circuit. This one points the wrong way.
+      deeper: |
+        A protection diode fitted backward makes a circuit that only runs when the battery is wrong, which is the opposite of protection. It is worth checking the stripe on the real part against the drawing before soldering. Lesson 6.1.2 showed which end the stripe marks.
+    variants:
+      - kind: choice
+        prompt: |
+          A protection diode has a stripe at one end. It goes in the wire between the battery's **+ end** and the circuit.
+
+          **Which end of the diode goes toward the battery's + end?**
+        hints:
+          - "The stripe marks the cathode, the end the current comes out of."
+        options:
+          - id: a
+            text: "The end without the stripe."
+            correct: true
+            short: "Current goes in at the plain end, the anode, and out at the striped end."
+            feedback: |
+              **Right.** Current enters a diode at its anode, the plain end, and leaves at its cathode, the striped end. So the plain end faces the battery's + end, and the stripe faces the circuit.
+          - id: b
+            text: "The end with the stripe."
+            misconception: stripe-marks-the-anode
+            short: "The stripe marks the cathode, where the current comes out."
+            feedback: |
+              **Not quite.** The stripe marks the cathode, the end the current leaves by. Facing the battery's + end, it would block a battery that is the right way round.
+
+              **The plain end goes toward the battery's + end.**
+          - id: c
+            text: "Either. A diode in series protects whichever way it faces."
+            misconception: diode-direction-does-not-matter
+            short: "One way it protects. The other way it blocks the right-way battery."
+            feedback: |
+              **Not quite.** A diode conducts one way only. Facing the wrong way, it blocks the battery when it is fitted correctly and lets it through when it is backward.
+
+              **The plain end goes toward the battery's + end.**
+        simpler: |
+          Plain end to the battery's +. Striped end to the circuit.
+        deeper: |
+          If the diode goes in the wire to the battery's − end instead, the rule turns round: the stripe faces the battery's − end. Either way, the arrow in the symbol follows the direction the current should take round the loop.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A diode in series with the battery stops a backward battery from doing any harm. The price is its forward voltage: the circuit gets about 0.7 V less.**
+    points:
+      - Battery the right way round, the diode conducts. Battery backward, it blocks and no current flows.
+      - "Voltage the circuit gets = battery voltage − 0.7 V."
+      - The loss hardly matters at 12 V. At 3 V it can stop the circuit from working.
+      - The diode's arrow points away from the battery's + end, into the circuit.
+    bench:
+      text: |
+        **Measure the fee.** You need a 9 V battery with a clip, a small silicon diode, a 1 kΩ resistor and a multimeter.
+
+        Wire the battery, the diode and the resistor in one loop. The diode's plain end goes toward the battery's + end, and its striped end toward the resistor.
+
+        Set the meter to DC volts. Measure across the battery, then across the resistor. The second reading should be about 0.6 V to 0.7 V lower than the first.
+
+        Now measure across the diode itself. That is the missing part.
+
+        Last, turn the **diode** round and measure across the resistor again. It should read 0 V: the diode is blocking, exactly as it would block a backward battery.

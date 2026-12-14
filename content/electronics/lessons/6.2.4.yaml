@@ -1,0 +1,848 @@
+id: "6.2.4"
+title: "Several LEDs: series or parallel?"
+minutes: 7
+goal: Wire more than one LED so that every one of them lights properly, in a row or side by side.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        milli: true
+        unlit: true
+        blank: [m1, m2]
+        wires: [[0, 0, 1, 0], [2, 0, 3, 0], [3, 0, 5, 0], [0, 4, 3, 4], [3, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: 9 V }
+          - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 175, label: 175 Ω }
+          - { id: m1, kind: meter, at: [3, 0, 3, 2] }
+          - { id: l1, kind: led, color: red, vf: 1.9, at: [3, 2, 3, 4], label: LED 1 }
+          - { id: m2, kind: meter, at: [5, 0, 5, 2] }
+          - { id: l2, kind: led, color: red, vf: 2, at: [5, 2, 5, 4], label: LED 2 }
+        checks:
+          - { amps: { r: 0.040571 } }
+      caption: "Two red LEDs side by side, fed through one resistor. The meters are covered for now."
+    prompt: |
+      You want to light **two** red LEDs from a 9 V battery. They came out of the same bag.
+
+      Here is a first idea. Put the two LEDs side by side, in parallel, and feed the pair through **one** resistor. One LED needs 20 mA, so the resistor is chosen to pass 40 mA: 175 Ω.
+
+      **How will the 40 mA divide between the two LEDs?**
+    options:
+      - { id: a, text: "Evenly. They are the same kind of LED, so each takes 20 mA." }
+      - { id: b, text: "Unevenly. One LED takes most or all of it, and the other gets little or nothing." }
+      - { id: c, text: "It doesn't divide. Each LED gets the full 40 mA." }
+      - { id: d, text: "Neither LED lights. Two LEDs need twice the voltage of one." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        milli: true
+        wires: [[0, 0, 1, 0], [2, 0, 3, 0], [3, 0, 5, 0], [0, 4, 3, 4], [3, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: 9 V }
+          - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 350 }
+          - { id: m1, kind: meter, at: [3, 0, 3, 2] }
+          - { id: l1, kind: led, color: red, vf: 1.9, maxAmps: 0.03, at: [3, 2, 3, 4], label: LED 1 }
+          - { id: m2, kind: meter, at: [5, 0, 5, 2] }
+          - { id: l2, kind: led, color: red, vf: 2, maxAmps: 0.03, at: [5, 2, 5, 4], label: LED 2 }
+        sliders:
+          - { part: r, label: Resistor, values: [175, 350, 700] }
+        checks:
+          - { amps: { m1: 0.020286, m2: 0 }, lit: [l1], burnt: [] }
+          - { set: { r: 700 }, amps: { m1: 0.010143, m2: 0 }, lit: [l1], burnt: [] }
+          - { set: { r: 175 }, burnt: [l1, l2], lit: [] }
+    intro: |
+      **Here is that circuit, with a meter in each branch.** To be careful, it starts with a bigger resistor: 350 Ω, which passes about 20 mA in total.
+
+      No two LEDs are exactly alike, even from the same bag. In this pair, LED 1 starts to conduct at 1.9 V and LED 2 at 2.0 V. That is a difference of one tenth of a volt.
+
+      Look at the meters before you touch anything. LED 1 has about 20 mA. LED 2 has none, and it is dark.
+
+      Each LED is damaged by more than 30 mA. In the app a new one is a tap away.
+    tasks:
+      - id: less
+        text: Slide the resistor up to 700 Ω
+        event: slide-r-700
+        caption: "About 10 mA, and LED 1 still has all of it. Changing the resistor changes the total. It doesn't make the two share."
+      - id: design
+        text: Now slide it down to 175 Ω, the value meant to give each LED 20 mA
+        event: burnt-l2
+        caption: "LED 1 took the whole 40 mA and burned out. That left LED 2 alone with 40 mA, and it burned out next."
+      - id: again
+        text: Slide back up to 350 Ω, then press "Fit a new LED in place of LED 1"
+        event: replaced-l1
+        caption: "The new LED 1 takes the current, just as the old one did. Nothing has been fixed. One resistor can't make two LEDs share."
+    responses:
+      b: |
+        **Your guess: unevenly, with one LED taking most or all of it. Correct.**
+
+        At 350 Ω, LED 1 carried about 20 mA and LED 2 carried nothing. At 175 Ω, LED 1 got the whole 40 mA. That is over its limit, and it burned out. Then LED 2 was the only path left, so it got 40 mA and burned out too.
+
+        The two LEDs differed by a tenth of a volt. That was enough.
+
+        **LEDs side by side do not share one resistor's current evenly.**
+      a: |
+        **Your guess: evenly, 20 mA each.**
+
+        That is how two equal resistors would share. And if the two LEDs were perfectly identical, they would share evenly too. Real LEDs never are.
+
+        At 350 Ω, LED 1 carried about 20 mA and LED 2 carried nothing. At 175 Ω, LED 1 got the whole 40 mA and burned out. Then LED 2 got 40 mA and burned out too.
+
+        **LEDs side by side do not share one resistor's current evenly.** A tenth of a volt of difference decides who gets it.
+      c: |
+        **Your guess: each LED gets the full 40 mA.**
+
+        The resistor only lets 40 mA through in total. At the junction, that current has to divide. Lesson 3.2.2 said the current flowing into a junction equals the current flowing out.
+
+        The surprise is how it divided. At 350 Ω, LED 1 carried the whole 20 mA and LED 2 carried nothing. At 175 Ω, LED 1 got all 40 mA and burned out, and then LED 2 did the same.
+
+        **LEDs side by side do not share one resistor's current evenly.**
+      d: |
+        **Your guess: neither lights, because two LEDs need twice the voltage.**
+
+        That is true of LEDs in a row, one after the other. These two are side by side. Lesson 3.2.1 said parts in parallel have the same voltage across them, so 2 V is enough for both.
+
+        The trouble was the current. At 350 Ω, LED 1 carried about 20 mA and LED 2 carried nothing. At 175 Ω, LED 1 got all 40 mA and burned out, and then LED 2 did the same.
+
+        **LEDs side by side do not share one resistor's current evenly.**
+
+  # ------------------------------------------------------------ Teach
+  - type: teach
+    title: Why side-by-side LEDs won't share
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        milli: true
+        wires: [[0, 0, 1, 0], [2, 0, 3, 0], [3, 0, 5, 0], [0, 4, 3, 4], [3, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: 9 V }
+          - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 350, label: 350 Ω }
+          - { id: m1, kind: meter, at: [3, 0, 3, 2] }
+          - { id: l1, kind: led, color: red, vf: 1.9, at: [3, 2, 3, 4], label: LED 1 }
+          - { id: m2, kind: meter, at: [5, 0, 5, 2] }
+          - { id: l2, kind: led, color: red, vf: 2, at: [5, 2, 5, 4], label: LED 2 }
+        checks:
+          - { amps: { m1: 0.020286, m2: 0 }, volts: { l1: 1.9, l2: 1.9 }, conducting: [l1], blocking: [l2], lit: [l1] }
+      caption: "LED 1 conducts at 1.9 V. That holds the pair at 1.9 V, just short of what LED 2 needs."
+    body: |
+      Two facts from earlier lessons explain what you saw.
+
+      **1. Parts in parallel have the same voltage across them.** Lesson 3.2.1 showed that. The two LEDs are joined top to top and bottom to bottom, so whatever voltage one has, the other has too.
+
+      **2. A conducting LED keeps its own forward voltage.** LED 1 conducts at 1.9 V, and holds the voltage there.
+
+      Put those together. LED 1 pins the pair at 1.9 V. LED 2 needs 2.0 V before it conducts properly. It never gets it.
+
+      **Picture two turnstiles side by side at a stadium.** One turns a little more easily than the other. The whole crowd piles through the easy one, and the stiff one stands nearly idle.
+
+      Lesson 3.2.5 said that current takes every path open to it, with more through the easier paths. With two resistors the split is gentle: a slightly easier path gets slightly more. **With LEDs the split is harsh,** because an LED's curve is so steep. A tiny difference in forward voltage is a big difference in current.
+
+      **So one resistor cannot serve two LEDs in parallel.** It sets the total. It has no say over how the total divides.
+    breaks: |
+      The app draws the split as all or nothing, to make the point plainly. Real LEDs are a little less extreme. One takes most of the current and glows brightly, and the other glows faintly. It then gets worse: the LED carrying more runs warmer, and a warm LED conducts more easily still.
+    simpler: |
+      Two LEDs side by side are never a perfect match. The slightly easier one takes most of the current.
+    deeper: |
+      You will find cheap products that do share one resistor among several parallel LEDs. They get away with it by using LEDs from one production batch, running them well under their limit, and accepting uneven brightness. It is a cost saving, not good practice. If one LED fails, the rest get its share of the current, and they tend to fail one after another, as yours did.
+
+  - type: teach
+    title: "Side by side: a resistor for each LED"
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        milli: true
+        wires: [[0, 0, 3, 0], [3, 0, 5, 0], [0, 4, 3, 4], [3, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: 9 V }
+          - { id: r1, kind: resistor, at: [3, 0, 3, 2], ohms: 350, label: 350 Ω }
+          - { id: l1, kind: led, color: red, vf: 1.9, at: [3, 2, 3, 4], label: LED 1 }
+          - { id: r2, kind: resistor, at: [5, 0, 5, 2], ohms: 350, label: 350 Ω }
+          - { id: l2, kind: led, color: red, vf: 2, at: [5, 2, 5, 4], label: LED 2 }
+        checks:
+          - { amps: { r1: 0.020286, r2: 0.02, b: 0.040286 }, conducting: [l1, l2], lit: [l1, l2] }
+      caption: "The same two LEDs, each with a resistor of its own. Both are lit."
+    body: |
+      The cure is simple. **Give every LED its own resistor.**
+
+      Now each branch is a complete little LED circuit: one resistor, one LED, straight across the battery. It is the circuit from lesson 6.2.2, built twice.
+
+      Each resistor sets the current in its own branch:
+
+      - LED 1: (9 − 1.9) ÷ 350 = about 20.3 mA
+      - LED 2: (9 − 2.0) ÷ 350 = 20 mA
+
+      The tenth of a volt that caused so much trouble now changes the current by a fraction of a milliamp. Each resistor soaks up the difference in its own branch.
+
+      **To design it,** work out the resistor for one LED, exactly as in lesson 6.2.2, and fit one of those to every LED.
+
+      **What it costs.** The branch currents add up at the junction. Two LEDs at 20 mA each draw 40 mA from the battery, and ten LEDs would draw 200 mA.
+
+      A bonus: the branches are independent. If one LED fails or is pulled out, the others carry on as before.
+    simpler: |
+      One resistor per LED. Then each LED gets its own fair current.
+    deeper: |
+      Each resistor here has 7 V across it and wastes 7 V × 0.02 A = 0.14 W as heat. Two branches waste 0.28 W to deliver 0.08 W to the LEDs. On a battery that matters. The next screen shows a wiring that wastes far less.
+
+  - type: teach
+    title: "In a row: one resistor for the whole string"
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        milli: true
+        wires: [[0, 0, 1, 0], [4, 2, 1, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+          - { id: m, kind: meter, at: [1, 2, 0, 2] }
+          - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 250, label: 250 Ω }
+          - { id: l1, kind: led, color: red, at: [2, 0, 4, 0], label: LED 1 }
+          - { id: l2, kind: led, color: red, at: [4, 0, 4, 2], label: LED 2 }
+        checks:
+          - { amps: { m: 0.02, l1: 0.02, l2: 0.02 }, volts: { l1: 2, l2: 2, r: 5 }, lit: [l1, l2] }
+      caption: "Two red LEDs in series. One resistor, one current: 20 mA through everything."
+    body: |
+      The other way is to put the LEDs **in series**: one after the other, in a single loop.
+
+      Lesson 3.1.1 said that parts in series carry the same current. There is only one path, so there is nothing to share out. **One resistor sets the current for the whole row.** A row of LEDs like this is called a **string**.
+
+      The price is voltage. Each LED keeps its own forward voltage, and in series **the forward voltages add up.**
+
+      To find the resistor:
+
+      1. Add the forward voltages: 2 V + 2 V = **4 V**
+      2. Subtract from the supply: 9 V − 4 V = **5 V** across the resistor
+      3. Divide by the current: 5 V ÷ 0.02 A = **250 Ω**
+
+      It is the rule from lesson 6.2.2, with the whole string's voltage in place of one LED's:
+
+      **R = (supply voltage − all the forward voltages added up) ÷ current**
+
+      250 Ω is not a standard value, so in practice you would round up to 270 Ω, as lesson 6.2.3 advised.
+
+      **Why series is often the better choice:**
+
+      - The battery supplies 20 mA for both LEDs. Side by side, they needed 40 mA.
+      - One resistor does the job of two.
+      - Small differences between the LEDs stop mattering. Both carry the same current, whatever their forward voltages.
+
+      One thing to know: a string is one loop. If one LED fails open or is pulled out, the loop is broken and they all go dark.
+    simpler: |
+      LEDs in a row share one current, so one resistor is enough. Add up their voltages, take that from the supply, and divide by the current.
+    deeper: |
+      Compare the waste. In series, the resistor has 5 V across it and turns 5 V × 0.02 A = 0.1 W into heat. Side by side with a resistor each, the two resistors wasted 0.28 W for the same two LEDs at the same brightness.
+
+      The more of the supply voltage the LEDs themselves use, the less the resistor has to burn off. That is why LED strips and lamps wire their LEDs in strings.
+
+  - type: teach
+    title: When the supply is too low for a string
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        milli: true
+        wires: [[0, 0, 1, 0], [2, 2, 1, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9 }
+          - { id: m, kind: meter, at: [1, 2, 0, 2] }
+          - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 150, label: 150 Ω }
+          - { id: l1, kind: led, color: red, at: [2, 0, 4, 0] }
+          - { id: l2, kind: led, color: red, at: [4, 0, 4, 2] }
+          - { id: l3, kind: led, color: red, at: [4, 2, 2, 2] }
+        sliders:
+          - { part: b, label: Supply voltage, values: [5, 6, 7.5, 9] }
+        checks:
+          - { amps: { m: 0.02 }, lit: [l1, l2, l3] }
+          - { set: { b: 7.5 }, amps: { m: 0.01 }, lit: [l1, l2, l3] }
+          - { set: { b: 6 }, amps: { m: 0 }, lit: [] }
+          - { set: { b: 5 }, amps: { m: 0 }, blocking: [l1, l2, l3], lit: [] }
+      caption: "Three red LEDs in a string need 6 V between them. Slide the supply down and watch."
+    body: |
+      A string has a limit. **The supply must be higher than all the forward voltages added together.**
+
+      The picture has three red LEDs in series. Together they need 2 + 2 + 2 = 6 V. Slide the supply voltage down:
+
+      - **9 V:** 3 V is left for the resistor. 3 V ÷ 150 Ω = 20 mA. All three are lit.
+      - **7.5 V:** 1.5 V is left. The current halves to 10 mA.
+      - **6 V:** nothing is left over. No current flows, and the string is dark.
+      - **5 V:** not even enough to open three LEDs. Dark.
+
+      Nothing burns out when the supply is too low. The string just will not light, and no resistor can fix that. A smaller resistor cannot add voltage that isn't there.
+
+      **Leave room for the resistor, too.** If a string uses nearly all of the supply, the resistor has very little voltage to work with, and the current swings wildly when the supply sags. As a rule of thumb, leave the resistor at least a volt or two.
+
+      **If one string won't fit, split it.** Suppose you want four blue LEDs (3 V each) on 9 V. Four in a row need 12 V. That will not work. So build **two strings of two**:
+
+      - Each string needs 3 + 3 = 6 V. That fits under 9 V.
+      - Each string gets its own resistor: (9 − 6) ÷ 0.02 = 150 Ω.
+      - The two strings go side by side across the supply.
+
+      It is both ideas at once: series inside each string, and a resistor for each parallel branch.
+    simpler: |
+      Add up the LEDs' voltages. If the total isn't comfortably below the supply, the string is too long. Make two shorter strings, each with its own resistor.
+    deeper: |
+      Lesson 3.3.6 said a battery's voltage sags as it runs down. A 9 V battery spends much of its life nearer 8 V. Four red LEDs in a string need 8 V, so on a fresh battery they would light, and partway through its life they would fade out with plenty of energy still in it. Three red LEDs, needing 6 V, keep going far longer.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: series-string-resistor
+    question:
+      kind: numeric
+      prompt: |
+        Three red LEDs, each with a forward voltage of 2 V, are wired in series. They are to run at 20 mA (0.02 A) from a **12 V** supply, through one resistor.
+
+        **What resistor does the string need?**
+      template: "Forward voltages added up = {string}\nResistor = {ohms}"
+      blanks:
+        - { id: string, answer: 6, unit: V }
+        - { id: ohms, answer: 300, unit: Ω }
+      hints:
+        - "In series the forward voltages add: 2 + 2 + 2."
+        - "The resistor gets what is left: 12 − 6 = 6 V."
+        - "R = V ÷ I = 6 ÷ 0.02."
+      correct: |
+        **Right: 6 V and 300 Ω.**
+
+        The three LEDs keep 2 + 2 + 2 = 6 V between them. That leaves 12 − 6 = 6 V for the resistor, and 6 V ÷ 0.02 A = 300 Ω.
+      recognized:
+        - when: { ohms: 500 }
+          misconception: subtracts-one-led-from-string
+          feedback: |
+            **Not quite.** 500 Ω is (12 − 2) ÷ 0.02. That takes off only one LED's voltage.
+
+            All three LEDs are in the loop, and their voltages add: 2 + 2 + 2 = **6 V**. That leaves 12 − 6 = 6 V for the resistor, and 6 ÷ 0.02 = **300 Ω**.
+        - when: { ohms: 600 }
+          misconception: divides-whole-supply-by-current
+          feedback: |
+            **Not quite.** 600 Ω is 12 ÷ 0.02. That gives the whole supply to the resistor and forgets the LEDs.
+
+            The LEDs keep 2 + 2 + 2 = **6 V**. That leaves 12 − 6 = 6 V for the resistor, and 6 ÷ 0.02 = **300 Ω**.
+        - when: { ohms: 100 }
+          misconception: splits-resistor-between-leds
+          feedback: |
+            **Not quite.** 100 Ω is a third of the answer. The string has one resistor, and it does the whole job.
+
+            The LEDs keep 2 + 2 + 2 = **6 V**. That leaves 6 V for the resistor, and 6 ÷ 0.02 = **300 Ω**.
+      fallback: |
+        **Not quite.** Take it in three steps.
+
+        Add the forward voltages: 2 + 2 + 2 = **6 V**.
+
+        Subtract from the supply: 12 − 6 = 6 V across the resistor.
+
+        Divide by the current: 6 V ÷ 0.02 A = **300 Ω**.
+      simpler: |
+        2 + 2 + 2 = 6. Then 12 − 6 = 6. Then 6 ÷ 0.02 = 300.
+      deeper: |
+        300 Ω is not a standard value. Rounding up gives 330 Ω, and the string then carries 6 V ÷ 330 Ω = about 18 mA. All three LEDs get that same current.
+    variants:
+      - kind: numeric
+        prompt: |
+          Two blue LEDs, each with a forward voltage of 3 V, are wired in series. They are to run at 20 mA (0.02 A) from a **9 V** battery, through one resistor.
+
+          **What resistor does the string need?**
+        template: "Forward voltages added up = {string}\nResistor = {ohms}"
+        blanks:
+          - { id: string, answer: 6, unit: V }
+          - { id: ohms, answer: 150, unit: Ω }
+        hints:
+          - "In series the forward voltages add: 3 + 3."
+          - "The resistor gets what is left: 9 − 6 = 3 V."
+          - "R = V ÷ I = 3 ÷ 0.02."
+        correct: |
+          **Right: 6 V and 150 Ω.**
+
+          The two LEDs keep 3 + 3 = 6 V between them. That leaves 9 − 6 = 3 V for the resistor, and 3 V ÷ 0.02 A = 150 Ω.
+        recognized:
+          - when: { ohms: 300 }
+            misconception: subtracts-one-led-from-string
+            feedback: |
+              **Not quite.** 300 Ω is (9 − 3) ÷ 0.02. That takes off only one LED's voltage.
+
+              Both LEDs are in the loop, and their voltages add: 3 + 3 = **6 V**. That leaves 9 − 6 = 3 V for the resistor, and 3 ÷ 0.02 = **150 Ω**.
+          - when: { ohms: 450 }
+            misconception: divides-whole-supply-by-current
+            feedback: |
+              **Not quite.** 450 Ω is 9 ÷ 0.02. That gives the whole supply to the resistor and forgets the LEDs.
+
+              The LEDs keep 3 + 3 = **6 V**. That leaves 9 − 6 = 3 V for the resistor, and 3 ÷ 0.02 = **150 Ω**.
+        fallback: |
+          **Not quite.** Take it in three steps.
+
+          Add the forward voltages: 3 + 3 = **6 V**.
+
+          Subtract from the supply: 9 − 6 = 3 V across the resistor.
+
+          Divide by the current: 3 V ÷ 0.02 A = **150 Ω**.
+        simpler: |
+          3 + 3 = 6. Then 9 − 6 = 3. Then 3 ÷ 0.02 = 150.
+        deeper: |
+          150 Ω is a standard value, so it can be used as it is. A third blue LED would not fit: three need 9 V, and the 9 V battery would have nothing left over to push current through the resistor.
+
+  - type: question
+    id: spot-the-shared-resistor
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          view: all
+          unlit: true
+          drawings:
+            - label: Drawing 1
+              cols: 5
+              rows: 4
+              wires: [[0, 0, 3, 0], [3, 0, 5, 0], [0, 4, 3, 4], [3, 4, 5, 4]]
+              dots: [[3, 0], [3, 4]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9 }
+                - { id: r1, kind: resistor, at: [3, 0, 3, 2], ohms: 350 }
+                - { id: l1, kind: led, color: red, at: [3, 2, 3, 4] }
+                - { id: r2, kind: resistor, at: [5, 0, 5, 2], ohms: 350 }
+                - { id: l2, kind: led, color: red, at: [5, 2, 5, 4] }
+            - label: Drawing 2
+              cols: 4
+              rows: 2
+              wires: [[0, 0, 1, 0], [0, 2, 4, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9 }
+                - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 250 }
+                - { id: l1, kind: led, color: red, at: [2, 0, 4, 0] }
+                - { id: l2, kind: led, color: red, at: [4, 0, 4, 2] }
+            - label: Drawing 3
+              cols: 5
+              rows: 2
+              wires: [[0, 0, 1, 0], [2, 0, 3, 0], [3, 0, 5, 0], [0, 2, 3, 2], [3, 2, 5, 2]]
+              dots: [[3, 0], [3, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9 }
+                - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 175 }
+                - { id: l1, kind: led, color: red, at: [3, 0, 3, 2] }
+                - { id: l2, kind: led, color: red, at: [5, 0, 5, 2] }
+          checks:
+            - { drawing: 1, amps: { r1: 0.02, r2: 0.02 } }
+            - { drawing: 2, amps: { r: 0.02 } }
+            - { drawing: 3, amps: { r: 0.04 } }
+        caption: "Three ways to wire two red LEDs to a 9 V battery."
+      prompt: |
+        Each drawing lights two red LEDs from a 9 V battery. On paper, every one of them gives each LED 20 mA.
+
+        **Which drawing should you not build?**
+      hints:
+        - "In which drawing do two LEDs sit side by side behind a single resistor?"
+        - "A resistor sets the total current. What decides how that total divides?"
+      options:
+        - id: a
+          text: "Drawing 1. Two resistors is one more than the job needs."
+          misconception: parallel-leds-need-one-resistor
+          short: "A resistor for each parallel LED is exactly right."
+          feedback: |
+            **Not quite.** Drawing 1 has the LEDs side by side with a resistor each. That is the right way to wire LEDs in parallel: each resistor sets the current in its own branch.
+
+            **Drawing 3 is the one to avoid.** Its two LEDs share one resistor, so nothing makes them share the current evenly.
+        - id: b
+          text: "Drawing 2. One resistor cannot look after two LEDs."
+          misconception: series-leds-need-resistor-each
+          short: "In series there is one current, so one resistor sets it for both."
+          feedback: |
+            **Not quite.** In Drawing 2 the LEDs are in series. There is a single path, so the same current flows through both, and one resistor sets it.
+
+            **Drawing 3 is the one to avoid.** Its two LEDs are side by side behind one resistor, so nothing makes them share the current evenly.
+        - id: c
+          text: "Drawing 3. The two LEDs share one resistor, so nothing makes them share the current evenly."
+          correct: true
+          short: "Parallel LEDs sharing a resistor: one takes most of the current."
+          feedback: |
+            **Right.** In Drawing 3 the resistor sets a total of 40 mA, but it has no say over how that divides. The LED with the slightly lower forward voltage takes most of it. Drawing 1 fixes that with a resistor each, and Drawing 2 avoids it by having only one path.
+        - id: d
+          text: "None of them. All three give each LED 20 mA."
+          misconception: parallel-leds-can-share-a-resistor
+          short: "Only on paper. Real LEDs are never a perfect match."
+          feedback: |
+            **Not quite.** All three work on paper, where the two LEDs are perfectly identical. Real LEDs never are.
+
+            **Drawing 3 is the one to avoid.** Its LEDs share one resistor. The one with the slightly lower forward voltage takes most of the 40 mA, and it may burn out.
+      simpler: |
+        Two LEDs side by side behind one resistor is the mistake. That is Drawing 3.
+      deeper: |
+        Drawings 1 and 2 are both sound, and they suit different jobs. Drawing 2 draws half the current from the battery. Drawing 1 keeps one LED working if the other fails, and it still works on a supply too low for a string.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            view: all
+            unlit: true
+            drawings:
+              - label: Drawing 1
+                cols: 5
+                rows: 2
+                wires: [[0, 0, 1, 0], [2, 0, 3, 0], [3, 0, 5, 0], [0, 2, 3, 2], [3, 2, 5, 2]]
+                dots: [[3, 0], [3, 2]]
+                parts:
+                  - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12 }
+                  - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 225 }
+                  - { id: l1, kind: led, color: blue, at: [3, 0, 3, 2] }
+                  - { id: l2, kind: led, color: blue, at: [5, 0, 5, 2] }
+              - label: Drawing 2
+                cols: 5
+                rows: 4
+                wires: [[0, 0, 3, 0], [3, 0, 5, 0], [0, 4, 3, 4], [3, 4, 5, 4]]
+                dots: [[3, 0], [3, 4]]
+                parts:
+                  - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 12 }
+                  - { id: r1, kind: resistor, at: [3, 0, 3, 2], ohms: 450 }
+                  - { id: l1, kind: led, color: blue, at: [3, 2, 3, 4] }
+                  - { id: r2, kind: resistor, at: [5, 0, 5, 2], ohms: 450 }
+                  - { id: l2, kind: led, color: blue, at: [5, 2, 5, 4] }
+              - label: Drawing 3
+                cols: 4
+                rows: 2
+                wires: [[0, 0, 1, 0], [0, 2, 4, 2]]
+                parts:
+                  - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12 }
+                  - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 300 }
+                  - { id: l1, kind: led, color: blue, at: [2, 0, 4, 0] }
+                  - { id: l2, kind: led, color: blue, at: [4, 0, 4, 2] }
+            checks:
+              - { drawing: 1, amps: { r: 0.04 } }
+              - { drawing: 2, amps: { r1: 0.02, r2: 0.02 } }
+              - { drawing: 3, amps: { r: 0.02 } }
+          caption: "Three ways to wire two blue LEDs to a 12 V supply."
+        prompt: |
+          Each drawing lights two blue LEDs from a 12 V supply. On paper, every one of them gives each LED 20 mA.
+
+          **In which drawing are the two LEDs likely to end up with very different currents?**
+        hints:
+          - "In which drawing do two LEDs sit side by side behind a single resistor?"
+          - "A resistor sets the total current. What decides how that total divides?"
+        options:
+          - id: a
+            text: "Drawing 1. The two LEDs share one resistor."
+            correct: true
+            short: "Parallel LEDs sharing a resistor: one takes most of the current."
+            feedback: |
+              **Right.** In Drawing 1 the resistor sets a total of 40 mA and nothing decides how it divides. The LED with the slightly lower forward voltage takes most of it. In the other two drawings, a resistor sets each LED's current directly.
+          - id: b
+            text: "Drawing 2. Two resistors can never match exactly."
+            misconception: parallel-leds-need-one-resistor
+            short: "A few percent between resistors is a few percent in current."
+            feedback: |
+              **Not quite.** Two resistors do differ by a few percent, and so the two currents differ by a few percent. Nobody could see that.
+
+              **Drawing 1 is the uneven one.** Its LEDs share one resistor, and the LED with the slightly lower forward voltage takes most of the 40 mA.
+          - id: c
+            text: "Drawing 3. The first LED in the row uses up some of the current."
+            misconception: current-used-up-along-the-way
+            short: "In series the same current flows through every part."
+            feedback: |
+              **Not quite.** Current is not used up along the way. In a series loop the same current flows through every part, so the two LEDs in Drawing 3 match exactly.
+
+              **Drawing 1 is the uneven one.** Its LEDs share one resistor, and the LED with the slightly lower forward voltage takes most of the 40 mA.
+        simpler: |
+          Two LEDs side by side behind one resistor won't share evenly. That is Drawing 1.
+        deeper: |
+          Of the three, the series string in Drawing 3 gives the best match of all. Its two LEDs carry exactly the same current. Where even brightness matters, as in a display's backlight, strings are the usual choice.
+
+  - type: question
+    id: string-too-long-for-supply
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        Four blue LEDs, each with a forward voltage of 3 V, are wired in series with a 100 Ω resistor across a **9 V** battery. Every part is good, and every LED is the right way round.
+
+        None of the LEDs lights.
+
+        **Why not?**
+      hints:
+        - "What do the four forward voltages add up to?"
+        - "Compare that total with the battery's voltage."
+      options:
+        - id: a
+          text: "The resistor is too big. A smaller one would let them light."
+          misconception: smaller-resistor-fixes-low-supply
+          short: "No resistor can add voltage. The string needs 12 V."
+          feedback: |
+            **Not quite.** A resistor can only hold current back. It cannot add voltage.
+
+            **The four LEDs need 3 + 3 + 3 + 3 = 12 V between them, and the battery has only 9 V.** Even with no resistor at all, they would stay dark.
+        - id: b
+          text: "The four forward voltages add up to 12 V, which is more than the 9 V supply."
+          correct: true
+          short: "A string needs more than its forward voltages added up."
+          feedback: |
+            **Right.** In series the forward voltages add: 3 + 3 + 3 + 3 = 12 V. The battery has 9 V, so the LEDs never open and no current flows. The fix is two strings of two, each needing 6 V, and each with its own resistor.
+        - id: c
+          text: "LEDs in series each need their own resistor."
+          misconception: series-leds-need-resistor-each
+          short: "One resistor serves a whole string. The trouble is the voltage."
+          feedback: |
+            **Not quite.** In series there is one current, and one resistor sets it for the whole string. More resistors would not help here.
+
+            **The four LEDs need 3 + 3 + 3 + 3 = 12 V between them, and the battery has only 9 V.**
+        - id: d
+          text: "The first LED takes all of the voltage, and the others get none."
+          misconception: first-part-takes-all-voltage
+          short: "Each LED needs its own 3 V. Together that is 12 V."
+          feedback: |
+            **Not quite.** Position in the loop gives no LED first claim on the voltage. Each one needs its own 3 V before any current can flow through the string.
+
+            **Together they need 3 + 3 + 3 + 3 = 12 V, and the battery has only 9 V.**
+      simpler: |
+        Four LEDs at 3 V each need 12 V. A 9 V battery can't open them.
+      deeper: |
+        Three blue LEDs would not work either. They need exactly 9 V, which leaves nothing to push current through the resistor, and a real 9 V battery is under 9 V for most of its life. Two blue LEDs per string is the practical limit on a 9 V battery.
+    variants:
+      - kind: choice
+        prompt: |
+          You want to light **four blue LEDs** (3 V each) from a 9 V battery, at 20 mA each.
+
+          **Which wiring works properly?**
+        hints:
+          - "How many blue LEDs fit in one string under 9 V, with a few volts left for the resistor?"
+          - "Each parallel branch needs a resistor of its own."
+        options:
+          - id: a
+            text: "All four in series, with one small resistor."
+            misconception: smaller-resistor-fixes-low-supply
+            short: "Four in series need 12 V. A 9 V battery can't light them."
+            feedback: |
+              **Not quite.** Four blue LEDs in series need 3 + 3 + 3 + 3 = 12 V. A 9 V battery cannot open them, however small the resistor.
+
+              **Two strings of two** works: each string needs 6 V, and each gets its own 150 Ω resistor.
+          - id: b
+            text: "All four in parallel, sharing one resistor."
+            misconception: parallel-leds-can-share-a-resistor
+            short: "They won't share evenly. One takes most of the current."
+            feedback: |
+              **Not quite.** The voltage is fine, but four LEDs behind one resistor will not share its current evenly. The one with the lowest forward voltage takes most of it.
+
+              **Two strings of two** works: each string needs 6 V, and each gets its own 150 Ω resistor.
+          - id: c
+            text: "Two strings of two LEDs. Each string has its own resistor, and the two strings are in parallel."
+            correct: true
+            short: "Each string needs 6 V, and each has a resistor to set its current."
+            feedback: |
+              **Right.** Each string needs 3 + 3 = 6 V, which fits under 9 V and leaves 3 V for its resistor: 3 V ÷ 0.02 A = 150 Ω. Each string has its own resistor, so each one's current is set separately.
+          - id: d
+            text: "Two strings of two LEDs in parallel, with one resistor shared by both strings."
+            misconception: parallel-leds-can-share-a-resistor
+            short: "Parallel strings are like parallel LEDs: each needs its own resistor."
+            feedback: |
+              **Close.** Two strings of two is the right shape. But two strings sharing one resistor have the same weakness as two LEDs sharing one: the string that conducts more easily takes most of the current.
+
+              **Give each string its own 150 Ω resistor.**
+        simpler: |
+          Two rows of two. Each row gets its own resistor.
+        deeper: |
+          Four blue LEDs in parallel with a resistor each would also work, and it would draw 80 mA. Two strings of two draw 40 mA for the same light. Using the supply's voltage in strings saves current.
+
+  # ------------------------------------------------------------ Held for review
+  - type: question
+    id: battery-current-parallel-leds
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        Three red LEDs are wired in parallel across a 9 V battery. Each LED has its own 350 Ω resistor and carries 20 mA.
+
+        **What current does the battery supply?**
+      template: "Battery current = {ma}"
+      blanks:
+        - { id: ma, answer: 60, unit: mA }
+      hints:
+        - "Each branch carries its own 20 mA."
+        - "The branch currents add up at the junction."
+      correct: |
+        **Right: 60 mA.**
+
+        Each branch carries 20 mA, and the three branch currents add up at the junction: 20 + 20 + 20 = 60 mA.
+      recognized:
+        - when: { ma: 20 }
+          misconception: parallel-branches-share-one-current
+          feedback: |
+            **Not quite.** 20 mA is the current in one branch. There are three branches, each drawing its own 20 mA from the battery.
+
+            20 + 20 + 20 = **60 mA**.
+        - when: { ma: 0.06 }
+          misconception: answers-in-amps
+          feedback: |
+            **Right value, different unit.** 0.06 is the current in amps. The question asks for milliamps.
+
+            0.06 A = **60 mA**.
+      fallback: |
+        **Not quite.** In parallel, each branch draws its own current from the battery, and the battery supplies the sum.
+
+        20 + 20 + 20 = **60 mA**.
+      simpler: |
+        Three branches at 20 mA each: 60 mA.
+      deeper: |
+        This is Kirchhoff's current law from lesson 3.2.2: the current into a junction equals the current out. It is also the cost of parallel LEDs. Every LED you add draws another 20 mA.
+    variants:
+      - kind: numeric
+        prompt: |
+          Three red LEDs are wired **in series** with one resistor across a 9 V battery. Each LED carries 20 mA.
+
+          **What current does the battery supply?**
+        template: "Battery current = {ma}"
+        blanks:
+          - { id: ma, answer: 20, unit: mA }
+        hints:
+          - "How many paths are there round a series loop?"
+          - "The same current flows through every part of a series loop, the battery included."
+        correct: |
+          **Right: 20 mA.**
+
+          A series string is a single loop. The same 20 mA flows through all three LEDs, the resistor and the battery.
+        recognized:
+          - when: { ma: 60 }
+            misconception: series-currents-add
+            feedback: |
+              **Not quite.** 60 mA is what three separate branches would draw. In series there is only one path, and the same current passes through each LED in turn.
+
+              The battery supplies **20 mA**.
+          - when: { ma: 0.02 }
+            misconception: answers-in-amps
+            feedback: |
+              **Right value, different unit.** 0.02 is the current in amps. The question asks for milliamps.
+
+              0.02 A = **20 mA**.
+        fallback: |
+          **Not quite.** A series string is one loop with one current.
+
+          The same 20 mA flows through every LED, so the battery supplies **20 mA**.
+        simpler: |
+          One loop, one current: 20 mA.
+        deeper: |
+          Three LEDs in parallel drew 60 mA. The same three in a string draw 20 mA. On a battery, the string runs three times as long.
+
+  - type: question
+    id: one-bright-one-dim
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Two red LEDs are wired in parallel and share one resistor. Both LEDs are good, and both are the right way round.
+
+        One glows brightly. The other is barely lit.
+
+        **What is the most likely reason?**
+      hints:
+        - "The two LEDs have the same voltage across them. Do they need exactly the same voltage?"
+        - "Think of the two turnstiles."
+      options:
+        - id: a
+          text: "The bright LED has a slightly lower forward voltage, so it takes most of the current."
+          correct: true
+          short: "A tiny difference in forward voltage is a big difference in current."
+          feedback: |
+            **Right.** In parallel, both LEDs have the same voltage across them. The one that conducts at a slightly lower voltage holds the pair there, and takes most of the current. An LED's steep curve turns a tiny difference into a big one.
+        - id: b
+          text: "The dim LED is farther from the battery, so less current reaches it."
+          misconception: current-used-up-along-the-way
+          short: "Distance along a wire makes no difference."
+          feedback: |
+            **Not quite.** Everything joined by plain wire is one point, so distance from the battery makes no difference. Swap the two LEDs over and the same LED would stay dim.
+
+            **The bright LED has a slightly lower forward voltage,** so it takes most of the current.
+        - id: c
+          text: "The resistor is too big."
+          misconception: resistor-size-sets-the-split
+          short: "The resistor sets the total, not how it divides."
+          feedback: |
+            **Not quite.** A resistor that is too big would dim both LEDs. It sets the total current, and has no say over how the total divides.
+
+            **The bright LED has a slightly lower forward voltage,** so it takes most of the current.
+        - id: d
+          text: "The battery is too weak to light two LEDs."
+          misconception: weak-battery-dims-one-led
+          short: "A weak battery would dim both alike."
+          feedback: |
+            **Not quite.** A weak battery would dim both LEDs. It would not pick one.
+
+            **The bright LED has a slightly lower forward voltage,** so it takes most of the current.
+      simpler: |
+        The two LEDs aren't a perfect match. The slightly easier one takes most of the current.
+      deeper: |
+        The imbalance feeds itself. The brighter LED runs warmer, a warm LED conducts more easily, and so it takes a still bigger share. In a badly designed lamp, this is how one LED cooks itself while its neighbors stay cool.
+    variants:
+      - kind: choice
+        prompt: |
+          Two red LEDs are wired in parallel and share one resistor. One glows brightly and the other is barely lit.
+
+          **What is the proper fix?**
+        hints:
+          - "What sets the current in a branch?"
+          - "Each branch needs something of its own to set its current."
+        options:
+          - id: a
+            text: "Fit a smaller shared resistor, so there is enough current for both."
+            misconception: smaller-resistor-fixes-sharing
+            short: "More total current mostly goes to the LED already taking too much."
+            feedback: |
+              **Not quite.** A smaller resistor raises the total current. Most of the extra goes to the LED that is already taking the larger share, and may push it past its limit.
+
+              **Give each LED its own resistor.** Then each branch's current is set separately.
+          - id: b
+            text: "Swap the two LEDs over."
+            misconception: current-used-up-along-the-way
+            short: "The same LED would still take most of the current."
+            feedback: |
+              **Not quite.** Position makes no difference. The LED with the lower forward voltage would take most of the current wherever it sat.
+
+              **Give each LED its own resistor.** Then each branch's current is set separately.
+          - id: c
+            text: "Give each LED its own resistor."
+            correct: true
+            short: "Each resistor sets the current in its own branch."
+            feedback: |
+              **Right.** With a resistor in each branch, each LED's current is set by its own resistor. The small difference between the two LEDs then changes the current by a fraction of a milliamp. Wiring the two LEDs in series with one resistor would also cure it, if the supply is high enough.
+          - id: d
+            text: "Use a higher voltage battery."
+            misconception: more-voltage-fixes-sharing
+            short: "More voltage means more total current, split just as unevenly."
+            feedback: |
+              **Not quite.** A higher voltage pushes more total current through the shared resistor. It still divides unevenly, and the brighter LED is now in danger.
+
+              **Give each LED its own resistor.** Then each branch's current is set separately.
+        simpler: |
+          One resistor for each LED.
+        deeper: |
+          The two cures match the two sound ways of wiring several LEDs. A resistor each keeps them side by side. A series string gives them one shared current, which is the best match of all.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **In series, LEDs share one current and one resistor, and their forward voltages add up. In parallel, every LED needs a resistor of its own.**
+    points:
+      - "LEDs side by side will not share one resistor's current evenly. The one with the slightly lower forward voltage takes most of it."
+      - "For a string: R = (supply voltage − all the forward voltages added up) ÷ current."
+      - "A string only lights if the supply is higher than its forward voltages added up, with a volt or two to spare for the resistor."
+      - "If a string is too long for the supply, split it into shorter strings, each with its own resistor."
+    bench:
+      text: |
+        Wire two red LEDs in series with a 270 Ω resistor across a 9 V battery. Each LED's longer leg points toward the battery's + side.
+
+        Measure the voltage across each LED, and then across the resistor. The three readings should add up to the battery's voltage.
+
+        Divide the resistor's voltage by 270 to find the current. That one current is flowing through both LEDs.
+
+        Then add a third and a fourth red LED to the string, and watch them dim as the string's voltage climbs toward the battery's.

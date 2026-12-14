@@ -1,0 +1,715 @@
+id: "6.1.1"
+title: "The one-way valve"
+minutes: 5
+goal: Predict whether a diode will conduct from the way it faces.
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        milli: true
+        wires: [[0, 0, 2, 0], [4, 2, 3, 2], [1, 2, 0, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+          - { id: d, kind: diode, at: [2, 0, 4, 0], label: diode }
+          - { id: l, kind: lamp, at: [4, 0, 4, 2], ohms: 100, label: lamp }
+          - { id: m, kind: meter, at: [3, 2, 1, 2] }
+        checks:
+          - { amps: { m: 0.083 }, conducting: [d], blocking: [], lit: [l] }
+      caption: "The diode is the triangle against a bar. The lamp is lit, and the meter reads 83 mA."
+    prompt: |
+      This chapter is about a new part: the **diode**. In the drawing it is the triangle pressed against a bar.
+
+      With the diode this way round, the lamp is lit and the meter reads 83 mA.
+
+      Now someone pulls the diode out and puts it back **the other way round**.
+
+      **What happens?**
+    options:
+      - { id: a, text: "Nothing changes. Like a resistor, a diode works the same either way round." }
+      - { id: b, text: "The lamp gets dimmer. A backward diode lets only some of the current through." }
+      - { id: c, text: "The lamp goes out. A backward diode lets no current through at all." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        milli: true
+        flippable: [d, b]
+        wires: [[0, 0, 2, 0], [4, 2, 3, 2], [1, 2, 0, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+          - { id: d, kind: diode, at: [2, 0, 4, 0], label: diode }
+          - { id: l, kind: lamp, at: [4, 0, 4, 2], ohms: 100, label: lamp }
+          - { id: m, kind: meter, at: [3, 2, 1, 2] }
+        checks:
+          - { amps: { m: 0.083 }, conducting: [d], blocking: [], lit: [l] }
+          - { flip: [d], amps: { m: 0 }, conducting: [], blocking: [d], lit: [] }
+          - { flip: [b], amps: { m: 0 }, conducting: [], blocking: [d], lit: [] }
+          - { flip: [d, b], amps: { m: 0.083 }, conducting: [d], blocking: [], lit: [l] }
+    intro: |
+      **Turn the diode round and watch the meter.** The buttons under the drawing turn the diode, or the battery, the other way round.
+
+      Keep one eye on the lamp and one on the number. The question is whether the current gets smaller, or stops.
+    tasks:
+      - id: block
+        text: Turn the diode round, so the lamp goes out
+        event: blocks-d
+        caption: "The meter reads 0 mA. The lamp isn't dim. It is off."
+      - id: back
+        text: Get the lamp lit again
+        event: conducts-d
+        caption: "83 mA again. The diode is facing the way the current wants to go."
+      - id: battery
+        text: Now turn the battery round instead, and see what that does
+        event: flip-b
+        caption: "Turning the battery round has the same effect as turning the diode round. What counts is how the two face each other."
+    responses:
+      a: |
+        **Your guess: nothing changes.**
+
+        That is true of a resistor or a lamp. Lesson 2.2.2 mentioned one part that does care: an LED put in backward stays dark. A diode is the plain version of the same thing.
+
+        **A diode passes current one way and blocks it the other way.** Turned round, the meter fell to 0 mA.
+      b: |
+        **Your guess: the lamp gets dimmer.**
+
+        It's a natural guess, because most parts you've met so far only hold current back. But the meter didn't show a smaller current. It showed 0 mA.
+
+        **A backward diode doesn't reduce the current. It stops it.**
+      c: |
+        **Your guess: the lamp goes out. Correct.**
+
+        The meter fell from 83 mA to 0 mA. Not a small current. None.
+
+        **A diode passes current one way and blocks it the other way.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "A one-way valve for current"
+    figure:
+      scene: valve
+      config:
+        push: left
+        turn: true
+        expect: flows
+      caption: "A flap hinged inside a pipe. Push the water from each side, then turn the valve round."
+    body: |
+      **A diode is a one-way valve for current.**
+
+      Picture a pipe with a flap hinged inside it. Push water at the flap from one side and it swings out of the way. The water flows.
+
+      Push from the other side and the water presses the flap hard against its stop. The harder you push, the tighter it shuts. Nothing gets past.
+
+      A diode does this with current, and the two cases have names:
+
+      - **Forward:** the diode faces the way the current is being pushed. It conducts.
+      - **Reverse:** the diode faces against the push. It blocks.
+
+      Chapter 5 was about a part that stores charge. This one doesn't store anything. It is a gate, and its whole job is choosing a direction.
+    simpler: |
+      Think of a turnstile at a stadium exit. You can walk out through it. Try to walk in the same way and the bar locks.
+
+      A diode is a turnstile for current. One way through. Not the other.
+    deeper: |
+      Why would you want a part that blocks current? Some examples that come up later in this chapter:
+
+      - Keeping a circuit safe when someone puts the battery in backward (lesson 6.3.1).
+      - Making light. An LED is a diode that glows while it conducts (lesson 6.2.1).
+
+      Diodes also turn the back-and-forth current from a wall socket into one-way current, which is what nearly every electronic device runs on.
+    another: |
+      A valve on a bicycle tire works the same way. Air from the pump goes in. Air in the tire can't come back out. Nobody has to open or close it. The direction of the push does that by itself.
+
+  - type: teach
+    title: "Blocked means zero"
+    figure:
+      scene: schematic
+      config:
+        view: tabs
+        milli: true
+        drawings:
+          - label: Forward
+            cols: 4
+            rows: 2
+            wires: [[0, 0, 2, 0], [4, 2, 3, 2], [1, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+              - { id: d, kind: diode, at: [2, 0, 4, 0], label: diode }
+              - { id: l, kind: lamp, at: [4, 0, 4, 2], ohms: 100, label: lamp }
+              - { id: m, kind: meter, at: [3, 2, 1, 2] }
+          - label: Reverse
+            cols: 4
+            rows: 2
+            wires: [[0, 0, 2, 0], [4, 2, 3, 2], [1, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+              - { id: d, kind: diode, at: [4, 0, 2, 0], label: diode }
+              - { id: l, kind: lamp, at: [4, 0, 4, 2], ohms: 100, label: lamp }
+              - { id: m, kind: meter, at: [3, 2, 1, 2] }
+        checks:
+          - { drawing: 1, amps: { m: 0.083 }, conducting: [d], lit: [l] }
+          - { drawing: 2, amps: { m: 0 }, blocking: [d], lit: [] }
+      caption: "The same circuit twice. Forward: 83 mA. Reverse: 0 mA."
+    body: |
+      **A reversed diode doesn't pass a smaller current. It passes none.**
+
+      This is the difference between a diode and a resistor.
+
+      - A **resistor** holds current back. Some still gets through, and it does so equally in both directions.
+      - A **reversed diode** is a closed gate. The meter reads 0 mA, and the lamp is fully off.
+
+      A circuit is a loop, and a reversed diode breaks the loop as surely as an open switch does. The lamp, the meter and the wires are all fine. The current has no way round, so nothing flows anywhere.
+    simpler: |
+      Forward: gate open, lamp on.
+
+      Reverse: gate shut, lamp off. Not dim. Off.
+    deeper: |
+      A real diode in reverse lets through a very tiny leak, far too small to light a lamp or to show on this meter. For nearly every circuit you'll build, treating it as zero is the right thing to do.
+
+      Where does the battery's 9 V go when the diode blocks? With no current, the lamp has no voltage across it. So the whole 9 V sits across the diode, the same way it would sit across the gap of an open switch.
+    breaks: |
+      A diode can only block so much. Push backward on it with a voltage far beyond what it was built for and it gives way. Lesson 6.1.5 covers that limit. At the few volts used in this chapter, an ordinary diode blocks without any trouble.
+
+  - type: teach
+    title: "Reading the direction"
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        milli: true
+        wires: [[0, 0, 2, 0], [4, 0, 4, 2], [4, 2, 3, 2], [1, 2, 0, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+          - { id: l, kind: lamp, at: [2, 0, 4, 0], ohms: 100, label: lamp }
+          - { id: d, kind: diode, at: [3, 2, 1, 2], label: diode }
+        checks:
+          - { amps: { l: 0.083 }, conducting: [d], lit: [l] }
+      caption: "This diode points left, back toward the battery. It is still forward, and the lamp is lit."
+    body: |
+      **The triangle points the way current is allowed to go.**
+
+      To tell whether a diode will conduct, trace the loop the way lesson 1.2.3 drew current: out of the battery's **+** end, round the circuit, and back to the **−** end.
+
+      When your finger reaches the diode, look at the triangle:
+
+      - It points **the way you are travelling**: forward. The diode conducts.
+      - It points **back at you**: reverse. The diode blocks.
+
+      Notice what this rule does not say. It doesn't say the triangle has to point right, or down, or away from the battery. In the drawing above the diode is on the wire coming back to the battery and points left. Traced from +, you still meet it pointing your way. It conducts.
+
+      That is also why turning the battery round did the same as turning the diode round. Either one changes how the two face each other.
+    simpler: |
+      Start at +. Walk round the loop to −. If the triangle points the way you're walking, current flows. If it points at you, it doesn't.
+    deeper: |
+      A diode can sit anywhere in a single loop and do the same job: before the lamp, after it, on the top wire or the bottom one. The same current flows through every part of one loop, so a gate that shuts anywhere stops all of it.
+
+      The two ends of a diode have names, and the real part has a mark that shows which is which. That is lesson 6.1.2.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: diode-on-return-wire
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 2
+          unlit: true
+          wires: [[0, 0, 2, 0], [4, 0, 4, 2], [4, 2, 3, 2], [1, 2, 0, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+            - { id: l, kind: lamp, at: [2, 0, 4, 0], ohms: 100, label: lamp }
+            - { id: d, kind: diode, at: [1, 2, 3, 2], label: diode }
+          checks:
+            - { amps: { l: 0 }, blocking: [d], lit: [] }
+        caption: "The battery's + end is at the top. The diode is on the bottom wire."
+      prompt: |
+        The lamp in this drawing is shown unlit so as not to give the answer away.
+
+        **Is the lamp lit?**
+      hints:
+        - "Trace from the battery's + end, across the top, through the lamp, and back along the bottom wire."
+        - "On the bottom wire you are travelling left. Which way does the triangle point?"
+      options:
+        - id: lit
+          text: "Yes. The triangle points right, and current flows left to right."
+          short: "There is no fixed left-to-right rule. Trace the loop from +."
+          misconception: diode-must-point-right
+          feedback: |
+            **Not quite.** Current doesn't flow left to right everywhere. It goes round the loop. Along the bottom wire it is heading left, back to the battery.
+
+            There it meets the triangle pointing right, against it. The diode is in reverse, so **the lamp is not lit**.
+        - id: dark
+          text: "No. Traced from +, the current meets the triangle pointing against it."
+          correct: true
+          short: "On the bottom wire the current heads left, and the triangle points right."
+          feedback: |
+            **Right.** From +, the current would cross the top, pass through the lamp, and come back along the bottom wire heading left. The triangle there points right, against it.
+
+            The diode is in reverse. It blocks, and the lamp stays dark.
+        - id: dim
+          text: "Dimly. A diode facing the wrong way lets a little current through."
+          short: "A reversed diode passes no current, not a little."
+          misconception: reverse-diode-reduces-current
+          feedback: |
+            **Not quite.** You're right that this diode faces the wrong way. But a reversed diode doesn't thin the current out the way a resistor does. It stops it.
+
+            **The lamp is not lit** at all.
+      simpler: |
+        Walk the loop from +. On the bottom wire you're walking left. The triangle points right, at you. Blocked.
+      deeper: |
+        The lamp itself doesn't mind which way current goes through it. It is dark only because the diode, somewhere else in the same loop, has shut the gate for the whole loop.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            cols: 4
+            rows: 2
+            unlit: true
+            wires: [[0, 0, 2, 0], [4, 0, 4, 2], [4, 2, 3, 2], [1, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+              - { id: l, kind: lamp, at: [2, 0, 4, 0], ohms: 100, label: lamp }
+              - { id: d, kind: diode, at: [3, 2, 1, 2], label: diode }
+            checks:
+              - { amps: { l: 0.083 }, conducting: [d], lit: [l] }
+          caption: "The battery's + end is at the top. The diode is on the bottom wire."
+        prompt: |
+          The lamp in this drawing is shown unlit so as not to give the answer away.
+
+          **Is the lamp lit?**
+        hints:
+          - "Trace from the battery's + end, across the top, through the lamp, and back along the bottom wire."
+          - "On the bottom wire you are travelling left. Which way does the triangle point?"
+        options:
+          - id: dark
+            text: "No. The triangle points left, back toward the battery, so the diode is backward."
+            short: "Pointing toward the battery isn't the test. Trace the loop from +."
+            misconception: diode-must-point-right
+            feedback: |
+              **Not quite.** A diode doesn't have to point right, or away from the battery. What matters is the direction the current is travelling when it reaches the diode.
+
+              On the bottom wire the current heads left, back to the battery's − end. The triangle points left too. That is forward, so **the lamp is lit**.
+          - id: lit
+            text: "Yes. Traced from +, the current meets the triangle pointing the same way it is going."
+            correct: true
+            short: "On the bottom wire the current heads left, and so does the triangle."
+            feedback: |
+              **Right.** From +, the current crosses the top, passes through the lamp, and comes back along the bottom wire heading left. The triangle points left as well.
+
+              The diode is forward. It conducts, and the lamp lights.
+          - id: dim
+            text: "Dimly. A diode placed after the lamp only gets the current that is left over."
+            short: "Current isn't used up on the way round. The diode is forward."
+            misconception: current-used-up
+            feedback: |
+              **Not quite.** Current isn't used up as it goes round. The same current flows through the lamp and the diode, wherever each one sits in the loop.
+
+              This diode is forward, so it conducts, and **the lamp is lit** normally.
+        simpler: |
+          Walk the loop from +. On the bottom wire you're walking left. The triangle points left too. Open.
+        deeper: |
+          Move this diode to the top wire, pointing right, and nothing about the circuit changes. It is the same gate in the same loop, facing the same way round.
+
+  - type: question
+    id: reversed-diode-reading
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 2
+          milli: true
+          unlit: true
+          blank: [m]
+          wires: [[0, 0, 2, 0], [4, 2, 3, 2], [1, 2, 0, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+            - { id: d, kind: diode, at: [4, 0, 2, 0], label: diode }
+            - { id: l, kind: lamp, at: [4, 0, 4, 2], ohms: 100, label: lamp }
+            - { id: m, kind: meter, at: [3, 2, 1, 2] }
+          checks:
+            - { amps: { m: 0 }, blocking: [d], lit: [] }
+        caption: "The meter's reading is hidden."
+      prompt: |
+        With the diode facing forward, this circuit carried 83 mA.
+
+        The diode has now been put in the other way round, as drawn.
+
+        **What does the meter read?**
+      template: "Current = {i}"
+      blanks:
+        - { id: i, answer: 0, unit: mA }
+      hints:
+        - "From +, the current would travel right along the top wire. Which way does the triangle point?"
+        - "A blocking diode is a shut gate, not a narrow one."
+      correct: |
+        **Right: 0 mA.**
+
+        The triangle points left, against the current coming from +. The diode is in reverse, and a reversed diode passes no current.
+      recognized:
+        - when: { i: 83 }
+          misconception: diode-works-either-way
+          feedback: |
+            **Not quite.** 83 mA was the current with the diode forward. Now the triangle points against the current coming from +.
+
+            A diode conducts one way only. In reverse the meter reads **0 mA**.
+        - when: { i: ">0" }
+          misconception: reverse-diode-reduces-current
+          feedback: |
+            **Not quite.** A reversed diode doesn't cut the current down to a smaller number. It cuts it off.
+
+            The meter reads **0 mA**.
+      fallback: |
+        **Not quite.** The triangle points against the current coming from +, so the diode is in reverse. A reversed diode passes no current.
+
+        The meter reads **0 mA**.
+      simpler: |
+        Backward diode. Gate shut. Nothing flows: 0 mA.
+      deeper: |
+        The same 0 mA would show wherever in the loop you put the meter. A single loop carries one current, and here that current is nothing.
+    variants:
+      - kind: choice
+        prompt: |
+          A friend builds a battery, a diode and a small motor in one loop. The motor doesn't turn.
+
+          They say: "The diode must be backward. It's acting like a big resistor, so the motor is only getting a trickle. A stronger motor would still turn slowly."
+
+          **What is wrong with that?**
+        hints:
+          - "Think of the meter in the experiment when the diode was turned round."
+        options:
+          - id: none
+            text: "A backward diode passes no current, so there is no trickle for any motor to use."
+            correct: true
+            short: "Reverse means zero current, not a small one."
+            feedback: |
+              **Right.** A reversed diode isn't a big resistor. It is a shut gate. The current in the loop is zero, so no motor, however good, has anything to run on.
+
+              The fix is to turn the diode round.
+          - id: trickle
+            text: "Nothing. A backward diode does behave like a large resistor."
+            short: "A resistor lets some current through. A reversed diode lets none."
+            misconception: reverse-diode-reduces-current
+            feedback: |
+              **Not quite.** A resistor of any size still lets some current through. A reversed diode lets none through.
+
+              The friend is right that the diode is backward, but there is **no trickle**. The current is zero.
+          - id: either
+            text: "A diode can't be backward. It conducts both ways, so the fault must be the motor."
+            short: "A diode conducts one way only."
+            misconception: diode-works-either-way
+            feedback: |
+              **Not quite.** Conducting one way only is what makes a diode a diode. Put in backward, it blocks.
+
+              The friend's mistake is the trickle. A backward diode passes **no current at all**.
+        simpler: |
+          Backward diode: zero current. Not a little. Zero.
+        deeper: |
+          This is useful when fault-finding. A circuit that is completely dead points to a break in the loop, and a backward diode is one kind of break. A circuit that is weak points somewhere else.
+
+  - type: question
+    id: turn-both-round
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A battery, a diode and a lamp are in one loop. The lamp is lit.
+
+        You turn the diode round. Then you turn the battery round as well.
+
+        **What is the lamp doing now?**
+      hints:
+        - "Take it one step at a time. What does the lamp do after the first turn?"
+        - "What counts is how the diode and the battery face each other."
+      options:
+        - id: lit
+          text: "It is lit. The diode and the battery face each other the way they did at the start."
+          correct: true
+          short: "Two turns cancel. The diode is forward again."
+          feedback: |
+            **Right.** Turning the diode round put it in reverse, and the lamp went out. Turning the battery round then sent the push the other way, which is the way the diode now faces.
+
+            The current goes round the loop in the opposite direction from before, but the diode is forward again. A lamp doesn't mind which way current passes through it, so it lights.
+        - id: dark
+          text: "It is dark. Each turn puts the diode further wrong."
+          short: "The second turn undoes the first."
+          misconception: flips-add-up
+          feedback: |
+            **Not quite.** There are only two ways a diode can face the battery: forward or reverse. The first turn made it reverse. The second turn made it forward again.
+
+            **The lamp is lit.**
+        - id: dim
+          text: "It is lit, but dimmer. Current going round backward is weaker."
+          short: "The lamp is as bright as before. Direction doesn't weaken current."
+          misconception: reversed-current-is-weaker
+          feedback: |
+            **Close.** The lamp is lit, but it isn't dimmer. The battery pushes just as hard whichever way round it is, and the diode is forward again.
+
+            **The lamp is lit**, as brightly as at the start.
+      simpler: |
+        One turn: off. A second turn: on again. It doesn't matter which part you turn.
+      deeper: |
+        You saw this in the experiment. With both parts turned, the meter read 83 mA again. The meter only reports how much current there is. The current itself is going round the loop the other way.
+    variants:
+      - kind: choice
+        prompt: |
+          A battery, a diode and a lamp are in one loop. The lamp is lit.
+
+          You leave the diode alone and turn **the battery** round.
+
+          **What is the lamp doing now?**
+        hints:
+          - "Which way does the battery push the current now? Which way does the diode still face?"
+        options:
+          - id: lit
+            text: "It is still lit. Only turning the diode can stop the current."
+            short: "Turning the battery changes how the two face each other just as well."
+            misconception: only-diode-direction-matters
+            feedback: |
+              **Not quite.** The diode hasn't moved, but the push has changed direction. The current now arrives at the diode from the other side, where the gate doesn't open.
+
+              **The lamp is dark.**
+          - id: dark
+            text: "It is dark. The battery now pushes against the way the diode faces."
+            correct: true
+            short: "The diode is now in reverse, without having moved."
+            feedback: |
+              **Right.** Forward and reverse describe how the diode faces the battery. Turn either one round and a forward diode becomes a reversed one.
+
+              In reverse, the diode blocks and the lamp goes out.
+          - id: dim
+            text: "It is dimmer. Some of the current still gets through the diode backward."
+            short: "No current gets through a reversed diode."
+            misconception: reverse-diode-reduces-current
+            feedback: |
+              **Not quite.** A reversed diode doesn't let part of the current through. It lets none through.
+
+              **The lamp is dark.**
+        simpler: |
+          The diode faces the same way. The push now comes from the other side. Gate shut.
+        deeper: |
+          This is the idea behind lesson 6.3.1. A diode in a device's power wire does nothing you'd notice when the battery is in properly, and blocks everything when the battery goes in backward.
+
+  - type: question
+    id: valve-pushed-backward
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: valve
+        config:
+          push: right
+          hide: true
+          expect: blocked
+        caption: "This valve lets water through from left to right. The water is being pushed from the right."
+      prompt: |
+        This valve lets water through from left to right.
+
+        The water is being pushed **from the right**.
+
+        **What happens, and what is the name for a diode in the same situation?**
+      hints:
+        - "Which way does the push press the flap: open, or against its stop?"
+      options:
+        - id: reverse
+          text: "Nothing flows. A diode in this situation is in reverse."
+          correct: true
+          short: "The push is against the way the valve faces: reverse, blocked."
+          feedback: |
+            **Right.** The water presses the flap shut against its stop, so nothing moves. A diode pushed against the way it faces is **in reverse**, and it blocks.
+        - id: forward
+          text: "Water flows. A diode in this situation is forward."
+          short: "The push comes from the side that shuts the flap."
+          misconception: forward-reverse-swapped
+          feedback: |
+            **Not quite.** This valve opens for a push from the left. A push from the right presses the flap shut.
+
+            **Nothing flows.** A diode in the same situation is in reverse.
+        - id: leak
+          text: "A little water gets past. A diode in this situation conducts weakly."
+          short: "The flap seals. Blocked means nothing gets past."
+          misconception: reverse-diode-reduces-current
+          feedback: |
+            **Not quite.** The harder the water pushes from this side, the tighter the flap seals. And a reversed diode doesn't conduct weakly. It doesn't conduct.
+
+            **Nothing flows.** The diode is in reverse.
+      simpler: |
+        Pushed the wrong way, the flap shuts. Reverse. Nothing flows.
+      deeper: |
+        Nothing has to switch the valve on or off. The direction of the push does it. A diode is the same: no control wire, no button. It reacts to the circuit round it.
+    variants:
+      - kind: choice
+        figure:
+          scene: valve
+          config:
+            push: right
+            flipped: true
+            hide: true
+            expect: flows
+          caption: "This valve lets water through from right to left. The water is being pushed from the right."
+        prompt: |
+          This valve has been turned round. It now lets water through from right to left.
+
+          The water is being pushed **from the right**.
+
+          **What happens, and what is the name for a diode in the same situation?**
+        hints:
+          - "Compare the side the push comes from with the way the valve lets water through."
+        options:
+          - id: reverse
+            text: "Nothing flows. A push from the right is always the reverse direction."
+            short: "Reverse isn't a fixed side. It depends on how the valve faces."
+            misconception: diode-must-point-right
+            feedback: |
+              **Not quite.** Forward and reverse aren't about left and right. They are about whether the push agrees with the way the valve faces.
+
+              This valve passes water from right to left, and that is the way it is being pushed. **Water flows**, and a diode in the same situation is forward.
+          - id: forward
+            text: "Water flows. A diode in this situation is forward."
+            correct: true
+            short: "The push agrees with the way the valve faces: forward."
+            feedback: |
+              **Right.** The valve passes water from right to left, and the push comes from the right. The flap swings open. A diode pushed the way it faces is **forward**, and it conducts.
+          - id: leak
+            text: "A little water gets past. A turned-round valve only half works."
+            short: "A valve works fully in its own direction, whichever way it is fitted."
+            misconception: reversed-current-is-weaker
+            feedback: |
+              **Not quite.** Turning a valve round doesn't weaken it. It changes which direction it works in, and in that direction it works fully.
+
+              **Water flows.** A diode in the same situation is forward.
+        simpler: |
+          The valve faces left. The push goes left. Open.
+        deeper: |
+          This is the "turn both round" case from the experiment, in water. Turn the valve and the push together and you are back to flowing.
+
+  - type: question
+    id: two-diodes-one-backward
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 2
+          unlit: true
+          wires: [[0, 0, 1, 0], [5, 2, 0, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+            - { id: d1, kind: diode, at: [1, 0, 3, 0] }
+            - { id: d2, kind: diode, at: [5, 0, 3, 0] }
+            - { id: l, kind: lamp, at: [5, 0, 5, 2], ohms: 100, label: lamp }
+          checks:
+            - { amps: { l: 0 }, lit: [] }
+        caption: "Two diodes in the same loop, pointing toward each other."
+      prompt: |
+        Two diodes are in one loop with a lamp. They point toward each other.
+
+        **Is the lamp lit?**
+      hints:
+        - "Trace from +. You pass both diodes, one after the other. Check each triangle."
+        - "One shut gate is enough to stop a loop."
+      options:
+        - id: lit
+          text: "Yes. One of the two diodes is forward, and that lets the current through."
+          short: "The current has to get through both. One blocks."
+          misconception: one-open-gate-is-enough
+          feedback: |
+            **Not quite.** The diodes are one after the other in a single loop, so the current has to pass through both. The first is forward. The second points against the current, and blocks.
+
+            One shut gate stops the whole loop. **The lamp is dark.**
+        - id: dark
+          text: "No. The second diode points against the current, and that stops the whole loop."
+          correct: true
+          short: "One reversed diode in a loop stops everything."
+          feedback: |
+            **Right.** Traced from +, the first triangle points your way and the second points back at you. The second diode is in reverse.
+
+            In a single loop the current has to get through every part. One blocking diode means no current anywhere.
+        - id: half
+          text: "Dimly. The forward diode lets current through and the backward one takes half away."
+          short: "A reversed diode doesn't take a share. It stops the current."
+          misconception: reverse-diode-reduces-current
+          feedback: |
+            **Not quite.** A reversed diode doesn't take away part of the current. It stops all of it, and the forward diode can't do anything about that.
+
+            **The lamp is dark.**
+      simpler: |
+        Two gates in a row. One is shut. Nobody gets through.
+      deeper: |
+        Two diodes placed back to back like this block current in both directions. Turn the battery round and the other diode becomes the one that blocks.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            cols: 5
+            rows: 2
+            unlit: true
+            wires: [[0, 0, 1, 0], [5, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+              - { id: d1, kind: diode, at: [1, 0, 3, 0] }
+              - { id: d2, kind: diode, at: [3, 0, 5, 0] }
+              - { id: l, kind: lamp, at: [5, 0, 5, 2], ohms: 100, label: lamp }
+            checks:
+              - { conducting: [d1, d2], blocking: [], lit: [l] }
+          caption: "Two diodes in the same loop, pointing the same way."
+        prompt: |
+          Two diodes are in one loop with a lamp. They both point the same way.
+
+          **Is the lamp lit?**
+        hints:
+          - "Trace from +. You pass both diodes, one after the other. Check each triangle."
+        options:
+          - id: lit
+            text: "Yes. Both triangles point the way the current travels, so both conduct."
+            correct: true
+            short: "Both diodes are forward, so the loop is complete."
+            feedback: |
+              **Right.** Traced from +, each triangle points the way you are going. Both diodes are forward, both conduct, and the lamp lights.
+          - id: dark
+            text: "No. The second diode blocks whatever the first one lets through."
+            short: "Both point the same way as the current. Neither blocks."
+            misconception: diodes-always-block-something
+            feedback: |
+              **Not quite.** A diode blocks only when it faces against the current. Both of these face the way the current travels.
+
+              Both conduct, so **the lamp is lit**.
+          - id: one
+            text: "No. Two diodes in a row always stop the current."
+            short: "Two forward diodes in a row both conduct."
+            misconception: diodes-always-block-something
+            feedback: |
+              **Not quite.** What stops a loop is a diode in reverse, not the number of diodes. These two both face forward.
+
+              Both conduct, so **the lamp is lit**.
+        simpler: |
+          Two gates in a row, both open the same way. You walk through both.
+        deeper: |
+          The lamp would be very slightly less bright than with one diode. A conducting diode keeps a small voltage for itself, and two keep twice as much. That is the subject of lesson 6.1.3.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: "A diode is a one-way valve: forward it conducts, and in reverse it blocks completely."
+    points:
+      - "**Forward** means the diode faces the way the current is pushed. **Reverse** means it faces against the push."
+      - "A reversed diode passes no current. It doesn't dim a lamp. It switches the whole loop off."
+      - "To check a diode, trace the loop from + round to −. The triangle has to point the way you are travelling."
+      - "Turning the battery round has the same effect as turning the diode round."
+    bench:
+      text: |
+        If you have a small diode (1N4148 and 1N4007 are common ones), add it to the LED and resistor circuit from lesson 2.2.2, in line with the LED. One way round, the LED lights as before. Pull the diode out, turn it round, and the LED goes fully dark.

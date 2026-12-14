@@ -3,7 +3,7 @@
  * What is joined to what is worked out in sim/schematic.ts.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { blownFuses, drawingsOf, formatWatts, hotParts, ohmsOf, settle, usesPower, voltsOf, type Analysis, type Changes, type SchematicKind, type SchematicPart, type SchematicSpec, type WattUnit } from '../sim/schematic';
+import { blownFuses, burntParts, canFlip, drawingsOf, formatWatts, hotParts, isDiodeLike, isReversed, ohmsOf, settle, usesPower, voltsOf, type Analysis, type Changes, type LedColor, type SchematicKind, type SchematicPart, type SchematicSpec, type Settled, type WattUnit } from '../sim/schematic';
 import { formatOhms } from '../sim/bands';
 import { formatVolts, labelVolts } from '../sim/loop';
 import type { SceneEvent } from './LoopScene';
@@ -13,6 +13,14 @@ const FACE = 'var(--fig-face)';
 const ON_INK = 'var(--fig-on-ink)';
 const RED = 'var(--fig-red)';
 const AMBER = '#f59e0b';
+/** What each color of LED glows: the lit body, and the softer halo round it. */
+const LED_LIGHT: Record<LedColor, { body: string; halo: string }> = {
+  red: { body: '#ef4444', halo: '#ef4444' },
+  yellow: { body: '#facc15', halo: '#facc15' },
+  green: { body: '#22c55e', halo: '#22c55e' },
+  blue: { body: '#3b82f6', halo: '#3b82f6' },
+  white: { body: '#ffffff', halo: '#bfdbfe' },
+};
 
 type Config = Record<string, unknown> | undefined;
 interface FigureProps {
@@ -40,7 +48,7 @@ function nameIfOwn(p: { label?: string; id: string }, kind: string): string {
   return name.toLowerCase() === kind ? '' : ` ${name}`;
 }
 
-export function SymbolShape({ kind, length, closed = false, glow = 0, k = 1, ink = INK, blown = false, polar = false }: { kind: SchematicKind; /** A capacitor that must go in one way round: its first end is the + end. */ polar?: boolean; length: number; closed?: boolean; glow?: number; k?: number; /** The line color: red for a part that is overheating. */ ink?: string; /** A fuse that has melted. */ blown?: boolean }) {
+export function SymbolShape({ kind, length, closed = false, glow = 0, k = 1, ink = INK, blown = false, polar = false, color, burnt = false }: { kind: SchematicKind; /** A capacitor that must go in one way round: its first end is the + end. */ polar?: boolean; length: number; closed?: boolean; glow?: number; k?: number; /** The line color: red for a part that is overheating. */ ink?: string; /** A fuse that has melted. */ blown?: boolean; /** An LED's color, when the lesson gives it one. */ color?: LedColor; /** A diode, Zener or LED that has burned out. */ burnt?: boolean }) {
   const c = length / 2;
   const sw = 2.5 * k;
   const line = (x1: number, y1: number, x2: number, y2: number, width = sw) => <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={ink} strokeWidth={width} strokeLinecap="round" />;
@@ -75,15 +83,32 @@ export function SymbolShape({ kind, length, closed = false, glow = 0, k = 1, ink
         {line(c - 9, 9, c + 9, -9, sw * 0.8)}
       </>
     );
-  if (kind === 'led')
+  // A scorch mark over the middle of a part that has burned out.
+  const scorch = <path d={`M${c - 6} -6 L${c + 6} 6 M${c + 6} -6 L${c - 6} 6 M${c} -8 L${c} 8`} fill="none" stroke={RED} strokeWidth={sw * 0.8} strokeLinecap="round" />;
+  if (kind === 'led') {
+    const light = color ? LED_LIGHT[color] : undefined;
+    const lit = glow > 0 && !burnt;
     return (
       <>
         {leads(9)}
-        {glow > 0 && <circle cx={c} cy={0} r={24} fill={AMBER} opacity={0.3 * glow} />}
-        <path d={`M${c - 9} -11 L${c - 9} 11 L${c + 9} 0 Z`} fill={glow > 0 ? AMBER : FACE} stroke={INK} strokeWidth={sw} strokeLinejoin="round" />
+        {lit && <circle cx={c} cy={0} r={24} fill={light?.halo ?? AMBER} opacity={(light ? 0.12 : 0) + (light ? 0.33 : 0.3) * glow} />}
+        <path d={`M${c - 9} -11 L${c - 9} 11 L${c + 9} 0 Z`} fill={lit ? (light?.body ?? AMBER) : FACE} fillOpacity={lit && light ? 0.35 + 0.65 * glow : 1} stroke={INK} strokeWidth={sw} strokeLinejoin="round" />
         {line(c + 9, -11, c + 9, 11)}
         {/* two little arrows: light leaving */}
-        <path d={`M${c - 1} -15 l7 -8 m0 0 l-1 5 m1 -5 l-5 1 M${c + 8} -15 l7 -8 m0 0 l-1 5 m1 -5 l-5 1`} fill="none" stroke={INK} strokeWidth={sw * 0.65} strokeLinecap="round" />
+        <path d={`M${c - 1} -15 l7 -8 m0 0 l-1 5 m1 -5 l-5 1 M${c + 8} -15 l7 -8 m0 0 l-1 5 m1 -5 l-5 1`} fill="none" stroke={INK} strokeWidth={sw * 0.65} strokeLinecap="round" opacity={burnt ? 0.35 : 1} />
+        {burnt && scorch}
+      </>
+    );
+  }
+  if (kind === 'diode' || kind === 'zener')
+    // A triangle pointing at a bar: current can pass from the triangle's flat side to the bar, and not back.
+    // A Zener's bar has its two ends bent over.
+    return (
+      <>
+        {leads(9)}
+        <path d={`M${c - 9} -11 L${c - 9} 11 L${c + 9} 0 Z`} fill={FACE} stroke={ink} strokeWidth={sw} strokeLinejoin="round" />
+        {kind === 'zener' ? <path d={`M${c + 4} -15 L${c + 9} -11 L${c + 9} 11 L${c + 14} 15`} fill="none" stroke={ink} strokeWidth={sw} strokeLinejoin="round" strokeLinecap="round" /> : line(c + 9, -11, c + 9, 11)}
+        {burnt && scorch}
       </>
     );
   if (kind === 'switch')
@@ -303,21 +328,24 @@ function Drawing({ spec, closed, selected, onNet, onPart, dense = false, unlit =
         const text = reading !== undefined ? (p.label ? `${p.label}: ${reading}` : reading) : liveValue !== undefined ? `${named}${liveValue}` : p.label;
         const fault = changes.fault?.[p.id];
         const blown = p.kind === 'fuse' && fault === 'open';
+        const burnt = isDiodeLike(p) && fault === 'open';
+        // A part that has been turned round is drawn as its own mirror image, end for end.
+        const turned = canFlip(p) && isReversed(p, changes);
         const tooHot = hot.includes(p.id);
         // Heat rising off an overheating part, on the side away from its label.
         const wiggles = [-1, 0, 1].map((i) => (upright ? at(length / 2, -side * (27 + i * 7)) : at(length / 2 + i * 12, -side * 24)));
         const bowStart = at(8, 0);
         const bowMid = at(length / 2, -side * 46);
         const bowEnd = at(length - 8, 0);
-        const plus = at(length / 2 - 16, -16);
+        const plus = at(length / 2 + (turned ? 16 : -16), -16);
         const middle = at(length / 2, 0);
         return (
           <g key={p.id}>
-            <g transform={`translate(${ax} ${ay}) rotate(${(angle * 180) / Math.PI})`}>
-              <SymbolShape kind={p.kind} length={length} closed={isClosed} glow={unlit ? 0 : (result.glow[p.id] ?? 0)} k={k} ink={tooHot ? RED : INK} blown={blown} polar={p.polar === true} />
+            <g transform={`translate(${ax} ${ay}) rotate(${(angle * 180) / Math.PI})${turned ? ` translate(${length} 0) scale(-1 1)` : ''}`}>
+              <SymbolShape kind={p.kind} length={length} closed={isClosed} glow={unlit ? 0 : (result.glow[p.id] ?? 0)} k={k} ink={tooHot ? RED : INK} blown={blown} polar={p.polar === true} color={p.kind === 'led' ? p.color : undefined} burnt={burnt} />
             </g>
             {tooHot && wiggles.map((w, i) => <path key={i} d={`M${w.x} ${w.y + 7} q3.5 -3.5 0 -7 t0 -7`} fill="none" stroke={RED} strokeWidth={sw * 0.7} strokeLinecap="round" />)}
-            {fault === 'open' && !blown && <path d={`M${middle.x - 11} ${middle.y - 11} l22 22 m0 -22 l-22 22`} stroke={RED} strokeWidth={sw * 1.5} strokeLinecap="round" />}
+            {fault === 'open' && !blown && !burnt && <path d={`M${middle.x - 11} ${middle.y - 11} l22 22 m0 -22 l-22 22`} stroke={RED} strokeWidth={sw * 1.5} strokeLinecap="round" />}
             {fault === 'short' && <path d={`M${bowStart.x} ${bowStart.y} Q ${bowMid.x} ${bowMid.y} ${bowEnd.x} ${bowEnd.y}`} fill="none" stroke={RED} strokeWidth={sw * 1.2} strokeLinecap="round" />}
             {p.kind === 'battery' && (
               <text x={plus.x} y={plus.y + 5} textAnchor="middle" fontSize={font * 1.15} fontWeight={700} fill={INK}>
@@ -369,12 +397,12 @@ function Drawing({ spec, closed, selected, onNet, onPart, dense = false, unlit =
   );
 }
 
-const NAMES: Record<SchematicKind, string> = { battery: 'battery', resistor: 'resistor', lamp: 'lamp', switch: 'switch', button: 'push-button', led: 'LED', ground: 'ground', meter: 'ammeter', voltmeter: 'voltmeter', fuse: 'fuse', capacitor: 'capacitor' };
+const NAMES: Record<SchematicKind, string> = { battery: 'battery', resistor: 'resistor', lamp: 'lamp', switch: 'switch', button: 'push-button', led: 'LED', ground: 'ground', meter: 'ammeter', voltmeter: 'voltmeter', fuse: 'fuse', capacitor: 'capacitor', diode: 'diode', zener: 'Zener diode' };
 
 /** A sentence describing a drawing, for screen readers. */
 function describe(spec: SchematicSpec): string {
   const parts = spec.parts.map((p) => {
-    const name = p.kind === 'capacitor' && p.polar ? 'polarized capacitor' : NAMES[p.kind];
+    const name = p.kind === 'capacitor' && p.polar ? 'polarized capacitor' : p.kind === 'led' && p.color ? `${p.color} LED` : NAMES[p.kind];
     return p.label ? `${name} ${p.label}` : name;
   });
   if (parts.length === 0) return `${spec.label ? `${spec.label}: ` : ''}Wires on a circuit diagram${spec.dots?.length ? ', some joined with a dot' : ''}.`;
@@ -449,6 +477,18 @@ interface FaultSpec {
  * A `capacitor` part is drawn as two plates (`polar: true` adds a + by its first end and curves the other
  *   plate). The circuit is shown as it is once everything has settled: no current passes through a
  *   capacitor, and the voltage across it is whatever the rest of the circuit leaves across the gap.
+ * A `diode` part passes current one way only (from its first end, the anode, to its second, the cathode,
+ *   where the bar is) and keeps its forward voltage `vf` (0.7 V unless given) while it conducts. An `led`
+ *   with a `color` (red, yellow, green, blue, white) or a `vf` behaves the same way, glows in its color, and
+ *   is at full brightness at `fullAmps` (20 mA unless given). An `led` with neither is the simple lamp-like
+ *   LED of the early chapters. A `zener` with `vz` also conducts backward once that voltage is reached,
+ *   and then holds it. `maxAmps` on any of these makes it burn out above that current, and `maxReverse`
+ *   (diode or LED) makes it fail above that backward voltage; it stays dead until the learner presses
+ *   "Fit a new LED". `reversed: true` starts a battery, diode, Zener or LED the other way round.
+ *   Sends `conducts-<id>` or `blocks-<id>` for each of them after every change, `glow-<id>` for an LED
+ *   that is lit, `burnt-<id>` when one burns out, and `replaced-<id>` when a new one is fitted.
+ * config.flippable: batteries, diodes, Zeners and LEDs the learner can turn round, each with a button
+ *   ("Turn the diode round"). Sends `flip-<id>`.
  * config.faults: parts the learner can break or bridge ({ part, kind: open | short, label, undo }).
  * config.fault: parts that have already failed ({ id: open | short }), for pictures in questions.
  *   A fuse listed as `open` is drawn blown.
@@ -476,12 +516,16 @@ export function SchematicFigure({ config, interactive, onEvent }: FigureProps) {
   const [ohms, setOhms] = useState<Record<string, number>>({});
   const [volts, setVolts] = useState<Record<string, number>>({});
   const [fault, setFault] = useState<Record<string, 'open' | 'short'>>(() => (config?.fault as Record<string, 'open' | 'short'> | undefined) ?? {});
+  const flippable = useMemo(() => (config?.flippable as string[] | undefined) ?? NO_IDS, [config]);
+  const [flipped, setFlipped] = useState<Record<string, boolean>>({});
+  // Why each burned-out diode or LED failed, kept for the line under the drawing.
+  const [why, setWhy] = useState<Settled['why']>({});
   // With a voltage slider, the lamps are at their brightest at the top of the slider.
   const fullVolts = useMemo(() => {
     const top = sliders.filter((sl) => drawings[0].parts.some((p) => p.id === sl.part && p.kind === 'battery')).flatMap((sl) => sl.values);
     return top.length > 0 ? Math.max(...top) : undefined;
   }, [sliders, drawings]);
-  const changes = useMemo<Changes>(() => ({ ohms, volts, fault, fullVolts }), [ohms, volts, fault, fullVolts]);
+  const changes = useMemo<Changes>(() => ({ ohms, volts, fault, fullVolts, flipped }), [ohms, volts, fault, fullVolts, flipped]);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -493,11 +537,20 @@ export function SchematicFigure({ config, interactive, onEvent }: FigureProps) {
 
   /** Tell the lesson which lamps are lit with everything set this way, and keep any fuse that blows blown. */
   const report = (nextClosed: Record<string, boolean>, nextChanges: Changes) => {
-    const after = settle(spec, nextClosed, { ...nextChanges, fullVolts });
+    const after = settle(spec, nextClosed, { flipped, ...nextChanges, fullVolts });
     const now = after.result;
     if (after.blown.length > 0) {
       setFault((after.changes.fault ?? {}) as Record<string, 'open' | 'short'>);
-      for (const id of after.blown) onEvent?.(`blown-${id}`);
+      setWhy((before) => ({ ...before, ...after.why }));
+      // A fuse blows; a diode or an LED burns out.
+      for (const id of after.blown) onEvent?.(spec.parts.some((p) => p.id === id && p.kind === 'fuse') ? `blown-${id}` : `burnt-${id}`);
+    }
+    // What each diode is doing, and which one-way LEDs are glowing.
+    for (const p of spec.parts) {
+      if (!isDiodeLike(p)) continue;
+      if (now.state[p.id] === 'on' || now.state[p.id] === 'breakdown') onEvent?.(`conducts-${p.id}`);
+      if (now.state[p.id] === 'off') onEvent?.(`blocks-${p.id}`);
+      if (p.kind === 'led' && now.glow[p.id] > 0) onEvent?.(`glow-${p.id}`);
     }
     for (const id of Object.keys(now.glow)) onEvent?.(now.glow[id] > 0 ? `lit-${id}` : `dark-${id}`);
     if (showPower) for (const p of spec.parts) if (p.kind === 'battery' || usesPower(p)) onEvent?.(`watts-${p.id}-${Number(Number((now.watts[p.id] * (milli ? 1000 : 1)).toPrecision(3)).toFixed(2))}`);
@@ -543,6 +596,12 @@ export function SchematicFigure({ config, interactive, onEvent }: FigureProps) {
     onEvent?.('slide', `${part}=${value}`);
     onEvent?.(`slide-${part}-${value}`);
     report(closed, { ohms: nextOhms, volts: nextVolts, fault });
+  };
+  const turnRound = (id: string) => {
+    const next = { ...flipped, [id]: !flipped[id] };
+    setFlipped(next);
+    onEvent?.(`flip-${id}`);
+    report(closed, { ohms, volts, fault, flipped: next });
   };
   const replaceFuse = (id: string) => {
     const next = { ...fault };
@@ -591,6 +650,23 @@ export function SchematicFigure({ config, interactive, onEvent }: FigureProps) {
     if (!blown.includes(p.id)) continue;
     const limit = p.maxAmps === undefined ? '' : `: the current went over its ${milli ? `${Number((p.maxAmps * 1000).toPrecision(3))} mA` : `${p.maxAmps} A`} limit`;
     alerts.push(`${fuses.length > 1 ? capital(nameOf(p, spec.parts)) : 'The fuse'} has blown${limit}.`);
+  }
+  const burnt = burntParts(spec, settled.changes);
+  /** "the LED", "LED 2", "the diode": a part's name for a sentence or a button. */
+  const calling = (p: SchematicPart) => (p.label && p.label.toLowerCase() === NAMES[p.kind].toLowerCase() ? `the ${NAMES[p.kind]}` : nameOf(p, spec.parts));
+  const smallAmps = (amps: number) => (amps < 1 ? `${Number((amps * 1000).toPrecision(3))} mA` : `${Number(amps.toPrecision(3))} A`);
+  for (const id of burnt) {
+    const p = spec.parts.find((q) => q.id === id) as SchematicPart;
+    const cause = settled.why[id] ?? why[id];
+    const name = capital(calling(p));
+    if (cause?.reverse !== undefined && p.maxReverse !== undefined) alerts.push(`${name} has failed: ${labelVolts(Number(cause.reverse.toPrecision(3)))} backward across it is more than the ${labelVolts(p.maxReverse)} it can block.`);
+    else if (cause?.amps !== undefined && p.maxAmps !== undefined)
+      alerts.push(
+        cause.amps > Math.max(p.maxAmps * 100, 5)
+          ? `${name} has burned out: with almost nothing to limit it, the current shot far above its ${smallAmps(p.maxAmps)} limit.`
+          : `${name} has burned out: ${smallAmps(cause.amps)} is ${cause.amps >= p.maxAmps * 2 ? 'far ' : ''}above its ${smallAmps(p.maxAmps)} limit.`,
+      );
+    else alerts.push(`${name} has burned out.`);
   }
   if (!hideHeat && !result.short)
     for (const id of hotParts(spec, result)) {
@@ -661,6 +737,34 @@ export function SchematicFigure({ config, interactive, onEvent }: FigureProps) {
           ))}
         </div>
       )}
+      {interactive && burnt.length > 0 && (
+        <div className="mt-2 flex flex-wrap justify-center gap-2">
+          {burnt.map((id) => {
+            const p = spec.parts.find((q) => q.id === id) as SchematicPart;
+            const alike = spec.parts.filter((q) => isDiodeLike(q) && q.kind === p.kind);
+            return (
+              <button key={id} className="rounded-full border border-ink bg-ink px-4 py-2 text-sm font-medium text-on-ink" onClick={() => replaceFuse(id)}>
+                {alike.length > 1 ? `Fit a new ${NAMES[p.kind]} in place of ${calling(p).replace(/^the /, '')}` : `Fit a new ${NAMES[p.kind]}`}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {interactive && flippable.length > 0 && (
+        <div className="mt-2 flex flex-wrap justify-center gap-2">
+          {flippable.map((id) => {
+            const p = spec.parts.find((q) => q.id === id);
+            if (!p || !canFlip(p)) return null;
+            const alike = flippable.filter((other) => spec.parts.some((q) => q.id === other && q.kind === p.kind));
+            const word = p.kind === 'zener' ? 'Zener' : NAMES[p.kind];
+            return (
+              <button key={id} aria-pressed={isReversed(p, changes)} className="rounded-full border border-mist bg-card px-4 py-2 text-sm font-medium" onClick={() => turnRound(id)}>
+                {alike.length > 1 ? `Turn ${calling(p)} round` : `Turn the ${word} round`}
+              </button>
+            );
+          })}
+        </div>
+      )}
       {showPower && battery && !result.short && <PowerBars spec={spec} result={result} blank={blank} unit={unit} max={(config?.powerMax as number | undefined) ?? supplied} hot={hideHeat ? NO_IDS : hotParts(spec, result)} />}
       {total && (
         <p className="mt-1 mb-0 text-center text-sm" role="status">
@@ -718,6 +822,8 @@ const JOBS: Record<SchematicKind, { name: string; job: string }> = {
   meter: { name: 'Ammeter', job: 'Measures the current passing through it.' },
   voltmeter: { name: 'Voltmeter', job: 'Measures the voltage between the two points it is joined to.' },
   capacitor: { name: 'Capacitor', job: 'Stores a little charge on two metal plates with a gap between them. The two lines are the plates, and the wire does not cross the gap.' },
+  diode: { name: 'Diode', job: 'Lets current pass one way only. The triangle points the way the current can go, and the bar is the wall it cannot get back through.' },
+  zener: { name: 'Zener diode', job: 'A diode made to be used backward: it blocks until the voltage across it reaches a set value, then holds that voltage. The bar with bent ends marks it out.' },
   fuse: { name: 'Fuse', job: 'A thin wire that melts and opens the path if too much current flows. The box is its case, and the line through it is the thin wire.' },
 };
 
@@ -800,6 +906,20 @@ function Pictorial({ kind }: { kind: SchematicKind }) {
           {[13, 23, 33].map((y) => (
             <line key={y} x1={68} y1={y} x2={72} y2={y} stroke={INK} strokeWidth={1.5} />
           ))}
+        </>
+      )}
+      {kind === 'diode' && (
+        <>
+          <line x1={8} y1={30} x2={112} y2={30} stroke={lead} strokeWidth={3} strokeLinecap="round" />
+          <rect x={36} y={19} width={48} height={22} rx={4} fill="#2b2f36" stroke={INK} strokeWidth={1.5} />
+          <rect x={70} y={19} width={7} height={22} fill="#d5dae0" />
+        </>
+      )}
+      {kind === 'zener' && (
+        <>
+          <line x1={8} y1={30} x2={112} y2={30} stroke={lead} strokeWidth={3} strokeLinecap="round" />
+          <rect x={40} y={21} width={40} height={18} rx={8} fill="#e8894a" stroke={INK} strokeWidth={1.5} />
+          <rect x={66} y={22} width={6} height={16} fill="#2b2f36" />
         </>
       )}
       {kind === 'ground' && (

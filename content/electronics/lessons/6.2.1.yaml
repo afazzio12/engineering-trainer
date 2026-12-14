@@ -1,0 +1,671 @@
+id: "6.2.1"
+title: "LEDs: diodes that glow"
+minutes: 6
+goal: Treat an LED as a diode with a higher forward voltage that depends on its color, and tell its two legs apart.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 3
+        rows: 2
+        unlit: true
+        wires: [[0, 0, 1, 0], [3, 0, 3, 2], [3, 2, 0, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 1.5, label: "1.5 V" }
+          - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 100, label: "100 Ω" }
+          - { id: led, kind: led, color: red, at: [2, 0, 3, 0], label: red LED }
+        checks:
+          - { lit: [], conducting: [] }
+    prompt: |
+      A red LED and a resistor are connected to a single **1.5 V** cell, the size of an AA battery. The LED is the right way round.
+
+      A small flashlight bulb on 1.5 V would glow, if only dimly.
+
+      **What does the LED do?**
+    options:
+      - { id: a, text: "It glows dimly. Less voltage means less light, as with a bulb." }
+      - { id: b, text: "It stays completely dark." }
+      - { id: c, text: "It glows at full brightness. LEDs need very little." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        wires: [[0, 0, 5, 0], [0, 2, 5, 2]]
+        dots: [[3, 0], [3, 2]]
+        flippable: [red]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 1.5, label: "1.5 V" }
+          - { id: r1, kind: resistor, at: [3, 0, 3, 1], ohms: 100, label: "100 Ω" }
+          - { id: red, kind: led, color: red, at: [3, 1, 3, 2], label: red }
+          - { id: r2, kind: resistor, at: [5, 0, 5, 1], ohms: 100, label: "100 Ω" }
+          - { id: blue, kind: led, color: blue, at: [5, 1, 5, 2], label: blue }
+        sliders:
+          - { part: b, label: Battery voltage, values: [1.5, 2.5, 4.5] }
+        checks:
+          - { lit: [] }
+          - { set: { b: 2.5 }, lit: [red], conducting: [red] }
+          - { set: { b: 4.5 }, lit: [blue, red], volts: { red: 2, blue: 3 } }
+          - { set: { b: 4.5 }, flip: [red], lit: [blue], blocking: [red] }
+    intro: |
+      **Two LEDs, side by side: one red, one blue.** Each has its own 100 Ω resistor, and each is the right way round.
+
+      The battery starts at 1.5 V, and both LEDs are dark.
+
+      Turn the voltage up a step at a time, and watch which LED lights first.
+    tasks:
+      - id: red
+        text: Slide the battery up to 2.5 V
+        event: slide-b-2.5
+        caption: "The red LED lights. The blue one is still dark."
+      - id: blue
+        text: Slide up again, to 4.5 V
+        event: glow-blue
+        caption: "Now the blue LED lights as well. It needed more voltage than the red one."
+      - id: flip
+        text: Turn the red LED round
+        event: flip-red
+        caption: "Backward, the red LED blocks and goes dark. The blue one, on its own path, stays lit."
+    responses:
+      b: |
+        **Your guess: it stays completely dark. Correct.**
+
+        At 1.5 V neither LED showed the faintest glow. An LED doesn't fade down the way a bulb does. Below a certain voltage it passes no current, so it makes no light.
+
+        The red LED came on at 2.5 V. The blue one stayed dark until 4.5 V. **Different colors need different voltages.**
+
+        And turned round, the red LED went dark at once. **An LED is a diode.** It conducts one way only, and it needs its forward voltage before it conducts at all.
+      a: |
+        **Your guess: it glows dimly, like a bulb on a low voltage.**
+
+        A bulb would. The LED didn't glow at all. At 1.5 V it passes no current, so it makes no light.
+
+        The red LED came on at 2.5 V. The blue one stayed dark until 4.5 V. **Different colors need different voltages.**
+
+        And turned round, the red LED went dark at once. **An LED is a diode, not a small bulb.** It conducts one way only, and it needs its forward voltage before it conducts at all.
+      c: |
+        **Your guess: full brightness, because LEDs need very little.**
+
+        LEDs do need very little **current**. But they need a certain **voltage** before any current flows, and 1.5 V is below it. The red LED stayed completely dark.
+
+        It came on at 2.5 V. The blue one stayed dark until 4.5 V. **Different colors need different voltages.**
+
+        And turned round, the red LED went dark at once. **An LED is a diode.** It conducts one way only, and it needs its forward voltage before it conducts at all.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A diode with a higher toll, paid in light
+    figure:
+      scene: ivcurve
+      config:
+        parts:
+          - { id: red, kind: led, color: red, label: Red LED }
+          - { id: blue, kind: led, color: blue, label: Blue LED }
+        volts: [0, 1, 1.5, 1.7, 1.9, 2, 2.1, 2.7, 2.9, 3, 3.1]
+        startVolts: 2
+        maxMilliamps: 25
+        expect: { red: 10 }
+      caption: "The same shape as a diode's curve, moved to the right."
+    body: |
+      LED stands for **light-emitting diode**. It is a diode, with everything that goes with that.
+
+      - It conducts one way and blocks the other, as in lesson 6.1.1.
+      - It keeps a forward voltage for itself while it conducts, as in lesson 6.1.3.
+      - Its curve is flat, then very steep, as in lesson 6.1.4.
+
+      **Two things are different.**
+
+      **1. It turns its toll into light.** An ordinary diode turns the energy it takes into heat. An LED turns a good part of it into light.
+
+      **Picture a turnstile that flashes each time someone goes through.** People pass one way only, and every one who passes sets off a flash. More people per minute, more flashes. In the same way, **more current through an LED gives more light.**
+
+      **2. The toll is higher, and it depends on the color.**
+
+      - **Red: about 2 V**
+      - Yellow and most green LEDs: a little over 2 V
+      - **Blue and white: about 3 V**
+      - An ordinary silicon diode, for comparison: about 0.7 V
+
+      Slide through the graph. The red LED's curve takes off just below 2 V. The blue one's is the same shape, about one volt further along.
+
+      That is what the experiment showed. At 1.5 V neither LED had its forward voltage, so both were dark. At 2.5 V the red one had enough. The blue one had to wait for more than 3 V.
+
+      **Now slide up to 3 V and read the red LED's line.** The curve is so steep that a red LED given 3 V directly would carry far too much current, and burn out. This is why **an LED is never connected straight to a battery**. It always gets a resistor to limit the current. Lesson 6.2.2 shows how to choose it.
+    breaks: |
+      A turnstile lets people through one at a time, however hard they push. An LED doesn't limit anything. Past its forward voltage it will carry as much current as the rest of the circuit allows, which is why the resistor matters.
+    simpler: |
+      An LED is a diode that gives off light. Red needs about 2 V before it conducts. Blue and white need about 3 V.
+    deeper: |
+      The color and the forward voltage are tied together. Blue light carries more energy in each packet of light than red light does, so each bit of charge crossing a blue LED has to give up more energy. Energy for each bit of charge is exactly what voltage measures.
+
+      A white LED is a blue LED with a coating that turns part of the blue light into yellow. The mix looks white, and the forward voltage stays at about 3 V.
+
+      The figures are "about" for a reason. Real red LEDs run from roughly 1.8 V to 2.2 V, and some bright pure-green LEDs are built like blue ones and need about 3 V. The datasheet has the figure for a particular part.
+    another: |
+      Think of a step in front of a door. A low step, 0.7 V high, is the ordinary diode. A red LED is a step about 2 V high, and a blue one about 3 V high. A battery that can't lift the charge to the top of the step gets nothing through the door.
+
+  - type: teach
+    title: Which leg is which
+    figure:
+      scene: diodeparts
+      config:
+        items:
+          - { id: led, kind: led, color: red, label: LED }
+        symbol: true
+        names: true
+        arrow: true
+      caption: "Long leg: anode (+). Short leg and flat edge: cathode (−)."
+    body: |
+      An LED has to go in the right way round, so its two legs need telling apart. Lesson 2.2.2 gave the working rule: the long leg goes toward +. Now the legs can have their proper names.
+
+      Lesson 6.1.2 named a diode's two ends the **anode** and the **cathode**. An LED has the same two.
+
+      **The long leg is the anode.** It goes toward the battery's + side.
+
+      **The short leg is the cathode.** It goes toward the − side.
+
+      An LED has no stripe, but there is a second clue. Look at the rim around the bottom of the plastic dome. **It has one flat edge, and the flat edge is on the cathode side.** This matters once the legs have been cut short and are the same length.
+
+      **The symbol** is the diode symbol with two small arrows flying off it, for the light. As on any diode, the triangle points the way conventional current can pass: in at the anode, out at the cathode, where the bar is.
+
+      **What if it goes in backward?** It blocks, so it stays dark. At the low voltages of a small battery circuit that does no harm. Turn it round and it works.
+    simpler: |
+      Long leg to +. Short leg, and the flat edge, to −. If an LED stays dark, try turning it round.
+    deeper: |
+      An LED is a poor blocker. Lesson 6.1.5 covered a diode's maximum reverse voltage, and for most LEDs that figure is only about 5 V. An LED fitted backward across a higher voltage can be damaged, so LEDs are never used to do a blocking diode's job.
+
+      Hold a clear LED up to the light and you can often see inside. There are two metal pieces. The larger one, shaped like a tiny cup, usually belongs to the cathode. It holds the chip that makes the light.
+    another: |
+      A memory hook: the cathode is the one that has been **cut**. Its leg is cut shorter, and its side of the rim is cut flat.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: forward-voltage-by-color
+    question:
+      kind: choice
+      prompt: |
+        Three parts are each conducting in a circuit of their own. A voltmeter across each one reads:
+
+        - first part: **0.7 V**
+        - second part: **2.0 V**
+        - third part: **3.0 V**
+
+        One is an ordinary silicon diode, one is a red LED and one is a blue LED.
+
+        **Which is the blue LED?**
+      hints:
+        - "Each kind of part keeps its own forward voltage while it conducts."
+        - "Red is about 2 V. Blue is about one volt more."
+      options:
+        - id: a
+          text: "The third part, with 3.0 V."
+          correct: true
+          short: "A blue LED keeps about 3 V. Red keeps about 2 V, and a plain diode about 0.7 V."
+          feedback: |
+            **Right.** A blue LED keeps about 3 V while it conducts. The 2.0 V part is the red LED, and the 0.7 V part is the ordinary diode.
+        - id: b
+          text: "The second part, with 2.0 V."
+          misconception: all-leds-have-2v
+          short: "About 2 V is a red LED. Blue needs about a volt more."
+          feedback: |
+            **Not quite.** About 2 V is the forward voltage of a **red** LED. Blue light takes more: about 3 V.
+
+            The blue LED is **the third part**.
+        - id: c
+          text: "The first part, with 0.7 V. An LED is a diode, and diodes keep 0.7 V."
+          misconception: led-has-silicon-diode-forward-voltage
+          short: "An LED is a diode, but its forward voltage is higher: 2 V to 3 V."
+          feedback: |
+            **Not quite.** An LED is a diode, but 0.7 V belongs to an ordinary silicon diode. LEDs keep more: about 2 V for red and about 3 V for blue.
+
+            The blue LED is **the third part**.
+        - id: d
+          text: "It can't be told. The voltage depends on the battery, not on the part."
+          misconception: led-voltage-set-by-supply
+          short: "A conducting diode or LED keeps its own forward voltage, whatever the battery."
+          feedback: |
+            **Not quite.** A conducting diode or LED keeps its own forward voltage and leaves the rest of the battery's voltage to the other parts. So the reading does tell you the part.
+
+            About 3 V is a blue LED: **the third part**.
+      simpler: |
+        Plain diode: about 0.7 V. Red LED: about 2 V. Blue or white LED: about 3 V.
+      deeper: |
+        Many multimeters have a diode-test setting that shows a part's forward voltage. It is a quick way to tell a dead LED from a live one, and often it makes the LED glow faintly while you test it.
+    variants:
+      - kind: choice
+        prompt: |
+          A white LED is lit in a flashlight.
+
+          **About what voltage is across the LED itself?**
+        hints:
+          - "White LEDs are built on blue ones."
+        options:
+          - id: a
+            text: "About 3 V"
+            correct: true
+            short: "White and blue LEDs both keep about 3 V."
+            feedback: |
+              **Right.** A white LED keeps about 3 V while it is lit, the same as a blue one.
+          - id: b
+            text: "About 2 V"
+            misconception: all-leds-have-2v
+            short: "About 2 V is a red LED. White and blue keep about 3 V."
+            feedback: |
+              **Not quite.** About 2 V is a red LED's forward voltage. White LEDs, like blue ones, keep **about 3 V**.
+          - id: c
+            text: "About 0.7 V"
+            misconception: led-has-silicon-diode-forward-voltage
+            short: "0.7 V is an ordinary silicon diode. LEDs keep more."
+            feedback: |
+              **Not quite.** 0.7 V belongs to an ordinary silicon diode. LEDs keep more, and a white one keeps **about 3 V**.
+          - id: d
+            text: "Whatever the batteries supply."
+            misconception: led-voltage-set-by-supply
+            short: "The LED keeps its own forward voltage. The rest goes elsewhere in the circuit."
+            feedback: |
+              **Not quite.** A lit LED keeps its own forward voltage, and the rest of the supply's voltage goes to the other parts of the circuit.
+
+              For a white LED that is **about 3 V**.
+        simpler: |
+          Blue and white: about 3 V. Red: about 2 V.
+        deeper: |
+          This is why small white-LED flashlights use three 1.5 V cells, or two cells and a small circuit that raises the voltage. A single cell can't reach 3 V.
+
+  - type: question
+    id: which-leg-is-the-anode
+    question:
+      kind: choice
+      figure:
+        scene: diodeparts
+        config:
+          items:
+            - { id: led, kind: led, color: green }
+          hide: true
+      prompt: |
+        This is a new LED, straight out of the bag.
+
+        **Which leg goes toward the battery's + side?**
+      hints:
+        - "The leg that goes toward + is the anode."
+        - "One leg is longer than the other."
+      options:
+        - id: a
+          text: "The long leg. It is the anode."
+          correct: true
+          short: "Long leg: anode, toward +. Short leg: cathode, toward −."
+          feedback: |
+            **Right.** The long leg is the anode, and the anode goes toward +. The short leg is the cathode.
+        - id: b
+          text: "The short leg. It is the anode."
+          misconception: short-leg-is-anode
+          short: "The short leg is the cathode. It goes toward −."
+          feedback: |
+            **Not quite.** The short leg is the cathode, which goes toward −.
+
+            **The long leg** is the anode, and it goes toward +.
+        - id: c
+          text: "Either. An LED lights both ways round, like a bulb."
+          misconception: led-works-either-way-like-a-bulb
+          short: "An LED is a diode. Backward, it blocks and stays dark."
+          feedback: |
+            **Not quite.** A bulb works either way round. An LED is a diode: it conducts one way only, and backward it stays dark.
+
+            **The long leg** is the anode, and it goes toward +.
+        - id: d
+          text: "The leg beside the flat edge of the rim."
+          misconception: flat-edge-marks-anode
+          short: "The flat edge marks the cathode, which goes toward −."
+          feedback: |
+            **Not quite.** The flat edge is on the **cathode** side, and the cathode goes toward −.
+
+            **The long leg**, away from the flat edge, is the anode. It goes toward +.
+      simpler: |
+        Long leg to +.
+      deeper: |
+        On a schematic the same end is the flat back of the triangle. Current goes in there and comes out at the bar.
+    variants:
+      - kind: choice
+        prompt: |
+          An LED has been pulled out of an old project. Both legs were trimmed to the same length.
+
+          The rim at the bottom of its dome has one flat edge.
+
+          **What does the flat edge tell you?**
+        hints:
+          - "A plain diode marks one end with a stripe. Which end?"
+        options:
+          - id: a
+            text: "The leg on that side is the cathode. It goes toward −."
+            correct: true
+            short: "Flat edge: cathode side."
+            feedback: |
+              **Right.** The flat edge is on the cathode side. That leg goes toward −, and the other one, the anode, toward +.
+          - id: b
+            text: "The leg on that side is the anode. It goes toward +."
+            misconception: flat-edge-marks-anode
+            short: "The flat edge marks the cathode, not the anode."
+            feedback: |
+              **Not quite.** The flat edge marks the **cathode**, which goes toward −. The anode is the leg on the round side.
+          - id: c
+            text: "Nothing. It is only there to stop the LED rolling."
+            misconception: flat-edge-means-nothing
+            short: "It is a deliberate mark: the cathode side."
+            feedback: |
+              **Not quite.** The flat edge is put there on purpose, as a mark that survives when the legs are cut. **It is on the cathode side**, and the cathode goes toward −.
+          - id: d
+            text: "The LED is damaged."
+            misconception: flat-edge-means-nothing
+            short: "Every LED of this kind has it. It marks the cathode side."
+            feedback: |
+              **Not quite.** Every LED of this shape has a flat edge on its rim. **It marks the cathode side**, and the cathode goes toward −.
+        simpler: |
+          Flat edge and short leg: both mark the cathode, the − side.
+        deeper: |
+          If the rim is too worn to read, a multimeter's diode test settles it: the LED glows faintly only when the red probe is on the anode.
+
+  - type: question
+    id: two-red-leds-on-three-volts
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 2
+          unlit: true
+          wires: [[0, 0, 1, 0], [4, 0, 4, 2], [4, 2, 0, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 3, label: "3 V" }
+            - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 100, label: "100 Ω" }
+            - { id: l1, kind: led, color: red, at: [2, 0, 3, 0], label: red }
+            - { id: l2, kind: led, color: red, at: [3, 0, 4, 0], label: red }
+          checks:
+            - { lit: [] }
+      prompt: |
+        Two red LEDs and a resistor are in **one loop**, on a **3 V** battery. Both LEDs are the right way round.
+
+        The picture doesn't show whether they are lit.
+
+        **Do the LEDs light?**
+      hints:
+        - "Each red LED needs about 2 V before it conducts."
+        - "In one loop, the current must get through both LEDs. How much voltage do the two need together?"
+      options:
+        - id: a
+          text: "No. Two red LEDs in a row need about 4 V, and the battery has only 3 V."
+          correct: true
+          short: "Two tolls of about 2 V come to about 4 V. A 3 V battery can't pay both."
+          feedback: |
+            **Right.** The current has to get through both LEDs, and each needs about 2 V. Together that is about 4 V. The battery has 3 V, so neither LED conducts, and both stay dark.
+        - id: b
+          text: "Yes. 3 V is more than the 2 V a red LED needs."
+          misconception: series-leds-each-see-full-supply
+          short: "In one loop the LEDs share the battery's voltage. Each doesn't get 3 V."
+          feedback: |
+            **Not quite.** 3 V would be enough for one red LED. But these two are in one loop, so the battery's voltage is shared along it. Each needs about 2 V, about 4 V in all.
+
+            The battery has 3 V. **Both stay dark.**
+        - id: c
+          text: "Yes, but dimly. They get 1.5 V each."
+          misconception: led-dims-like-a-bulb
+          short: "Below its forward voltage an LED passes nothing. It doesn't glow dimly."
+          feedback: |
+            **Not quite.** Two bulbs would share the voltage and glow dimly. An LED doesn't fade down like that. Below about 2 V a red LED passes no current at all.
+
+            With only 3 V for the pair, **both stay dark.**
+        - id: d
+          text: "The first one lights. The second gets what is left over."
+          misconception: current-used-up-along-loop
+          short: "One loop has one current. Either both conduct or neither does."
+          feedback: |
+            **Not quite.** There is one loop, so there is one current through everything in it. The first LED can't have current that the second doesn't.
+
+            Both need about 2 V, about 4 V in all, and the battery has 3 V. **Both stay dark.**
+      simpler: |
+        Two red LEDs in a row need about 2 V + 2 V. Three volts isn't enough, so nothing lights.
+      deeper: |
+        Real LEDs have a rounded knee, as lesson 6.1.4 showed for a diode, so at 1.5 V each a sensitive eye in a dark room might catch the faintest glimmer. For any practical purpose they are off. Lesson 6.2.4 looks properly at several LEDs in one circuit.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            cols: 4
+            rows: 2
+            unlit: true
+            wires: [[0, 0, 1, 0], [4, 0, 4, 2], [4, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 4.5, label: "4.5 V" }
+              - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 100, label: "100 Ω" }
+              - { id: l1, kind: led, color: red, at: [2, 0, 3, 0], label: red }
+              - { id: l2, kind: led, color: blue, at: [3, 0, 4, 0], label: blue }
+            checks:
+              - { lit: [] }
+        prompt: |
+          A red LED, a blue LED and a resistor are in **one loop**, on a **4.5 V** battery. Both LEDs are the right way round.
+
+          The picture doesn't show whether they are lit.
+
+          **Do the LEDs light?**
+        hints:
+          - "Red needs about 2 V. Blue needs about 3 V."
+          - "In one loop, the current must get through both."
+        options:
+          - id: a
+            text: "No. Together they need about 5 V, and the battery has only 4.5 V."
+            correct: true
+            short: "About 2 V plus about 3 V is about 5 V. A 4.5 V battery can't pay both tolls."
+            feedback: |
+              **Right.** The red LED needs about 2 V and the blue one about 3 V. In one loop that is about 5 V in all. With 4.5 V, neither conducts.
+          - id: b
+            text: "Yes. 4.5 V is more than either LED needs."
+            misconception: series-leds-each-see-full-supply
+            short: "In one loop the LEDs share the battery's voltage."
+            feedback: |
+              **Not quite.** 4.5 V is enough for either LED alone. But in one loop the voltage is shared along it, and the two need about 2 V + 3 V = 5 V.
+
+              The battery has 4.5 V. **Both stay dark.**
+          - id: c
+            text: "Only the red one. It needs less, so it lights first."
+            misconception: current-used-up-along-loop
+            short: "One loop has one current. Either both conduct or neither does."
+            feedback: |
+              **Not quite.** In the experiment the red LED lit first because each LED had its own path. Here there is one loop and one current: if the blue LED isn't conducting, nothing flows through the red one either.
+
+              The pair needs about 5 V, and the battery has 4.5 V. **Both stay dark.**
+        simpler: |
+          About 2 V for red plus about 3 V for blue is about 5 V. The battery has 4.5 V, so nothing lights.
+        deeper: |
+          On a 9 V battery the same loop would work: about 5 V for the two LEDs, and about 4 V left for the resistor to turn into a sensible current.
+
+  - type: question
+    id: dark-led-first-check
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A beginner builds a circuit: a 9 V battery, a 470 Ω resistor and a new red LED, all in one loop. Every connection is sound, but the LED stays dark.
+
+        **What is the first thing to check?**
+      hints:
+        - "A bulb doesn't care which way round it goes. Does an LED?"
+      options:
+        - id: a
+          text: "Whether the LED is in backward."
+          correct: true
+          short: "An LED conducts one way only. Backward, it blocks and stays dark."
+          feedback: |
+            **Right.** An LED is a diode. If its long leg isn't on the + side it blocks, and no current flows. Turning it round is the first and easiest check.
+        - id: b
+          text: "Whether 9 V is too little. A red LED may need more."
+          misconception: led-needs-high-voltage
+          short: "A red LED needs only about 2 V. Nine volts is plenty."
+          feedback: |
+            **Not quite.** A red LED needs about 2 V, and 9 V is far more than that. The resistor takes up the rest.
+
+            The likely cause is simpler: **the LED is in backward**, so it blocks.
+        - id: c
+          text: "Whether the resistor is backward."
+          misconception: resistor-has-a-direction
+          short: "A resistor works the same both ways round. An LED doesn't."
+          feedback: |
+            **Not quite.** A resistor has no right way round. It behaves the same in either direction.
+
+            The LED is the part with a direction. If **the LED is in backward**, it blocks and stays dark.
+        - id: d
+          text: "Nothing is wrong. LEDs take a minute to warm up."
+          misconception: led-warms-up-like-a-bulb
+          short: "An LED lights the instant current flows."
+          feedback: |
+            **Not quite.** An LED has nothing to warm up. It lights the instant current flows through it.
+
+            If it is dark, no current is flowing, and the first suspect is that **the LED is in backward**.
+      simpler: |
+        Dark LED? Turn it round.
+      deeper: |
+        On 9 V a backward LED is on the edge of its limit: most are rated to block only about 5 V. In practice a brief mistake through a resistor rarely kills one, but it is a reason to check the legs before connecting the battery.
+    variants:
+      - kind: choice
+        prompt: |
+          An LED is lit in a circuit. Someone pulls it out, turns it round, and pushes it back in. Nothing else changes.
+
+          **What happens?**
+        hints:
+          - "An LED is a diode. What does a diode do facing backward?"
+        options:
+          - id: a
+            text: "It stays dark. Backward, it blocks."
+            correct: true
+            short: "An LED conducts one way only."
+            feedback: |
+              **Right.** Facing backward the LED blocks, no current flows, and it makes no light.
+          - id: b
+            text: "It lights as before. Light doesn't care which way current flows."
+            misconception: led-works-either-way-like-a-bulb
+            short: "A bulb works both ways round. An LED is a diode and doesn't."
+            feedback: |
+              **Not quite.** That is true of a bulb, which is only a hot wire. An LED is a diode: backward, it passes no current, so there is nothing to make light. **It stays dark.**
+          - id: c
+            text: "It lights, but in a different color."
+            misconception: led-color-depends-on-direction
+            short: "The color is fixed by what the LED is made of. Backward, it is simply dark."
+            feedback: |
+              **Not quite.** An ordinary LED's color is fixed by the material it is made of. Turning it round doesn't change the color. It stops the current. **It stays dark.**
+        simpler: |
+          Backward LED: no current, no light.
+        deeper: |
+          Some LEDs do show two colors, such as red one way and green the other. Inside, they are two separate LEDs wired back to back in one case.
+
+  - type: question
+    id: order-by-forward-voltage
+    held: true
+    question:
+      kind: order
+      prompt: |
+        Three parts, each conducting.
+
+        **Put them in order of the forward voltage each one keeps.**
+      hints:
+        - "An ordinary silicon diode keeps the least."
+        - "Among LEDs, blue and white keep more than red."
+      items:
+        - { id: red, text: "Red LED" }
+        - { id: white, text: "White LED" }
+        - { id: diode, text: "Ordinary silicon diode" }
+      answer: [white, red, diode]
+      topLabel: Highest forward voltage
+      bottomLabel: Lowest forward voltage
+      correct: |
+        **Right.** A white LED keeps about 3 V, a red LED about 2 V, and an ordinary silicon diode about 0.7 V.
+      recognized:
+        - order: [diode, red, white]
+          misconception: order-reversed
+          feedback: |
+            **Close.** That is the right order, upside down. The highest goes at the top.
+
+            White LED, about 3 V. Red LED, about 2 V. Silicon diode, about 0.7 V.
+        - order: [red, white, diode]
+          misconception: all-leds-have-2v
+          feedback: |
+            **Not quite.** The diode is rightly at the bottom, but the two LEDs are swapped. A white LED keeps about 3 V, which is more than a red LED's 2 V or so.
+
+            White LED, then red LED, then the silicon diode.
+      fallback: |
+        **Not quite.** The three forward voltages are:
+
+        - white LED: about 3 V
+        - red LED: about 2 V
+        - ordinary silicon diode: about 0.7 V
+
+        So the order from the top is white LED, red LED, silicon diode.
+      simpler: |
+        Plain diode 0.7 V, red 2 V, white 3 V. Put the biggest at the top.
+      deeper: |
+        Infrared LEDs, the kind in a TV remote, sit between the diode and the red LED at roughly 1.2 V to 1.5 V. The pattern holds: the more energy in the light, the higher the forward voltage.
+    variants:
+      - kind: order
+        prompt: |
+          Three parts, each conducting.
+
+          **Put them in order of the forward voltage each one keeps.**
+        hints:
+          - "An ordinary silicon diode keeps the least."
+          - "Blue keeps more than red."
+        items:
+          - { id: diode, text: "Ordinary silicon diode" }
+          - { id: blue, text: "Blue LED" }
+          - { id: red, text: "Red LED" }
+        answer: [blue, red, diode]
+        topLabel: Highest forward voltage
+        bottomLabel: Lowest forward voltage
+        correct: |
+          **Right.** A blue LED keeps about 3 V, a red LED about 2 V, and an ordinary silicon diode about 0.7 V.
+        recognized:
+          - order: [diode, red, blue]
+            misconception: order-reversed
+            feedback: |
+              **Close.** That is the right order, upside down. The highest goes at the top.
+
+              Blue LED, about 3 V. Red LED, about 2 V. Silicon diode, about 0.7 V.
+          - order: [red, blue, diode]
+            misconception: all-leds-have-2v
+            feedback: |
+              **Not quite.** The diode is rightly at the bottom, but the two LEDs are swapped. A blue LED keeps about 3 V, which is more than a red LED's 2 V or so.
+
+              Blue LED, then red LED, then the silicon diode.
+        fallback: |
+          **Not quite.** The three forward voltages are:
+
+          - blue LED: about 3 V
+          - red LED: about 2 V
+          - ordinary silicon diode: about 0.7 V
+
+          So the order from the top is blue LED, red LED, silicon diode.
+        simpler: |
+          Plain diode 0.7 V, red 2 V, blue 3 V. Put the biggest at the top.
+        deeper: |
+          Ultraviolet LEDs go higher still, to 3.5 V and beyond, for the same reason: their light carries even more energy.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **An LED is a diode that gives off light. It conducts one way only, and keeps a forward voltage set by its color: about 2 V for red, about 3 V for blue and white.**
+    points:
+      - "Below its forward voltage an LED passes nothing and stays completely dark. It doesn't dim like a bulb."
+      - "More current gives more light. An LED always needs a resistor to limit that current."
+      - "Long leg: anode, toward +. Short leg and flat edge: cathode, toward −."
+      - "Backward, an LED blocks and stays dark. If one won't light, try turning it round."
+    bench:
+      text: |
+        Take any LED from your kit and find its long leg, its short leg, and the flat edge on its rim. Check that the flat edge is on the short-leg side.
+
+        Then rebuild the circuit from lesson 2.2.2: a 9 V battery, a 470 Ω resistor (yellow, violet, brown) and the LED, long leg toward +.
+
+        If you have LEDs of other colors, swap them in one at a time. Always keep the resistor in the loop.

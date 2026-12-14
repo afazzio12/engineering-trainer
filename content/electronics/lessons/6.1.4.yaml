@@ -1,0 +1,573 @@
+id: "6.1.4"
+title: "The diode's curve"
+minutes: 6
+goal: Read a diode's graph of current against voltage, and say why a diode has no single resistance.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      Lesson 6.1.3 showed that a conducting diode keeps about 0.7 V for itself.
+
+      Suppose a diode has exactly **0.70 V** across it, and **10 mA** is flowing.
+
+      Now the voltage across it is nudged up a little, to **0.75 V**.
+
+      **About how much current flows now?**
+    options:
+      - { id: a, text: "About 10.7 mA. A little more voltage gives a little more current, as with a resistor." }
+      - { id: b, text: "About 20 mA. A small rise in voltage gives a big rise in current." }
+      - { id: c, text: "Still 10 mA. Once a diode is conducting, its current is fixed." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: ivcurve
+      config:
+        parts:
+          - { id: d, kind: diode, label: Diode }
+          - { id: r, kind: resistor, label: 70 Ω resistor, ohms: 70 }
+        volts: [0, 0.2, 0.4, 0.5, 0.6, 0.65, 0.7, 0.75, 0.8]
+        startVolts: 0.7
+        showResistance: true
+        expect: { d: 10, r: 10 }
+    intro: |
+      **Two parts, tested side by side.** One is a diode, facing forward. The other is a 70 Ω resistor.
+
+      The graph shows the current through each part for any voltage across it. Voltage runs along the bottom. Current runs up the side.
+
+      The slider sets the voltage, and a dot marks each part's current. Under the graph, each part's voltage is divided by its current. For a resistor, that gives its resistance.
+
+      At 0.7 V the two parts happen to carry the same current: 10 mA.
+    tasks:
+      - id: up
+        text: Slide the voltage up one step, to 0.75 V
+        event: point-0.75
+        caption: "The resistor went from 10 mA to 10.7 mA. The diode doubled, to 20 mA."
+      - id: top
+        text: Go up one more step, to 0.8 V
+        event: point-0.8
+        caption: "The diode doubled again, to 40 mA. The resistor is at 11.4 mA."
+      - id: down
+        text: Now slide down to 0.4 V
+        event: point-0.4
+        caption: "The resistor still carries 5.7 mA. The diode carries 0.16 mA, which is almost nothing."
+      - id: bottom
+        text: Slide down to 0.2 V
+        event: point-0.2
+        caption: "The resistor carries 2.9 mA. The diode's current is too small to show."
+    responses:
+      b: |
+        **Your guess: about 20 mA. Correct.**
+
+        An extra 0.05 V doubled the diode's current, from 10 mA to 20 mA. Another 0.05 V doubled it again.
+
+        The resistor did what Ohm's law says. A little more voltage gave a little more current, in step.
+
+        Going down, the diode fell away just as fast. At 0.4 V it carried almost nothing, while the resistor still carried more than half of its 10 mA. **A diode's current does not rise in step with its voltage.**
+      a: |
+        **Your guess: about 10.7 mA, a little more current for a little more voltage.**
+
+        That is exactly what the **resistor** did. The diode didn't. An extra 0.05 V doubled its current, from 10 mA to 20 mA. Another 0.05 V doubled it again.
+
+        Going down, the diode fell away just as fast. At 0.4 V it carried almost nothing, while the resistor still carried more than half of its 10 mA. **A diode's current does not rise in step with its voltage.**
+      c: |
+        **Your guess: still 10 mA, because a conducting diode's current is fixed.**
+
+        The diode's current is not fixed at all. An extra 0.05 V doubled it, from 10 mA to 20 mA. Another 0.05 V doubled it again.
+
+        It is the diode's **voltage** that hardly moves. Its current can be almost anything.
+
+        Going down, the diode fell away just as fast. At 0.4 V it carried almost nothing, while the resistor still carried more than half of its 10 mA. **A diode's current does not rise in step with its voltage.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Nothing, nothing, then a flood
+    figure:
+      scene: ivcurve
+      config:
+        parts:
+          - { id: d, kind: diode, label: Diode }
+        volts: [-2, -1, 0, 0.3, 0.5, 0.55, 0.6, 0.7, 0.8]
+        startVolts: 0.55
+        reverse: true
+        expect: { d: 1.25 }
+    body: |
+      **Think of a floodgate on a river.** While the water is below the top of the gate, nothing gets past. Let the level rise a hand's width over the top, and suddenly a great deal pours through.
+
+      This graph is a diode's whole story. It now has a left half, for a diode facing **backward**. Slide through it and you will find three stretches.
+
+      1. **Backward: nothing.** The line lies flat on zero. This is the blocking that lesson 6.1.1 showed.
+      2. **Forward, below about 0.5 V: still almost nothing.** The diode is facing the right way, but the push is too small to open it.
+      3. **Forward, past about 0.6 V: a steep climb.** The line turns upward and keeps getting steeper.
+
+      The bend between the flat part and the climb is called the **knee**.
+
+      **Now look at how narrow the climb is.** At 0.55 V this diode passes about 1 mA. At 0.8 V it passes 40 mA. The current grew 30 times over, and the voltage moved by a quarter of a volt.
+
+      **That is where "about 0.7 V" comes from.** Over the whole range of currents a small diode is used for, its voltage stays between roughly 0.6 V and 0.8 V. So the toll in lesson 6.1.3 was never an exact figure. It is the middle of a narrow band.
+    breaks: |
+      A floodgate has a sharp top edge: below it, nothing at all. A diode's knee is rounded. A trickle of current starts well below 0.7 V and grows smoothly. There is no single voltage at which a diode "switches on".
+    simpler: |
+      Backward: no current. Forward but under about half a volt: almost none. Past that: the current shoots up while the voltage barely moves.
+    deeper: |
+      The climb follows a doubling rule. For the diode drawn here, every extra 0.05 V doubles the current. Real silicon diodes are a little sharper than that, but the shape is the same. A curve built on repeated doubling is called an exponential.
+
+      The exact curve also shifts with temperature. A warm diode conducts a little more easily, and its forward voltage drops by about 0.002 V for each degree Celsius.
+
+  - type: teach
+    title: A diode has no single resistance
+    figure:
+      scene: schematic
+      config:
+        cols: 3
+        rows: 2
+        milli: true
+        wires: [[0, 0, 1, 0], [3, 2, 0, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 5, label: "5 V" }
+          - { id: d, kind: diode, at: [1, 0, 2, 0], label: diode }
+          - { id: r, kind: resistor, at: [2, 0, 3, 0], ohms: 430, label: "430 Ω" }
+          - { id: m, kind: meter, at: [3, 0, 3, 2] }
+        checks:
+          - { amps: { m: 0.01 }, volts: { d: 0.7, r: 4.3 }, conducting: [d] }
+      caption: "The resistor sets the current: 4.3 V ÷ 430 Ω = 10 mA."
+    body: |
+      Lesson 1.5.6 found that a resistor keeps one resistance at every voltage, and that some parts don't. A diode is the extreme case.
+
+      In the experiment, the line under the graph divided each part's voltage by its current. For the resistor the answer was 70 Ω every time. For the diode it was:
+
+      - at 0.4 V: about **2,500 Ω**
+      - at 0.7 V: **70 Ω**
+      - at 0.8 V: **20 Ω**
+
+      Three voltages, three very different answers. **A diode has no single resistance.**
+
+      **So Ohm's law can't be used on a diode directly.** I = V ÷ R needs one fixed R, and a diode doesn't have one.
+
+      **What to do instead:** use the narrow band. Treat a conducting diode as a part that keeps about 0.7 V, whatever the current. Then use Ohm's law on the **resistor** beside it, with the voltage that is left.
+
+      The picture shows it. A 5 V battery, a diode and a 430 Ω resistor in one loop.
+
+      1. The diode keeps 0.7 V.
+      2. The resistor gets the rest: 5 − 0.7 = 4.3 V.
+      3. The current is set by the resistor: 4.3 V ÷ 430 Ω = 0.01 A, which is **10 mA**.
+
+      **The resistor decides the current. The diode only takes its toll.**
+    simpler: |
+      A resistor's voltage divided by its current always gives the same number. A diode's doesn't. So take 0.7 V off for the diode, and use Ohm's law on the resistor.
+    deeper: |
+      What happens with no resistor at all? Put a diode straight across a 5 V supply and nothing sets the current. The supply tries to push the diode up its curve to 5 V, and the curve says the current there would be enormous. In practice the diode overheats and is destroyed in a moment. Lesson 6.1.5 looks at a diode's limits.
+
+      Engineers call a part whose graph is a straight line through zero "linear". A resistor is linear. A diode is the best-known nonlinear part.
+    another: |
+      Picture a door held shut by a weak magnet. Push gently and it doesn't move. Push a bit harder and it swings wide open. After that, the door hardly resists at all, and how many people get through depends on how wide the corridor is. The corridor is the resistor.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: read-the-curve
+    question:
+      kind: choice
+      figure:
+        scene: ivcurve
+        config:
+          parts:
+            - { id: d, kind: diode, label: Diode }
+          volts: 0.65
+          still: true
+          hide: true
+          maxMilliamps: 20
+          maxVolts: 0.8
+          expect: { d: 5 }
+      prompt: |
+        This is a diode's curve. The dot marks the diode with **0.65 V** across it, facing forward.
+
+        **About how much current is flowing?**
+      hints:
+        - "Find the dot. Then read across to the current scale on the left."
+        - "The dot sits halfway between 0 and 10 mA."
+      options:
+        - id: a
+          text: "About 5 mA"
+          correct: true
+          short: "The dot at 0.65 V sits level with 5 mA on the current scale."
+          feedback: |
+            **Right.** Reading across from the dot gives about 5 mA. That is half of what the diode carries at 0.7 V, for a voltage only 0.05 V lower.
+        - id: b
+          text: "About 9 mA. 0.65 V is most of 0.7 V, so it carries most of 10 mA."
+          misconception: diode-current-proportional-to-voltage
+          short: "That is how a resistor would behave. A diode's curve is far steeper."
+          feedback: |
+            **Not quite.** Sharing out the current in step with the voltage works for a resistor. A diode's curve is much steeper than that.
+
+            Read across from the dot: it sits level with **about 5 mA**.
+        - id: c
+          text: "None. A diode passes nothing until it reaches 0.7 V."
+          misconception: diode-switches-on-at-exactly-0.7
+          short: "0.7 V is the middle of a narrow band. The current starts below it."
+          feedback: |
+            **Not quite.** There is no exact voltage at which a diode switches on. Its knee is rounded, and by 0.65 V the current is already well under way.
+
+            Read across from the dot: it sits level with **about 5 mA**.
+        - id: d
+          text: "About 0.65 mA"
+          misconception: reads-voltage-as-current
+          short: "0.65 is the voltage, read along the bottom. The current is read up the side."
+          feedback: |
+            **Not quite.** 0.65 is the dot's position along the bottom, which is the voltage. The current is its height, read against the scale on the left.
+
+            The dot sits level with **about 5 mA**.
+      simpler: |
+        Find the dot, then look left to the current scale. It lines up with 5 mA.
+      deeper: |
+        The same reading works in reverse. If you know a diode is carrying 5 mA, the curve tells you its voltage is about 0.65 V. A circuit's resistor sets the current, and the diode's curve then decides the exact voltage it keeps.
+    variants:
+      - kind: choice
+        figure:
+          scene: ivcurve
+          config:
+            parts:
+              - { id: d, kind: diode, label: Diode }
+            volts: 0.75
+            still: true
+            hide: true
+            maxMilliamps: 40
+            maxVolts: 0.8
+            expect: { d: 20 }
+        prompt: |
+          This is a diode's curve. The dot marks the diode with **0.75 V** across it, facing forward.
+
+          **About how much current is flowing?**
+        hints:
+          - "Find the dot. Then read across to the current scale on the left."
+        options:
+          - id: a
+            text: "About 20 mA"
+            correct: true
+            short: "The dot at 0.75 V sits level with 20 mA on the current scale."
+            feedback: |
+              **Right.** Reading across from the dot gives about 20 mA. That is twice what the diode carries at 0.7 V.
+          - id: b
+            text: "About 10.7 mA. A little more than 0.7 V gives a little more than 10 mA."
+            misconception: diode-current-proportional-to-voltage
+            short: "That is how a resistor would behave. A diode's curve is far steeper."
+            feedback: |
+              **Not quite.** A small step in voltage gives a small step in current for a resistor. On a diode's curve the same step is a big one.
+
+              Read across from the dot: it sits level with **about 20 mA**.
+          - id: c
+            text: "About 10 mA. Past 0.7 V the current stays where it is."
+            misconception: diode-current-is-fixed
+            short: "The curve keeps climbing. It is the voltage that hardly moves."
+            feedback: |
+              **Not quite.** The curve doesn't level off. It keeps climbing, and gets steeper as it goes.
+
+              Read across from the dot: it sits level with **about 20 mA**.
+          - id: d
+            text: "About 0.75 mA"
+            misconception: reads-voltage-as-current
+            short: "0.75 is the voltage, read along the bottom. The current is read up the side."
+            feedback: |
+              **Not quite.** 0.75 is the dot's position along the bottom, which is the voltage. The current is its height, read against the scale on the left.
+
+              The dot sits level with **about 20 mA**.
+        simpler: |
+          Find the dot, then look left to the current scale. It lines up with 20 mA.
+        deeper: |
+          From 0.65 V to 0.75 V is a tenth of a volt. Over that tenth, the current goes from 5 mA to 20 mA: four times as much.
+
+  - type: question
+    id: which-part-is-the-diode
+    question:
+      kind: choice
+      prompt: |
+        Two unmarked parts are tested. Each is given three voltages, and the current is measured.
+
+        **First part:** 1 V gives 2 mA. 2 V gives 4 mA. 3 V gives 6 mA.
+
+        **Second part:** 0.5 V gives 0.6 mA. 0.6 V gives 2.5 mA. 0.7 V gives 10 mA.
+
+        **Which part is the diode?**
+      hints:
+        - "For each part, divide a voltage by its current. Does the answer stay the same?"
+        - "The first part gives 500 Ω every time."
+      options:
+        - id: a
+          text: "The second part. Its current climbs far faster than its voltage."
+          correct: true
+          short: "A small rise in voltage multiplies its current. That steep climb is a diode's curve."
+          feedback: |
+            **Right.** From 0.5 V to 0.7 V the second part's voltage rose by less than half, and its current rose about sixteen times. That is the steep climb past a diode's knee.
+
+            The first part gives 500 Ω at every reading. It is a resistor.
+        - id: b
+          text: "The first part. Its current rises steadily, the way current through a diode does."
+          misconception: diode-current-proportional-to-voltage
+          short: "A steady, in-step rise is what a resistor does."
+          feedback: |
+            **Not quite.** Doubling the first part's voltage doubles its current, and tripling it triples the current. That in-step rise is Ohm's law. The first part is a 500 Ω resistor.
+
+            **The second part** is the diode. A small rise in voltage multiplies its current.
+        - id: c
+          text: "The first part. It needs more voltage, so it must be taking a toll."
+          misconception: more-voltage-means-diode
+          short: "The size of the voltage doesn't decide it. The shape of the rise does."
+          feedback: |
+            **Not quite.** The first part was only tested at higher voltages. That says nothing about what it is. What matters is how the current responds.
+
+            The first part's current rises in step with its voltage, so it is a resistor. **The second part** is the diode: a small rise in voltage multiplies its current.
+        - id: d
+          text: "It can't be told from readings like these."
+          misconception: curve-shape-tells-nothing
+          short: "The readings are points on each part's curve, and the two curves are very different."
+          feedback: |
+            **Not quite.** Each set of readings is three points on that part's graph. The first set lies on a straight line through zero. The second bends sharply upward.
+
+            A straight line is a resistor. The sharp bend is a diode: **the second part**.
+      simpler: |
+        Resistor: double the voltage, double the current. Diode: a tiny bit more voltage, lots more current.
+      deeper: |
+        Dividing voltage by current makes the difference plain. The first part gives 500 Ω three times. The second gives about 830 Ω, then 240 Ω, then 70 Ω.
+    variants:
+      - kind: choice
+        prompt: |
+          A part is tested at two voltages.
+
+          At **2 V** it carries **5 mA**. At **4 V** it carries **10 mA**.
+
+          **Is this part more likely a resistor or a diode?**
+        hints:
+          - "The voltage doubled. What did the current do?"
+        options:
+          - id: a
+            text: "A resistor. Doubling the voltage doubled the current."
+            correct: true
+            short: "Current in step with voltage is Ohm's law: a fixed 400 Ω."
+            feedback: |
+              **Right.** Twice the voltage gave twice the current. Both readings give 400 Ω, and a fixed resistance is the mark of a resistor.
+          - id: b
+            text: "A diode. The current went up when the voltage went up."
+            misconception: any-rise-means-diode
+            short: "Current rises with voltage for both. Only the diode's rise is out of step."
+            feedback: |
+              **Not quite.** More voltage gives more current through either part. The difference is in how much more.
+
+              Here twice the voltage gave exactly twice the current. That is **a resistor**, of 400 Ω. A diode's current would have shot up far faster.
+          - id: c
+            text: "A diode. It was conducting at both voltages."
+            misconception: conducting-means-diode
+            short: "A resistor conducts at every voltage too."
+            feedback: |
+              **Not quite.** Conducting doesn't single out a diode. A resistor conducts at any voltage.
+
+              Twice the voltage gave exactly twice the current, so this is **a resistor**. And an ordinary diode would never have 4 V across it while conducting: it keeps about 0.7 V.
+          - id: d
+            text: "It could be either. Two readings can't show the difference."
+            misconception: curve-shape-tells-nothing
+            short: "Two readings are enough to see whether current follows voltage in step."
+            feedback: |
+              **Not quite.** Two readings are enough here. Doubling the voltage exactly doubled the current, which is what Ohm's law predicts for a fixed resistance.
+
+              This is **a resistor**. A diode's current would have multiplied many times over.
+        simpler: |
+          Double the voltage, double the current: that's a resistor.
+        deeper: |
+          A third reading would settle any doubt. At 6 V a 400 Ω resistor carries 15 mA. An ordinary diode could not be given 6 V in the forward direction at all without burning out.
+
+  - type: question
+    id: current-with-a-diode-in-the-loop
+    stretch: true
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 3
+          rows: 2
+          milli: true
+          wires: [[0, 0, 1, 0], [3, 2, 0, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+            - { id: d, kind: diode, at: [1, 0, 2, 0], label: diode }
+            - { id: r, kind: resistor, at: [2, 0, 3, 0], ohms: 830, label: "830 Ω" }
+            - { id: m, kind: meter, at: [3, 0, 3, 2] }
+          blank: [m]
+          checks:
+            - { amps: { m: 0.01 }, volts: { r: 8.3 }, conducting: [d] }
+      prompt: |
+        A 9 V battery, a diode and an **830 Ω** resistor are in one loop. The diode faces forward. Treat it as keeping **0.7 V**.
+
+        **What current flows, in milliamps?**
+      template: "Current = {ma}"
+      blanks:
+        - { id: ma, answer: 10, tolerance: 0.1, unit: mA }
+      hints:
+        - "Ohm's law can't be used on the diode. Use it on the resistor."
+        - "First find the voltage left for the resistor: 9 V minus the diode's 0.7 V."
+        - "8.3 V ÷ 830 Ω = 0.01 A. How many milliamps is that?"
+      correct: |
+        **Right: 10 mA.**
+
+        The diode keeps 0.7 V, so the resistor gets 9 − 0.7 = 8.3 V. Then 8.3 V ÷ 830 Ω = 0.01 A, which is 10 mA.
+      recognized:
+        - when: { ma: 10.84 }
+          misconception: diode-is-plain-wire
+          feedback: |
+            **Not quite.** 10.84 comes from 9 V ÷ 830 Ω. That gives the resistor the whole 9 V, as if the diode were a plain wire.
+
+            The diode keeps 0.7 V. The resistor gets 8.3 V, and 8.3 V ÷ 830 Ω = 0.01 A = **10 mA**.
+        - when: { ma: 0.84 }
+          misconception: uses-diode-voltage-for-resistor
+          feedback: |
+            **Not quite.** 0.84 comes from 0.7 V ÷ 830 Ω. But 0.7 V is the diode's share. The resistor has the rest of the battery's voltage across it.
+
+            9 − 0.7 = 8.3 V, and 8.3 V ÷ 830 Ω = 0.01 A = **10 mA**.
+        - when: { ma: 0.01 }
+          misconception: amps-written-as-milliamps
+          feedback: |
+            **Close.** 0.01 is the current in **amps**. The question asks for milliamps.
+
+            There are 1,000 mA in an amp: 0.01 A = **10 mA**.
+      fallback: |
+        **Not quite.** A diode has no fixed resistance, so work on the resistor.
+
+        1. The diode keeps 0.7 V.
+        2. The resistor gets the rest: 9 − 0.7 = 8.3 V.
+        3. Current = 8.3 V ÷ 830 Ω = 0.01 A = **10 mA**.
+      simpler: |
+        Take 0.7 V off the battery for the diode. Divide what is left by the resistor.
+      deeper: |
+        The real answer would be a hair different, because the diode's voltage at 10 mA might be 0.68 V or 0.72 V. It makes almost no difference: the resistor has 8.3 V across it, so a few hundredths of a volt change the current by a fraction of one percent.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 5 V supply, a diode and a **215 Ω** resistor are in one loop. The diode faces forward. Treat it as keeping **0.7 V**.
+
+          **What current flows, in milliamps?**
+        template: "Current = {ma}"
+        blanks:
+          - { id: ma, answer: 20, tolerance: 0.2, unit: mA }
+        hints:
+          - "First find the voltage left for the resistor: 5 V minus the diode's 0.7 V."
+          - "4.3 V ÷ 215 Ω = 0.02 A. How many milliamps is that?"
+        correct: |
+          **Right: 20 mA.**
+
+          The diode keeps 0.7 V, so the resistor gets 5 − 0.7 = 4.3 V. Then 4.3 V ÷ 215 Ω = 0.02 A, which is 20 mA.
+        recognized:
+          - when: { ma: 23.26 }
+            misconception: diode-is-plain-wire
+            feedback: |
+              **Not quite.** 23.26 comes from 5 V ÷ 215 Ω. That gives the resistor the whole 5 V, as if the diode were a plain wire.
+
+              The diode keeps 0.7 V. The resistor gets 4.3 V, and 4.3 V ÷ 215 Ω = 0.02 A = **20 mA**.
+          - when: { ma: 0.02 }
+            misconception: amps-written-as-milliamps
+            feedback: |
+              **Close.** 0.02 is the current in **amps**. The question asks for milliamps.
+
+              0.02 A = **20 mA**.
+        fallback: |
+          **Not quite.** A diode has no fixed resistance, so work on the resistor.
+
+          1. The diode keeps 0.7 V.
+          2. The resistor gets the rest: 5 − 0.7 = 4.3 V.
+          3. Current = 4.3 V ÷ 215 Ω = 0.02 A = **20 mA**.
+        simpler: |
+          Take 0.7 V off the supply for the diode. Divide what is left by the resistor.
+        deeper: |
+          Forgetting the diode here would give 23 mA in place of 20 mA, an error of about a sixth. The lower the supply voltage, the bigger the share the diode's 0.7 V takes, and the more it matters.
+
+  - type: question
+    id: ohms-law-on-a-diode
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A student measures a conducting diode: **0.7 V** across it, **10 mA** through it.
+
+        "So its resistance is 70 Ω," the student says. "If I put 1.4 V across it, I'll get 20 mA."
+
+        **What is wrong with that?**
+      hints:
+        - "What did voltage ÷ current come to at other points on the diode's curve?"
+      options:
+        - id: a
+          text: "A diode has no fixed resistance. At 1.4 V the current would be enormous, and the diode would burn out."
+          correct: true
+          short: "70 Ω is true only at that one point. The curve gets far steeper beyond it."
+          feedback: |
+            **Right.** 0.7 V ÷ 10 mA does come to 70 Ω, but only at that one point on the curve. A little further up, the same sum gives 20 Ω, and it keeps falling. Long before 1.4 V the current would be far more than a small diode can survive.
+        - id: b
+          text: "Nothing. Ohm's law works for every part."
+          misconception: ohms-law-applies-to-diode
+          short: "Ohm's law needs one fixed resistance, and a diode doesn't have one."
+          feedback: |
+            **Not quite.** I = V ÷ R only predicts anything when R stays the same. A diode's voltage ÷ current changes at every point on its curve: about 2,500 Ω at 0.4 V, 70 Ω at 0.7 V, 20 Ω at 0.8 V.
+
+            **A diode has no fixed resistance.** At 1.4 V the current would be enormous, and the diode would burn out.
+        - id: c
+          text: "The current would stay at 10 mA. A conducting diode's current is fixed."
+          misconception: diode-current-is-fixed
+          short: "The current can be almost anything. It is the voltage that barely moves."
+          feedback: |
+            **Not quite.** A diode's current isn't fixed. Past the knee it climbs steeply with the smallest rise in voltage.
+
+            **A diode has no fixed resistance.** At 1.4 V the current would be enormous, and the diode would burn out.
+        - id: d
+          text: "The sum is wrong. 0.7 V and 10 mA make 7 Ω."
+          misconception: milliamp-slip
+          short: "70 Ω is the right sum. The trouble is treating it as fixed."
+          feedback: |
+            **Not quite.** The arithmetic is fine: 0.7 V ÷ 0.01 A = 70 Ω. The mistake is expecting that number to hold at other voltages.
+
+            **A diode has no fixed resistance.** At 1.4 V the current would be enormous, and the diode would burn out.
+      simpler: |
+        A diode's "resistance" is different at every voltage, so it can't be used to predict anything.
+      deeper: |
+        Engineers do sometimes quote a diode's resistance at one working point, for small wiggles around that point. It is a useful shortcut in audio and radio circuits, and it is always stated with the current it applies to.
+    variants:
+      - kind: choice
+        prompt: |
+          A silicon diode faces forward, with only **0.3 V** across it.
+
+          **How much current flows?**
+        hints:
+          - "Where is 0.3 V on the diode's curve: before the knee, or after it?"
+        options:
+          - id: a
+            text: "Almost none. 0.3 V is below the knee of the curve."
+            correct: true
+            short: "Facing forward, but the push is too small to open it."
+            feedback: |
+              **Right.** Below about 0.5 V a silicon diode passes almost nothing, even facing forward. The curve is still lying nearly flat there.
+          - id: b
+            text: "About 4 mA. That is 0.3 ÷ 0.7 of the 10 mA it carries at 0.7 V."
+            misconception: diode-current-proportional-to-voltage
+            short: "Sharing out in proportion works for a resistor, not for a diode's curve."
+            feedback: |
+              **Not quite.** That is how a resistor behaves. A diode's curve is flat at first, then very steep.
+
+              At 0.3 V it is still on the flat part: **almost no current flows.**
+          - id: c
+            text: "A large current. It is facing forward, so it conducts."
+            misconception: forward-means-conducting-at-any-voltage
+            short: "Facing forward isn't enough. The voltage must reach the knee."
+            feedback: |
+              **Not quite.** Facing forward is only half of it. The diode also needs enough voltage to open, roughly 0.6 V to 0.7 V.
+
+              At 0.3 V it is still on the flat part of the curve: **almost no current flows.**
+        simpler: |
+          Under about half a volt, a diode passes next to nothing, whichever way it faces.
+        deeper: |
+          This is why a single 1.5 V cell can't light a 2 V LED, and why two diodes in series need about 1.4 V before they conduct. Lesson 6.2.1 meets the LED's higher knee.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A diode's curve is flat, then very steep. Past the knee a tiny rise in voltage gives a huge rise in current, so a diode has no single resistance.**
+    points:
+      - "Backward: no current. Forward below about 0.5 V: almost none. Past about 0.6 V: a steep climb."
+      - "The voltage across a conducting diode stays in a narrow band around 0.7 V, whatever the current."
+      - "Voltage ÷ current gives a different answer at every point on the curve. Ohm's law can't be used on the diode itself."
+      - "Subtract the diode's 0.7 V, then use Ohm's law on the resistor. The resistor sets the current."
