@@ -1,0 +1,476 @@
+id: "2.2.3"
+title: "Meet the multimeter"
+minutes: 5
+goal: Set a multimeter's dial and leads correctly for voltage, current and resistance.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: multimeter
+      config:
+        dial: "off"
+        status: false
+    prompt: |
+      This is a **multimeter**. One instrument, two probes, and it can measure voltage, current or resistance.
+
+      You touch its probes to a circuit.
+
+      **How does the meter know which of the three you want?**
+    options:
+      - { id: b, text: "It works it out from what the probes are touching." }
+      - { id: a, text: "It doesn't. You have to set it up for one of them first." }
+      - { id: c, text: "It measures all three at once and shows each in turn." }
+      - { id: d, text: "It depends which probe touches the circuit first." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: multimeter
+      config:
+        dial: "off"
+    intro: |
+      **Set the meter up three ways.** Tap a label round the dial to turn it. Tap a socket at the bottom to move the red lead there.
+
+      The line under the meter says what it is ready to do.
+    tasks:
+      - id: volts
+        text: Get the meter ready to measure voltage
+        event: ready-volts
+        caption: "Dial on V, red lead in the V Ω socket."
+      - id: ohms
+        text: Now get it ready to measure resistance
+        event: ready-ohms
+        caption: "Only the dial moved. The red lead stays where it was."
+      - id: mismatch
+        text: Turn the dial to A, and read what the meter says
+        event: mismatch
+        caption: "For current, turning the dial isn't enough."
+      - id: amps
+        text: Finish setting it up to measure current
+        event: ready-amps
+        caption: "Dial on A, and the red lead moved to the A socket."
+    responses:
+      a: |
+        **Your guess: it doesn't, you have to set it up first. Correct.**
+
+        The dial chose the measurement each time. And for current there was a second step: the red lead had to move to a different socket.
+
+        A meter can't tell what you are trying to find out. **You tell it, with the dial and the leads, before the probes go anywhere near the circuit.**
+      b: |
+        **Your guess: it works it out from what the probes touch.**
+
+        Plenty of gadgets do work things out for themselves, so this is a fair guess. A multimeter doesn't.
+
+        The dial chose the measurement each time. And for current, the red lead had to move to a different socket as well.
+
+        **You tell the meter what to measure, with the dial and the leads, before the probes go anywhere near the circuit.** Set wrongly, it gives a wrong answer, or does damage.
+      c: |
+        **Your guess: all three at once, shown in turn.**
+
+        It can only do one at a time, because the three measurements need the meter to behave in three different ways. The next lessons show how different.
+
+        The dial chose the measurement each time. And for current, the red lead had to move to a different socket as well.
+
+        **You tell the meter what to measure, with the dial and the leads, before the probes go anywhere near the circuit.**
+      d: |
+        **Your guess: it depends which probe touches first.**
+
+        The order in which the probes touch makes no difference to anything.
+
+        The dial chose the measurement each time. And for current, the red lead had to move to a different socket as well.
+
+        **You tell the meter what to measure, with the dial and the leads, before the probes go anywhere near the circuit.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Three meters in one box
+    figure:
+      scene: multimeter
+      config:
+        dial: volts
+    body: |
+      **A multimeter is a pocket multi-tool.** A multi-tool has a blade, a screwdriver and a pair of scissors folded into one handle, and you unfold the one you need. It won't choose for you, and the wrong one makes a mess of the job.
+
+      A multimeter is three instruments folded into one case:
+
+      - **A voltmeter**, marked **V**. It measures the voltage between the two points its probes touch, in volts.
+      - **An ammeter**, marked **A**. It measures the current flowing through the meter itself, in amps.
+      - **An ohmmeter**, marked **Ω**. It measures the resistance of whatever is between the probes, in ohms.
+
+      **The dial unfolds one of them.** Most meters add a fourth setting, marked with a sound-wave symbol, that beeps when the two probes are joined by an unbroken path. Lesson 2.2.6 puts it to use.
+
+      Try the dial on the meter above. With nothing connected, the screen shows 0.00 for voltage, and **OL** for resistance. OL stands for "over limit": more than the meter can show. With the probes touching nothing, the resistance between them is the resistance of air.
+    breaks: |
+      Unfold the wrong blade on a multi-tool and all you lose is time. A multimeter set the wrong way can blow its own fuse, or short out the circuit it is touching. The next two lessons explain how.
+    simpler: |
+      V for volts, A for amps, Ω for ohms. Turn the dial to the one you want.
+    deeper: |
+      Many meters have several positions for each quantity, such as 2 V, 20 V and 200 V. These are **ranges**. Each is the largest value that setting can show.
+
+      Pick the smallest range that is still bigger than what you expect. For a 9 V battery, that is 20 V. A meter with a single V position picks the range itself, and is called auto-ranging.
+
+      You will also see two kinds of V and A: one marked with a straight line, and one with a wavy line. The straight line is for the steady, one-way electricity that batteries give, called DC. It is the one this course uses.
+
+  - type: teach
+    title: Two leads, three sockets
+    figure:
+      scene: multimeter
+      config:
+        dial: amps
+        red: a
+    body: |
+      The meter has two leads and, usually, three sockets.
+
+      - **The black lead always goes in COM.** COM is short for "common": it is common to every measurement, and never moves.
+      - **The red lead goes in V Ω** for voltage, resistance and the beep test. That covers nearly everything you will do.
+      - **The red lead moves to A only for measuring current**, as in the picture above.
+
+      The reason for the separate socket is that the meter is a very different thing inside, depending on where the red lead is.
+
+      Through the **V Ω** socket, it lets almost no current through. That makes it safe to touch across anything.
+
+      Through the **A** socket, it is close to being a plain piece of wire, because it has to let the whole current flow through itself. Touch a piece of wire across a battery, and you have the short circuit of lesson 1.5.5.
+
+      So adopt this habit from the first day: **when you finish measuring current, put the red lead back in V Ω** before you put the meter down.
+    simpler: |
+      Black in COM, always. Red in V Ω, unless you are measuring current.
+    deeper: |
+      Some meters have two current sockets: one marked mA for small currents, and one marked 10 A for large ones. Each has its own fuse inside.
+
+      If a meter's current readings are stuck at zero while everything else works, the likely cause is a blown fuse behind the A socket, left there by the mistake described above.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: battery-check
+    question:
+      kind: choice
+      prompt: |
+        You find an old AA battery in a drawer and want to know whether it is still good.
+
+        **Which dial setting do you use?**
+      hints:
+        - "A battery's job is to provide a push. What is the push measured in?"
+      options:
+        - id: a
+          text: "V"
+          correct: true
+          short: "A battery's health shows in its voltage."
+          feedback: |
+            **Right.** A battery is a source of voltage. A fresh AA reads about 1.5 V, and a worn-out one reads well under that.
+        - id: b
+          text: "A, because a battery supplies current."
+          misconception: measures-battery-on-amps
+          short: "On A the meter is nearly a wire. Across a battery, that is a short."
+          feedback: |
+            **Not quite, and this one matters.** On its A setting the meter is nearly a plain wire. Putting that straight across a battery is a short circuit.
+
+            A battery doesn't have "a current" of its own anyway: lesson 1.3.3 showed that the current depends on what is connected. Use **V**.
+        - id: c
+          text: "Ω, to measure the battery's resistance."
+          misconception: measures-battery-on-ohms
+          short: "The Ω setting is only for things with no power of their own."
+          feedback: |
+            **Not quite.** The Ω setting only works on parts that have no power of their own. A battery's voltage would upset the reading.
+
+            Use **V**.
+        - id: d
+          text: "The beep setting. A good battery beeps."
+          misconception: beep-tests-batteries
+          short: "The beep tests for an unbroken path, not for a working battery."
+          feedback: |
+            **Not quite.** The beep setting tests whether a path is unbroken. Like Ω, it must not be used on anything with power of its own.
+
+            Use **V**.
+      simpler: |
+        Battery: measure its volts.
+      deeper: |
+        A tired battery can still show a healthy voltage while nothing is connected, and then sag as soon as it has to deliver current. Chapter 3 explains why. A reading taken while the battery is powering something tells you more.
+    variants:
+      - kind: choice
+        prompt: |
+          The color bands have rubbed off a resistor, and you want to find its value.
+
+          **Which dial setting do you use?**
+        hints:
+          - "What is a resistor's value measured in?"
+        options:
+          - id: a
+            text: "Ω"
+            correct: true
+            short: "Resistance is measured in ohms."
+            feedback: |
+              **Right.** A resistor's value is its resistance, in ohms.
+          - id: b
+            text: "V"
+            misconception: resistor-has-a-voltage
+            short: "A loose resistor has no voltage of its own."
+            feedback: |
+              **Not quite.** A resistor lying on the table has no voltage across it. There is nothing for a voltmeter to find.
+
+              Use **Ω**.
+          - id: c
+            text: "A"
+            misconception: resistor-has-a-current
+            short: "A loose resistor carries no current."
+            feedback: |
+              **Not quite.** A resistor on its own carries no current. Use **Ω**.
+        simpler: |
+          Resistor: measure its ohms.
+        deeper: |
+          On the Ω setting the meter provides a small current of its own to do the measuring. Lesson 2.2.6 shows how.
+
+  - type: question
+    id: read-the-setup
+    question:
+      kind: choice
+      figure:
+        scene: multimeter
+        config:
+          dial: ohms
+          red: v
+          status: false
+      prompt: |
+        **What is this meter set up to measure?**
+      hints:
+        - "Where is the dial's pointer?"
+      options:
+        - id: a
+          text: "Resistance"
+          correct: true
+          short: "The dial points at Ω."
+          feedback: |
+            **Right.** The dial points at Ω, and the red lead is in the V Ω socket, where it belongs for resistance.
+        - id: b
+          text: "Voltage"
+          misconception: reads-socket-not-dial
+          short: "The V Ω socket serves both. The dial says which."
+          feedback: |
+            **Not quite.** The red lead is in the socket marked V Ω, but that socket serves both. The dial decides between them, and it points at Ω.
+
+            It is set up for **resistance**.
+        - id: c
+          text: "Current"
+          misconception: misreads-dial
+          short: "For current, the dial would be on A and the red lead in the A socket."
+          feedback: |
+            **Not quite.** For current, the dial would point at A, and the red lead would be in the A socket.
+
+            It is set up for **resistance**.
+        - id: d
+          text: "Nothing. It shows OL, which means it is broken."
+          misconception: ol-means-broken
+          short: "OL just means nothing is between the probes yet."
+          feedback: |
+            **Not quite.** OL means "over limit". With the probes touching nothing, the resistance between them is too high to show, which is exactly right.
+
+            It is set up for **resistance**.
+      simpler: |
+        Read the dial: Ω.
+      deeper: |
+        Check the dial and the sockets every time you pick up a meter, even your own. The last person to use it may have left it set for something else.
+    variants:
+      - kind: choice
+        figure:
+          scene: multimeter
+          config:
+            dial: amps
+            red: a
+            status: false
+        prompt: |
+          **What is this meter set up to measure?**
+        hints:
+          - "Look at the dial, and at where the red lead is."
+        options:
+          - id: a
+            text: "Current"
+            correct: true
+            short: "Dial on A, red lead in the A socket."
+            feedback: |
+              **Right.** The dial points at A, and the red lead is in the A socket.
+          - id: b
+            text: "Voltage"
+            misconception: misreads-dial
+            short: "For voltage, the dial would be on V and the red lead in V Ω."
+            feedback: |
+              **Not quite.** For voltage the dial would be on V, with the red lead in V Ω. This one is set up for **current**.
+          - id: c
+            text: "Resistance"
+            misconception: misreads-dial
+            short: "For resistance, the dial would be on Ω."
+            feedback: |
+              **Not quite.** For resistance the dial would be on Ω. This one is set up for **current**.
+        simpler: |
+          Dial on A, lead in A: current.
+        deeper: |
+          A meter left like this is the dangerous one to pick up. Its next user may touch it across a battery without looking.
+
+  - type: question
+    id: lead-left-in-a
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: multimeter
+        config:
+          dial: volts
+          red: a
+          status: false
+      prompt: |
+        A friend measures a current, then turns the dial to V to check a battery. They forget the red lead, which is still in the A socket.
+
+        They touch the probes to the battery's two ends.
+
+        **What happens?**
+      hints:
+        - "What is the meter like inside, between COM and the A socket?"
+      options:
+        - id: a
+          text: "The meter is nearly a plain wire between its probes, so it shorts the battery."
+          correct: true
+          short: "Through the A socket, the meter is close to a wire."
+          feedback: |
+            **Right.** Whatever the dial says, the path through the A socket is close to a plain wire. Across a battery that is a short circuit. With luck, the meter's fuse blows before anything else does.
+        - id: b
+          text: "It reads the battery's voltage as normal."
+          misconception: dial-alone-decides
+          short: "The dial isn't the whole story. The socket matters too."
+          feedback: |
+            **Not quite.** The dial is only half of the setup. The path through the A socket is close to a plain wire, whatever the dial says.
+
+            The meter **shorts the battery**.
+        - id: c
+          text: "It reads 0.00 and does no harm."
+          misconception: wrong-setup-is-harmless
+          short: "A near-wire across a battery is never harmless."
+          feedback: |
+            **Not quite.** It may well show nothing sensible, but it isn't harmless. A path that is close to a plain wire has been put straight across a battery.
+
+            The meter **shorts the battery**.
+        - id: d
+          text: "It reads the battery's current instead."
+          misconception: battery-has-a-current
+          short: "A battery has no current of its own. This is a short circuit."
+          feedback: |
+            **Not quite.** A battery has no set current of its own. Given a path with almost no resistance, it delivers as much as it can: a short circuit.
+
+            The meter **shorts the battery**.
+      simpler: |
+        Red lead in A: the meter is nearly a wire.
+      deeper: |
+        This mistake is common enough that some meters beep in protest when a lead is in the A socket and the dial is anywhere else.
+    variants:
+      - kind: choice
+        prompt: |
+          You have just finished measuring a current.
+
+          **What should you do before putting the meter down?**
+        hints:
+          - "Which socket is the red lead in?"
+        options:
+          - id: a
+            text: "Move the red lead back to the V Ω socket."
+            correct: true
+            short: "Left in A, the meter is a short circuit waiting to happen."
+            feedback: |
+              **Right.** Left in the A socket, the meter is a short circuit waiting for the next person who uses it without looking.
+          - id: b
+            text: "Nothing. Switching it off is enough."
+            misconception: dial-alone-decides
+            short: "The lead stays in the A socket whatever the dial says."
+            feedback: |
+              **Not quite.** Switching off is good, but the lead is still in the A socket for next time.
+
+              **Move the red lead back to V Ω.**
+          - id: c
+            text: "Take the black lead out of COM."
+            misconception: com-lead-moves
+            short: "The black lead never moves."
+            feedback: |
+              **Not quite.** The black lead lives in COM. It is the red one that needs moving.
+
+              **Move the red lead back to V Ω.**
+        simpler: |
+          Red lead back to V Ω.
+        deeper: |
+          Then turn the dial to OFF, or to V. That way the meter is in its safest state the next time it is picked up.
+
+  - type: question
+    id: black-lead
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        **Which socket does the black lead go in?**
+      hints:
+        - "One socket is common to every measurement."
+      options:
+        - id: a
+          text: "COM, for every measurement."
+          correct: true
+          short: "COM is common to everything. The black lead never moves."
+          feedback: |
+            **Right.** COM is short for "common". The black lead goes there and stays there.
+        - id: b
+          text: "Whichever socket the red lead isn't using."
+          misconception: leads-are-interchangeable
+          short: "Each socket has its own job. Black is always COM."
+          feedback: |
+            **Not quite.** The sockets aren't interchangeable. Each leads to a different part of the meter.
+
+            The black lead goes in **COM**, always.
+        - id: c
+          text: "A for current, and V Ω for everything else."
+          misconception: confuses-red-and-black
+          short: "That is the red lead's rule."
+          feedback: |
+            **Not quite.** That is the rule for the red lead. The black lead goes in **COM**, always.
+      simpler: |
+        Black: COM. Always.
+      deeper: |
+        The colors only help you keep track. Inside, the two leads are identical pieces of wire. Swap them and a voltage reading simply changes sign, as lesson 1.3.2 showed.
+    variants:
+      - kind: choice
+        prompt: |
+          With its dial on Ω and its probes touching nothing, a meter shows **OL**.
+
+          **What does that mean?**
+        hints:
+          - "What is between the probes at the moment?"
+        options:
+          - id: a
+            text: "The resistance is more than the meter can show. Nothing is joining the probes."
+            correct: true
+            short: "OL is over limit: here, an open path."
+            feedback: |
+              **Right.** OL means "over limit". Air has far more resistance than the meter can display.
+          - id: b
+            text: "The meter's battery is low."
+            misconception: ol-means-low-battery
+            short: "A low battery has its own warning symbol."
+            feedback: |
+              **Not quite.** A low battery shows its own little battery symbol. OL means **over limit**: the resistance is more than the meter can show.
+          - id: c
+            text: "The resistance is zero."
+            misconception: ol-means-zero
+            short: "Zero would show as 0. OL is the opposite extreme."
+            feedback: |
+              **The other way round.** Zero resistance shows as 0. OL is the other extreme: **more than the meter can show**.
+        simpler: |
+          OL: too big to show.
+        deeper: |
+          Touch the two probe tips together on the Ω setting and the reading drops to nearly 0. It is a quick way to check that the meter and its leads are working.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A multimeter measures what you set it to, not what you meant.** The dial chooses the quantity, and the red lead's socket has to match.
+    points:
+      - V measures voltage, A measures current, and Ω measures resistance.
+      - The black lead always goes in COM. The red lead goes in V Ω, except for current.
+      - After measuring current, put the red lead back in V Ω.
+    bench:
+      text: |
+        Pick up a real multimeter and find its V, A and Ω settings, its COM socket, and the sockets for the red lead.
+
+        Set the dial to Ω and touch the probe tips together. The screen should go from OL to nearly zero.

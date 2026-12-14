@@ -1,0 +1,517 @@
+id: "2.2.1"
+title: "Breadboards: what is connected underneath"
+minutes: 5
+goal: Say which holes of a breadboard are joined to each other, and which are not.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: breadboard
+      config:
+        rows: 8
+        marks:
+          - { hole: c4, text: P }
+          - { hole: d4, text: Q }
+          - { hole: c5, text: R }
+    prompt: |
+      This is a **breadboard**: a plastic block full of holes. You push the legs of parts into the holes, and the board joins them up for you, with no soldering.
+
+      The joining happens underneath, where you can't see it.
+
+      Holes Q and R are both right next to hole P.
+
+      **Which of them is joined to P underneath?**
+    options:
+      - { id: c, text: "Both. Holes next to each other are joined." }
+      - { id: a, text: "Q only." }
+      - { id: b, text: "R only." }
+      - { id: d, text: "Neither. A hole joins nothing until you add a wire." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: breadboard
+      config:
+        rows: 8
+        tap: true
+        xray: toggle
+    intro: |
+      **Tap a hole, and every hole joined to it lights up.**
+
+      The board has two kinds of area. The middle is numbered in rows, with columns lettered a to j. Down each side run two columns marked + and −, called the **rails**.
+    tasks:
+      - id: row
+        text: Tap any hole in the lettered middle area
+        event: hole-row
+        caption: "Five holes light up: half a row. The rows above and below stay dark."
+      - id: other-side
+        text: Tap a hole in the same row, on the other side of the middle groove
+        event: hole-row
+        count: 2
+        caption: "A different five. The groove down the middle cuts every row in two."
+      - id: rail
+        text: Tap a hole in one of the + or − columns at the edge
+        event: hole-rail
+        caption: "The whole column lights up. A rail is joined from top to bottom."
+      - id: xray
+        text: Switch on the x-ray view
+        event: xray-on
+        caption: "Strips of metal. Each one is a ready-made wire with holes in it."
+    responses:
+      a: |
+        **Your guess: Q only. Correct.**
+
+        Tapping a hole in the middle lit up five holes in a line across the board, and nothing above or below.
+
+        P and Q are in the same row, so they share a strip. R is one row down, on a different strip. It is just as close to P, and has nothing to do with it.
+      c: |
+        **Your guess: both, because neighboring holes are joined.**
+
+        Closeness is the natural thing to go by. But tapping a hole lit up five holes in a line **across** the board, and nothing above or below.
+
+        P and Q are in the same row, so they share a strip. R is just as close to P, but it is one row down, on a different strip. **What matters is which strip a hole is on, not which holes are near it.**
+      b: |
+        **Your guess: R only.**
+
+        That would be right if the strips in the middle ran up and down the board. They run across it.
+
+        Tapping a hole lit up five holes in a row. P and Q are in the same row, so they share a strip. R is one row down, on a different strip.
+
+        The strips that *do* run up and down are the rails at the edges.
+      d: |
+        **Your guess: neither, until you add a wire.**
+
+        The wires are already there. They are strips of metal under the plastic, and the x-ray view showed them.
+
+        Tapping a hole lit up five holes in a row. P and Q are in the same row, so they share a strip. R is one row down, on a different strip.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Rows of hidden power strips
+    figure:
+      scene: breadboard
+      config:
+        rows: 8
+        xray: true
+        highlight: [c4]
+    body: |
+      **Think of a power strip**, the kind with six sockets in a row. Inside, the sockets are all joined to one another. Plug two things into it and they are connected, without your doing anything more.
+
+      A breadboard is dozens of tiny power strips lying side by side.
+
+      - In the middle area, **each row has two strips**: one under holes a to e, and one under holes f to j.
+      - Two legs pushed into the same strip are joined, exactly as if you had twisted them together.
+      - Different rows are separate. So are the two halves of a row, because the groove down the middle divides them.
+
+      Lesson 2.1.2 called everything joined by plain wire a **node**. On a breadboard, **each strip is a ready-made node**, with five places to plug into it.
+
+      That gives you the two moves that all breadboard building comes down to:
+
+      - **To join two legs,** put them on the same strip.
+      - **To keep two legs apart,** put them on different strips.
+    breaks: |
+      A power strip also brings power with it. A breadboard strip brings nothing. It is only a join, and it is dead until something you plug in connects it to a battery.
+    simpler: |
+      Same row, same side of the groove: joined. Anything else: not joined.
+    deeper: |
+      Under each strip of holes is a springy metal clip, shaped like a long row of tweezers. Pushing a leg in forces two jaws apart, and they grip it.
+
+      The name comes from the early days of radio, when hobbyists built their circuits on actual wooden breadboards, with nails for the joints.
+    another: |
+      Picture a parking lot seen from above. Each row of five spaces shares one charging cable. Cars in the same row are on the same cable, however far apart they park. The car right behind yours, one row back, is on a different one.
+
+  - type: teach
+    title: The rails and the groove
+    figure:
+      scene: breadboard
+      config:
+        rows: 8
+        battery: true
+        xray: true
+        highlight: ["L+1", "L-1"]
+    body: |
+      **The rails** are the long strips down each edge, marked + and −. Each one is joined along its whole length.
+
+      They are there to carry power. Connect a battery's + end to one rail and its − end to the other, as in the picture, and power is on hand next to every row of the board. A short wire from a rail brings it to wherever it is needed.
+
+      Three things catch people out:
+
+      - **A rail is not joined to the rows beside it.** Getting power from a rail into a row always takes a wire or a part.
+      - **The left-hand rails are not joined to the right-hand ones.** To have power on both sides, you add a wire across from each rail to its twin.
+      - **The red and blue lines are only paint.** They are a suggestion about which rail to use for which. Nothing makes a rail + except what you connect to it.
+
+      **The groove** down the middle keeps the two halves of each row apart. It lets a part sit across it with one leg on each side, each on a strip of its own.
+    simpler: |
+      Rails run the length of the board and carry power. Rows run across and hold the parts.
+    deeper: |
+      The groove is exactly the right width for a chip: a small black block with a line of legs down each side. Pushed in across the groove, every leg lands on a separate strip, with four free holes beside it for making connections.
+
+      On long breadboards, each rail is often broken into two halves at the middle of the board, sometimes with nothing but a gap in the painted line to warn you. If power goes missing halfway down a big board, check for that.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: same-strip
+    question:
+      kind: choice
+      figure:
+        scene: breadboard
+        config:
+          rows: 8
+          marks:
+            - { hole: b6, text: P }
+            - { hole: e6, text: Q }
+            - { hole: g6, text: R }
+            - { hole: b7, text: S }
+      prompt: |
+        **Which hole is joined to P underneath?**
+      hints:
+        - "Which holes are in the same row as P?"
+        - "Now look at the groove down the middle. Which side is each one on?"
+      options:
+        - id: a
+          text: "Hole Q"
+          correct: true
+          short: "Same row, same side of the groove: the same strip."
+          feedback: |
+            **Right.** P and Q are both in row 6, on the left of the groove, so they are on the same strip. It doesn't matter that there are two holes between them.
+        - id: b
+          text: "Hole R"
+          misconception: row-joins-across-groove
+          short: "Same row, but across the groove: a different strip."
+          feedback: |
+            **Not quite.** R is in the same row as P, which makes it tempting. But it is on the far side of the groove, and the groove cuts each row into two separate strips.
+
+            The hole joined to P is **Q**.
+        - id: c
+          text: "Hole S"
+          misconception: neighbors-are-joined
+          short: "Closest to P, but one row down: a different strip."
+          feedback: |
+            **Not quite.** S is the closest hole to P, but it is one row down. Each row has its own strips.
+
+            The hole joined to P is **Q**: same row, same side of the groove.
+        - id: d
+          text: "Holes Q, R and S"
+          misconception: everything-nearby-is-joined
+          short: "Only holes on P's own strip are joined to it."
+          feedback: |
+            **Not quite.** Only one of the three is on P's strip. R is across the groove, and S is in the next row.
+
+            The hole joined to P is **Q**.
+      simpler: |
+        Same row and same side: joined.
+      deeper: |
+        P's strip has five holes: a6, b6, c6, d6 and e6. With P and Q taken, three are still free for other legs that need to join them.
+    variants:
+      - kind: choice
+        figure:
+          scene: breadboard
+          config:
+            rows: 8
+            marks:
+              - { hole: "L+2", text: P }
+              - { hole: "L+7", text: Q }
+              - { hole: "L-2", text: R }
+              - { hole: a2, text: S }
+        prompt: |
+          P is in the + rail on the left.
+
+          **Which hole is joined to P underneath?**
+        hints:
+          - "Which way does a rail run?"
+        options:
+          - id: a
+            text: "Hole Q"
+            correct: true
+            short: "Same rail: joined from top to bottom."
+            feedback: |
+              **Right.** P and Q are in the same rail, and a rail is joined along its whole length.
+          - id: b
+            text: "Hole R"
+            misconception: rails-joined-to-each-other
+            short: "The − rail is a separate strip."
+            feedback: |
+              **Not quite.** R is right beside P, but it is in the − rail, which is a separate strip. If the two rails were joined, the battery would be shorted.
+
+              The hole joined to P is **Q**.
+          - id: c
+            text: "Hole S"
+            misconception: rail-joins-its-rows
+            short: "A rail is not joined to the rows beside it."
+            feedback: |
+              **Not quite.** S is level with P, but it is in the row area. A rail is never joined to the rows beside it.
+
+              The hole joined to P is **Q**.
+        simpler: |
+          Rails run up and down. Same rail: joined.
+        deeper: |
+          This is the opposite direction from the middle area, where strips run across. Mixing up the two is a common first mistake.
+
+  - type: question
+    id: next-door
+    question:
+      kind: choice
+      figure:
+        scene: breadboard
+        config:
+          rows: 10
+          parts:
+            - { id: r, kind: resistor, ohms: 470, from: c2, to: c6 }
+            - { id: d, kind: led, from: c7, to: c9 }
+      prompt: |
+        A resistor has one leg in c6. An LED has a leg in c7, the very next hole down.
+
+        **Are those two legs connected?**
+      hints:
+        - "Which row is each leg in?"
+      options:
+        - id: a
+          text: "No. They are in different rows, so they are on different strips."
+          correct: true
+          short: "Row 6 and row 7 are separate strips."
+          feedback: |
+            **Right.** Row 6 and row 7 have separate strips. To join the two parts, one of those legs would have to move into the other's row.
+        - id: b
+          text: "Yes. The two legs are right next to each other."
+          misconception: neighbors-are-joined
+          short: "Being next to each other joins nothing."
+          feedback: |
+            **Not quite.** On the table they look as good as touching. But the board joins holes by strip, not by distance, and these two are in different rows.
+
+            **No**, they are not connected.
+        - id: c
+          text: "Yes. They are both in column c."
+          misconception: columns-are-joined
+          short: "In the middle area, strips run across, not down the columns."
+          feedback: |
+            **Not quite.** In the middle area the strips run across the board, along the rows. The column letter only says where along the strip a hole is.
+
+            **No**, they are not connected.
+        - id: d
+          text: "Yes. A gap that small is easy for current to cross."
+          misconception: current-jumps-gaps
+          short: "A few volts can't cross any gap at all."
+          feedback: |
+            **Not quite.** Plastic and air are insulators. A battery's few volts can't cross even a hair's width of either.
+
+            **No**, they are not connected.
+      simpler: |
+        Different rows: not joined, however close.
+      deeper: |
+        This is the single most common reason a first breadboard circuit doesn't work: two legs that look connected are one row apart.
+    variants:
+      - kind: choice
+        prompt: |
+          A wire is pushed into hole e5. A resistor leg is pushed into hole f5, the next hole along in the same row.
+
+          **Are they connected?**
+        hints:
+          - "What lies between column e and column f?"
+        options:
+          - id: a
+            text: "No. The groove down the middle separates them."
+            correct: true
+            short: "e and f are on opposite sides of the groove."
+            feedback: |
+              **Right.** Columns a to e are one strip, and f to j are another. The groove runs between e and f.
+          - id: b
+            text: "Yes. They are in the same row."
+            misconception: row-joins-across-groove
+            short: "Each row is two strips, split at the groove."
+            feedback: |
+              **Not quite.** Same row, but each row is two separate strips, and the groove between e and f is where they divide.
+
+              **No**, they are not connected.
+          - id: c
+            text: "Yes. They are next to each other."
+            misconception: neighbors-are-joined
+            short: "Being next to each other joins nothing."
+            feedback: |
+              **Not quite.** The board joins holes by strip, not by distance. These two are on opposite sides of the groove.
+
+              **No**, they are not connected.
+        simpler: |
+          Across the groove: not joined.
+        deeper: |
+          To join the two halves of a row on purpose, put a short wire across the groove, with one end in each half.
+
+  - type: question
+    id: where-to-plug
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: breadboard
+        config:
+          rows: 8
+          parts:
+            - { id: r, kind: resistor, ohms: 470, from: a2, to: a4 }
+      prompt: |
+        This resistor has its lower leg in hole a4. You want to join one leg of an LED to that leg.
+
+        **Which hole could the LED's leg go in?**
+      hints:
+        - "Which strip is hole a4 on?"
+        - "Which of these holes is on that same strip, and is empty?"
+      options:
+        - id: a
+          text: "d4"
+          correct: true
+          short: "Same strip as a4, and free."
+          feedback: |
+            **Right.** d4 is on the same strip as a4: row 4, left of the groove. Any free hole from b4 to e4 would do.
+        - id: b
+          text: "a5"
+          misconception: neighbors-are-joined
+          short: "Next to a4, but in a different row."
+          feedback: |
+            **Not quite.** a5 is the nearest hole, but it is in row 5, on a different strip.
+
+            **d4** is on the same strip as a4.
+        - id: c
+          text: "f4"
+          misconception: row-joins-across-groove
+          short: "Same row, but across the groove."
+          feedback: |
+            **Not quite.** f4 is in the right row, but on the far side of the groove, which is a separate strip.
+
+            **d4** is on the same strip as a4.
+        - id: d
+          text: "a4 itself, alongside the resistor's leg"
+          misconception: two-legs-one-hole
+          short: "A hole takes one leg. That is why each strip has five."
+          feedback: |
+            **Not quite.** A hole grips one leg only. Forcing in a second bends the clip underneath and makes a poor joint.
+
+            That is why each strip has five holes. **d4** is on the same strip as a4.
+      simpler: |
+        Any free hole in row 4, columns a to e.
+      deeper: |
+        Five holes per strip means a node can join up to five legs. For a bigger node, a wire carries it on to a second strip.
+    variants:
+      - kind: choice
+        prompt: |
+          A battery feeds the rails on the left of a breadboard. You want to bring + to the strip that holds hole c8, using one wire.
+
+          **Where do the wire's two ends go?**
+        hints:
+          - "One end needs to be on the + rail. The other needs to be on c8's strip."
+        options:
+          - id: a
+            text: "One end anywhere in the left + rail, the other in b8."
+            correct: true
+            short: "Any hole in the rail, and any free hole on row 8's left strip."
+            feedback: |
+              **Right.** The rail is joined along its length, so any hole in it will do. b8 is on the same strip as c8.
+          - id: b
+            text: "No wire is needed. Row 8 is right beside the rail."
+            misconception: rail-joins-its-rows
+            short: "A rail is not joined to the rows beside it."
+            feedback: |
+              **Not quite.** A rail is never joined to the rows next to it. It takes a wire.
+
+              **One end in the + rail, the other in b8.**
+          - id: c
+            text: "One end in the + rail level with row 8, the other in h8."
+            misconception: row-joins-across-groove
+            short: "h8 is across the groove from c8."
+            feedback: |
+              **Not quite.** h8 is in row 8, but on the far side of the groove from c8.
+
+              **One end in the + rail, the other in b8.**
+        simpler: |
+          One end on the rail, one end on the strip.
+        deeper: |
+          The end in the rail doesn't have to be level with row 8. Keeping it level is just tidier.
+
+  - type: question
+    id: right-hand-rails
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A battery is connected to the two rails on the **left** of a breadboard. A circuit is then built using only the rails on the **right**. Nothing works.
+
+        **Why?**
+      hints:
+        - "What joins the left-hand rails to the right-hand ones?"
+      options:
+        - id: a
+          text: "The right-hand rails aren't joined to the left-hand ones, so no power reaches them."
+          correct: true
+          short: "The four rails are four separate strips."
+          feedback: |
+            **Right.** The four rails are four separate strips. Power gets across only if you add a wire from each left-hand rail to its twin on the right.
+        - id: b
+          text: "Rails only work near the top of the board."
+          misconception: rails-fade-along-length
+          short: "A rail is joined, and at one voltage, along its whole length."
+          feedback: |
+            **Not quite.** A rail is one strip of metal, at one voltage along its whole length.
+
+            The reason is that **the right-hand rails aren't joined to the left-hand ones**.
+        - id: c
+          text: "The battery isn't strong enough to power both sides."
+          misconception: battery-too-weak-for-distance
+          short: "Strength isn't the problem. There is no path at all."
+          feedback: |
+            **Not quite.** It isn't a matter of strength. No path leads from the battery to the right-hand rails at all.
+
+            **They aren't joined to the left-hand ones.**
+        - id: d
+          text: "The right-hand rails are joined to each other, so they cancel out."
+          misconception: rails-joined-to-each-other
+          short: "Each rail is separate from every other."
+          feedback: |
+            **Not quite.** Each of the four rails is separate from all the others.
+
+            The reason is that **the right-hand rails aren't joined to the left-hand ones**.
+      simpler: |
+        Four rails, four separate strips.
+      deeper: |
+        Many builders start every project the same way: two wires across the top of the board, joining + to + and − to −.
+    variants:
+      - kind: choice
+        prompt: |
+          You want power on the rails at both sides of a breadboard, from one battery.
+
+          **What do you add?**
+        hints:
+          - "The left and right rails are separate strips."
+        options:
+          - id: a
+            text: "A wire from the left + rail to the right + rail, and another from − to −."
+            correct: true
+            short: "Each rail is joined to its twin with a wire."
+            feedback: |
+              **Right.** Two wires, each joining a rail to its twin on the other side.
+          - id: b
+            text: "Nothing. Rails with the same sign are already joined."
+            misconception: same-sign-rails-joined
+            short: "The signs are only paint. Nothing joins the two sides."
+            feedback: |
+              **Not quite.** The signs are only paint. Nothing under the board joins one side to the other.
+
+              **Add a wire from + to +, and another from − to −.**
+          - id: c
+            text: "A wire from the left + rail to the right − rail."
+            misconception: crosses-the-rails
+            short: "That would make the right − rail a second + rail."
+            feedback: |
+              **Not quite.** That wire would make the right-hand − rail into a + rail, whatever its paint says.
+
+              **Add a wire from + to +, and another from − to −.**
+        simpler: |
+          + to +, and − to −.
+        deeper: |
+          Using red wire for + and black or blue for − is a habit worth starting now. It makes mistakes show up at a glance.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A breadboard joins holes by strip, not by closeness.** Each half-row of five is one strip. Each rail is one long strip.
+    points:
+      - Same row and same side of the groove means joined. Neighboring rows are separate.
+      - The groove splits every row into two strips.
+      - Rails run the length of the board, and are joined to nothing but themselves.

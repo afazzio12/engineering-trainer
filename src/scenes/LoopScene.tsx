@@ -374,7 +374,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
               )}
               {skipped && (
                 <text x={p.x + n[0] * 34} y={p.y + n[1] * 34 + 4 + (n[1] < 0 ? -14 : 14)} textAnchor={n[0] > 0 ? 'start' : n[0] < 0 ? 'end' : 'middle'} fontSize={11.5} fontWeight={600} fill="var(--fig-amber-text)">
-                  wire across it
+                  {config.short?.as === 'meter' ? 'ammeter across it' : 'wire across it'}
                 </text>
               )}
               {part.kind === 'switch' && interactive && (
@@ -483,7 +483,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
                 <text x={box.x} y={box.y + 5.5} textAnchor="middle" fontSize={15} fontWeight={700} fill={COLORS.ink} style={{ fontVariantNumeric: 'tabular-nums' }}>
                   {vmReading === null ? '– – –' : formatVolts(vmReading)}
                 </text>
-                <text x={box.x} y={box.y - 22} textAnchor="middle" fontSize={10.5} fill={COLORS.ink} opacity={0.7}>
+                <text x={box.x} y={box.y - 22} textAnchor="middle" fontSize={10.5} fill={COLORS.ink} stroke="var(--color-paper)" strokeWidth={4} paintOrder="stroke" strokeLinejoin="round">
                   voltmeter
                 </text>
                 {interactive && !vm.fixed && !bothPlaced && (
@@ -565,8 +565,8 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
         {/* A warning when a short has nothing left to hold the current back */}
         {shortCircuit && !vm && (
           <g fill={COLORS.red} fontSize={12.5} fontWeight={700} textAnchor="middle">
-            <text x={200} y={190}>Short circuit: a huge current.</text>
-            <text x={200} y={208}>Wire and battery overheat.</text>
+            <text x={200} y={190}>{config.short?.as === 'meter' ? 'A short circuit through the meter:' : 'Short circuit: a huge current.'}</text>
+            <text x={200} y={208}>{config.short?.as === 'meter' ? 'a huge current. Its fuse blows.' : 'Wire and battery overheat.'}</text>
           </g>
         )}
 
@@ -666,7 +666,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
                     emit(shorted ? 'short-off' : 'short-on');
                   }}
                 >
-                  {shorted ? 'Take the extra wire away' : `Clip a wire across the ${target?.label ?? target?.kind ?? 'part'}`}
+                  {config.short.as === 'meter' ? (shorted ? 'Take the second meter away' : `Clip a second ammeter across the ${target?.label ?? target?.kind ?? 'part'}`) : shorted ? 'Take the extra wire away' : `Clip a wire across the ${target?.label ?? target?.kind ?? 'part'}`}
                 </button>
               );
             })()}

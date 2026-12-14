@@ -1,0 +1,505 @@
+id: "2.2.4"
+title: "Measuring voltage: across"
+minutes: 5
+goal: Measure the voltage across a part by touching a probe to each side of it, without disturbing the circuit.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 9
+        showVolts: true
+        expectCurrent: 0.1
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 30 }
+          - { id: r, kind: resistor, label: "60 Ω", ohms: 60 }
+    prompt: |
+      This circuit is running: 0.10 A flows round the loop, and the bulb is lit.
+
+      You want to know the voltage **across the bulb**. Your meter is set to V.
+
+      **What do you do with the two probes?**
+    options:
+      - { id: b, text: "Break the loop next to the bulb, and connect the meter across the break." }
+      - { id: a, text: "Touch one probe to the wire on each side of the bulb, and leave the circuit as it is." }
+      - { id: c, text: "Touch both probes to the wire leading into the bulb." }
+      - { id: d, text: "Take the bulb out, and touch a probe to each of its ends." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 9
+        showVolts: true
+        voltmeter: { near: parts }
+        meters:
+          - { id: a, label: A, segment: 0 }
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 30 }
+          - { id: r, kind: resistor, label: "60 Ω", ohms: 60 }
+    intro: |
+      **Measure three voltages without stopping the circuit.** Tap a ring to touch a probe to the wire there. The first tap places the red probe, and the second places the black one.
+
+      An ammeter in the loop shows the current. Keep an eye on it while you measure.
+    tasks:
+      - id: bulb
+        text: Put the red probe before the bulb and the black probe after it
+        event: across-bulb
+        caption: "3.00 V across the bulb. The ammeter still reads 0.10 A."
+      - id: resistor
+        text: Now one probe on each side of the resistor, red first
+        event: across-r
+        caption: "6.00 V across the resistor. The bulb hasn't even flickered."
+      - id: battery
+        text: Last, red on the wire from the battery's + end and black on the wire to its − end
+        event: across-battery
+        caption: "9.00 V. The bulb's 3 V and the resistor's 6 V add up to the battery's 9 V."
+    responses:
+      a: |
+        **Your guess: one probe on each side, with the circuit left as it is. Correct.**
+
+        You took three readings, and the ammeter stayed on 0.10 A the whole time. The circuit never noticed the meter.
+
+        Voltage is a difference between two points, so the meter touches those two points and compares them. That is called measuring **across** the part.
+      b: |
+        **Your guess: break the loop and connect the meter across the break.**
+
+        That is how current is measured, and the next lesson does exactly that. For voltage it doesn't work, and the second explanation screen shows what the meter would read.
+
+        Here, you took three readings with a probe on each side of the part, and nothing had to be disconnected. The ammeter stayed on 0.10 A throughout.
+
+        Voltage is a difference between two points, so the meter touches those two points and compares them. That is called measuring **across** the part.
+      c: |
+        **Your guess: both probes on the wire leading into the bulb.**
+
+        Lesson 1.3.2 tried this: two probes on the same wire read 0.00 V, because there is no difference along a wire to measure.
+
+        The readings came when you had one probe on **each side** of the part: 3.00 V across the bulb and 6.00 V across the resistor.
+
+        Voltage is a difference between two points. Measuring **across** a part compares the point before it with the point after it.
+      d: |
+        **Your guess: take the bulb out and measure it on its own.**
+
+        A bulb on the table has no voltage across it. The voltage is there only while the bulb is in the circuit, with current being pushed through it.
+
+        The readings came with the circuit running, and one probe on **each side** of the part: 3.00 V across the bulb and 6.00 V across the resistor.
+
+        Voltage is a difference between two points. Measuring **across** a part compares the point before it with the point after it.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A tape measure between two stairs
+    figure:
+      scene: loop
+      config:
+        volts: 9
+        showVolts: true
+        expectVolts: 3
+        voltmeter: { red: 0, black: 1, fixed: true, near: parts }
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 30 }
+          - { id: r, kind: resistor, label: "60 Ω", ohms: 60 }
+    body: |
+      **To find the height of a step, you hold a tape measure from the stair below to the stair above.** You don't take the staircase apart. You hold the tape alongside it, touching two places, and read off the difference.
+
+      A voltmeter does the same job. Lesson 1.3.2 showed that voltage is always a difference between two points. So the meter touches those two points, one probe on each, and shows the difference.
+
+      The recipe for the voltage across any part:
+
+      1. Dial on **V**. Red lead in **V Ω**, black lead in **COM**.
+      2. Leave the circuit connected and running.
+      3. Touch **one probe to each side** of the part. Red goes on the side nearer the battery's + end.
+
+      The meter sits **across** the part, alongside it. Nothing is unplugged, and no wire is cut.
+
+      If the reading comes out negative, nothing is wrong. The probes are the other way round, and the number itself is still right.
+    breaks: |
+      A tape measure takes nothing from the staircase. A voltmeter has to take a tiny trickle of current to work at all. The next screen shows how small it is, and why it almost never matters.
+    simpler: |
+      One probe each side of the part. Don't disconnect anything.
+    deeper: |
+      Engineers call "alongside the part, touching both ends" being **in parallel** with it. Chapter 3 gives the word its full meaning.
+
+      Because every point on a wire is at one voltage, as lesson 2.1.2 showed, it makes no difference where along each wire the probe touches. Pick whichever spot is easiest to reach.
+    another: |
+      Think of a doctor taking your temperature. The thermometer touches you and reads off a number. It doesn't need to become part of you, and you aren't changed by it.
+
+  - type: teach
+    title: Why the circuit doesn't notice
+    figure:
+      scene: loop
+      config:
+        volts: 9
+        showVolts: true
+        expectVolts: 9
+        voltmeter: { red: 0, black: 1, fixed: true, near: parts }
+        parts:
+          - { id: gap, kind: switch, label: the break, closed: false }
+          - { id: bulb, kind: bulb, label: bulb, ohms: 30 }
+    body: |
+      While you measured, the ammeter stayed on 0.10 A. Here is why.
+
+      **On its V setting, a meter has an enormous resistance**: about 10 million ohms. Put that across a bulb with 3 V on it, and Ohm's law gives the current the meter takes:
+
+      I = V ÷ R = 3 ÷ 10,000,000 = **0.0000003 A**
+
+      The loop is carrying 0.1 A. The meter's share is about three millionths of that. The circuit carries on as if the meter weren't there.
+
+      **That same resistance is why "break the loop and put the meter in the gap" fails.** The picture above shows it. A break has been made next to the bulb, and the voltmeter is connected across the break.
+
+      - The only way round the loop is now through the meter's ten million ohms. Almost nothing flows, and the bulb is dark.
+      - The meter reads **9.00 V**: the battery's whole voltage. That is not the 3 V the bulb had while the circuit was working.
+
+      You have learned nothing about the bulb, and the circuit has stopped. **A voltmeter goes across a part, never in line with it.**
+    simpler: |
+      A voltmeter has a huge resistance, so it takes almost no current. Across a part, that is harmless. In line, it blocks everything.
+    deeper: |
+      Why does the meter in the gap read the full 9 V? With almost no current flowing, the bulb has almost no voltage across it: V = I × R, and I is nearly zero. So all of the battery's voltage appears across the break, exactly as it did across the open switch in lesson 1.5.5.
+
+      A voltmeter's large resistance does begin to matter in circuits built from very large resistors, of a million ohms or more. There the meter takes a real share of the current and the reading sags. It is rare at this stage of the course.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: probes-for-voltage
+    question:
+      kind: choice
+      prompt: |
+        A circuit is running, and you want the voltage across one of its resistors.
+
+        **Where do the probes go?**
+      hints:
+        - "Voltage is a difference between two points. Which two?"
+      options:
+        - id: a
+          text: "One on each end of the resistor, with the circuit left running."
+          correct: true
+          short: "Across the part: one probe each side, nothing disconnected."
+          feedback: |
+            **Right.** One probe on each end compares the point before the resistor with the point after it. The circuit stays as it is.
+        - id: b
+          text: "In a break made in the loop, so the current passes through the meter."
+          misconception: voltmeter-in-series
+          short: "That is how current is measured. A voltmeter in line stops the circuit."
+          feedback: |
+            **Not quite.** That is the method for current. A voltmeter has a huge resistance, so in line it would all but stop the circuit, and read the battery's whole voltage.
+
+            **One probe on each end of the resistor.**
+        - id: c
+          text: "Both on the same end of the resistor."
+          misconception: voltage-at-one-point
+          short: "Two probes on one wire read zero."
+          feedback: |
+            **Not quite.** Both probes would be on the same wire, and there is no difference along a wire. The meter would read 0.
+
+            **One probe on each end of the resistor.**
+        - id: d
+          text: "On each end of the resistor, but only after switching the circuit off."
+          misconception: voltage-measured-unpowered
+          short: "No power, no voltage to measure."
+          feedback: |
+            **Not quite.** The voltage across the resistor is only there while current is being pushed through it. Switch off, and the meter reads 0.
+
+            **One probe on each end, with the circuit running.**
+      simpler: |
+        Across the part, with the power on.
+      deeper: |
+        "Power on" is right for voltage and for current. Resistance is the odd one out: it needs the power off, as lesson 2.2.6 explains.
+    variants:
+      - kind: choice
+        prompt: |
+          You want to know the voltage of the battery in a flashlight, while the flashlight is switched on.
+
+          **Where do the probes go?**
+        hints:
+          - "Which two points is the battery's voltage the difference between?"
+        options:
+          - id: a
+            text: "One on the battery's + end and one on its − end."
+            correct: true
+            short: "Across the battery: a probe on each end."
+            feedback: |
+              **Right.** The battery's voltage is the difference between its two ends, so that is where the probes go.
+          - id: b
+            text: "Both on the + end."
+            misconception: voltage-at-one-point
+            short: "Two probes on one point read zero."
+            feedback: |
+              **Not quite.** Two probes on the same point read 0. **One on each end.**
+          - id: c
+            text: "In place of the bulb."
+            misconception: voltmeter-in-series
+            short: "That puts the meter in line, and the flashlight goes out."
+            feedback: |
+              **Not quite.** That puts the meter in line with the battery. The flashlight would go out. **One probe on each end of the battery.**
+        simpler: |
+          One probe on each end of the battery.
+        deeper: |
+          Measured this way, with the flashlight on, a tired battery shows its true state. With the flashlight off it can look healthier than it is.
+
+  - type: question
+    id: meter-in-the-gap
+    question:
+      kind: choice
+      prompt: |
+        A loop has a 9 V battery and a bulb. A learner unplugs one wire and connects a voltmeter across the break, so that the meter is in line with the bulb.
+
+        **What happens?**
+      hints:
+        - "On its V setting, how much resistance does the meter have?"
+        - "With almost no current flowing, how much voltage is across the bulb?"
+      options:
+        - id: a
+          text: "The bulb goes dark, and the meter reads about 9 V."
+          correct: true
+          short: "The meter all but blocks the loop, and shows the battery's full voltage."
+          feedback: |
+            **Right.** The meter's huge resistance lets almost nothing flow, so the bulb is dark. The battery's whole voltage appears across the meter.
+        - id: b
+          text: "The bulb stays lit, and the meter reads the bulb's voltage."
+          misconception: voltmeter-in-series
+          short: "In line, the meter's ten million ohms all but stop the current."
+          feedback: |
+            **Not quite.** For the bulb to stay lit, its current would have to pass through the meter's ten million ohms. Almost nothing gets through.
+
+            **The bulb goes dark, and the meter reads about 9 V.**
+        - id: c
+          text: "The bulb goes dark, and the meter reads 0 V."
+          misconception: open-circuit-has-no-voltage
+          short: "No current, but the battery's push is still there across the gap."
+          feedback: |
+            **Half right.** The bulb does go dark. But no current doesn't mean no voltage: the battery's push is still there, and all of it is across the meter.
+
+            The meter reads **about 9 V**.
+        - id: d
+          text: "The meter's fuse blows."
+          misconception: confuses-voltmeter-and-ammeter-risk
+          short: "That risk belongs to the A setting. On V almost no current flows."
+          feedback: |
+            **Not quite.** Fuses blow when too much current flows. On its V setting the meter lets almost none through.
+
+            **The bulb goes dark, and the meter reads about 9 V.**
+      simpler: |
+        A voltmeter in line is like a break: bulb dark, full battery voltage across it.
+      deeper: |
+        This has a real use. If a voltmeter across a switch reads the full supply voltage, the switch is open. If it reads 0, the switch is closed.
+    variants:
+      - kind: choice
+        prompt: |
+          A 6 V battery runs a motor. Someone connects a voltmeter in line with the motor, in a break in the loop.
+
+          **What does the meter read, and what does the motor do?**
+        hints:
+          - "A voltmeter has a huge resistance."
+        options:
+          - id: a
+            text: "About 6 V, and the motor stops."
+            correct: true
+            short: "The meter all but blocks the loop, and shows the full 6 V."
+            feedback: |
+              **Right.** Almost no current gets past the meter, so the motor stops. The battery's whole 6 V appears across the meter.
+          - id: b
+            text: "The motor's share of the voltage, and the motor keeps running."
+            misconception: voltmeter-in-series
+            short: "In line, the meter all but stops the current."
+            feedback: |
+              **Not quite.** The motor's current would have to pass through the meter, and almost none can.
+
+              **About 6 V, and the motor stops.**
+          - id: c
+            text: "0 V, and the motor stops."
+            misconception: open-circuit-has-no-voltage
+            short: "The battery's push is still there, across the meter."
+            feedback: |
+              **Half right.** The motor stops, but the battery's push is still there, across the meter.
+
+              **About 6 V.**
+        simpler: |
+          In line: full voltage on the meter, nothing for the motor.
+        deeper: |
+          The right way: reconnect the loop, and touch a probe to each of the motor's two terminals.
+
+  - type: question
+    id: what-is-left
+    stretch: true
+    question:
+      kind: numeric
+      figure:
+        scene: loop
+        config:
+          volts: 9
+          showVolts: true
+          parts:
+            - { id: bulb, kind: bulb, label: bulb, ohms: 30 }
+            - { id: r, kind: resistor, label: resistor, ohms: 60, hideValue: true }
+      prompt: |
+        In this loop, a voltmeter reads **9 V** across the battery and **3 V** across the bulb.
+
+        **What will it read across the resistor?**
+      template: "Across the resistor: {volts}"
+      blanks:
+        - { id: volts, answer: 6, unit: V }
+      hints:
+        - "In the experiment, what did the bulb's voltage and the resistor's voltage add up to?"
+        - "9 − 3 = ?"
+      correct: |
+        **Right: 6 V.** The battery raises the voltage by 9 V. The bulb uses 3 V of that, and the resistor is the only other part, so it has the remaining 6 V.
+      recognized:
+        - when: { volts: 3 }
+          misconception: equal-shares
+          feedback: |
+            **Not quite.** That would give each part the same. But 3 V and 3 V make only 6 V, and the battery supplies 9 V.
+
+            The parts' voltages have to add up to the battery's: 9 − 3 = **6 V**.
+        - when: { volts: 9 }
+          misconception: every-part-gets-full-voltage
+          feedback: |
+            **Not quite.** 9 V is what the battery gives the whole loop. The bulb and the resistor share it between them.
+
+            The bulb has 3 V, so the resistor has 9 − 3 = **6 V**.
+        - when: { volts: 12 }
+          misconception: adds-instead-of-subtracts
+          feedback: |
+            **Not quite.** That adds the two readings. The resistor can't have more than the battery supplies.
+
+            The parts share the battery's 9 V: 9 − 3 = **6 V**.
+      fallback: |
+        **Not quite.** Going round a loop, the voltages across the parts add up to the battery's voltage. That is what the three readings in the experiment showed.
+
+        The battery gives 9 V. The bulb has 3 V. The resistor has what is left: 9 − 3 = **6 V**.
+      simpler: |
+        The parts share the battery's voltage. 9 − 3 = 6.
+      deeper: |
+        This is lesson 1.3.4's picture of going up at the battery and coming back down through the parts. Chapter 3 turns it into a rule for working out each part's share in advance.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 12 V battery runs a motor and a lamp, one after the other in a single loop. A voltmeter reads **8 V** across the motor.
+
+          **What will it read across the lamp?**
+        template: "Across the lamp: {volts}"
+        blanks:
+          - { id: volts, answer: 4, unit: V }
+        hints:
+          - "The two parts share the battery's 12 V."
+        correct: |
+          **Right: 4 V.** The motor has 8 V of the battery's 12 V, which leaves 4 V for the lamp.
+        recognized:
+          - when: { volts: 8 }
+            misconception: equal-shares
+            feedback: |
+              **Not quite.** 8 V and 8 V would make 16 V, more than the battery supplies.
+
+              12 − 8 = **4 V**.
+          - when: { volts: 12 }
+            misconception: every-part-gets-full-voltage
+            feedback: |
+              **Not quite.** 12 V is for the whole loop. The motor has 8 V of it, so the lamp has 12 − 8 = **4 V**.
+          - when: { volts: 20 }
+            misconception: adds-instead-of-subtracts
+            feedback: |
+              **Not quite.** That adds. The parts share the battery's voltage: 12 − 8 = **4 V**.
+        fallback: |
+          **Not quite.** The voltages across the parts of a loop add up to the battery's voltage.
+
+          12 − 8 = **4 V**.
+        simpler: |
+          12 − 8 = 4.
+        deeper: |
+          If the two readings on a real bench don't quite add up to the battery's, the difference is usually lost in the connections, or in the meter's last digit.
+
+  - type: question
+    id: why-no-disturbance
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A voltmeter is connected across a lit bulb. The bulb's brightness doesn't change.
+
+        **Why not?**
+      hints:
+        - "How much resistance does a meter have on its V setting?"
+      options:
+        - id: a
+          text: "The meter has a huge resistance, so almost no current turns aside through it."
+          correct: true
+          short: "About ten million ohms: it takes next to nothing."
+          feedback: |
+            **Right.** With about ten million ohms, the meter takes a tiny fraction of a microamp. The bulb keeps practically all of its current.
+        - id: b
+          text: "The meter has almost no resistance, so the current passes straight through it."
+          misconception: voltmeter-low-resistance
+          short: "That would short the bulb out. A voltmeter is the opposite."
+          feedback: |
+            **The other way round.** A meter with almost no resistance across the bulb would be a short circuit, and the bulb would go out. That describes an ammeter.
+
+            A voltmeter has **a huge resistance**, so almost no current goes through it.
+        - id: c
+          text: "The meter runs on its own battery, so it isn't really connected to the circuit."
+          misconception: meter-is-isolated
+          short: "It is connected, through both probes. It just takes very little."
+          feedback: |
+            **Not quite.** The meter's own battery runs its screen. But the probes do connect it to the circuit, and a tiny current does flow through it.
+
+            It goes unnoticed because the meter has **a huge resistance**.
+        - id: d
+          text: "The brightness does change. It halves."
+          misconception: meter-shares-current-equally
+          short: "The meter takes about a millionth of the current, not half."
+          feedback: |
+            **Not quite.** The meter and the bulb don't split the current evenly. The meter's resistance is so large that it takes about a millionth of it.
+      simpler: |
+        Huge resistance, tiny current, no effect.
+      deeper: |
+        The ideal voltmeter would have infinite resistance and take nothing at all. Ten million ohms is close enough for nearly everything.
+    variants:
+      - kind: choice
+        prompt: |
+          A designer is choosing the resistance for a new voltmeter. The aim is for the meter to disturb the circuits it measures as little as possible.
+
+          **Should the meter's resistance be as high or as low as possible?**
+        hints:
+          - "The meter sits across the part. Which choice takes the least current away?"
+        options:
+          - id: a
+            text: "As high as possible."
+            correct: true
+            short: "High resistance takes almost no current from the circuit."
+            feedback: |
+              **Right.** The higher the meter's resistance, the less current it takes, and the less the circuit notices it.
+          - id: b
+            text: "As low as possible."
+            misconception: voltmeter-low-resistance
+            short: "A low resistance across a part would short it out."
+            feedback: |
+              **The other way round.** A low resistance across a part would carry most of the current round it.
+
+              **As high as possible.**
+          - id: c
+            text: "The same as the part being measured."
+            misconception: meter-should-match
+            short: "Then the meter would take half the current."
+            feedback: |
+              **Not quite.** A meter with the same resistance as the part would take as much current as the part does, and change the circuit a great deal.
+
+              **As high as possible.**
+        simpler: |
+          Voltmeter: as much resistance as possible.
+        deeper: |
+          An ammeter is the mirror image. The next lesson shows that it wants as little resistance as possible.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Voltage is measured across a part**: one probe on each side, with the circuit left running.
+    points:
+      - Dial on V, red lead in V Ω, and nothing disconnected.
+      - A voltmeter has a huge resistance, so it takes almost no current.
+      - Put in line, a voltmeter stops the circuit and reads the whole battery voltage.
+    bench:
+      text: |
+        Set a multimeter to V and measure a battery: red probe on its + end, black on its − end. A fresh AA reads about 1.5 V, and a fresh 9 V battery a little over 9 V.
+
+        If you built the LED circuit, measure across the resistor and then across the LED while it is lit. Do the two readings add up to the battery's?

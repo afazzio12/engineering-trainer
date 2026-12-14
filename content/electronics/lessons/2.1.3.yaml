@@ -1,0 +1,595 @@
+id: "2.1.3"
+title: "Same circuit, different drawing"
+minutes: 5
+goal: Recognize two differently drawn schematics as the same circuit by tracing their connections.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        view: all
+        equivalent: true
+        drawings:
+          - label: Drawing 1
+            cols: 3
+            rows: 2
+            wires: [[2, 0, 3, 0], [3, 0, 3, 2], [3, 2, 0, 2]]
+            parts:
+              - { id: bat, kind: battery, at: [0, 0, 0, 2] }
+              - { id: l, kind: lamp, at: [0, 0, 2, 0] }
+          - label: Drawing 2
+            cols: 3
+            rows: 2
+            wires: [[0, 0, 3, 0], [3, 0, 3, 2], [1, 2, 0, 2]]
+            parts:
+              - { id: bat, kind: battery, at: [0, 0, 0, 2] }
+              - { id: l, kind: lamp, at: [3, 2, 1, 2] }
+    prompt: |
+      Two people draw a schematic of the same kind of circuit: one battery and one lamp.
+
+      In drawing 1 the lamp is close to the battery's + end. In drawing 2 it is right round the other side, at the end of a long wire.
+
+      **If both circuits are built, which lamp is brighter?**
+    options:
+      - { id: b, text: "Lamp 1. It is closer to the battery." }
+      - { id: c, text: "Lamp 2. The current has built up speed by the time it arrives." }
+      - { id: a, text: "Neither. They are the same circuit." }
+      - { id: d, text: "It can't be known without the wire lengths." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        view: tabs
+        equivalent: true
+        drawings:
+          - label: Drawing 1
+            cols: 4
+            rows: 2
+            wires: [[4, 2, 0, 2]]
+            parts:
+              - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+              - { id: m, kind: meter, at: [0, 0, 2, 0] }
+              - { id: l, kind: lamp, at: [2, 0, 4, 0], ohms: 30, label: lamp }
+              - { id: r, kind: resistor, at: [4, 0, 4, 2], ohms: 60, label: 60 Ω }
+          - label: Drawing 2
+            cols: 4
+            rows: 2
+            wires: [[3, 2, 4, 2], [0, 0, 0, 2], [0, 2, 1, 2]]
+            parts:
+              - { id: bat, kind: battery, at: [3, 2, 1, 2], volts: 9, label: 9 V }
+              - { id: m, kind: meter, at: [4, 2, 4, 0] }
+              - { id: l, kind: lamp, at: [4, 0, 2, 0], ohms: 30, label: lamp }
+              - { id: r, kind: resistor, at: [2, 0, 0, 0], ohms: 60, label: 60 Ω }
+          - label: Drawing 3
+            cols: 4
+            rows: 2
+            wires: [[4, 2, 2, 2], [2, 0, 4, 0]]
+            parts:
+              - { id: bat, kind: battery, at: [4, 2, 4, 0], volts: 9, label: 9 V }
+              - { id: m, kind: meter, at: [2, 2, 0, 2] }
+              - { id: l, kind: lamp, at: [0, 2, 0, 0], ohms: 30, label: lamp }
+              - { id: r, kind: resistor, at: [0, 0, 2, 0], ohms: 60, label: 60 Ω }
+    intro: |
+      **One circuit, drawn three ways.** A 9 V battery, an ammeter, a lamp and a 60 Ω resistor.
+
+      Drawing 1 is showing. Start at the battery's + end and follow the wire: you meet the meter, then the lamp, then the resistor. The meter reads 0.10 A.
+
+      Now do the same in the other two drawings.
+    tasks:
+      - id: second
+        text: Switch to drawing 2, and follow the wire from the + end
+        event: drawing-2
+        caption: "The battery is at the bottom now. Still meter, lamp, resistor. Still 0.10 A."
+      - id: third
+        text: Now drawing 3
+        event: drawing-3
+        caption: "Battery on the right, + end at the bottom. Meter, lamp, resistor. 0.10 A."
+    responses:
+      a: |
+        **Your guess: neither, they are the same circuit. Correct.**
+
+        The three drawings looked different, but following the wire from + gave the same list every time: meter, lamp, resistor, and back to the battery. The meter read 0.10 A in all three.
+
+        **If the connections are the same, it is the same circuit**, however it is laid out on the page.
+      b: |
+        **Your guess: lamp 1, because it is closer to the battery.**
+
+        Closer on the page, yes. But the page isn't the circuit. A line's length means nothing, and a wire loses almost no voltage however long it is.
+
+        In the three drawings you compared, following the wire from + gave the same list every time, and the meter read 0.10 A in all three. **Same connections, same circuit, same brightness.**
+      c: |
+        **Your guess: lamp 2, because the current builds up speed.**
+
+        Current doesn't gather speed along a wire. Lesson 1.2.2 showed that it is the same all the way round a loop.
+
+        In the three drawings you compared, following the wire from + gave the same list every time, and the meter read 0.10 A in all three. **Same connections, same circuit, same brightness.**
+      d: |
+        **Your guess: it can't be known without the wire lengths.**
+
+        A schematic never gives wire lengths, because they almost never matter. A wire has close to no resistance, long or short.
+
+        In the three drawings you compared, following the wire from + gave the same list every time, and the meter read 0.10 A in all three. **Same connections, same circuit, same brightness.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The map and the streets
+    figure:
+      scene: schematic
+      config:
+        view: all
+        equivalent: true
+        drawings:
+          - label: Drawing 1
+            cols: 3
+            rows: 2
+            wires: [[2, 0, 3, 0], [3, 0, 3, 2], [3, 2, 0, 2]]
+            parts:
+              - { id: bat, kind: battery, at: [0, 0, 0, 2] }
+              - { id: l, kind: lamp, at: [0, 0, 2, 0] }
+          - label: Drawing 2
+            cols: 3
+            rows: 2
+            wires: [[0, 0, 3, 0], [3, 0, 3, 2], [1, 2, 0, 2]]
+            parts:
+              - { id: bat, kind: battery, at: [0, 0, 0, 2] }
+              - { id: l, kind: lamp, at: [3, 2, 1, 2] }
+    body: |
+      **A subway map looks nothing like the city above it.** The real tunnels bend and wander. The map draws them as tidy straight lines. Yet the map is completely right about the things it is for: which stations are on which line, and in what order.
+
+      Schematics are the same. Two drawings can have different shapes and still be the same circuit. What counts is the connections.
+
+      To compare two drawings, **walk the loop**:
+
+      1. Put your finger on the battery's + end.
+      2. Follow the wire. Write down each part you meet, in order.
+      3. Stop when you arrive back at the battery's − end.
+
+      If two drawings give the same list, they are the same circuit, and every meter in them will read the same.
+
+      Both drawings above give the list "lamp". They are one circuit. The lamp in drawing 2 isn't "further away" in any way that the electricity can notice.
+    breaks: |
+      Walking the loop works for a single loop. When a circuit has junctions, there is more than one way round.
+
+      The idea underneath still holds: list what each part is joined to. Lesson 2.1.2 called those joining places nodes. Two drawings are the same circuit when every part sits between the same two nodes.
+    simpler: |
+      Ignore the shape. Follow the wire and list the parts. Same list, same circuit.
+    deeper: |
+      What if two loops have the same parts in a different order, say lamp then resistor in one, and resistor then lamp in the other?
+
+      Strictly, the wiring is different. But in a single loop the same current passes through every part, so the order makes no difference to how anything behaves. Chapter 3 looks at this closely.
+    another: |
+      A recipe can be written as a paragraph, a numbered list or a flow chart. It is the same recipe if it has the same ingredients, combined in the same way.
+
+  - type: teach
+    title: Why drawings still follow habits
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        wires: [[4, 2, 0, 2]]
+        parts:
+          - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+          - { id: m, kind: meter, at: [0, 0, 2, 0] }
+          - { id: l, kind: lamp, at: [2, 0, 4, 0], ohms: 30, label: lamp }
+          - { id: r, kind: resistor, at: [4, 0, 4, 2], ohms: 60, label: 60 Ω }
+    body: |
+      If layout doesn't matter, why do most schematics look alike?
+
+      Because they are written for people. Over the years, some habits have grown up that make a drawing quicker to read:
+
+      - **Higher voltages toward the top, ground at the bottom.** The battery's + end usually points up.
+      - **The story runs left to right**, from the power source to the thing being powered.
+      - **Wires run straight across or straight up and down**, with square corners.
+
+      The drawing above follows all three. It is the one most people would draw first.
+
+      These are habits, not laws. A drawing that breaks every one of them can still be perfectly correct, as drawings 2 and 3 were. It is just slower to read.
+
+      So when you meet an unfamiliar schematic, don't trust its shape. **Trace its connections.**
+    simpler: |
+      Schematics look alike out of habit, to be easy to read. The habits aren't rules of electricity.
+    deeper: |
+      Redrawing a confusing schematic in the usual layout is a real skill, and a useful one. Circuits that looked baffling often turn out to be something familiar, drawn sideways.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: odd-one-out
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          view: all
+          drawings:
+            - label: Drawing 1
+              cols: 3
+              rows: 2
+              wires: [[2, 0, 3, 0], [3, 2, 0, 2]]
+              parts:
+                - { id: bat, kind: battery, at: [0, 0, 0, 2] }
+                - { id: s, kind: switch, at: [0, 0, 2, 0], closed: true }
+                - { id: l, kind: lamp, at: [3, 0, 3, 2] }
+            - label: Drawing 2
+              cols: 3
+              rows: 2
+              wires: [[1, 0, 0, 0], [0, 2, 3, 2]]
+              parts:
+                - { id: bat, kind: battery, at: [3, 0, 3, 2] }
+                - { id: s, kind: switch, at: [3, 0, 1, 0], closed: true }
+                - { id: l, kind: lamp, at: [0, 0, 0, 2] }
+            - label: Drawing 3
+              cols: 3
+              rows: 2
+              wires: [[0, 0, 3, 0], [3, 2, 0, 2]]
+              dots: [[1, 0], [1, 2]]
+              parts:
+                - { id: bat, kind: battery, at: [0, 0, 0, 2] }
+                - { id: s, kind: switch, at: [1, 0, 1, 2] }
+                - { id: l, kind: lamp, at: [3, 0, 3, 2] }
+      prompt: |
+        Each drawing has a battery, a switch and a lamp.
+
+        **Which one is a different circuit from the other two?**
+      hints:
+        - "Walk each loop from the battery's + end. What do you meet first?"
+        - "In one drawing, the wire from + reaches a dot and splits."
+      options:
+        - id: a
+          text: "Drawing 3"
+          correct: true
+          short: "In drawing 3 the wire from + splits to the switch and the lamp at once."
+          feedback: |
+            **Right.** In drawings 1 and 2, the wire from + leads to the switch, then the lamp, then home: one loop. In drawing 3, the wire from + reaches a dot and goes to the switch *and* the lamp, side by side.
+        - id: b
+          text: "Drawing 2"
+          misconception: mirrored-is-different
+          short: "Drawing 2 is drawing 1 flipped over. Its connections are the same."
+          feedback: |
+            **Not quite.** Drawing 2 looks different because it is flipped: the battery is on the right. But walk the loop from +: switch, lamp, home. That matches drawing 1 exactly.
+
+            The odd one out is **drawing 3**, where the wire from + splits at a dot.
+        - id: c
+          text: "Drawing 1"
+          misconception: judges-by-shape
+          short: "Drawings 1 and 2 give the same list: switch, then lamp."
+          feedback: |
+            **Not quite.** Walk the loop from + in drawing 1: switch, lamp, home. Drawing 2 gives the same list.
+
+            The odd one out is **drawing 3**, where the wire from + splits at a dot.
+        - id: d
+          text: "None. They all have the same three parts."
+          misconception: same-parts-same-circuit
+          short: "Same parts isn't enough. They must be joined the same way."
+          feedback: |
+            **Not quite.** Having the same parts is only half of it. They must also be joined in the same way.
+
+            In **drawing 3**, the switch sits across the battery beside the lamp, not in line with it.
+      simpler: |
+        Drawings 1 and 2: switch then lamp, in one loop. Drawing 3: switch and lamp side by side.
+      deeper: |
+        Drawing 3 is a dangerous circuit. Closing its switch would join the battery's + end straight to its − end: a short circuit, as in lesson 1.5.5. Drawings that look alike at a glance can differ that much.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            view: all
+            drawings:
+              - label: Drawing 1
+                cols: 3
+                rows: 2
+                wires: [[2, 0, 3, 0], [3, 2, 0, 2]]
+                parts:
+                  - { id: bat, kind: battery, at: [0, 0, 0, 2] }
+                  - { id: r, kind: resistor, at: [0, 0, 2, 0] }
+                  - { id: l, kind: lamp, at: [3, 0, 3, 2] }
+              - label: Drawing 2
+                cols: 3
+                rows: 2
+                wires: [[0, 0, 3, 0], [3, 2, 0, 2]]
+                dots: [[1, 0], [1, 2]]
+                parts:
+                  - { id: bat, kind: battery, at: [0, 0, 0, 2] }
+                  - { id: r, kind: resistor, at: [1, 0, 1, 2] }
+                  - { id: l, kind: lamp, at: [3, 0, 3, 2] }
+              - label: Drawing 3
+                cols: 3
+                rows: 2
+                wires: [[3, 0, 3, 2], [1, 2, 0, 2], [0, 0, 1, 0]]
+                parts:
+                  - { id: bat, kind: battery, at: [0, 0, 0, 2] }
+                  - { id: r, kind: resistor, at: [1, 0, 3, 0] }
+                  - { id: l, kind: lamp, at: [3, 2, 1, 2] }
+        prompt: |
+          Each drawing has a battery, a resistor and a lamp.
+
+          **Which one is a different circuit from the other two?**
+        hints:
+          - "Walk each loop from the battery's + end."
+        options:
+          - id: a
+            text: "Drawing 2"
+            correct: true
+            short: "In drawing 2 the wire from + splits at a dot."
+            feedback: |
+              **Right.** In drawings 1 and 3, the wire from + leads to the resistor, then the lamp, then home. In drawing 2 it splits at a dot, and the resistor and lamp sit side by side.
+          - id: b
+            text: "Drawing 3"
+            misconception: judges-by-shape
+            short: "Drawing 3 has its lamp at the bottom, but its list is the same as drawing 1's."
+            feedback: |
+              **Not quite.** Drawing 3's lamp is drawn along the bottom, but walk the loop: resistor, lamp, home. That matches drawing 1.
+
+              The odd one out is **drawing 2**.
+          - id: c
+            text: "None. They all have the same three parts."
+            misconception: same-parts-same-circuit
+            short: "The parts must also be joined the same way."
+            feedback: |
+              **Not quite.** The parts must also be joined in the same way. In **drawing 2** they are side by side, not one after the other.
+        simpler: |
+          Drawings 1 and 3: one loop. Drawing 2: two side-by-side paths.
+        deeper: |
+          "One after another" is called series, and "side by side" is called parallel. They behave very differently, and they are the whole subject of Chapter 3.
+
+  - type: question
+    id: far-lamp
+    question:
+      kind: choice
+      prompt: |
+        A schematic is redrawn to fit a narrower page. The parts and connections are unchanged, but one lamp that was near the battery is now drawn at the far side, at the end of a long line.
+
+        **What happens to that lamp's brightness in the real circuit?**
+      hints:
+        - "What changed: the circuit, or the drawing of it?"
+      options:
+        - id: a
+          text: "Nothing. Only the drawing changed."
+          correct: true
+          short: "Same connections, same circuit, same brightness."
+          feedback: |
+            **Right.** Redrawing a schematic doesn't touch the circuit. The connections are the same, so everything behaves the same.
+        - id: b
+          text: "It gets dimmer, because it is farther from the battery."
+          misconception: distance-on-page-matters
+          short: "Distance on the page isn't distance in the circuit, and wire costs almost nothing."
+          feedback: |
+            **Not quite.** Further on the page isn't further in the circuit. And even a really long wire loses almost no voltage.
+
+            **Nothing changes.** Only the drawing is different.
+        - id: c
+          text: "It gets dimmer, because long lines mean more resistance."
+          misconception: line-length-matters
+          short: "A line's length on the page means nothing."
+          feedback: |
+            **Not quite.** A line on a schematic only says "joined". Its length on the page carries no meaning.
+
+            **Nothing changes.** Only the drawing is different.
+        - id: d
+          text: "It gets brighter, because nothing else is near it to share the current."
+          misconception: nearby-parts-share-current
+          short: "Parts share current according to connections, not closeness."
+          feedback: |
+            **Not quite.** What a part gets depends on how it is connected, not on what is drawn near it.
+
+            **Nothing changes.** Only the drawing is different.
+      simpler: |
+        Redrawing changes the paper, not the circuit.
+      deeper: |
+        Circuit board designers lean on this every day. They shuffle parts around a board to make it smaller or cheaper, knowing that the circuit stays the same as long as the connections do.
+    variants:
+      - kind: choice
+        prompt: |
+          The same schematic is printed twice: once normally, and once turned upside down by a printing mistake.
+
+          **Do the two pages describe different circuits?**
+        hints:
+          - "Does turning the page change what is joined to what?"
+        options:
+          - id: a
+            text: "No. Every connection is the same."
+            correct: true
+            short: "Turning the page changes no connection."
+            feedback: |
+              **Right.** Turning the page over changes how it looks and nothing else. Every part is still joined to the same things.
+          - id: b
+            text: "Yes. The battery is now upside down, so the current runs backward."
+            misconception: page-direction-is-current-direction
+            short: "The battery turned with everything else. Nothing changed relative to it."
+            feedback: |
+              **Not quite.** The battery did turn over, but so did everything joined to it. Its + end still leads to the same part as before.
+
+              **No**: every connection is the same.
+          - id: c
+            text: "Yes. Parts at the top get more voltage than parts at the bottom."
+            misconception: top-of-page-is-high-voltage
+            short: "Putting + at the top is a habit. It isn't physics."
+            feedback: |
+              **Not quite.** Drawing higher voltages near the top is only a habit that helps readers. The page's "up" means nothing to the circuit.
+
+              **No**: every connection is the same.
+        simpler: |
+          Same connections either way up.
+        deeper: |
+          It will be harder to read upside down, because the usual habits are broken. That is the only difference.
+
+  - type: question
+    id: walk-the-loop
+    stretch: true
+    question:
+      kind: order
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 2
+          wires: [[3, 2, 4, 2], [2, 0, 0, 0], [0, 2, 1, 2]]
+          parts:
+            - { id: bat, kind: battery, at: [3, 2, 1, 2] }
+            - { id: r, kind: resistor, at: [4, 2, 4, 0] }
+            - { id: s, kind: switch, at: [2, 0, 4, 0], closed: true }
+            - { id: l, kind: lamp, at: [0, 0, 0, 2] }
+      prompt: |
+        Walk this loop. Start at the battery's **+ end** and follow the wire all the way round.
+
+        **Put the parts in the order you meet them.**
+      hints:
+        - "Find the battery first. Which of its lines is the long one?"
+        - "The long line is on the right, so set off to the right."
+      items:
+        - { id: lamp, text: "Lamp" }
+        - { id: resistor, text: "Resistor" }
+        - { id: switch, text: "Switch" }
+      answer: [resistor, switch, lamp]
+      topLabel: First after +
+      bottomLabel: Last before −
+      correct: |
+        **Right.** The + end is the long line, on the right. From there the wire leads up through the resistor, along the top through the switch, and down through the lamp.
+      recognized:
+        - order: [lamp, switch, resistor]
+          misconception: starts-from-minus
+          feedback: |
+            **That is the loop walked backward.** It starts from the battery's − end, the short thick line on the left.
+
+            The + end is the long line, on the right. From there: **resistor, switch, lamp**.
+      fallback: |
+        **Not quite.** The battery is at the bottom, and its long line, the + end, is on the right.
+
+        Setting off to the right, the wire climbs through the **resistor**, runs along the top through the **switch**, and comes down through the **lamp**.
+      simpler: |
+        Find the long line of the battery, and follow the wire from there.
+      deeper: |
+        This is the same circuit as a battery on the left with a resistor, a switch and a lamp in a row. It has only been drawn starting from the bottom.
+    variants:
+      - kind: order
+        figure:
+          scene: schematic
+          config:
+            cols: 4
+            rows: 2
+            wires: [[4, 2, 2, 2], [2, 0, 4, 0]]
+            parts:
+              - { id: bat, kind: battery, at: [4, 2, 4, 0] }
+              - { id: l, kind: lamp, at: [2, 2, 0, 2] }
+              - { id: r, kind: resistor, at: [0, 2, 0, 0] }
+              - { id: s, kind: switch, at: [0, 0, 2, 0], closed: true }
+        prompt: |
+          Walk this loop. Start at the battery's **+ end** and follow the wire all the way round.
+
+          **Put the parts in the order you meet them.**
+        hints:
+          - "The battery is on the right. Its long line is at the bottom."
+        items:
+          - { id: switch, text: "Switch" }
+          - { id: lamp, text: "Lamp" }
+          - { id: resistor, text: "Resistor" }
+        answer: [lamp, resistor, switch]
+        topLabel: First after +
+        bottomLabel: Last before −
+        correct: |
+          **Right.** The + end is the long line, at the bottom. From there the wire runs left through the lamp, up through the resistor, and back along the top through the switch.
+        recognized:
+          - order: [switch, resistor, lamp]
+            misconception: starts-from-minus
+            feedback: |
+              **That is the loop walked backward.** It starts from the − end, the short thick line at the top.
+
+              From the + end, at the bottom: **lamp, resistor, switch**.
+        fallback: |
+          **Not quite.** The battery is on the right, with its long line, the + end, at the bottom.
+
+          From there the wire runs left through the **lamp**, up through the **resistor**, and along the top through the **switch**.
+        simpler: |
+          Start from the long line of the battery.
+        deeper: |
+          Walking a loop from + follows conventional current, the direction lesson 1.2.4 settled on.
+
+  - type: question
+    id: what-must-match
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Two schematics look quite different on the page.
+
+        **What must match for them to be the same circuit?**
+      hints:
+        - "What are the only two things a schematic records?"
+      options:
+        - id: a
+          text: "The parts, and what each part is joined to."
+          correct: true
+          short: "Same parts, same connections: same circuit."
+          feedback: |
+            **Right.** A circuit is its parts and their connections. Everything else on the page is drawing style.
+        - id: b
+          text: "Where each part is placed on the page."
+          misconception: schematic-is-a-picture
+          short: "Position on the page is drawing style."
+          feedback: |
+            **Not quite.** Position on the page is only drawing style. What must match is **the parts, and what each is joined to**.
+        - id: c
+          text: "The lengths of the lines between the parts."
+          misconception: line-length-matters
+          short: "A line's length means nothing."
+          feedback: |
+            **Not quite.** A line only says "joined". What must match is **the parts, and what each is joined to**.
+        - id: d
+          text: "Which way up each symbol is drawn."
+          misconception: orientation-matters
+          short: "A symbol can be turned any way, as long as its ends join the same things."
+          feedback: |
+            **Not quite.** A symbol can be drawn turned any way, as long as each of its ends is joined to the same things. What must match is **the parts, and what each is joined to**.
+      simpler: |
+        Same parts, joined the same way.
+      deeper: |
+        For parts with a direction, such as batteries and LEDs, "joined the same way" includes which end goes where. A battery turned round in the loop is a different circuit.
+    variants:
+      - kind: choice
+        prompt: |
+          You want to check whether your breadboard matches a schematic.
+
+          **What is the right thing to compare?**
+        hints:
+          - "A breadboard never looks like the drawing."
+        options:
+          - id: a
+            text: "Whether each part is joined to the same things as in the schematic."
+            correct: true
+            short: "Compare connections, one part at a time."
+            feedback: |
+              **Right.** Go through the parts one at a time and check what each end is joined to. That is the only comparison that means anything.
+          - id: b
+            text: "Whether the parts form the same shape as in the schematic."
+            misconception: schematic-is-a-picture
+            short: "The shape will never match, and doesn't need to."
+            feedback: |
+              **Not quite.** A real build almost never has the shape of its schematic, and doesn't need to.
+
+              Compare **what each part is joined to**.
+          - id: c
+            text: "Whether the wires are about the same lengths as the lines."
+            misconception: line-length-matters
+            short: "Line lengths mean nothing."
+            feedback: |
+              **Not quite.** Line lengths in a schematic mean nothing.
+
+              Compare **what each part is joined to**.
+        simpler: |
+          Check connections, not looks.
+        deeper: |
+          Section 2.2 turns this into a method: each node in the schematic becomes one row of joined holes on the board.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Connections are the circuit. Layout is only how it happens to be drawn.**
+    points:
+      - Two drawings with the same parts joined the same way are the same circuit.
+      - To compare drawings, walk the loop from the battery's + end and list the parts.
+      - Position, shape and line length on the page change nothing.

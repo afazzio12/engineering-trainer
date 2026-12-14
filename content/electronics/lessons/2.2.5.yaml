@@ -1,0 +1,502 @@
+id: "2.2.5"
+title: "Measuring current: in line"
+minutes: 5
+goal: Measure current by making the meter part of the loop, and explain why an ammeter must never go across a battery.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        showVolts: true
+        expectCurrent: 0.2
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+    prompt: |
+      Last lesson you measured voltage by touching a probe to each side of a part.
+
+      Now you want the **current** through this bulb, which is 0.20 A. You set the meter to A and move the red lead to the A socket.
+
+      **What do you do with the probes?**
+    options:
+      - { id: b, text: "The same as for voltage: touch one to each side of the bulb." }
+      - { id: a, text: "Open the loop at one point, and join the meter in across the opening." }
+      - { id: c, text: "Hold both probes against the wire, close together." }
+      - { id: d, text: "Touch one to each end of the battery." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        showVolts: true
+        movableMeter: { label: A }
+        controls: [short]
+        short: { part: bulb, as: meter }
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+    intro: |
+      **Put the ammeter into the loop.** Tap a ring on the wire. The wire is opened there, and the meter is joined in, so that the current has to pass through it.
+
+      After that, try the wrong way, and see what it costs.
+    tasks:
+      - id: in-line
+        text: Tap a ring to put the meter into the loop
+        event: meterMoved
+        caption: "0.20 A. The current flows in at one lead and out at the other."
+      - id: elsewhere
+        text: Move the meter to a ring on the other side of the bulb
+        event: meterMoved
+        count: 2
+        caption: "Still 0.20 A. One loop has one current, so anywhere in it will do."
+      - id: across
+        text: "Now the mistake: clip a second ammeter across the bulb, as if it were a voltmeter"
+        event: short-on
+        caption: "The bulb goes dark, and 30.00 A rushes through the meters. A real meter's fuse would blow."
+      - id: away
+        text: Take the second meter away again
+        event: short-off
+        caption: "Back to 0.20 A, with the bulb lit."
+    responses:
+      a: |
+        **Your guess: open the loop and join the meter in. Correct.**
+
+        In the loop, the meter read 0.20 A wherever you put it, and the bulb stayed lit.
+
+        Clipped across the bulb like a voltmeter, an ammeter became a short circuit: the bulb went out and the current leapt to 30.00 A.
+
+        An ammeter counts the charge that flows **through** it. So it has to be part of the loop: **in line**.
+      b: |
+        **Your guess: the same as for voltage, one probe on each side of the bulb.**
+
+        It is the natural thing to try, and it is the most expensive mistake a beginner makes with a meter. When you clipped an ammeter across the bulb, the bulb went out and the current leapt to 30.00 A.
+
+        An ammeter counts the charge that flows **through** it, so it has almost no resistance. Across a part, that makes it a short circuit.
+
+        It has to become part of the loop instead: **in line**. There it read 0.20 A wherever you put it.
+      c: |
+        **Your guess: hold both probes against the wire.**
+
+        The current is inside the wire, and it stays there. Probes resting on the outside don't make it pass through the meter.
+
+        An ammeter counts the charge that flows **through** it. So the loop has to be opened, and the meter joined in: **in line**. There it read 0.20 A wherever you put it.
+      d: |
+        **Your guess: one probe on each end of the battery.**
+
+        That is right for a voltmeter, and the worst possible place for an ammeter. An ammeter has almost no resistance, so across a battery it is a short circuit. You saw the same thing across the bulb: 30.00 A.
+
+        An ammeter counts the charge that flows **through** it. So the loop has to be opened, and the meter joined in: **in line**. There it read 0.20 A wherever you put it.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A water meter in the pipe
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        showVolts: true
+        expectCurrent: 0.2
+        meters:
+          - { id: a, label: A, segment: 1 }
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+    body: |
+      **The water meter for a house is plumbed into the pipe.** Every drop that enters the house has to pass through it. A meter strapped to the outside of the pipe would count nothing.
+
+      Current is charge flowing past a point, as lesson 1.2.1 put it. To count it, the ammeter has to be a piece of the path, so that all the charge goes through it.
+
+      The recipe for the current through any part:
+
+      1. **Switch the power off.**
+      2. Dial on **A**. Move the red lead to the **A** socket.
+      3. **Open the loop** at one point, by unplugging one end of a wire or one leg of a part.
+      4. **Bridge the opening with the meter**: one probe on each side of it, red on the side nearer the battery's + end.
+      5. Switch on and read.
+      6. Afterward, switch off, close the loop again, and **put the red lead back in V Ω**.
+
+      It is more work than measuring voltage, because the circuit has to be taken apart a little.
+
+      It doesn't matter where in a single loop you open it. Lesson 1.2.2 showed that the current is the same all the way round.
+    breaks: |
+      A water meter is put in once and left for years. An ammeter is a visitor. It goes in for one measurement and comes straight out again.
+    simpler: |
+      Open the loop. Close it again with the meter. All the current now goes through the meter.
+    deeper: |
+      Engineers call "one after another in the same path" being **in series**. An ammeter goes in series with the part. A voltmeter goes in parallel with it. Chapter 3 is about those two words.
+
+      Because breaking into a circuit is a nuisance, engineers often avoid it. They measure the voltage across a resistor whose value they know, and work out the current with Ohm's law: I = V ÷ R.
+    another: |
+      Think of a turnstile at a stadium. It counts people because every one of them has to walk through it. A turnstile standing beside the queue would count nobody.
+
+  - type: teach
+    title: Why an ammeter is nearly a wire
+    figure:
+      scene: loop
+      config:
+        volts: 3
+        showVolts: true
+        short: { part: bulb, on: true, as: meter }
+        meters:
+          - { id: a, label: A, segment: 1 }
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+    body: |
+      A meter that sits in the loop mustn't hold back the current it is trying to count. So on its A setting, a meter is built with **almost no resistance**: a small fraction of an ohm.
+
+      In line, that is ideal. The loop barely notices the meter.
+
+      **Across a part, it is a disaster.** The picture shows an ammeter clipped across the bulb. Nearly all the current takes the easy path through the meter, exactly like the wire across the bulb in lesson 1.5.5. With nothing else in the loop, the battery is shorted.
+
+      Across a battery is the same thing, more directly. Say the meter's resistance is 0.1 Ω, and the battery is 3 V:
+
+      I = V ÷ R = 3 ÷ 0.1 = **30 A**
+
+      A real battery can't quite deliver that, but it will try. Meters have a fuse behind the A socket for exactly this moment.
+
+      The two meters are opposites in every way:
+
+      - **Voltmeter:** goes **across** a part. Huge resistance. Circuit left connected.
+      - **Ammeter:** goes **in line** with a part. Almost no resistance. Circuit opened to let it in.
+    simpler: |
+      An ammeter is nearly a wire. In the loop: fine. Across a part or a battery: a short circuit.
+    deeper: |
+      Inside, an ammeter is a voltmeter in disguise. The current passes through a resistor of very low, exactly known value, called a shunt. The meter measures the small voltage across the shunt and uses Ohm's law to show the current.
+
+      If you ever do blow the fuse, replace it with the same kind. Meter fuses are made to break large currents safely, and an ordinary fuse of the same size isn't.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: ammeter-in-line
+    question:
+      kind: choice
+      prompt: |
+        **Which of these describes an ammeter connected correctly?**
+      hints:
+        - "The current has to flow through the meter."
+      options:
+        - id: a
+          text: "The loop is opened at one point, and the meter bridges the opening."
+          correct: true
+          short: "In line: all the current passes through the meter."
+          feedback: |
+            **Right.** With the meter bridging the opening, it is part of the loop, and all the current passes through it.
+        - id: b
+          text: "One probe touches each side of the part, with the loop left closed."
+          misconception: ammeter-across
+          short: "That is the voltmeter's way. An ammeter there is a short circuit."
+          feedback: |
+            **Not quite.** That is how a voltmeter is used. An ammeter has almost no resistance, so across a part it gives the current a way round the part: a short circuit.
+
+            The loop must be **opened, and the meter joined in**.
+        - id: c
+          text: "One probe touches each end of the battery."
+          misconception: ammeter-across-battery
+          short: "A near-wire across a battery: a short circuit."
+          feedback: |
+            **Not quite, and never do this.** An ammeter is nearly a plain wire. Across a battery it is a short circuit.
+
+            The loop must be **opened, and the meter joined in**.
+        - id: d
+          text: "Both probes rest on the same wire, a little way apart."
+          misconception: current-read-from-outside
+          short: "The current stays in the wire. None of it goes through the meter."
+          feedback: |
+            **Not quite.** The current carries on along the wire, as before. The meter would read nothing.
+
+            The loop must be **opened, and the meter joined in**.
+      simpler: |
+        Open the loop, and close it with the meter.
+      deeper: |
+        There are meters that read current from outside the wire, by clamping round it and sensing the magnetism the current makes. They are called clamp meters, and electricians use them on large currents. An ordinary multimeter can't do it.
+    variants:
+      - kind: choice
+        prompt: |
+          You want the current through an LED on a breadboard. The LED's long leg and a resistor's leg share a strip.
+
+          **What do you do?**
+        hints:
+          - "The meter has to become part of the path between the resistor and the LED."
+        options:
+          - id: a
+            text: "Move the LED's long leg to an empty strip, then touch one probe to the resistor's strip and the other to the LED's."
+            correct: true
+            short: "The loop is opened, and the meter bridges the opening."
+            feedback: |
+              **Right.** Moving the leg opens the loop between the resistor and the LED. The meter then bridges the opening, and the current goes through it.
+          - id: b
+            text: "Touch one probe to each leg of the LED."
+            misconception: ammeter-across
+            short: "Across the LED, the ammeter carries the current round it."
+            feedback: |
+              **Not quite.** That puts the ammeter across the LED. The current would take the meter and skip the LED.
+
+              The loop must be **opened, and the meter joined in**.
+          - id: c
+            text: "Touch both probes to the strip the two legs share."
+            misconception: current-read-from-outside
+            short: "Both probes on one strip: nothing goes through the meter."
+            feedback: |
+              **Not quite.** Both probes would be on one node, and no current would turn aside through the meter.
+
+              The loop must be **opened, and the meter joined in**.
+        simpler: |
+          Open the path, and bridge it with the meter.
+        deeper: |
+          On a breadboard this is easy: lifting one leg into a spare row opens the loop without unbuilding anything.
+
+  - type: question
+    id: other-side-of-the-bulb
+    question:
+      kind: choice
+      figure:
+        scene: loop
+        config:
+          volts: 3
+          showVolts: true
+          expectCurrent: 0.2
+          meters:
+            - { id: a, label: A, segment: 0 }
+          parts:
+            - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+      prompt: |
+        With the ammeter between the battery's + end and the bulb, it reads 0.20 A.
+
+        You take it out and put it in between the bulb and the battery's − end.
+
+        **What does it read now?**
+      hints:
+        - "Lesson 1.2.2: is current used up by the bulb?"
+      options:
+        - id: a
+          text: "0.20 A"
+          correct: true
+          short: "One loop, one current, the same all the way round."
+          feedback: |
+            **Right.** The current is the same everywhere in a single loop. The bulb takes energy from the charges, but every charge that goes in comes out.
+        - id: b
+          text: "Less than 0.20 A. The bulb has used some of the current."
+          misconception: current-used-up
+          short: "The bulb uses energy, not current."
+          feedback: |
+            **Not quite.** This is the idea lesson 1.2.2 set out to undo. The bulb takes energy from the charges, but it doesn't use the charges up.
+
+            The meter reads **0.20 A** on either side.
+        - id: c
+          text: "0 A. Nothing is left after the bulb."
+          misconception: current-used-up
+          short: "If nothing came out of the bulb, nothing could keep going in."
+          feedback: |
+            **Not quite.** If no current left the bulb, none could keep entering it, and the loop would stop.
+
+            The meter reads **0.20 A** on either side.
+        - id: d
+          text: "More than 0.20 A. It is closer to the − end."
+          misconception: current-builds-up
+          short: "Current doesn't build up along a loop."
+          feedback: |
+            **Not quite.** Current doesn't gather or thin out along a loop. The meter reads **0.20 A** on either side.
+      simpler: |
+        Same loop, same current, wherever the meter goes.
+      deeper: |
+        So open a loop wherever it is easiest. On a breadboard, that is usually wherever a single leg can be lifted out.
+    variants:
+      - kind: choice
+        prompt: |
+          A loop has a battery, a resistor and an LED. An ammeter between the battery and the resistor reads 15 mA.
+
+          **What would it read between the resistor and the LED?**
+        hints:
+          - "How many loops are there?"
+        options:
+          - id: a
+            text: "15 mA"
+            correct: true
+            short: "One loop, one current."
+            feedback: |
+              **Right.** One loop, one current: 15 mA everywhere in it.
+          - id: b
+            text: "Less than 15 mA. The resistor has held some back."
+            misconception: current-used-up
+            short: "The resistor sets the current for the whole loop, not just for what comes after it."
+            feedback: |
+              **Not quite.** The resistor does hold the current down, but for the whole loop at once. It is **15 mA** on both sides.
+          - id: c
+            text: "It depends which part comes first."
+            misconception: order-in-loop-matters
+            short: "Order in a single loop doesn't change the current."
+            feedback: |
+              **Not quite.** The order of the parts in a single loop makes no difference. It is **15 mA** everywhere.
+        simpler: |
+          15 mA all the way round.
+        deeper: |
+          That bench check is the one lesson 1.2.2 promised you. With this lesson done, you can try it.
+
+  - type: question
+    id: across-the-battery
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        On its A setting, a meter has a resistance of **0.1 Ω**. Someone touches its probes straight across a **9 V** battery.
+
+        **What current does Ohm's law say will try to flow?**
+      template: "I = {amps}"
+      blanks:
+        - { id: amps, answer: 90, unit: A }
+      hints:
+        - "I = V ÷ R"
+        - "9 ÷ 0.1 = ?"
+      correct: |
+        **Right: 90 A.** I = V ÷ R = 9 ÷ 0.1 = 90 A. That is hundreds of times more than a small battery is meant to give. The meter's fuse is there to stop it.
+      recognized:
+        - when: { amps: 0.9 }
+          misconception: multiplies-instead
+          feedback: |
+            **Not quite.** That is 9 × 0.1. To find current, the voltage is divided by the resistance.
+
+            I = 9 ÷ 0.1 = **90 A**. Dividing by a number smaller than 1 makes the answer bigger.
+        - when: { amps: 9 }
+          misconception: ignores-the-decimal
+          feedback: |
+            **Not quite.** That would be right for a resistance of 1 Ω. This meter has a tenth of that.
+
+            I = 9 ÷ 0.1 = **90 A**.
+        - when: { amps: 0.011 }
+          misconception: divides-upside-down
+          feedback: |
+            **Upside down.** That is 0.1 ÷ 9. The voltage goes on top.
+
+            I = 9 ÷ 0.1 = **90 A**.
+      fallback: |
+        **Not quite.** Ohm's law for current is I = V ÷ R.
+
+        V = 9 and R = 0.1, so I = 9 ÷ 0.1 = **90 A**. Dividing by a tenth is the same as multiplying by ten.
+      simpler: |
+        Tiny resistance, huge current: 9 ÷ 0.1 = 90.
+      deeper: |
+        A real 9 V battery has some resistance of its own, a few ohms, which keeps the true figure down to a few amps. That is still plenty to heat the battery and blow a fuse. Chapter 3 looks inside the battery.
+    variants:
+      - kind: numeric
+        prompt: |
+          A meter on its A setting has a resistance of **0.05 Ω**. It is touched across a **1.5 V** battery by mistake.
+
+          **What current does Ohm's law say will try to flow?**
+        template: "I = {amps}"
+        blanks:
+          - { id: amps, answer: 30, unit: A }
+        hints:
+          - "I = V ÷ R = 1.5 ÷ 0.05"
+        correct: |
+          **Right: 30 A.** I = 1.5 ÷ 0.05 = 30 A, from a battery meant to give a fraction of an amp.
+        recognized:
+          - when: { amps: 0.075 }
+            misconception: multiplies-instead
+            feedback: |
+              **Not quite.** That is 1.5 × 0.05. Current is voltage divided by resistance.
+
+              I = 1.5 ÷ 0.05 = **30 A**.
+          - when: { amps: 3 }
+            misconception: ignores-the-decimal
+            feedback: |
+              **Not quite.** Check the decimal places: 0.05 goes into 1.5 thirty times.
+
+              I = 1.5 ÷ 0.05 = **30 A**.
+        fallback: |
+          **Not quite.** I = V ÷ R = 1.5 ÷ 0.05 = **30 A**.
+        simpler: |
+          1.5 ÷ 0.05 = 30.
+        deeper: |
+          Even a single AA battery can make a wire too hot to hold. Low voltage doesn't mean low current when the resistance is tiny.
+
+  - type: question
+    id: two-meters-compared
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        **Which line describes both meters correctly?**
+      hints:
+        - "Which meter sits alongside the part, and which becomes part of the loop?"
+      options:
+        - id: a
+          text: "A voltmeter goes across a part and has a huge resistance. An ammeter goes in line and has almost none."
+          correct: true
+          short: "Across and huge. In line and tiny."
+          feedback: |
+            **Right.** Each meter's resistance is chosen so that, connected its own way, it changes the circuit as little as possible.
+        - id: b
+          text: "A voltmeter goes in line and has almost no resistance. An ammeter goes across and has a huge one."
+          misconception: swaps-the-meters
+          short: "That is the two of them swapped."
+          feedback: |
+            **Swapped.** The voltmeter is the one that goes across, with a huge resistance. The ammeter goes in line, with almost none.
+        - id: c
+          text: "Both go across the part. Only the dial setting differs."
+          misconception: ammeter-across
+          short: "An ammeter across a part is a short circuit."
+          feedback: |
+            **Not quite.** An ammeter across a part is a short circuit. It has to go in line.
+
+            **Voltmeter: across, huge resistance. Ammeter: in line, almost none.**
+        - id: d
+          text: "Both have a huge resistance, so that neither disturbs the circuit."
+          misconception: all-meters-high-resistance
+          short: "A huge resistance in line would stop the current being measured."
+          feedback: |
+            **Not quite.** A huge resistance in line would all but stop the very current the ammeter is there to measure.
+
+            **Voltmeter: across, huge resistance. Ammeter: in line, almost none.**
+      simpler: |
+        Voltmeter: across, huge. Ammeter: in line, tiny.
+      deeper: |
+        Both are after the same thing: to leave the circuit as it was. Alongside a part, that takes a very large resistance. In the path, it takes a very small one.
+    variants:
+      - kind: choice
+        prompt: |
+          A multimeter has a fuse behind its A socket, and none behind its V Ω socket.
+
+          **Why is the A socket the one with the fuse?**
+        hints:
+          - "Through which socket is the meter nearly a plain wire?"
+        options:
+          - id: a
+            text: "Through the A socket the meter has almost no resistance, so a mistake can let a huge current through."
+            correct: true
+            short: "Nearly a wire: one slip across a battery, and the current is enormous."
+            feedback: |
+              **Right.** Through the A socket the meter is nearly a wire. Touched across a battery by mistake, it would carry a huge current, and the fuse breaks the path first.
+          - id: b
+            text: "Current is more dangerous than voltage."
+            misconception: current-vs-voltage-danger
+            short: "The reason is the meter's own tiny resistance on that setting."
+            feedback: |
+              **Not quite.** The reason is inside the meter. Through the A socket it has **almost no resistance**, so a mistake lets a huge current through.
+          - id: c
+            text: "The V Ω socket is never connected to a battery."
+            misconception: volts-socket-unused-on-batteries
+            short: "It often is. But there the meter's resistance is huge."
+            feedback: |
+              **Not quite.** The V Ω socket is used across batteries all the time. It is safe there because the meter's resistance is huge.
+
+              Through the A socket it has **almost none**.
+        simpler: |
+          The A path is nearly a wire, so it needs protecting.
+        deeper: |
+          A fuse is a thin piece of wire chosen to melt at a set current. Melting opens the circuit, and the current stops.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Current is measured in line**: open the loop, and close it again with the meter.
+    points:
+      - Dial on A and red lead in the A socket, with the power off while you connect.
+      - An ammeter has almost no resistance, so across a part or a battery it is a short circuit.
+      - Afterward, put the red lead back in V Ω.
+    bench:
+      text: |
+        Measure the current in your LED circuit. With the battery unplugged, lift the LED's long leg into an empty row. Set the meter for current (the mA range if it has one) and bridge the gap with the probes. Then reconnect the battery.
+
+        Expect about 15 mA with a 9 V battery and 470 Ω. Then move the red lead back to V Ω.

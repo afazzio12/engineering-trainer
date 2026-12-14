@@ -1,0 +1,477 @@
+id: "2.2.6"
+title: "Measuring resistance and checking continuity"
+minutes: 6
+goal: Measure a resistance with the power off, and use the continuity beeper to find a broken connection.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      A circuit is switched on and running. You want to check the value of one of its resistors.
+
+      You set the meter to Ω and touch a probe to each end of the resistor, leaving the circuit running.
+
+      **What will the meter show?**
+    options:
+      - { id: b, text: "The resistor's true value." }
+      - { id: a, text: "A reading that can't be trusted." }
+      - { id: c, text: "The resistance of the whole circuit." }
+      - { id: d, text: "0 Ω, because current is already flowing freely." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: ohms
+      config:
+        mode: resistor
+        powered: true
+        reads: "468 Ω"
+    intro: |
+      **The circuit is running, and the meter is across the resistor, set to Ω.** Watch the reading for a few seconds.
+
+      Then switch the power off, and watch it again. The resistor's bands are yellow, violet, brown: 470 Ω.
+    tasks:
+      - id: "off"
+        text: Switch the power off
+        event: ohms-safe
+        caption: "468 Ω, and steady. That is inside the 5% the gold band allows."
+      - id: "on"
+        text: Switch the power back on, with the probes still in place
+        event: ohms-live
+        caption: "Nonsense again. Same resistor, same probes. Only the power changed."
+    responses:
+      a: |
+        **Your guess: a reading that can't be trusted. Correct.**
+
+        With the power on, the number jumped about and meant nothing. With the power off, it settled at 468 Ω, which is what the bands promise.
+
+        On its Ω setting the meter pushes a small current of its own through the resistor. **That only works when the meter's current is the only one there.**
+      b: |
+        **Your guess: the resistor's true value.**
+
+        Voltage and current are both measured with the power on, so it is reasonable to expect the same here. Resistance is the exception.
+
+        With the power on, the number jumped about and meant nothing. With the power off, it settled at 468 Ω, which is what the bands promise.
+
+        On its Ω setting the meter pushes a small current of its own through the resistor. **That only works when the meter's current is the only one there.**
+      c: |
+        **Your guess: the resistance of the whole circuit.**
+
+        The meter didn't show a steady value of any kind. With the power on, the number jumped about and meant nothing. With the power off, it settled at 468 Ω, the value of the one resistor between the probes.
+
+        On its Ω setting the meter pushes a small current of its own through the resistor. **That only works when the meter's current is the only one there.**
+      d: |
+        **Your guess: 0 Ω, because current is already flowing.**
+
+        A resistor's resistance doesn't drop when current flows through it. But the meter can't measure it while that current is there.
+
+        With the power on, the number jumped about and meant nothing. With the power off, it settled at 468 Ω.
+
+        On its Ω setting the meter pushes a small current of its own through the resistor. **That only works when the meter's current is the only one there.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The meter brings its own current
+    figure:
+      scene: ohms
+      config:
+        mode: resistor
+        powered: false
+        reads: "468 Ω"
+    body: |
+      **To find out whether a garden hose is blocked, you blow through it.** How hard you have to blow tells you how clear it is. But you do it with the tap turned off. With water already rushing through, your breath tells you nothing.
+
+      A meter measures resistance the same way. Resistance isn't something that flows, so there is nothing for the meter to pick up. It has to **do** something to the part and see how the part responds:
+
+      1. A battery inside the meter pushes a small, known current out through the probes.
+      2. The meter measures the voltage that this takes.
+      3. It works out R = V ÷ I, which is Ohm's law, and shows the answer.
+
+      That only works if the meter's current is the only one in the part. If the circuit's own battery is pushing current through as well, the sum is spoiled, and the meter itself can be damaged.
+
+      So resistance has a rule the other two measurements don't:
+
+      **Switch the power off before measuring resistance.** Better still, unplug the battery.
+
+      Try the switch in the picture above, and watch what the reading does.
+    breaks: |
+      Your breath might clear a blockage in the hose. The meter's test current is far too small to change the part it is testing, or to harm it.
+    simpler: |
+      The meter uses its own current to test the part. So the circuit's power must be off.
+    deeper: |
+      Even with the power off, other parts of the circuit can give the meter's current a second way round, past the part you care about. The reading then comes out too low.
+
+      The sure method is to lift one leg of the part out of the circuit before measuring it. With one leg free, the meter's current can only go through that part.
+
+      Your fingers count as "other parts" too. Skin conducts a little, so if you pinch a probe against each end of a large resistor, the meter measures the resistor and you together.
+
+  - type: teach
+    title: "Continuity: the beep test"
+    figure:
+      scene: ohms
+      config:
+        mode: hunt
+        points: 5
+        broken: 3
+    body: |
+      Often you don't need a number. You only want to know: **is there an unbroken path from here to there?**
+
+      That is what the dial's sound-wave setting is for. It is called **continuity**. It is a resistance test with a yes-or-no answer:
+
+      - **Beep:** the resistance between the probes is close to zero. The path is unbroken.
+      - **Silence, and OL on the screen:** there is no path.
+
+      You can keep your eyes on the probes and let your ears do the reading. Like any resistance test, it is done with the **power off**.
+
+      It answers the questions that come up constantly at a bench. Is this wire broken inside its insulation? Has this fuse blown? Are these two breadboard holes joined? Does this switch really close?
+
+      **Try it above.** Four wires join five points, and one wire is broken on the inside, where you can't see it. Touch the probes to two points at a time, and find it.
+
+      A good way to search is to halve the problem. Test from P to the middle. A beep clears every wire in that half at once, so the break must be in the other.
+    simpler: |
+      Beep means joined. Silence means not joined. Power off first.
+    deeper: |
+      Most meters beep for anything under about 30 Ω. So a beep means "nearly a plain wire", not "exactly zero".
+
+      A wire that has broken inside its insulation is one of the commonest faults there is, and one of the hardest to see. It is the usual reason a charging cable stops working after being bent at the same spot a few hundred times.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: power-off-first
+    question:
+      kind: choice
+      prompt: |
+        You want to measure a resistor that is part of a circuit.
+
+        **What must you do first?**
+      hints:
+        - "Whose current does the meter use to measure resistance?"
+      options:
+        - id: a
+          text: "Switch the circuit's power off."
+          correct: true
+          short: "The meter's own current must be the only one in the part."
+          feedback: |
+            **Right.** The meter measures with a small current of its own, and that only works when nothing else is pushing current through the part.
+        - id: b
+          text: "Make sure the circuit is running, so that current is flowing."
+          misconception: resistance-measured-live
+          short: "The circuit's current spoils the meter's test."
+          feedback: |
+            **Not quite.** Voltage and current do need the circuit running. Resistance is the opposite: the circuit's current gets mixed up with the meter's own, and the reading means nothing.
+
+            **Switch the power off first.**
+        - id: c
+          text: "Move the red lead to the A socket."
+          misconception: confuses-settings
+          short: "Resistance uses the V Ω socket."
+          feedback: |
+            **Not quite.** For resistance the red lead stays in V Ω, as the socket's name says.
+
+            What matters first is to **switch the power off**.
+        - id: d
+          text: "Nothing. Just touch the probes to its ends."
+          misconception: resistance-measured-live
+          short: "If the circuit is live, the reading can't be trusted."
+          feedback: |
+            **Not quite.** If the circuit happens to be live, the reading will be nonsense, and the meter may suffer.
+
+            **Switch the power off first.**
+      simpler: |
+        Power off, then measure ohms.
+      deeper: |
+        Careful people go one step further and check with the meter on V first, to prove the power really is off. Then they switch to Ω.
+    variants:
+      - kind: choice
+        prompt: |
+          A learner measures a resistor in a circuit and gets a reading that jumps about and even goes negative. The resistor is in perfect condition.
+
+          **What is the most likely cause?**
+        hints:
+          - "What else might be pushing current through the resistor?"
+        options:
+          - id: a
+            text: "The circuit is still switched on."
+            correct: true
+            short: "The circuit's current is mixed up with the meter's."
+            feedback: |
+              **Right.** The circuit's own current is spoiling the meter's test. Switch off and measure again.
+          - id: b
+            text: "The resistor's value changes from moment to moment."
+            misconception: resistance-drifts
+            short: "A resistor's value is steady. The measurement is what's wrong."
+            feedback: |
+              **Not quite.** A healthy resistor holds its value. The measurement is at fault: **the circuit is still on**.
+          - id: c
+            text: "The probes are the wrong way round."
+            misconception: resistance-has-direction
+            short: "A resistor reads the same either way round."
+            feedback: |
+              **Not quite.** A resistor has no right way round, so swapping the probes changes nothing.
+
+              **The circuit is still on.**
+        simpler: |
+          Jumping reading: the power is still on.
+        deeper: |
+          A negative resistance is the giveaway. No ordinary part has one, so the meter must be seeing a voltage it didn't supply.
+
+  - type: question
+    id: what-a-beep-proves
+    question:
+      kind: choice
+      figure:
+        scene: ohms
+        config:
+          mode: hunt
+          points: 5
+          broken: 4
+          probes: [1, 3]
+      prompt: |
+        Four wires join five points, and one wire is broken inside. With the probes on P and R, the meter beeps.
+
+        **What does that prove?**
+      hints:
+        - "Which wires does the meter's current pass through on its way from P to R?"
+      options:
+        - id: a
+          text: "The wires from P to Q and from Q to R are both good."
+          correct: true
+          short: "A beep clears every wire between the probes."
+          feedback: |
+            **Right.** To get from P to R, the test current had to pass through both of those wires. A beep clears them both in one go.
+        - id: b
+          text: "All four wires are good."
+          misconception: beep-clears-everything
+          short: "The test says nothing about the wires beyond R."
+          feedback: |
+            **Not quite.** The test current only went from P to R. It says nothing about the two wires beyond R.
+
+            It proves that **P to Q and Q to R are good**.
+        - id: c
+          text: "Only the wire from P to Q is good."
+          misconception: beep-clears-first-wire-only
+          short: "The current reached R, so Q to R is good too."
+          feedback: |
+            **Not quite.** The current got all the way to R, so the wire from Q to R must be unbroken as well.
+
+            It proves that **P to Q and Q to R are good**.
+        - id: d
+          text: "The break is somewhere between P and R."
+          misconception: beep-means-fault
+          short: "A beep means an unbroken path. The break is elsewhere."
+          feedback: |
+            **The other way round.** A beep means the path between the probes is unbroken. The break must be somewhere else.
+
+            It proves that **P to Q and Q to R are good**.
+      simpler: |
+        Beep: everything between the probes is fine.
+      deeper: |
+        With those two cleared, the break is in one of the other two wires. One more test, from R to S, settles which.
+    variants:
+      - kind: choice
+        prompt: |
+          Five points, P to T, are joined in a row by four wires. One wire is broken inside. The meter is silent from P to T, and beeps from P to R.
+
+          **Where can the break be?**
+        hints:
+          - "The beep clears every wire between P and R."
+        options:
+          - id: a
+            text: "In the wire from R to S, or the one from S to T."
+            correct: true
+            short: "P to R is cleared, so the break is beyond R."
+            feedback: |
+              **Right.** The beep clears both wires between P and R. The break has to be in one of the two that are left.
+          - id: b
+            text: "In the wire from P to Q, or the one from Q to R."
+            misconception: beep-means-fault
+            short: "Those two beeped, so they are good."
+            feedback: |
+              **The other way round.** Those two carried the test current and beeped, so they are good.
+
+              The break is **beyond R**.
+          - id: c
+            text: "It could be in any of the four."
+            misconception: ignores-the-beep
+            short: "The beep from P to R rules two of them out."
+            feedback: |
+              **Not quite.** The beep from P to R rules out two of the four.
+
+              The break is in **R to S, or S to T**.
+        simpler: |
+          Not between P and R. So between R and T.
+        deeper: |
+          Each test like this halves the number of suspects. Among a hundred wires in a row, seven tests are enough.
+
+  - type: question
+    id: narrow-it-down
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        Five points, P to T, are joined in a row by four wires. One wire is broken inside. You get three results:
+
+        - P to T: **silence**
+        - P to R: **beep**
+        - R to S: **beep**
+
+        **Which wire is broken?**
+      hints:
+        - "Cross off every wire that a beep has cleared."
+        - "Which wire has never had a beep pass through it?"
+      options:
+        - id: a
+          text: "The wire from S to T"
+          correct: true
+          short: "The beeps clear the other three. Only S to T is left."
+          feedback: |
+            **Right.** The beep from P to R clears two wires, and the beep from R to S clears a third. The silence from P to T says one wire is broken, and only S to T is left.
+        - id: b
+          text: "The wire from R to S"
+          misconception: beep-means-fault
+          short: "R to S beeped, so it is good."
+          feedback: |
+            **Not quite.** The test from R to S beeped, which clears that wire.
+
+            The only wire no beep has passed through is **S to T**.
+        - id: c
+          text: "The wire from P to Q"
+          misconception: blames-first-wire
+          short: "The beep from P to R passed through it."
+          feedback: |
+            **Not quite.** The beep from P to R passed through P to Q, so that wire is good.
+
+            The only wire no beep has passed through is **S to T**.
+        - id: d
+          text: "It can't be known without testing S to T directly."
+          misconception: needs-direct-test
+          short: "One wire is broken, and three are cleared. That settles it."
+          feedback: |
+            **Not quite.** You know exactly one wire is broken, and three of the four have been cleared. That leaves no doubt.
+
+            It is **S to T**.
+      simpler: |
+        Three wires beeped. The fourth is the broken one.
+      deeper: |
+        On a real bench you would still touch the probes to S and T, to hear the silence for yourself. A second check costs two seconds.
+    variants:
+      - kind: choice
+        prompt: |
+          Five points, P to T, are joined in a row by four wires. One wire is broken inside. You get three results:
+
+          - P to T: **silence**
+          - P to R: **silence**
+          - P to Q: **beep**
+
+          **Which wire is broken?**
+        hints:
+          - "The break is somewhere between P and R. Which wire there has been cleared?"
+        options:
+          - id: a
+            text: "The wire from Q to R"
+            correct: true
+            short: "The break is between P and R, and P to Q is cleared."
+            feedback: |
+              **Right.** Silence from P to R puts the break in one of two wires. The beep from P to Q clears one of them, which leaves Q to R.
+          - id: b
+            text: "The wire from P to Q"
+            misconception: beep-means-fault
+            short: "P to Q beeped, so it is good."
+            feedback: |
+              **Not quite.** P to Q beeped, so it is good. The break is in **Q to R**.
+          - id: c
+            text: "The wire from R to S, or the one from S to T"
+            misconception: ignores-the-silence
+            short: "Silence from P to R puts the break before R."
+            feedback: |
+              **Not quite.** The silence from P to R means the break is before R. With P to Q cleared, it is **Q to R**.
+        simpler: |
+          Between P and R, and not P to Q: so Q to R.
+        deeper: |
+          Notice that the first test was across everything. Starting wide and halving finds a fault faster than checking each wire in turn.
+
+  - type: question
+    id: whose-current
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        When a meter measures resistance, a small current flows through the part being tested.
+
+        **Where does that current come from?**
+      hints:
+        - "The circuit's own power is switched off."
+      options:
+        - id: a
+          text: "From a battery inside the meter."
+          correct: true
+          short: "The meter supplies its own test current."
+          feedback: |
+            **Right.** The meter's own battery pushes a small, known current through the part. That is why the circuit's power has to be off.
+        - id: b
+          text: "From the circuit the part belongs to."
+          misconception: resistance-measured-live
+          short: "The circuit must be off. The meter brings its own current."
+          feedback: |
+            **Not quite.** The circuit has to be switched off for this measurement. The current comes **from a battery inside the meter**.
+        - id: c
+          text: "From the resistor itself."
+          misconception: resistor-is-a-source
+          short: "A resistor holds current back. It can't supply any."
+          feedback: |
+            **Not quite.** A resistor holds current back. It has no push of its own to give. The current comes **from a battery inside the meter**.
+        - id: d
+          text: "No current is needed to measure resistance."
+          misconception: resistance-read-passively
+          short: "Resistance only shows itself when a current is pushed through."
+          feedback: |
+            **Not quite.** Resistance only shows itself when something tries to push current through the part. The meter does the pushing, **with a battery of its own**.
+      simpler: |
+        The meter has its own battery for this.
+      deeper: |
+        Old meters with a moving needle needed no battery at all to read voltage or current: the circuit being measured moved the needle. Even they needed a battery for resistance.
+    variants:
+      - kind: choice
+        prompt: |
+          A learner holds a 1,000,000 Ω resistor by pinching a probe tip against each of its ends with bare fingers. The meter reads well under 1,000,000 Ω.
+
+          **Why?**
+        hints:
+          - "What else is now joined between the two probes?"
+        options:
+          - id: a
+            text: "The learner's body gives the test current a second path between the probes."
+            correct: true
+            short: "Skin conducts a little. The meter measures resistor and person together."
+            feedback: |
+              **Right.** Skin conducts a little. The meter's current has two ways to go, through the resistor and through the learner, so the reading comes out low.
+          - id: b
+            text: "The resistor is faulty."
+            misconception: blames-the-part
+            short: "Measured without fingers, it would read correctly."
+            feedback: |
+              **Not quite.** Held by one end only, the same resistor would read correctly. The cause is that **the learner's body is a second path**.
+          - id: c
+            text: "Warm fingers have heated the resistor."
+            misconception: heat-explains-everything
+            short: "A moment of warmth changes a resistor very little."
+            feedback: |
+              **Not quite.** A moment of finger warmth barely changes a resistor. The cause is that **the learner's body is a second path**.
+        simpler: |
+          Fingers on both ends: the meter measures you as well.
+        deeper: |
+          With a small resistor, such as 470 Ω, your body's far larger resistance makes no visible difference. It only shows up with large values.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Resistance and continuity are measured with the power off**, because the meter supplies its own test current.
+    points:
+      - Voltage and current need the circuit running. Resistance needs it switched off.
+      - On the continuity setting, a beep means an unbroken path between the probes.
+      - To find a break, test across a wide stretch and keep halving it.
+    bench:
+      text: |
+        Measure five resistors on the Ω setting and compare each reading with its color bands. Hold each one by a single end.
+
+        Then switch to continuity and explore an empty breadboard, with a short piece of wire pushed into each of two holes. Which pairs of holes beep? You should find exactly the strips that lesson 2.2.1 described.

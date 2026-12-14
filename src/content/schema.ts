@@ -67,8 +67,8 @@ export const loopConfigSchema = z
       .object({ part: z.string(), label: z.string(), min: z.number().positive().optional(), max: z.number().positive().optional(), step: z.number().positive().optional(), values: z.array(z.number().positive()).min(2).optional() })
       .strict()
       .optional(),
-    /** A wire the learner can clip straight across one part (a short circuit). `on`: it is already there. */
-    short: z.object({ part: z.string(), on: z.boolean().optional() }).strict().optional(),
+    /** A wire the learner can clip straight across one part (a short circuit). `on`: it is already there. `as: meter` calls it an ammeter. */
+    short: z.object({ part: z.string(), on: z.boolean().optional(), as: z.enum(['wire', 'meter']).optional() }).strict().optional(),
     /** For circuits with kilohms in them: meters read in milliamps, and the dots are scaled up so they still move. */
     milli: z.boolean().optional(),
     /** Show Ohm's law worked out under the picture with the loop's own numbers: I = V ÷ R. */
@@ -106,7 +106,7 @@ export const loopConfigSchema = z
 
 export const figureSchema = z
   .object({
-    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights', 'wire', 'straws', 'symbols', 'colors', 'tolerance', 'series', 'ohmlab', 'graph', 'family']),
+    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights', 'wire', 'straws', 'symbols', 'colors', 'tolerance', 'series', 'ohmlab', 'graph', 'family', 'schematic', 'legend', 'breadboard', 'multimeter', 'ohms', 'sort']),
     config: z.record(z.string(), z.unknown()).optional(),
     caption: z.string().optional(),
   })

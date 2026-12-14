@@ -1,0 +1,503 @@
+id: "2.2.7"
+title: "Staying safe"
+minutes: 6
+goal: Tell low-risk battery work from the situations that can burn or kill, and say what makes the difference.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      Shuffle across a carpet on a dry day and touch a door handle. The spark that stings your finger is about **5,000 volts**.
+
+      A car battery is **12 volts**.
+
+      **Which of the two is able to do serious harm?**
+    options:
+      - { id: b, text: "The spark. It has over 400 times the voltage." }
+      - { id: a, text: "The car battery." }
+      - { id: c, text: "Neither. Both are harmless." }
+      - { id: d, text: "Both, about equally." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: sort
+      config:
+        buckets:
+          - { id: fine, label: Fine, tone: leaf }
+          - { id: care, label: Take care, tone: glow }
+          - { id: never, label: Never, tone: clay }
+        items:
+          - id: aa-led
+            text: "Building an LED circuit on a breadboard, powered by two AA batteries."
+            bucket: fine
+            why: "Three volts can't push a current you could feel through your skin, and a correct circuit draws very little from the batteries. This is what the bench is for."
+          - id: nine-volt-fingers
+            text: "Touching both terminals of a 9 V battery with dry fingers."
+            bucket: fine
+            why: "Dry skin has a very high resistance, so 9 V drives well under a thousandth of an amp through it. You feel nothing."
+          - id: pocket
+            text: "Carrying a loose 9 V battery in a pocket with keys and coins."
+            bucket: care
+            why: "A coin across the two terminals is a short circuit. The battery and the coin get hot enough to burn. Tape over the terminals, or keep the battery in its package."
+          - id: car-battery
+            text: "Tightening a car battery's terminal with a metal wrench, while wearing a ring."
+            bucket: care
+            why: "Twelve volts won't shock you. But a car battery can deliver hundreds of amps into a short circuit, enough to make a wrench or a ring red hot in a second. Rings off, and one terminal at a time."
+          - id: hot-part
+            text: "A part on your breadboard is getting hot, and you can smell it."
+            bucket: care
+            why: "Something is carrying far more current than it should, usually because of a short. Unplug the battery first. Then look for the cause, and don't touch the part until it has cooled."
+          - id: lithium
+            text: "Shorting, squashing or piercing the battery from a phone or a drone."
+            bucket: never
+            why: "A lithium battery stores a great deal of energy and can release it very fast. Damaged or shorted, it can burst into a fierce fire that water won't easily put out."
+          - id: wall
+            text: "Opening up something that is plugged into a wall outlet."
+            bucket: never
+            why: "Wall power is 120 or 230 volts, enough to drive a deadly current through you, and the supply never runs down. Nothing in this course uses it."
+          - id: unplugged
+            text: "Poking around inside an unplugged microwave oven or old television."
+            bucket: never
+            why: "Unplugged isn't the same as safe. Parts inside can hold a dangerous charge for a long time after the power is cut. Chapter 5 is about the part that does this."
+    intro: |
+      **Eight situations, three piles.** Take the cards one at a time and decide: is this fine, does it need care, or is it something never to do?
+
+      Each card explains itself once you have chosen.
+    tasks:
+      - id: sorted
+        text: Sort all eight cards
+        event: sorted
+        count: 8
+        caption: "Low voltage isn't always safe, and high voltage isn't always deadly. The next two screens say what really decides it."
+    responses:
+      a: |
+        **Your guess: the car battery. Correct.**
+
+        It won't shock you: 12 V can't push a harmful current through dry skin. Its danger is the one on the wrench card. Into a short circuit it can deliver hundreds of amps, and keep that up for minutes.
+
+        The spark has thousands of volts behind it, but almost no charge. It is over in less than a millionth of a second.
+
+        **Voltage alone doesn't tell you how dangerous something is.**
+      b: |
+        **Your guess: the spark, with over 400 times the voltage.**
+
+        If voltage were the whole story, that would be right, and static sparks would be killing people every winter. They don't, because the spark has almost no charge behind it. It is over in less than a millionth of a second.
+
+        The car battery has only 12 V, and it won't shock you. But into a short circuit it can deliver hundreds of amps, and keep that up for minutes. That was the wrench card.
+
+        **Voltage alone doesn't tell you how dangerous something is.**
+      c: |
+        **Your guess: neither.**
+
+        The spark is harmless, as you say. It has thousands of volts but almost no charge behind it.
+
+        The car battery is another matter. It won't shock you, but into a short circuit it can deliver hundreds of amps, enough to make a wrench red hot. That was one of the cards.
+
+        **Voltage alone doesn't tell you how dangerous something is.**
+      d: |
+        **Your guess: both, about equally.**
+
+        They are very different. The spark stings, and that is all: it has thousands of volts but almost no charge behind it, and it is over in less than a millionth of a second.
+
+        The car battery won't shock you, but into a short circuit it can deliver hundreds of amps, enough to make a wrench red hot. That was one of the cards.
+
+        **Voltage alone doesn't tell you how dangerous something is.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The wading pool and the river
+    figure:
+      scene: sort
+      config:
+        summary: true
+        buckets:
+          - { id: fine, label: "Fine: low voltage, small currents", tone: leaf }
+          - { id: care, label: "Take care: low voltage, but a short gives a big current", tone: glow }
+          - { id: never, label: "Never: can kill, or burst into flame", tone: clay }
+        items:
+          - { id: a, text: "AA and 9 V batteries in a correct circuit", bucket: fine, why: "-" }
+          - { id: b, text: "Any battery with its ends shorted together", bucket: care, why: "-" }
+          - { id: c, text: "Car batteries, and big battery packs", bucket: care, why: "-" }
+          - { id: d, text: "Lithium batteries that are damaged or shorted", bucket: never, why: "-" }
+          - { id: e, text: "Wall outlets, and anything plugged into one", bucket: never, why: "-" }
+    body: |
+      **A wading pool and a flooded river are both water.** What makes one a toy and the other a killer is how much there is, and how hard it pushes. Electricity is the same.
+
+      Harm to a person comes from **current flowing through the body**. A few thousandths of an amp can be felt. A few hundredths of an amp, across the chest, can stop a heart.
+
+      What decides how much flows is Ohm's law, with you as the resistor. Dry skin has a high resistance, roughly 100,000 Ω from hand to hand.
+
+      - **A 9 V battery:** I = 9 ÷ 100,000 = 0.00009 A. That is far too little to feel.
+      - **A 120 V wall outlet,** with damp skin at 1,000 Ω: I = 120 ÷ 1,000 = 0.12 A. That is enough to kill.
+
+      So for a shock, two things have to be true together:
+
+      1. **Enough voltage** to push a harmful current through your resistance.
+      2. **A source that can keep that current going.**
+
+      The carpet spark has the first and not the second. It has thousands of volts, but so little charge that it is spent in an instant. A small battery has neither. Wall power has both.
+    breaks: |
+      You can see how deep a river is before you step in. Electricity gives no warning at all. A dead wire and a live one look exactly alike, which is why the rules have to be habits.
+    simpler: |
+      Small batteries can't push a harmful current through you. Wall power can.
+    deeper: |
+      Skin resistance varies enormously. Wet, sweaty or broken skin can be a hundred times lower than dry skin, which is why water and electricity are such a bad mix.
+
+      As a rule of thumb, electricians treat anything under about 50 volts as unable to give a dangerous shock in dry conditions. Everything in this course is well below that.
+
+  - type: teach
+    title: The danger that low voltage does have
+    figure:
+      scene: loop
+      config:
+        volts: 9
+        showVolts: true
+        short: { part: bulb, on: true }
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 45 }
+    body: |
+      Your skin's high resistance protects **you** from a battery. It does nothing to protect the battery, or the wires.
+
+      Join a battery's two ends with plain metal, and the resistance is nearly zero. The current is as large as the battery can manage, as lesson 1.5.5 showed. That energy turns to heat, in the wire and inside the battery.
+
+      How bad it gets depends on how much current the source can deliver:
+
+      - **A small AA or 9 V battery** gets hot, and may leak. Unpleasant, and a burn if you hold on.
+      - **A car battery** can deliver hundreds of amps. It will melt a wrench.
+      - **A lithium battery**, like the one in a phone, packs a lot of energy into a small space. Shorted or damaged, it can catch fire.
+
+      So there are two separate dangers. **Shock** needs high voltage. **Burns and fire** need only a source that can give a large current.
+
+      A few habits cover both:
+
+      - **Build and change circuits with the battery unplugged.** Connect it last.
+      - **Before connecting it, look for shorts**: any path from + to − that misses every part.
+      - **If anything gets hot, smells or smokes, unplug the battery first.** Find out why afterward.
+      - **Never work on anything connected to a wall outlet.**
+    simpler: |
+      Low voltage can't shock you. A short circuit can still burn you, or start a fire.
+    deeper: |
+      Fuses exist for the second danger. A fuse is a thin wire chosen to melt at a set current, which opens the circuit before anything else overheats. Cars, houses, phone chargers and multimeters all have them.
+
+      When you move on to projects that plug into the wall, use a ready-made, sealed power adapter that turns wall power into a low voltage. Then everything on your bench stays on the safe side of it.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: which-is-dangerous
+    question:
+      kind: choice
+      prompt: |
+        **Which of these could seriously hurt you?**
+      hints:
+        - "Which one involves wall power?"
+      options:
+        - id: a
+          text: "Reaching into a toaster that is plugged in, to free a stuck slice with a knife."
+          correct: true
+          short: "Wall voltage, on bare wires, with a metal knife in your hand."
+          feedback: |
+            **Right.** The glowing wires inside a toaster carry wall voltage, and a metal knife brings it straight to your hand. Unplug it first, every time.
+        - id: b
+          text: "Holding a 9 V battery with dry fingers across both terminals."
+          misconception: any-battery-can-shock
+          short: "Nine volts can't push a current you could feel through dry skin."
+          feedback: |
+            **Not quite.** Dry skin has far too much resistance for 9 V to push a noticeable current through it.
+
+            The dangerous one is **the plugged-in toaster**: wall voltage, on bare wires.
+        - id: c
+          text: "Touching the metal end of a phone-charging cable."
+          misconception: all-plugged-in-ends-are-live
+          short: "A charger's output is 5 V. Its adapter keeps wall power sealed away."
+          feedback: |
+            **Not quite.** A phone charger's cable carries about 5 V. The wall's voltage is sealed inside the adapter.
+
+            The dangerous one is **the plugged-in toaster**.
+        - id: d
+          text: "Changing the batteries in a flashlight."
+          misconception: any-battery-can-shock
+          short: "A few volts, and nothing shorted."
+          feedback: |
+            **Not quite.** A flashlight's few volts can't push a harmful current through you.
+
+            The dangerous one is **the plugged-in toaster**.
+      simpler: |
+        Wall power is the one that can kill.
+      deeper: |
+        The phone charger is a good model for your own projects: wall power goes into a sealed adapter, and only a low voltage comes out to where your hands are.
+    variants:
+      - kind: choice
+        prompt: |
+          **Which of these should you never do?**
+        hints:
+          - "One of them stores a lot of energy in a small space."
+        options:
+          - id: a
+            text: "Push a screwdriver into a swollen phone battery to see what is inside."
+            correct: true
+            short: "A pierced lithium battery can burst into flame."
+            feedback: |
+              **Right.** Piercing a lithium battery shorts it on the inside. It can burst into a fierce fire within seconds.
+          - id: b
+            text: "Unplug an LED from a breadboard while the battery is still connected."
+            misconception: low-voltage-fear
+            short: "Not the best habit, but harmless at these voltages."
+            feedback: |
+              **Not quite.** It is a better habit to unplug the battery first, but at a few volts this does no harm.
+
+              The one never to do is **piercing a phone battery**.
+          - id: c
+            text: "Measure a 9 V battery with a meter set to V."
+            misconception: low-voltage-fear
+            short: "That is exactly what the V setting is for."
+            feedback: |
+              **Not quite.** That is exactly what the V setting is for.
+
+              The one never to do is **piercing a phone battery**.
+        simpler: |
+          Never damage a lithium battery.
+        deeper: |
+          A swollen battery is already failing. Stop using the device and take it to a battery recycling point.
+
+  - type: question
+    id: wrench-and-hands
+    question:
+      kind: choice
+      prompt: |
+        A wrench dropped across the two terminals of a 12 V car battery glows red hot. Yet a dry hand on each terminal feels nothing.
+
+        **Why the difference?**
+      hints:
+        - "The voltage is the same both times. What is different about the two paths?"
+        - "I = V ÷ R"
+      options:
+        - id: a
+          text: "The wrench has almost no resistance, so a huge current flows. Skin has a very high resistance, so almost none does."
+          correct: true
+          short: "Same 12 V. The resistance of the path sets the current."
+          feedback: |
+            **Right.** It is Ohm's law both times. Twelve volts across a fraction of an ohm gives hundreds of amps. Twelve volts across 100,000 Ω gives about a ten-thousandth of an amp.
+        - id: b
+          text: "Metal attracts electricity, and skin doesn't."
+          misconception: metal-attracts-electricity
+          short: "Nothing is attracted. Metal simply has far less resistance."
+          feedback: |
+            **Not quite.** Nothing is being attracted. The battery pushes equally hard on both.
+
+            The wrench has **almost no resistance**, so a huge current flows. Skin has a very high resistance, so almost none does.
+        - id: c
+          text: "The battery can tell the difference between a tool and a person."
+          misconception: source-decides-current
+          short: "The battery pushes the same on both. The path decides the current."
+          feedback: |
+            **Not quite.** A battery pushes with the same 12 V whatever is connected. What flows depends on the path.
+
+            The wrench has **almost no resistance**. Skin has a great deal.
+        - id: d
+          text: "12 V is only dangerous to metal."
+          misconception: voltage-alone-decides
+          short: "The same voltage is harmless or harmful depending on the resistance."
+          feedback: |
+            **Not quite.** The voltage is the same in both cases, and it isn't choosy. What differs is the resistance of the path.
+
+            The wrench has **almost no resistance**. Skin has a great deal.
+      simpler: |
+        Same voltage. Tiny resistance, huge current. Huge resistance, tiny current.
+      deeper: |
+        This is why rings and watches come off before working on a car. A metal ring that bridges the battery turns into a red-hot band round a finger.
+    variants:
+      - kind: choice
+        prompt: |
+          A 9 V battery in a pocket gets painfully hot when a coin lands across its terminals. The same battery held in dry fingers stays cold.
+
+          **Why the difference?**
+        hints:
+          - "Compare the resistance of a coin with the resistance of skin."
+        options:
+          - id: a
+            text: "The coin has almost no resistance, so a large current flows. Skin has a very high resistance, so almost none does."
+            correct: true
+            short: "The resistance of the path sets the current, and the heat."
+            feedback: |
+              **Right.** The coin is a short circuit. Dry fingers are a resistor of about 100,000 Ω.
+          - id: b
+            text: "The pocket is warm, so the battery works harder."
+            misconception: heat-explains-everything
+            short: "The heat comes from the short circuit, not from the pocket."
+            feedback: |
+              **Not quite.** The heat comes from the current through the coin. **The coin has almost no resistance**, so that current is large.
+          - id: c
+            text: "Coins store electricity."
+            misconception: metal-stores-electricity
+            short: "A coin stores nothing. It is simply a very easy path."
+            feedback: |
+              **Not quite.** A coin stores nothing. It is a very easy path from + to −, and **a large current flows** through it.
+        simpler: |
+          The coin is a short circuit. Fingers aren't.
+        deeper: |
+          A strip of tape over the terminals of a spare 9 V battery removes the risk completely.
+
+  - type: question
+    id: current-through-skin
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        From one dry hand to the other, a person's resistance is about **100,000 Ω**. They touch both terminals of a **9 V** battery.
+
+        **What current flows through them, in milliamps?** Remember that 1 mA is 0.001 A.
+      template: "I = {current}"
+      blanks:
+        - { id: current, answer: 0.09, unit: mA }
+      hints:
+        - "I = V ÷ R gives the answer in amps."
+        - "9 ÷ 100,000 = 0.00009 A. Now turn that into milliamps."
+        - "To go from amps to milliamps, multiply by 1,000."
+      correct: |
+        **Right: 0.09 mA.** I = 9 ÷ 100,000 = 0.00009 A, which is 0.09 mA. People start to feel a current at about 1 mA, so this is more than ten times too small to notice.
+      recognized:
+        - when: { current: 0.00009 }
+          misconception: forgets-unit-conversion
+          feedback: |
+            **Right number, wrong unit.** 0.00009 is the current in amps. The question asks for milliamps.
+
+            0.00009 A × 1,000 = **0.09 mA**.
+        - when: { current: 900000 }
+          misconception: multiplies-instead
+          feedback: |
+            **Not quite.** That multiplies. Current is voltage divided by resistance.
+
+            I = 9 ÷ 100,000 = 0.00009 A = **0.09 mA**.
+        - when: { current: 90 }
+          misconception: slips-a-decimal-place
+          feedback: |
+            **Not quite.** Ninety milliamps would be a dangerous shock. Check the zeros.
+
+            I = 9 ÷ 100,000 = 0.00009 A = **0.09 mA**.
+      fallback: |
+        **Not quite.** Use Ohm's law, and then change the unit.
+
+        I = V ÷ R = 9 ÷ 100,000 = 0.00009 A. Multiply by 1,000 for milliamps: **0.09 mA**.
+      simpler: |
+        9 ÷ 100,000 is tiny: 0.09 mA.
+      deeper: |
+        Try the same sum with wall power and wet skin: 230 V ÷ 1,000 Ω = 230 mA. That is thousands of times more, and far beyond what a heart can withstand.
+    variants:
+      - kind: numeric
+        prompt: |
+          A person's dry skin gives a resistance of about **150,000 Ω** from hand to hand. They touch both ends of a **3 V** battery pack.
+
+          **What current flows through them, in milliamps?**
+        template: "I = {current}"
+        blanks:
+          - { id: current, answer: 0.02, unit: mA }
+        hints:
+          - "I = V ÷ R = 3 ÷ 150,000, in amps."
+          - "Multiply by 1,000 to get milliamps."
+        correct: |
+          **Right: 0.02 mA.** I = 3 ÷ 150,000 = 0.00002 A = 0.02 mA. That is fifty times too small to feel.
+        recognized:
+          - when: { current: 0.00002 }
+            misconception: forgets-unit-conversion
+            feedback: |
+              **Right number, wrong unit.** That is in amps. In milliamps it is 0.00002 × 1,000 = **0.02 mA**.
+          - when: { current: 450000 }
+            misconception: multiplies-instead
+            feedback: |
+              **Not quite.** That multiplies. I = 3 ÷ 150,000 = 0.00002 A = **0.02 mA**.
+        fallback: |
+          **Not quite.** I = V ÷ R = 3 ÷ 150,000 = 0.00002 A. Multiply by 1,000: **0.02 mA**.
+        simpler: |
+          3 ÷ 150,000 = 0.00002 A = 0.02 mA.
+        deeper: |
+          The same Ohm's law that sets the current in a resistor sets the current in you. Your skin is simply a large resistor.
+
+  - type: question
+    id: only-voltage-matters
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Someone says: *"For safety, only the voltage matters. The more volts, the more dangerous."*
+
+        **What is the best reply?**
+      hints:
+        - "Think of the carpet spark, and of the car battery."
+      options:
+        - id: a
+          text: "Voltage matters, but so does how much current the source can deliver, and for how long."
+          correct: true
+          short: "A 5,000 V spark is harmless. A 12 V car battery can melt a wrench."
+          feedback: |
+            **Right.** A carpet spark is thousands of volts and harmless, because almost no charge is behind it. A car battery is 12 volts and can melt steel. It takes both numbers to judge a source.
+        - id: b
+          text: "That's right. Anything under 50 V is completely safe."
+          misconception: voltage-alone-decides
+          short: "Low voltage can't shock, but it can still burn and start fires."
+          feedback: |
+            **Not quite.** Low voltage can't give a dangerous shock through dry skin, that much is true. But a short circuit across a car battery or a lithium battery can burn you or start a fire.
+
+            **How much current the source can deliver matters too.**
+        - id: c
+          text: "It's the other way round. Only the current matters, so voltage can be ignored."
+          misconception: current-alone-decides
+          short: "Voltage is what pushes current through you. Without enough, none flows."
+          feedback: |
+            **Not quite.** It is current that does the harm, but voltage is what pushes it through your skin. A source that can deliver hundreds of amps is harmless to touch if its voltage is too low to push them through you.
+
+            **Both matter.**
+        - id: d
+          text: "Neither matters. Only wet hands are a danger."
+          misconception: only-water-matters
+          short: "Water lowers your resistance. It makes things worse, but isn't the whole story."
+          feedback: |
+            **Not quite.** Water lowers your skin's resistance and makes a shock worse. But wall power is dangerous to dry hands too.
+
+            **Voltage matters, and so does how much current the source can deliver.**
+      simpler: |
+        It takes both: enough voltage, and a source that can keep the current coming.
+      deeper: |
+        Ohm's law ties the two together. The voltage and your resistance decide how much current would flow through you. The source decides whether it can supply that much, and for how long.
+    variants:
+      - kind: choice
+        prompt: |
+          Someone says: *"A car battery can deliver 500 amps, so touching its terminals would kill you."*
+
+          **What is wrong with that?**
+        hints:
+          - "What sets the current that flows through a person?"
+        options:
+          - id: a
+            text: "What flows through you is set by the voltage and your resistance. 12 V across dry skin gives almost nothing."
+            correct: true
+            short: "500 A is what it can give a short circuit. Your skin isn't one."
+            feedback: |
+              **Right.** 500 A is what the battery can deliver into something with almost no resistance. Into 100,000 Ω of skin, 12 V pushes about a ten-thousandth of an amp.
+          - id: b
+            text: "Nothing is wrong with it. Touching a car battery is deadly."
+            misconception: current-alone-decides
+            short: "The battery can only push through you what 12 V and your resistance allow."
+            feedback: |
+              **Not quite.** A battery doesn't force its full current into everything. Ohm's law decides, and **12 V across dry skin gives almost nothing**.
+          - id: c
+            text: "A car battery can't really deliver that much."
+            misconception: denies-the-current
+            short: "It can, into a short circuit. That is how it starts an engine."
+            feedback: |
+              **Not quite.** It really can, and it does every time it starts an engine. But that is into a very low resistance.
+
+              **12 V across dry skin gives almost nothing.**
+        simpler: |
+          Big currents need a low-resistance path. Skin isn't one.
+        deeper: |
+          The danger of a car battery is to tools, rings and wires, which are low-resistance paths. Take the same care not to short it that you would with a wrench in your hand.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Small batteries can't shock you, but any battery can burn if it is shorted. Wall power can kill.**
+    points:
+      - Harm comes from current through the body. It takes enough voltage and a source that can keep it flowing.
+      - A short circuit is a heat and fire risk at any voltage, most of all with car and lithium batteries.
+      - Unplug the battery before changing a circuit, and never work on anything plugged into the wall.

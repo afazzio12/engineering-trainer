@@ -1,0 +1,552 @@
+id: "2.2.2"
+title: "From schematic to breadboard"
+minutes: 6
+goal: Build a simple schematic on a breadboard by giving each node a strip of its own.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: breadboard
+      config:
+        rows: 10
+        battery: true
+        expect: same-row
+        parts:
+          - { id: w1, kind: wire, from: "L+4", to: a4, color: "#d62828" }
+          - { id: r, kind: resistor, ohms: 470, from: b4, to: d4 }
+          - { id: d, kind: led, from: e4, to: e8 }
+          - { id: w2, kind: wire, from: a8, to: "L-8", color: "#2563eb" }
+    prompt: |
+      An LED needs a resistor in its path, to hold the current down to a safe level.
+
+      Here a red wire brings + to row 4. The resistor has been plugged in lying **along** row 4, with the LED after it. A blue wire takes row 8 back to −.
+
+      **What is the resistor doing in this circuit?**
+    options:
+      - { id: b, text: "Its job. It is on the board, next to the LED." }
+      - { id: a, text: "Nothing. The current goes round it." }
+      - { id: c, text: "It is blocking the current completely." }
+      - { id: d, text: "Its job, but more weakly, because its legs are close together." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: breadboard
+      config:
+        rows: 10
+        battery: true
+        xray: toggle
+        build: [r, d]
+        solution: { r: [c3, c7], d: [e7, e9] }
+        parts:
+          - { id: w1, kind: wire, from: "L+3", to: a3, color: "#d62828" }
+          - { id: w2, kind: wire, from: a9, to: "L-9", color: "#2563eb" }
+          - { id: r, kind: resistor, ohms: 470, label: resistor }
+          - { id: d, kind: led, label: LED }
+    intro: |
+      **Build it yourself.** The circuit is a loop: battery, resistor, LED, and back to the battery.
+
+      Two wires are already in. The red one brings + to row 3. The blue one takes row 9 back to −.
+
+      Plug in the resistor and the LED so that the current has to pass through both. Tap a hole to place each leg. To move a leg, tap its button and then a new hole.
+    tasks:
+      - id: placed
+        text: Plug in all four legs
+        event: placed
+        count: 4
+        caption: "Everything is on the board. The line under the picture says what the circuit is doing."
+      - id: lit
+        text: Get the LED to light safely
+        event: board-lit
+        caption: "From the + rail: row 3, through the resistor to a row of its own, through the LED to row 9, and home."
+    responses:
+      a: |
+        **Your guess: nothing, the current goes round it. Correct.**
+
+        Both of the resistor's legs were on row 4's strip, so the strip joined them to each other. Current took the strip and ignored the resistor.
+
+        When you built it yourself, the resistor only did its job once its legs were on **two different strips**, with the LED starting from the second one.
+      b: |
+        **Your guess: its job, since it is on the board next to the LED.**
+
+        Being on the board isn't the same as being in the circuit. Both of the resistor's legs were on row 4's strip, and the strip joined them to each other. Current took the strip and ignored the resistor.
+
+        When you built it yourself, the resistor only did its job once its legs were on **two different strips**.
+      c: |
+        **Your guess: it is blocking the current completely.**
+
+        Nothing was blocked. Both of the resistor's legs were on row 4's strip, so the strip gave the current an easy way past. The LED was getting far too much current, not too little.
+
+        When you built it yourself, the resistor only did its job once its legs were on **two different strips**.
+      d: |
+        **Your guess: its job, but more weakly.**
+
+        How far apart the legs are makes no difference. What matters is which strips they are on. Here both were on row 4's strip, which joined them to each other, so the current skipped the resistor altogether.
+
+        When you built it yourself, the resistor only did its job once its legs were on **two different strips**.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A recipe, not a photograph
+    figure:
+      scene: schematic
+      config:
+        tap: nodes
+        cols: 4
+        rows: 2
+        wires: [[4, 2, 0, 2]]
+        parts:
+          - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+          - { id: r, kind: resistor, at: [0, 0, 4, 0], ohms: 470, label: 470 Ω }
+          - { id: d, kind: led, at: [4, 0, 4, 2], label: LED }
+    body: |
+      **A schematic is a recipe.** A recipe lists the ingredients and says how they are combined. It doesn't tell you where on the counter to put the bowl. A schematic lists the parts and says how they are joined, and leaves the layout to you.
+
+      So don't try to copy the schematic's shape onto the board. Translate it, one node at a time.
+
+      Tap the wires in the schematic above. It has three nodes:
+
+      1. Battery + to one end of the resistor.
+      2. The other end of the resistor to the LED.
+      3. The other end of the LED back to battery −.
+
+      The method is always the same:
+
+      - **Give each node a strip of its own.** Rails are handy for the two nodes that touch the battery.
+      - **Plug each part in so that it bridges two strips**: the two nodes the schematic says it sits between.
+      - **Check by walking the loop** from the + rail, as in lesson 2.1.3. You should meet the same parts, in the same order, as on the schematic.
+    breaks: |
+      A cook can change a recipe a little and still get dinner. A circuit is less forgiving. One leg in the wrong row is a different circuit, and usually one that does nothing.
+    simpler: |
+      One strip for each node. Each part reaches from one strip to another.
+    deeper: |
+      When a node has more legs than a strip has holes, or its parts are far apart, a wire joins a second strip to the first. The two strips together are still one node.
+
+      That is what the red wire did in your build. The + rail and row 3 became a single node.
+
+  - type: teach
+    title: The finished build, node by node
+    figure:
+      scene: breadboard
+      config:
+        rows: 10
+        battery: true
+        xray: true
+        status: true
+        expect: lit
+        parts:
+          - { id: w1, kind: wire, from: "L+3", to: a3, color: "#d62828" }
+          - { id: r, kind: resistor, ohms: 470, from: c3, to: c7 }
+          - { id: d, kind: led, from: e7, to: e9 }
+          - { id: w2, kind: wire, from: a9, to: "L-9", color: "#2563eb" }
+    body: |
+      Here is one way to build it. Yours may have used different rows and still be exactly right.
+
+      - **Node 1** is the + rail and row 3, joined by the red wire. One end of the resistor is on it.
+      - **Node 2** is row 7. It holds the other end of the resistor and the LED's long leg, and nothing else. This strip is where the resistor is joined to the LED.
+      - **Node 3** is row 9 and the − rail, joined by the blue wire. The LED's short leg is on it.
+
+      Two rules have come out of this:
+
+      **A part's two legs must go on two different strips.** Put both on one strip and the strip joins them to each other. The current goes round the part, as it did in the opening question.
+
+      **An LED has a right way round.** It passes current one way only. Its **long leg** goes toward +, and its short leg toward −. Put in backward, it does no harm at these voltages. It just stays dark.
+
+      A resistor has no right way round. Either leg can go in either hole.
+    simpler: |
+      Two legs, two strips. LED: long leg toward +.
+    deeper: |
+      Why 470 Ω? A lit LED keeps about 2 V for itself, which leaves 7 V of the battery's 9 V across the resistor. By Ohm's law, I = 7 ÷ 470, which is about 0.015 A, or 15 mA. That is a comfortable current for an ordinary LED.
+
+      Chapter 6 shows how to choose the resistor for any LED and any battery.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: bridge-two-strips
+    question:
+      kind: choice
+      figure:
+        scene: breadboard
+        config:
+          rows: 10
+          battery: true
+          parts:
+            - { id: w1, kind: wire, from: "L+3", to: a3, color: "#d62828" }
+            - { id: d, kind: led, from: e7, to: e9 }
+            - { id: w2, kind: wire, from: a9, to: "L-9", color: "#2563eb" }
+      prompt: |
+        The red wire brings + to row 3. The LED's long leg is in row 7. The resistor is still to go in, and it has to join those two.
+
+        **Which pair of holes puts the resistor properly in the circuit?**
+      hints:
+        - "One leg has to be on row 3's strip, and the other on row 7's."
+        - "Which side of the groove are the wire and the LED on?"
+      options:
+        - id: a
+          text: "c3 and c7"
+          correct: true
+          short: "One leg on row 3's strip, one on row 7's."
+          feedback: |
+            **Right.** One leg joins the red wire on row 3. The other joins the LED's long leg on row 7. The resistor is the only way from one strip to the other.
+        - id: b
+          text: "b3 and d3"
+          misconception: both-legs-one-strip
+          short: "Both legs on row 3's strip: joined to each other."
+          feedback: |
+            **Not quite.** Both of those holes are on row 3's strip, so the two legs would be joined to each other. Nothing would reach row 7.
+
+            **c3 and c7** bridges the two strips.
+        - id: c
+          text: "c3 and h7"
+          misconception: row-joins-across-groove
+          short: "h7 is across the groove from the LED's leg."
+          feedback: |
+            **Not quite.** h7 is in row 7, but on the far side of the groove. The LED's leg is on the left-hand strip.
+
+            **c3 and c7** bridges the right two strips.
+        - id: d
+          text: "c4 and c7"
+          misconception: neighbors-are-joined
+          short: "Row 4 is not joined to the wire in row 3."
+          feedback: |
+            **Not quite.** c4 is next to row 3 but not on it. The red wire's strip is row 3.
+
+            **c3 and c7** bridges the right two strips.
+      simpler: |
+        One leg where the red wire is. One leg where the LED's long leg is.
+      deeper: |
+        b3 and b7, d3 and d7, or c3 and a7 would work just as well. Any free hole on the right strip is as good as any other.
+    variants:
+      - kind: choice
+        figure:
+          scene: breadboard
+          config:
+            rows: 10
+            battery: true
+            parts:
+              - { id: w1, kind: wire, from: "L+3", to: a3, color: "#d62828" }
+              - { id: r, kind: resistor, ohms: 470, from: c3, to: c7 }
+              - { id: w2, kind: wire, from: a9, to: "L-9", color: "#2563eb" }
+        prompt: |
+          The resistor runs from row 3 to row 7. The blue wire takes row 9 back to −. The LED is still to go in.
+
+          **Where do its legs go?**
+        hints:
+          - "The LED has to bridge row 7 and row 9."
+          - "Which leg goes toward +?"
+        options:
+          - id: a
+            text: "Long leg in e7, short leg in e9."
+            correct: true
+            short: "Bridges rows 7 and 9, with the long leg toward +."
+            feedback: |
+              **Right.** The LED bridges row 7 and row 9, and its long leg is on the side nearer +.
+          - id: b
+            text: "Long leg in e9, short leg in e7."
+            misconception: led-direction-ignored
+            short: "Right strips, wrong way round. The long leg goes toward +."
+            feedback: |
+              **Close.** Those are the right two strips, but the LED is backward. Row 7 is the side nearer +, so the long leg goes there.
+
+              **Long leg in e7, short leg in e9.**
+          - id: c
+            text: "Long leg in d7, short leg in e7."
+            misconception: both-legs-one-strip
+            short: "Both legs on row 7's strip: joined to each other."
+            feedback: |
+              **Not quite.** Both legs would be on row 7's strip, joined to each other, and nothing would reach row 9.
+
+              **Long leg in e7, short leg in e9.**
+        simpler: |
+          Row 7 to row 9, long leg first.
+        deeper: |
+          If the legs have been trimmed, look at the LED's rim. The side with the flat spot is the short-leg side.
+
+  - type: question
+    id: nodes-to-strips
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 2
+          wires: [[4, 2, 0, 2]]
+          parts:
+            - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 9 }
+            - { id: s, kind: switch, at: [0, 0, 2, 0], closed: true }
+            - { id: r, kind: resistor, at: [2, 0, 4, 0] }
+            - { id: d, kind: led, at: [4, 0, 4, 2] }
+      prompt: |
+        You are about to build this schematic on a breadboard.
+
+        **How many separate nodes will need a strip (or a joined group of strips) of their own?**
+      hints:
+        - "A node is a stretch of wire between two parts."
+        - "Count the stretches of wire in the loop."
+      options:
+        - id: a
+          text: "Four"
+          correct: true
+          short: "Four parts in a loop: four stretches of wire between them."
+          feedback: |
+            **Right.** Battery to switch, switch to resistor, resistor to LED, and LED back to the battery. Four nodes, so four strips or groups of strips.
+        - id: b
+          text: "One. It is a single loop."
+          misconception: loop-is-one-node
+          short: "One loop, but the parts divide it into four nodes."
+          feedback: |
+            **Not quite.** If the whole loop were one strip, every part would have both legs on it, and the current would skip them all.
+
+            The parts divide the loop into **four** nodes.
+        - id: c
+          text: "Eight. One for each leg."
+          misconception: one-strip-per-leg
+          short: "Legs that are joined share a strip."
+          feedback: |
+            **Not quite.** Legs that are joined to each other share a strip. That sharing is the whole point of the board.
+
+            Eight legs, joined in pairs, make **four** nodes.
+        - id: d
+          text: "Three. The switch doesn't count."
+          misconception: switch-is-not-a-part
+          short: "A switch needs two separate strips, like any part."
+          feedback: |
+            **Not quite.** A switch is a part like any other. If its two legs shared a strip, it would be closed for good.
+
+            There are **four** nodes.
+      simpler: |
+        Count the stretches of wire between parts: four.
+      deeper: |
+        Counting the nodes first is a good habit. If your finished build has more or fewer than the schematic, something is in the wrong row.
+    variants:
+      - kind: choice
+        prompt: |
+          A schematic shows a single loop: a battery, a resistor and a lamp.
+
+          **How many nodes will the breadboard build have?**
+        hints:
+          - "Count the stretches of wire between parts."
+        options:
+          - id: a
+            text: "Three"
+            correct: true
+            short: "Three parts in a loop: three nodes."
+            feedback: |
+              **Right.** Battery to resistor, resistor to lamp, and lamp back to the battery.
+          - id: b
+            text: "One"
+            misconception: loop-is-one-node
+            short: "The parts divide the loop into three nodes."
+            feedback: |
+              **Not quite.** The parts divide the loop. There are **three** nodes.
+          - id: c
+            text: "Six. One for each leg."
+            misconception: one-strip-per-leg
+            short: "Legs that are joined share a strip."
+            feedback: |
+              **Not quite.** Joined legs share a strip. Six legs in pairs make **three** nodes.
+        simpler: |
+          Three parts in a loop: three nodes.
+        deeper: |
+          With the battery on the rails, two of the three nodes are rails, and only one is a row.
+
+  - type: question
+    id: find-the-fault
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: breadboard
+        config:
+          rows: 10
+          battery: true
+          expect: backward
+          parts:
+            - { id: w1, kind: wire, from: "L+3", to: a3, color: "#d62828" }
+            - { id: r, kind: resistor, ohms: 470, from: c3, to: c7 }
+            - { id: d, kind: led, from: e9, to: e7 }
+            - { id: w2, kind: wire, from: a9, to: "L-9", color: "#2563eb" }
+      prompt: |
+        This build doesn't light. The small **+** marks the LED's long leg.
+
+        **What is wrong with it?**
+      hints:
+        - "Walk the loop from the + rail. Every part is on two strips, and the strips link up."
+        - "So look at the LED itself. Which of its legs is nearer +?"
+      options:
+        - id: a
+          text: "The LED is in backward. Its long leg is on the − side."
+          correct: true
+          short: "The long leg is in row 9, the side joined to −."
+          feedback: |
+            **Right.** The loop is complete, but the LED's long leg is in row 9, which the blue wire joins to −. Turn the LED round and it lights.
+        - id: b
+          text: "The resistor's legs are on the same strip."
+          misconception: misreads-rows
+          short: "They are in rows 3 and 7: two strips."
+          feedback: |
+            **Not quite.** The resistor runs from row 3 to row 7, which are two different strips. It is in properly.
+
+            The fault is that **the LED is in backward**.
+        - id: c
+          text: "The resistor and the LED aren't joined."
+          misconception: misreads-rows
+          short: "Both have a leg in row 7, left of the groove."
+          feedback: |
+            **Not quite.** The resistor has a leg in c7 and the LED has one in e7. That is the same strip, so they are joined.
+
+            The fault is that **the LED is in backward**.
+        - id: d
+          text: "The battery is on the wrong rails."
+          misconception: blames-the-supply
+          short: "The wires come from the same rails the battery feeds."
+          feedback: |
+            **Not quite.** The battery feeds the left-hand rails, and both wires come from those rails.
+
+            The fault is that **the LED is in backward**.
+      simpler: |
+        The connections are right. The LED is the wrong way round.
+      deeper: |
+        Fault-finding goes in this order: first check the connections against the schematic, node by node. Then check the parts that have a right way round.
+    variants:
+      - kind: choice
+        figure:
+          scene: breadboard
+          config:
+            rows: 10
+            battery: true
+            expect: open
+            parts:
+              - { id: w1, kind: wire, from: "L+3", to: a3, color: "#d62828" }
+              - { id: r, kind: resistor, ohms: 470, from: c3, to: c6 }
+              - { id: d, kind: led, from: e7, to: e9 }
+              - { id: w2, kind: wire, from: a9, to: "L-9", color: "#2563eb" }
+        prompt: |
+          This build doesn't light. The small **+** marks the LED's long leg.
+
+          **What is wrong with it?**
+        hints:
+          - "Walk the loop from the + rail, strip by strip. Where does the path stop?"
+        options:
+          - id: a
+            text: "The resistor ends in row 6, but the LED starts in row 7. They aren't joined."
+            correct: true
+            short: "Rows 6 and 7 are separate strips, so the loop is open."
+            feedback: |
+              **Right.** The path from + reaches row 6 and stops. The LED's leg is one row further down, on a separate strip.
+          - id: b
+            text: "The LED is in backward."
+            misconception: led-direction-ignored
+            short: "Its long leg is on the + side, as it should be."
+            feedback: |
+              **Not quite.** The long leg is in row 7 and the short one in row 9, which is the right way round.
+
+              The fault is that **the resistor ends in row 6 and the LED starts in row 7**.
+          - id: c
+            text: "Nothing. It should light."
+            misconception: neighbors-are-joined
+            short: "The legs in rows 6 and 7 look close, but aren't joined."
+            feedback: |
+              **Not quite.** The two legs in rows 6 and 7 look as if they meet, but neighboring rows are separate strips.
+
+              **The resistor and the LED aren't joined.**
+        simpler: |
+          One row out: the loop is open.
+        deeper: |
+          This fault and the backward LED are the two most common reasons a first circuit stays dark. Check for both before suspecting the parts.
+
+  - type: question
+    id: two-legs-two-strips
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        **Why must the two legs of a resistor never be plugged into the same strip?**
+      hints:
+        - "What does a strip do to everything plugged into it?"
+      options:
+        - id: a
+          text: "The strip joins the legs to each other, so the current goes through the strip and skips the resistor."
+          correct: true
+          short: "A strip across a part is a short circuit across it."
+          feedback: |
+            **Right.** The strip is a plain piece of metal joining one leg to the other. Current takes that easy path, exactly like the wire across the bulb in lesson 1.5.5.
+        - id: b
+          text: "The resistor would overheat."
+          misconception: bypassed-part-overheats
+          short: "No current goes through it, so it stays cold."
+          feedback: |
+            **Not quite.** The resistor would carry no current at all, so it would stay cold. The danger is to whatever it was meant to protect.
+
+            **The strip joins the legs to each other**, and the current skips the resistor.
+        - id: c
+          text: "The strip isn't long enough to hold it."
+          misconception: physical-fit-only
+          short: "It fits. It just does nothing there."
+          feedback: |
+            **Not quite.** It fits, which is what makes this mistake so easy to make.
+
+            The trouble is that **the strip joins the legs to each other**, and the current skips the resistor.
+        - id: d
+          text: "It doubles the resistance."
+          misconception: same-strip-changes-value
+          short: "It removes the resistance from the circuit altogether."
+          feedback: |
+            **Not quite.** It does the opposite: it takes the resistor out of the circuit altogether.
+
+            **The strip joins the legs to each other**, and the current skips the resistor.
+      simpler: |
+        Same strip: the part is bypassed.
+      deeper: |
+        The same goes for every two-legged part. An LED with both legs on one strip never lights. A switch with both legs on one strip can never switch anything off.
+    variants:
+      - kind: choice
+        prompt: |
+          A wire is plugged in with both of its ends on the same strip.
+
+          **What does it do?**
+        hints:
+          - "The strip already joins those two holes."
+        options:
+          - id: a
+            text: "Nothing. It joins two holes that were already joined."
+            correct: true
+            short: "The strip already did that job."
+            feedback: |
+              **Right.** The strip already joins every hole on it. The wire adds nothing.
+          - id: b
+            text: "It makes a short circuit."
+            misconception: any-loop-of-wire-is-a-short
+            short: "A short joins two different nodes. This joins one node to itself."
+            feedback: |
+              **Not quite.** A short circuit joins two nodes that are meant to be at different voltages. This wire joins a node to itself, which changes nothing.
+
+              It does **nothing**.
+          - id: c
+            text: "It makes that strip carry more current."
+            misconception: extra-wire-adds-current
+            short: "The current is set by the circuit, not by spare wire."
+            feedback: |
+              **Not quite.** The current is set by the battery and the resistance in the loop. A spare wire on one node changes neither.
+
+              It does **nothing**.
+        simpler: |
+          Already joined. Nothing changes.
+        deeper: |
+          It does no harm either. But stray wires make a board hard to read, so pull out any that do nothing.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Each node in the schematic becomes one strip on the board, and each part bridges two strips.**
+    points:
+      - Translate the connections, not the shape of the drawing.
+      - Never put both legs of a part on the same strip.
+      - "An LED has a right way round: long leg toward +."
+    bench:
+      text: |
+        Build this circuit for real: a 9 V battery, a 470 Ω resistor (yellow, violet, brown) and an LED.
+
+        If it stays dark, check two things before anything else. Is any leg one row out? Is the LED's long leg on the + side?

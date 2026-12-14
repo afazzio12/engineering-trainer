@@ -1,0 +1,544 @@
+id: "2.1.2"
+title: "Wires, junctions and crossings"
+minutes: 5
+goal: Tell wires that are joined from wires that merely cross, and treat everything joined by wire as one point.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        wires: [[0, 1, 4, 1], [2, 0, 2, 2]]
+        tags:
+          - { at: [0, 1], text: A }
+          - { at: [2, 0], text: B }
+    prompt: |
+      Schematics get crowded, and sooner or later two lines have to cross.
+
+      Here, the line from A crosses the line from B. There is nothing drawn where they meet.
+
+      **Is A joined to B?**
+    options:
+      - { id: b, text: "Yes. Lines that touch are connected." }
+      - { id: a, text: "No. They cross without being joined." }
+      - { id: c, text: "It depends which line was drawn on top." }
+      - { id: d, text: "Only while current is flowing." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        tap: nodes
+        cols: 5
+        rows: 2
+        wires: [[0, 1, 5, 1], [1, 0, 1, 2], [4, 0, 4, 2]]
+        dots: [[4, 1]]
+        tags:
+          - { at: [0, 1], text: A }
+          - { at: [5, 1], text: B, dx: 15 }
+          - { at: [1, 0], text: C }
+          - { at: [1, 2], text: D, dy: 15 }
+          - { at: [4, 0], text: E }
+          - { at: [4, 2], text: F, dy: 15 }
+    intro: |
+      **Three wires and two crossings.** One crossing is plain. The other has a dot on it.
+
+      Tap a wire, and everything joined to it lights up.
+    tasks:
+      - id: plain
+        text: Tap the wire that runs from C to D
+        event: node-C
+        caption: "Only C to D lights up. It passes straight over the long wire."
+      - id: dotted
+        text: Now tap the long wire, at A
+        event: node-A
+        caption: "A, B, E and F all light up. The dot joins them. C and D stay out."
+    responses:
+      a: |
+        **Your guess: no, they cross without being joined. Correct.**
+
+        The wire from C to D lit up on its own. It passes over the long wire like a bridge over a road.
+
+        At the other crossing there is a **dot**, and that changed everything: A, B, E and F all lit up together. **A dot means joined. No dot means not joined.**
+      b: |
+        **Your guess: yes, lines that touch are connected.**
+
+        On paper they do touch, so this is the natural reading. But when you tapped the wire from C to D, it lit up on its own. It passes over the long wire like a bridge over a road.
+
+        At the other crossing there is a **dot**, and there the wires really are joined: A, B, E and F lit up together. **A dot means joined. No dot means not joined.**
+      c: |
+        **Your guess: it depends which line was drawn on top.**
+
+        A schematic has no "on top". It doesn't record which wire is in front, any more than it records how long they are.
+
+        The thing to look for is a **dot**. The wire from C to D crossed with no dot, and lit up on its own. At the dotted crossing, A, B, E and F lit up together. **A dot means joined. No dot means not joined.**
+      d: |
+        **Your guess: only while current is flowing.**
+
+        Whether two wires are joined is a fact about how the circuit is built. It doesn't change when the current starts or stops.
+
+        The thing to look for is a **dot**. The wire from C to D crossed with no dot, and lit up on its own. At the dotted crossing, A, B, E and F lit up together. **A dot means joined. No dot means not joined.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Crossings and stations
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        wires: [[0, 1, 5, 1], [1, 0, 1, 2], [4, 0, 4, 2]]
+        dots: [[4, 1]]
+    body: |
+      **Look at a subway map.** In some places two lines simply cross on the page: one tunnel passes over the other, and you can't change trains there. In other places there is a station marked where they meet, and you can.
+
+      A schematic uses a **dot** as its station.
+
+      - **Lines that cross with a dot are joined.** Current can pass from one to the other.
+      - **Lines that cross with no dot are not joined.** One wire passes over the other, and they have nothing to do with each other.
+
+      Two more cases come up all the time:
+
+      - **A corner** is one wire that turns. It is joined all the way round, with no dot needed.
+      - **A T**, where one line ends on another, is joined. A line that stops on a wire has nowhere else to go. Careful drawings put a dot there too, so that nobody has to wonder.
+
+      The drawing above has one of each kind of crossing.
+    breaks: |
+      At a subway station you choose whether to change trains. Current doesn't choose. Where wires are joined, it divides between them according to rules that Chapter 3 explains.
+    simpler: |
+      Dot: joined. No dot: one wire passes over the other.
+    deeper: |
+      Older drawings show a wire hopping over another in a little arch, to make "not joined" unmistakable. You will still see that in books and on the web. It means the same as a plain crossing does today.
+
+      Good practice is to avoid four-way dotted crossings altogether, and to stagger them into two T's. A dot that prints faintly, or a blob of ink in the wrong place, then can't change what the drawing means.
+
+  - type: teach
+    title: One wire, one point
+    figure:
+      scene: schematic
+      config:
+        tap: nodes
+        showVolts: true
+        cols: 5
+        rows: 2
+        wires: [[0, 0, 2, 0], [4, 0, 5, 0], [5, 2, 0, 2]]
+        parts:
+          - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+          - { id: l, kind: lamp, at: [2, 0, 4, 0], ohms: 30, label: lamp }
+          - { id: r, kind: resistor, at: [5, 0, 5, 2], ohms: 60, label: 60 Ω }
+    body: |
+      Tap the wires in this circuit. Each stretch of wire lights up as a whole, from one part to the next, and all of it is at one voltage.
+
+      That is no accident. In lesson 1.3.2, voltage was a difference between two points. And a plain wire has almost no resistance, so by Ohm's law almost no voltage is lost along it:
+
+      V = I × R = I × 0 = **0**
+
+      So the two ends of a wire are at the same voltage, however long it is and however many corners it turns.
+
+      That leads to the most useful idea in reading schematics. **Everything joined by plain wire counts as a single point.** Engineers call such a point a **node**.
+
+      This circuit has a dozen corners and line-ends, but only three nodes: one at 9 V, one at 6 V and one at 0 V. Voltages change only where there is a part to cross.
+    breaks: |
+      "Zero resistance" is a simplification. Lesson 1.4.2 showed that real wire has a little.
+
+      On a workbench it is far too small to notice. It starts to matter with long cables and big currents, as in an extension cord running a heater.
+    simpler: |
+      A wire is the same voltage all the way along. So everything it joins is, electrically, one place.
+    deeper: |
+      Thinking in nodes makes big circuits manageable. A schematic with two hundred lines on it may have only thirty nodes, and each has just one voltage to find.
+
+      It also explains ground. Ground is simply the node that has been chosen to call 0 V, as in lesson 1.3.4. Every ground symbol on a schematic marks that same node, even when no line is drawn between them.
+    another: |
+      Picture a flat rooftop. Wherever you walk on it, you are at the same height. Heights only change when you take a staircase.
+
+      A wire is a flat roof. The parts are the staircases.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: joined-to-a
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 2
+          wires: [[0, 1, 5, 1], [1, 0, 1, 2], [4, 0, 4, 2]]
+          dots: [[1, 1]]
+          tags:
+            - { at: [0, 1], text: P }
+            - { at: [5, 1], text: Q, dx: 15 }
+            - { at: [1, 0], text: R }
+            - { at: [1, 2], text: S, dy: 15 }
+            - { at: [4, 0], text: T }
+            - { at: [4, 2], text: U, dy: 15 }
+      prompt: |
+        **Which points are joined to P?**
+      hints:
+        - "Follow the wire from P. Where is there a dot?"
+        - "A dot joins. A plain crossing doesn't."
+      options:
+        - id: a
+          text: "Q, R and S"
+          correct: true
+          short: "The wire from P runs to Q, and the dot joins it to R and S."
+          feedback: |
+            **Right.** The wire from P runs straight to Q. On the way, a dot joins it to the wire from R to S. It crosses the wire from T to U with no dot, so those stay separate.
+        - id: b
+          text: "Q only"
+          misconception: ignores-the-dot
+          short: "The dot joins the wire from P to R and S as well."
+          feedback: |
+            **Not quite.** Q is right, but there is also a dot where the wire from P meets the wire from R to S. A dot joins.
+
+            So P is joined to **Q, R and S**.
+        - id: c
+          text: "Q, R, S, T and U"
+          misconception: crossing-means-joined
+          short: "The crossing at T to U has no dot, so it isn't joined."
+          feedback: |
+            **Not quite.** The wire from T to U crosses the wire from P with no dot. It passes over without being joined.
+
+            So P is joined to **Q, R and S** only.
+        - id: d
+          text: "Q, T and U"
+          misconception: mixes-up-dot-and-crossing
+          short: "The dot is on the R to S wire, not the T to U wire."
+          feedback: |
+            **The other way round.** The dot is where the wire from P meets the wire from R to S. The crossing with T to U is plain.
+
+            So P is joined to **Q, R and S**.
+      simpler: |
+        Follow the wire, and take every dot.
+      deeper: |
+        P, Q, R and S are all one node here. T and U make a second node, which happens to pass across the first on the page.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            cols: 5
+            rows: 2
+            wires: [[0, 1, 5, 1], [1, 0, 1, 2], [4, 0, 4, 2]]
+            tags:
+              - { at: [0, 1], text: P }
+              - { at: [5, 1], text: Q, dx: 15 }
+              - { at: [1, 0], text: R }
+              - { at: [1, 2], text: S, dy: 15 }
+              - { at: [4, 0], text: T }
+              - { at: [4, 2], text: U, dy: 15 }
+        prompt: |
+          This time there are no dots at all.
+
+          **How many separate wires are there?**
+        hints:
+          - "A plain crossing doesn't join anything."
+        options:
+          - id: a
+            text: "Three"
+            correct: true
+            short: "No dots, so nothing is joined: three separate wires."
+            feedback: |
+              **Right.** With no dots, neither crossing joins anything. P to Q, R to S and T to U are three separate wires.
+          - id: b
+            text: "One"
+            misconception: crossing-means-joined
+            short: "Plain crossings don't join. There are three wires."
+            feedback: |
+              **Not quite.** That would be true if crossings joined wires. Without a dot, they don't.
+
+              There are **three** separate wires.
+          - id: c
+            text: "Five"
+            misconception: counts-line-pieces
+            short: "A crossing doesn't cut a wire into pieces."
+            feedback: |
+              **Not quite.** A crossing doesn't cut the long wire into pieces. It runs unbroken from P to Q.
+
+              There are **three** separate wires.
+        simpler: |
+          No dots: nothing joined. Three wires.
+        deeper: |
+          Three wires means three nodes. Each could be at a completely different voltage from the others.
+
+  - type: question
+    id: far-end-of-the-wire
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 2
+          wires: [[0, 0, 2, 0], [4, 0, 5, 0], [5, 2, 0, 2]]
+          parts:
+            - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 9, label: 9 V }
+            - { id: l, kind: lamp, at: [2, 0, 4, 0], ohms: 30 }
+            - { id: r, kind: resistor, at: [5, 0, 5, 2], ohms: 60 }
+          tags:
+            - { at: [0, 0], text: P }
+            - { at: [2, 0], text: Q, dx: 0 }
+      prompt: |
+        Point P, at the battery's + end, is at 9 V. Point Q is at the far end of the same wire, just before the lamp.
+
+        **What is the voltage at Q?**
+      hints:
+        - "What joins P to Q? Is there a part between them?"
+      options:
+        - id: a
+          text: "9 V. P and Q are on the same wire, so they are the same point."
+          correct: true
+          short: "Joined by plain wire: one node, one voltage."
+          feedback: |
+            **Right.** Nothing but plain wire lies between P and Q, so they are one node, and a node has one voltage.
+        - id: b
+          text: "A little under 9 V. Some voltage is used up along the wire."
+          misconception: voltage-drops-along-wire
+          short: "A wire has almost no resistance, so it loses almost no voltage."
+          feedback: |
+            **Not quite.** It seems as if the push should fade with distance. But voltage is only lost across resistance, and a wire has almost none.
+
+            P and Q are one node. Q is at **9 V**.
+        - id: c
+          text: "0 V. The voltage has reached the lamp and been used."
+          misconception: voltage-used-before-part
+          short: "Q is before the lamp. Nothing has been crossed yet."
+          feedback: |
+            **Not quite.** Q is on the battery's side of the lamp. The voltage changes across the lamp, not before it.
+
+            P and Q are one node. Q is at **9 V**.
+        - id: d
+          text: "It can't be known without measuring."
+          misconception: needs-measuring
+          short: "Same wire, same voltage. No meter needed."
+          feedback: |
+            **Not quite.** The drawing already tells you. P and Q are joined by plain wire, with no part between.
+
+            They are one node. Q is at **9 V**.
+      simpler: |
+        Same wire, same voltage.
+      deeper: |
+        This is why it doesn't matter where along a wire you touch a meter probe. Lesson 2.2.4 relies on that.
+    variants:
+      - kind: choice
+        prompt: |
+          A wire runs from a 5 V supply, round three corners and across the whole page, to a resistor.
+
+          **What is the voltage at the resistor's end of that wire?**
+        hints:
+          - "Is there any part along the wire?"
+        options:
+          - id: a
+            text: "5 V"
+            correct: true
+            short: "One wire, one node, one voltage."
+            feedback: |
+              **Right.** Corners and length make no difference. The whole wire is one node at 5 V.
+          - id: b
+            text: "Less than 5 V, because of the three corners."
+            misconception: corners-cost-voltage
+            short: "Corners are just how the wire is drawn."
+            feedback: |
+              **Not quite.** A corner is only how the wire happens to be drawn. It costs nothing.
+
+              The whole wire is one node at **5 V**.
+          - id: c
+            text: "Less than 5 V, because the wire is long."
+            misconception: voltage-drops-along-wire
+            short: "Length on the page means nothing, and wire loses almost no voltage."
+            feedback: |
+              **Not quite.** The length of a line on a schematic means nothing, and real wire loses almost no voltage anyway.
+
+              The whole wire is one node at **5 V**.
+        simpler: |
+          One wire: 5 V all along it.
+        deeper: |
+          Schematics often label a node once, with a name such as "5V", and then use that name wherever the node appears, without drawing the line.
+
+  - type: question
+    id: count-the-nodes
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 2
+          wires: [[0, 0, 2, 0], [4, 0, 5, 0], [5, 2, 0, 2]]
+          parts:
+            - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 9 }
+            - { id: l, kind: lamp, at: [2, 0, 4, 0], ohms: 30 }
+            - { id: r, kind: resistor, at: [5, 0, 5, 2], ohms: 60 }
+      prompt: |
+        A node is everything joined together by plain wire.
+
+        **How many nodes does this circuit have?**
+      hints:
+        - "A node ends wherever you reach a part."
+        - "Count the stretches of wire that run from one part to the next."
+      options:
+        - id: a
+          text: "Three"
+          correct: true
+          short: "Battery to lamp, lamp to resistor, resistor to battery."
+          feedback: |
+            **Right.** One node from the battery to the lamp, one from the lamp to the resistor, and one from the resistor back to the battery.
+        - id: b
+          text: "One. It is a single loop."
+          misconception: loop-is-one-node
+          short: "The parts divide the loop into separate nodes."
+          feedback: |
+            **Not quite.** It is one loop, and one current flows round it. But nodes are about plain wire, and the three parts divide the wire into three stretches.
+
+            There are **three** nodes.
+        - id: c
+          text: "Four. One for each corner of the drawing."
+          misconception: corners-are-nodes
+          short: "A corner is a bend in a wire, not a separate point."
+          feedback: |
+            **Not quite.** A corner is only a bend in a wire. Both sides of it are the same node.
+
+            Count the stretches of wire between parts: **three**.
+        - id: d
+          text: "Six or more. One for each straight piece of line."
+          misconception: counts-line-pieces
+          short: "Straight pieces joined at corners are all one wire."
+          feedback: |
+            **Not quite.** Several straight pieces joined at corners are still one wire, and one node.
+
+            Count the stretches of wire between parts: **three**.
+      simpler: |
+        Three parts in a loop cut the wire into three stretches.
+      deeper: |
+        A loop of parts always has as many nodes as parts. Tapping this circuit earlier gave its three voltages: 9 V, 6 V and 0 V.
+    variants:
+      - kind: choice
+        prompt: |
+          A loop contains a battery, a switch, a lamp and a resistor, one after another, joined by wire.
+
+          **How many nodes does it have?**
+        hints:
+          - "A node is a stretch of wire between two parts."
+        options:
+          - id: a
+            text: "Four"
+            correct: true
+            short: "Four parts in a loop: four stretches of wire between them."
+            feedback: |
+              **Right.** Four parts in a loop leave four stretches of wire between them.
+          - id: b
+            text: "One"
+            misconception: loop-is-one-node
+            short: "The parts divide the loop into separate nodes."
+            feedback: |
+              **Not quite.** One loop, but the parts divide its wire into separate stretches. There are **four**.
+          - id: c
+            text: "Three. The switch doesn't count as a part."
+            misconception: switch-is-not-a-part
+            short: "A switch is a part. Its two sides are separate nodes."
+            feedback: |
+              **Not quite.** A switch is a part like any other, and its two sides are separate nodes. When it is open they are at different voltages.
+
+              There are **four** nodes.
+        simpler: |
+          Four parts in a loop: four nodes.
+        deeper: |
+          When the switch is closed, the nodes on either side of it are at the same voltage. They still count as two, because opening the switch separates them.
+
+  - type: question
+    id: t-junction
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 2
+          wires: [[0, 0, 4, 0], [2, 0, 2, 2]]
+          tags:
+            - { at: [0, 0], text: P }
+            - { at: [4, 0], text: Q, dx: 15 }
+            - { at: [2, 2], text: R, dy: 15 }
+      prompt: |
+        The wire from R runs up and **ends** on the wire from P to Q. There is no dot.
+
+        **Is R joined to P and Q?**
+      hints:
+        - "The wire from R doesn't carry on past the other one. Where else could it go?"
+      options:
+        - id: a
+          text: "Yes. A wire that ends on another is joined to it."
+          correct: true
+          short: "A T is a join. The dot is only there to make it obvious."
+          feedback: |
+            **Right.** A wire that stops on another has nowhere else to go, so a T is always a join. Careful drawings add a dot anyway.
+        - id: b
+          text: "No. Without a dot, wires are never joined."
+          misconception: no-dot-never-joined
+          short: "The no-dot rule is for wires that cross. This one ends."
+          feedback: |
+            **Not quite.** "No dot, no join" is the rule for wires that *cross*, where each carries on out the other side. Here the wire from R stops.
+
+            A wire that ends on another **is joined to it**.
+        - id: c
+          text: "It is joined to P but not to Q."
+          misconception: junction-picks-a-side
+          short: "P to Q is one wire. Joining it anywhere joins both ends."
+          feedback: |
+            **Not quite.** P to Q is a single wire, so it is one node. Anything joined to it is joined to all of it.
+
+            R **is joined** to both P and Q.
+      simpler: |
+        A wire that ends on another is joined to it.
+      deeper: |
+        Corners work the same way. Two lines meeting end to end are one wire that turns, and need no dot.
+    variants:
+      - kind: choice
+        prompt: |
+          On a schematic, a line turns a sharp corner. There is no dot at the corner.
+
+          **Are the two sides of the corner joined?**
+        hints:
+          - "Is a corner a crossing?"
+        options:
+          - id: a
+            text: "Yes. It is one wire that turns."
+            correct: true
+            short: "A corner is a bend in one wire."
+            feedback: |
+              **Right.** A corner is a single wire changing direction. It needs no dot.
+          - id: b
+            text: "No. A join always needs a dot."
+            misconception: no-dot-never-joined
+            short: "Dots are for crossings. A corner is one wire."
+            feedback: |
+              **Not quite.** Dots settle what happens where wires *cross*. A corner is just one wire that turns.
+
+              **Yes**, the two sides are joined.
+          - id: c
+            text: "Only if the corner is a right angle."
+            misconception: angle-matters
+            short: "The angle is only drawing style."
+            feedback: |
+              **Not quite.** The angle is just drawing style. Any bend in a line is one wire.
+
+              **Yes**, the two sides are joined.
+        simpler: |
+          A corner is one wire.
+        deeper: |
+          Schematics are drawn with right-angle corners only because it is tidy. A real wire curves however it likes.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A dot means joined. A plain crossing does not.** Everything joined by wire is one point: a node.
+    points:
+      - Wires that cross with no dot pass over each other. Corners and T's are joined.
+      - A wire is at one voltage along its whole length.
+      - A node is everything joined by plain wire. Voltage changes only across parts.

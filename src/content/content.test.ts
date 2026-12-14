@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { bandsFor, readBands } from '../sim/bands';
 import { JUMPER_OHMS, solveLoop, type LoopPartInput } from '../sim/loop';
 import { MATERIALS } from '../sim/materials';
+import { analyze, drawingsOf, litParts } from '../sim/schematic';
+import { analyzeBoard, netOf, parseHole, type BoardPart } from '../sim/breadboard';
 import { allFigures, course, lessonOrder, lessons, loopConfigOf, questionScreens } from './load';
 import type { Figure, LoopConfig, QuestionBody } from './schema';
 
@@ -25,8 +27,9 @@ const KNOWN_EVENTS = [
   'meterMoved', 'switchOpened', 'switchClosed', 'swapped', 'swappedBack', 'conductor', 'insulator', 'cut', 'mended',
   'view-electron', 'view-conventional', 'strength', 'pushed', 'same', 'opposite', 'zone-A', 'zone-mA', 'zone-uA',
   'probes-placed', 'probes-same-wire', 'across-battery', 'across-battery-flipped', 'measured', 'locked', 'short-on', 'short-off',
+  'hole', 'hole-row', 'hole-rail', 'xray-on', 'xray-off', 'placed', 'mismatch', 'unsafe', 'ohms-live', 'ohms-safe', 'beep', 'no-beep', 'found', 'sorted',
 ];
-const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/];
+const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/, /^node(-\w+)?$/, /^switch-\w+-(closed|open)$/, /^button-\w+$/, /^(lit|dark)-\w+$/, /^drawing-\d$/, /^symbol(-\w+)?$/, /^board-(short|same-row|over|lit|backward)$/, /^dial-(off|volts|ohms|beep|amps)$/, /^lead-[va]$/, /^ready-(volts|ohms|beep|amps)$/];
 
 /** What the voltmeter in a loop figure reads at the start (red probe compared with black). */
 function startingVolts(config: LoopConfig): number | undefined {
@@ -135,6 +138,85 @@ describe.each(written)('lesson %s', (id) => {
     }
     for (const q of bodies) if (q.figure) check(q.figure, q.prompt);
     expect(allFigures(lesson).length).toBeGreaterThan(0);
+  });
+
+  it('has circuit diagrams that are drawn on the grid and behave as the text says', () => {
+    for (const figure of allFigures(lesson)) {
+      if (figure.scene !== 'schematic') continue;
+      const config = figure.config ?? {};
+      const drawings = drawingsOf(config);
+      for (const d of drawings) {
+        for (const [x1, y1, x2, y2] of d.wires) {
+          expect(x1 === x2 || y1 === y2, 'wires run straight across or straight up and down').toBe(true);
+          for (const [x, y] of [[x1, y1], [x2, y2]]) expect(x >= 0 && x <= d.cols && y >= 0 && y <= d.rows, `wire end ${x},${y} is off the grid`).toBe(true);
+        }
+        for (const p of d.parts) for (const [x, y] of [[p.at[0], p.at[1]], [p.at[2], p.at[3]]]) expect(x >= 0 && x <= d.cols && y >= 0 && y <= d.rows, `part "${p.id}" is off the grid`).toBe(true);
+        expect(new Set(d.parts.map((p) => p.id)).size, 'part ids must be different').toBe(d.parts.length);
+        expect(() => analyze(d)).not.toThrow();
+      }
+      if (config.expectLit !== undefined) expect(litParts(drawings[0]), 'the lamps lit at the start').toEqual([...(config.expectLit as string[])].sort());
+      if (config.equivalent === true) {
+        // Drawings said to be the same circuit must give every part the same current.
+        const currents = drawings.map((d) => {
+          const { amps } = analyze(d);
+          return d.parts.filter((p) => p.kind !== 'battery' && p.kind !== 'ground').map((p) => `${p.id}=${amps[p.id].toFixed(3)}`).sort();
+        });
+        for (const c of currents) expect(c).toEqual(currents[0]);
+      }
+    }
+  });
+
+  it('has breadboards, meters and sorting cards that are set up properly', () => {
+    for (const figure of allFigures(lesson)) {
+      const config = figure.config ?? {};
+      if (figure.scene === 'breadboard') {
+        const rows = (config.rows as number | undefined) ?? 10;
+        const parts = (config.parts as BoardPart[] | undefined) ?? [];
+        const build = (config.build as string[] | undefined) ?? [];
+        const onBoard = (hole: string) => expect((parseHole(hole)?.row ?? 99) <= rows && (parseHole(hole)?.row ?? 0) >= 1, `"${hole}" is not a hole on a board with ${rows} rows`).toBe(true);
+        const used: string[] = config.battery ? ['L+1', 'L-1'] : [];
+        for (const p of parts) {
+          if (build.includes(p.id)) continue;
+          expect(p.from !== undefined && p.to !== undefined, `part "${p.id}" needs a hole for each leg`).toBe(true);
+          for (const hole of [p.from as string, p.to as string]) {
+            onBoard(hole);
+            expect(used, `two legs share hole ${hole}`).not.toContain(hole);
+            used.push(hole);
+          }
+        }
+        for (const id of build) expect(parts.some((p) => p.id === id), `"${id}" is to be plugged in, but is not in the parts list`).toBe(true);
+        for (const m of (config.marks as { hole: string }[] | undefined) ?? []) onBoard(m.hole);
+        for (const hole of (config.highlight as string[] | undefined) ?? []) expect(() => netOf(hole)).not.toThrow();
+        const volts = config.battery === true ? 9 : typeof config.battery === 'number' ? config.battery : null;
+        const start = parts.map((p) => (build.includes(p.id) ? { ...p, from: undefined, to: undefined } : p));
+        if (config.expect !== undefined) expect(analyzeBoard(start, volts).verdict, 'what the circuit on the board does').toBe(config.expect);
+        if (config.solution !== undefined) {
+          // A worked answer for a build: the holes the lesson suggests must really light the LED.
+          const answer = config.solution as Record<string, [string, string]>;
+          const solved = parts.map((p) => (answer[p.id] ? { ...p, from: answer[p.id][0], to: answer[p.id][1] } : p));
+          expect(analyzeBoard(solved, volts).verdict, 'the suggested build').toBe('lit');
+        }
+      }
+      if (figure.scene === 'sort') {
+        const buckets = (config.buckets as { id: string }[] | undefined) ?? [];
+        const items = (config.items as { id: string; bucket: string; why: string }[] | undefined) ?? [];
+        expect(buckets.length).toBeGreaterThan(1);
+        expect(items.length).toBeGreaterThan(2);
+        expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
+        for (const i of items) {
+          expect(buckets.some((b) => b.id === i.bucket), `card "${i.id}" belongs to a group that is not listed`).toBe(true);
+          expect(i.why, `card "${i.id}" needs its reason`).toBeTruthy();
+        }
+      }
+      if (figure.scene === 'multimeter') {
+        if (config.dial !== undefined) expect(['off', 'volts', 'ohms', 'beep', 'amps']).toContain(config.dial);
+        if (config.red !== undefined) expect(['v', 'a']).toContain(config.red);
+      }
+      if (figure.scene === 'ohms' && config.mode === 'hunt') {
+        const points = (config.points as number | undefined) ?? 5;
+        expect((config.broken as number | undefined) ?? 3).toBeLessThan(points);
+      }
+    }
   });
 
   it('has well-formed questions', () => {

@@ -1,0 +1,517 @@
+id: "2.1.1"
+title: "Symbols: the alphabet of circuits"
+minutes: 5
+goal: Recognize the symbols for a battery, resistor, lamp, switch, LED and ground.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        expectLit: [l]
+        wires: [[0, 0, 1, 0], [3, 0, 4, 0], [4, 2, 0, 2]]
+        parts:
+          - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 3 }
+          - { id: s, kind: switch, at: [1, 0, 3, 0], closed: true }
+          - { id: l, kind: lamp, at: [4, 0, 4, 2] }
+    prompt: |
+      Engineers don't draw circuits the way Chapter 1 did, with little pictures of batteries and bulbs. They draw them like this. It is called a **schematic**, or circuit diagram.
+
+      This one is for a flashlight.
+
+      **What does a drawing like this tell you about the flashlight?**
+    options:
+      - { id: b, text: "What it looks like inside: where each part sits." }
+      - { id: a, text: "Which parts it has, and what is connected to what." }
+      - { id: c, text: "How long each wire is." }
+      - { id: d, text: "All of these." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: legend
+      config:
+        reveal: true
+        kinds: [battery, resistor, lamp, switch, led, ground]
+    intro: |
+      **Six symbols cover most of this course.** Each one stands for a part, the way a symbol on a map stands for a church or a campsite.
+
+      Tap each symbol to see the real part behind it. Notice how little the symbol looks like the part.
+    tasks:
+      - id: all
+        text: Tap all six symbols
+        event: symbol
+        count: 6
+        caption: "Six symbols, six parts. None of them is a picture of its part."
+      - id: battery
+        text: Look again at the battery. Which line is the + end?
+        event: symbol-battery
+        caption: "The long thin line is +. The short thick line is −."
+    responses:
+      a: |
+        **Your guess: which parts, and what is connected to what. Correct.**
+
+        The symbols look almost nothing like the real parts, and that is on purpose. A schematic isn't a picture. It records two things only: **which parts are in the circuit, and how they are joined.**
+
+        It says nothing about size, shape, position or the length of the wires.
+      b: |
+        **Your guess: what it looks like inside.**
+
+        It is natural to read any drawing as a picture. But look at the symbols again: a zigzag, a circle with a cross, three short lines. None of them looks like its part.
+
+        A schematic isn't a picture of the flashlight. It records two things only: **which parts are in the circuit, and how they are joined.** The real parts may sit anywhere.
+      c: |
+        **Your guess: how long each wire is.**
+
+        The lines do have lengths on the page, but those lengths mean nothing. A line only says "these two things are joined". The real wire might be a hand's width long, or a room's.
+
+        A schematic records two things only: **which parts are in the circuit, and how they are joined.**
+      d: |
+        **Your guess: all of these.**
+
+        It tells you less than that, and on purpose. The symbols look nothing like the real parts, and the lines say nothing about how long the wires are or where anything sits.
+
+        A schematic records two things only: **which parts are in the circuit, and how they are joined.** Leaving everything else out is what makes it quick to read.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A map legend for circuits
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        wires: [[0, 0, 1, 0], [3, 0, 4, 0], [4, 2, 0, 2]]
+        parts:
+          - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 3, label: 3 V }
+          - { id: s, kind: switch, at: [1, 0, 3, 0], closed: true, label: switch }
+          - { id: l, kind: lamp, at: [4, 0, 4, 2], label: lamp }
+    body: |
+      **Think of the legend on a map.** A small tent means a campsite. Nobody expects the campsite to look like that tent, or to be that size. You learn the handful of symbols once, and then you can read any map that uses them.
+
+      A schematic works the same way. It uses a small set of standard symbols, joined by lines.
+
+      - **A symbol** means "there is one of these parts here".
+      - **A line** means "these are joined by wire".
+
+      That is the whole language. The flashlight above reads: a battery, joined to a switch, joined to a lamp, joined back to the battery. One loop.
+
+      What a schematic leaves out matters just as much. It doesn't show how big the parts are, where they sit, or how long the wires are. The real flashlight has its battery in the handle and its lamp at the far end. The drawing doesn't care.
+
+      **A schematic shows connections, not appearances.**
+    breaks: |
+      A map keeps distances roughly right: two towns far apart on the page are far apart on the ground.
+
+      A schematic doesn't even do that. Two parts drawn side by side may be at opposite ends of the real device.
+    simpler: |
+      Symbols say which parts. Lines say what is joined to what. Nothing else is being shown.
+    deeper: |
+      Why not just draw pictures? Because pictures don't scale. A phone contains thousands of parts packed in layers, and a picture of them would be unreadable.
+
+      A schematic of the same phone can be followed one connection at a time. It can also be drawn before anyone has decided what the phone will look like.
+    another: |
+      Sheet music is the same kind of thing. The dots don't look like sounds, and the page doesn't tell you what the piano looks like. It records which notes, in what order. Anyone who knows the symbols can play it on any piano.
+
+  - type: teach
+    title: The six to know
+    figure:
+      scene: legend
+      config:
+        kinds: [battery, resistor, lamp, switch, led, ground]
+    body: |
+      Each symbol has one detail worth remembering.
+
+      - **Battery:** two lines, one long and one short. **The long line is the + end.** Mixing these up is the commonest slip there is.
+      - **Resistor:** a zigzag. You met it in lesson 1.4.3, along with the plain box used in Europe.
+      - **Lamp:** a circle with a cross in it.
+      - **Switch:** a gap with a lever. Drawn with the lever up, the path is broken. Drawn with the lever down, it is joined.
+      - **LED:** a triangle against a bar, with two small arrows for the light coming out. An LED is a light that passes current one way only, and the triangle points that way. Chapter 6 covers it properly.
+      - **Ground:** three lines, each shorter than the last. It marks the point the circuit calls 0 V, as in lesson 1.3.4. It isn't a part you can hold. It is a label.
+
+      Schematics also carry writing. Next to a symbol you will usually find the part's value, such as **9 V** or **220 Ω**, and often a short name, such as R1 for the first resistor.
+    simpler: |
+      Long line of the battery is +. Zigzag is a resistor. Circle with a cross is a lamp. Triangle and bar is an LED.
+    deeper: |
+      The battery symbol is a drawing of the first battery ever made. In 1800, Alessandro Volta stacked discs of two different metals in a pile. The long and short lines are those two kinds of disc, seen from the side.
+
+      Symbols vary a little from country to country, and from one decade to the next. The six here are the ones you'll meet most often.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: name-the-led
+    question:
+      kind: choice
+      figure:
+        scene: legend
+        config:
+          names: false
+          kinds: [led]
+      prompt: |
+        **Which part does this symbol stand for?**
+      hints:
+        - "Look at the two small arrows. What might be leaving the part?"
+      options:
+        - id: a
+          text: "An LED"
+          correct: true
+          short: "A triangle against a bar, with arrows for light: an LED."
+          feedback: |
+            **Right.** The triangle and bar show that current passes one way only, and the two small arrows are the light coming out.
+        - id: b
+          text: "A lamp"
+          misconception: confuses-lamp-and-led
+          short: "A lamp is a circle with a cross."
+          feedback: |
+            **Not quite.** Both give out light, so they are easy to mix up. But a lamp is drawn as a circle with a cross in it.
+
+            A triangle against a bar, with arrows for the light, is **an LED**.
+        - id: c
+          text: "A battery"
+          misconception: confuses-battery-symbol
+          short: "A battery is two lines, one long and one short."
+          feedback: |
+            **Not quite.** A battery is two lines side by side, one long and one short, with no triangle.
+
+            A triangle against a bar, with arrows for the light, is **an LED**.
+        - id: d
+          text: "A switch"
+          misconception: confuses-switch-symbol
+          short: "A switch is a gap with a lever."
+          feedback: |
+            **Not quite.** A switch is drawn as a gap with a lever across it.
+
+            A triangle against a bar, with arrows for the light, is **an LED**.
+      simpler: |
+        Triangle, bar and two arrows: an LED.
+      deeper: |
+        Take the two arrows away and you have the symbol for a plain diode: a part that passes current one way only, without lighting up. LED stands for light-emitting diode.
+    variants:
+      - kind: choice
+        figure:
+          scene: legend
+          config:
+            names: false
+            kinds: [lamp]
+        prompt: |
+          **Which part does this symbol stand for?**
+        hints:
+          - "A circle with a cross in it."
+        options:
+          - id: a
+            text: "A lamp"
+            correct: true
+            short: "A circle with a cross: a lamp."
+            feedback: |
+              **Right.** A circle with a cross in it is a lamp.
+          - id: b
+            text: "An LED"
+            misconception: confuses-lamp-and-led
+            short: "An LED is a triangle against a bar, with arrows."
+            feedback: |
+              **Not quite.** An LED is a triangle against a bar, with two small arrows. A circle with a cross is **a lamp**.
+          - id: c
+            text: "A resistor"
+            misconception: confuses-resistor-symbol
+            short: "A resistor is a zigzag."
+            feedback: |
+              **Not quite.** A resistor is a zigzag, or a plain box. A circle with a cross is **a lamp**.
+          - id: d
+            text: "Ground"
+            misconception: confuses-ground-symbol
+            short: "Ground is three shrinking lines."
+            feedback: |
+              **Not quite.** Ground is three lines, each shorter than the last. A circle with a cross is **a lamp**.
+        simpler: |
+          Circle with a cross: lamp.
+        deeper: |
+          A circle with a letter in it is usually a meter: A for an ammeter, V for a voltmeter.
+
+  - type: question
+    id: which-end-is-plus
+    question:
+      kind: choice
+      figure:
+        scene: legend
+        config:
+          names: false
+          kinds: [battery]
+      prompt: |
+        This is the symbol for a battery, without its + sign.
+
+        **Which line is the + end?**
+      hints:
+        - "One line is long and thin. The other is short and thick."
+      options:
+        - id: a
+          text: "The long, thin line."
+          correct: true
+          short: "Long line, + end. Short thick line, − end."
+          feedback: |
+            **Right.** The long thin line is the + end, and the short thick one is the − end.
+        - id: b
+          text: "The short, thick line."
+          misconception: thick-line-is-plus
+          short: "The thick line looks stronger, but it is the − end."
+          feedback: |
+            **Not quite.** The thick line looks like the stronger one, which makes it tempting. But it is the − end.
+
+            **The long, thin line is +.**
+        - id: c
+          text: "Either. The two ends of a battery are the same."
+          misconception: battery-has-no-direction
+          short: "A battery pushes one way. Its ends are different."
+          feedback: |
+            **Not quite.** A battery pushes in one direction, from its + end round the loop to its − end. Turn it round and parts such as LEDs stop working.
+
+            **The long, thin line is +.**
+        - id: d
+          text: "You can't tell without the + sign."
+          misconception: needs-the-plus-sign
+          short: "The lengths of the lines tell you."
+          feedback: |
+            **Not quite.** Many drawings do add a + sign to be safe, but they don't need to. The symbol already says it.
+
+            **The long, thin line is +.**
+      simpler: |
+        Long line is +.
+      deeper: |
+        A battery made of several cells is sometimes drawn as several pairs of lines in a row. The rule doesn't change: the long line at one end is the + end of the whole battery.
+    variants:
+      - kind: choice
+        prompt: |
+          A battery is drawn standing upright in a schematic. Its **short, thick** line is at the top.
+
+          **Which end is at the top?**
+        hints:
+          - "Which line is the + end?"
+        options:
+          - id: a
+            text: "The − end."
+            correct: true
+            short: "The short thick line is the − end."
+            feedback: |
+              **Right.** The short thick line is the − end, so this battery is drawn with its + end at the bottom.
+          - id: b
+            text: "The + end."
+            misconception: thick-line-is-plus
+            short: "The long thin line is +. The thick one is −."
+            feedback: |
+              **Not quite.** The long thin line is the + end. The short thick line at the top is **the − end**.
+          - id: c
+            text: "It makes no difference which way up a battery is drawn."
+            misconception: battery-has-no-direction
+            short: "It matters: the battery pushes one way."
+            feedback: |
+              **Not quite.** A battery pushes one way, so the drawing has to say which way round it is.
+
+              The short thick line at the top is **the − end**.
+        simpler: |
+          Short thick line: − end.
+        deeper: |
+          Batteries are usually drawn with + at the top, but nothing forces that. Always check the lines.
+
+  - type: question
+    id: looks-nothing-like-it
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 2
+          wires: [[0, 0, 1, 0], [3, 0, 4, 0], [4, 2, 0, 2]]
+          parts:
+            - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 3 }
+            - { id: s, kind: switch, at: [1, 0, 3, 0], closed: true }
+            - { id: l, kind: lamp, at: [4, 0, 4, 2] }
+      prompt: |
+        A friend builds a circuit from this schematic. On their table, the lamp sits right beside the battery, the switch is far off to one side, and the wires are tangled.
+
+        The parts are joined exactly as the drawing says.
+
+        **Have they built it wrong?**
+      hints:
+        - "What are the only two things a schematic records?"
+      options:
+        - id: a
+          text: "No. The same parts are joined in the same way, so it is the same circuit."
+          correct: true
+          short: "Connections are all that count. Layout is free."
+          feedback: |
+            **Right.** A schematic fixes which parts there are and how they are joined. Where they sit on the table is up to the builder.
+        - id: b
+          text: "Yes. The parts must sit where the drawing puts them."
+          misconception: schematic-is-a-picture
+          short: "The drawing shows connections, not positions."
+          feedback: |
+            **Not quite.** That would be true if the schematic were a picture. It isn't: it shows connections only.
+
+            The same parts are joined in the same way, so **it is the same circuit**.
+        - id: c
+          text: "Yes. The wires must be the lengths shown."
+          misconception: line-length-matters
+          short: "A line's length on the page means nothing."
+          feedback: |
+            **Not quite.** A line on a schematic only says "these are joined". Its length on the page means nothing.
+
+            The same parts are joined in the same way, so **it is the same circuit**.
+        - id: d
+          text: "Only if the lamp still lights."
+          misconception: judges-by-result-only
+          short: "It will light, and the reason is the connections."
+          feedback: |
+            **Not quite.** It will light, but that isn't the test. Plenty of wrong circuits light a lamp too.
+
+            What makes it right is that the same parts are joined in the same way. **It is the same circuit.**
+      simpler: |
+        Same parts, same connections: same circuit.
+      deeper: |
+        This freedom is what lets one schematic become many products. The same circuit can be built on a breadboard, on a circuit board the size of a stamp, or spread across a whole car.
+    variants:
+      - kind: choice
+        prompt: |
+          The schematic of a table lamp shows the switch drawn right next to the bulb. In the real lamp, the switch is on the cord, a full meter away.
+
+          **Is the schematic wrong?**
+        hints:
+          - "Does a schematic show where parts sit?"
+        options:
+          - id: a
+            text: "No. It shows what is joined to what, and that is correct."
+            correct: true
+            short: "A schematic shows connections, not distances."
+            feedback: |
+              **Right.** The switch is joined to the bulb, as drawn. How far apart they are isn't something a schematic records.
+          - id: b
+            text: "Yes. Parts drawn together must be together."
+            misconception: schematic-is-a-picture
+            short: "Closeness on the page says nothing about the real thing."
+            feedback: |
+              **Not quite.** Closeness on the page says nothing about closeness in the real lamp.
+
+              The schematic shows what is joined to what, and **that is correct**.
+          - id: c
+            text: "Yes. A long cord should be drawn as a long line."
+            misconception: line-length-matters
+            short: "A line's length on the page means nothing."
+            feedback: |
+              **Not quite.** A line only says "joined". A meter of cord and a millimeter of wire are drawn the same.
+
+              The schematic shows what is joined to what, and **that is correct**.
+        simpler: |
+          Joined as drawn: correct. Distance isn't shown.
+        deeper: |
+          When the layout does matter, engineers draw a second kind of diagram for it: a wiring diagram or a board layout.
+
+  - type: question
+    id: read-the-parts
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 2
+          wires: [[4, 2, 0, 2]]
+          parts:
+            - { id: bat, kind: battery, at: [0, 0, 0, 2] }
+            - { id: s, kind: switch, at: [0, 0, 2, 0] }
+            - { id: r, kind: resistor, at: [2, 0, 4, 0] }
+            - { id: d, kind: led, at: [4, 0, 4, 2] }
+      prompt: |
+        **Which parts are in this circuit?**
+      hints:
+        - "Go round the loop from the battery, one symbol at a time."
+      options:
+        - id: a
+          text: "A battery, a switch, a resistor and an LED."
+          correct: true
+          short: "Two lines, a lever, a zigzag, and a triangle with arrows."
+          feedback: |
+            **Right.** Going round from the battery: a lever (switch), a zigzag (resistor), and a triangle against a bar with arrows (LED).
+        - id: b
+          text: "A battery, a switch, a resistor and a lamp."
+          misconception: confuses-lamp-and-led
+          short: "The triangle with arrows is an LED. A lamp is a circle with a cross."
+          feedback: |
+            **Close.** Three of the four are right. But the triangle against a bar, with two arrows, is an LED. A lamp would be a circle with a cross.
+
+            **A battery, a switch, a resistor and an LED.**
+        - id: c
+          text: "A battery, a lamp, a resistor and ground."
+          misconception: confuses-switch-symbol
+          short: "There is no circle with a cross, and no three-line ground symbol."
+          feedback: |
+            **Not quite.** There is no circle with a cross here, and no set of three shrinking lines. The lever is a switch, and the triangle is an LED.
+
+            **A battery, a switch, a resistor and an LED.**
+        - id: d
+          text: "Two batteries, a resistor and an LED."
+          misconception: confuses-battery-symbol
+          short: "Only one pair of long and short lines: one battery."
+          feedback: |
+            **Not quite.** There is only one pair of long and short lines, so only one battery. The gap with a lever is a switch.
+
+            **A battery, a switch, a resistor and an LED.**
+      simpler: |
+        Lever: switch. Zigzag: resistor. Triangle with arrows: LED.
+      deeper: |
+        This is the most common beginner's circuit there is, and you'll build it on a breadboard in lesson 2.2.2. The resistor is there to protect the LED, for the reason lesson 1.4.3 gave.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            cols: 4
+            rows: 2
+            wires: [[4, 2, 0, 2]]
+            parts:
+              - { id: bat, kind: battery, at: [0, 0, 0, 2] }
+              - { id: r, kind: resistor, at: [0, 0, 2, 0] }
+              - { id: s, kind: switch, at: [2, 0, 4, 0], closed: true }
+              - { id: l, kind: lamp, at: [4, 0, 4, 2] }
+        prompt: |
+          **Which parts are in this circuit?**
+        hints:
+          - "Go round the loop from the battery, one symbol at a time."
+        options:
+          - id: a
+            text: "A battery, a resistor, a switch and a lamp."
+            correct: true
+            short: "Two lines, a zigzag, a lever, and a circle with a cross."
+            feedback: |
+              **Right.** A zigzag (resistor), a lever (switch, drawn closed), and a circle with a cross (lamp).
+          - id: b
+            text: "A battery, a resistor, a switch and an LED."
+            misconception: confuses-lamp-and-led
+            short: "A circle with a cross is a lamp, not an LED."
+            feedback: |
+              **Close.** But the circle with a cross is a lamp. An LED would be a triangle against a bar.
+
+              **A battery, a resistor, a switch and a lamp.**
+          - id: c
+            text: "A battery, two resistors and a lamp."
+            misconception: confuses-switch-symbol
+            short: "Only one zigzag. The lever is a switch."
+            feedback: |
+              **Not quite.** There is one zigzag only. The two small circles joined by a line are a switch, drawn closed.
+
+              **A battery, a resistor, a switch and a lamp.**
+        simpler: |
+          Zigzag: resistor. Lever: switch. Circle with a cross: lamp.
+        deeper: |
+          The switch here is drawn closed, with its lever down. Lesson 2.1.4 is about reading switches.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A schematic shows which parts there are and how they are joined.** It is not a picture.
+    points:
+      - A symbol stands for a part. A line means joined by wire.
+      - Size, position and wire length are not shown, and don't matter.
+      - "On a battery symbol, the long thin line is the + end."

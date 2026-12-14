@@ -1,0 +1,538 @@
+id: "2.1.4"
+title: "Switches and push-buttons"
+minutes: 5
+goal: Read switch symbols and predict which lamps light for a given switch position.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        expectLit: [l1]
+        wires: [[0, 0, 4, 0], [2, 2, 0, 2]]
+        parts:
+          - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 6, label: 6 V }
+          - { id: l1, kind: lamp, at: [4, 0, 4, 2], label: lamp }
+          - { id: s, kind: switch, at: [2, 2, 4, 2], closed: true, label: switch }
+    prompt: |
+      In this circuit the switch comes **after** the lamp. Current leaves the battery's + end, passes through the lamp first, and only then reaches the switch on its way home.
+
+      The switch is closed, and the lamp is lit.
+
+      **What happens when the switch is opened?**
+    options:
+      - { id: b, text: "The lamp stays lit. The current reaches it before it gets to the switch." }
+      - { id: a, text: "The lamp goes out." }
+      - { id: c, text: "The lamp dims, but stays on." }
+      - { id: d, text: "The lamp fades out slowly, as the current already in it drains away." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        view: tabs
+        status: true
+        drawings:
+          - label: Switch
+            cols: 4
+            rows: 2
+            wires: [[0, 0, 4, 0], [2, 2, 0, 2]]
+            parts:
+              - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 6, label: 6 V }
+              - { id: l1, kind: lamp, at: [4, 0, 4, 2], label: lamp }
+              - { id: s, kind: switch, at: [2, 2, 4, 2], closed: true, label: switch }
+          - label: Push-button
+            cols: 4
+            rows: 2
+            wires: [[0, 0, 1, 0], [3, 0, 4, 0], [4, 2, 0, 2]]
+            parts:
+              - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 6, label: 6 V }
+              - { id: pb, kind: button, at: [1, 0, 3, 0], label: button }
+              - { id: l2, kind: lamp, at: [4, 0, 4, 2], label: lamp }
+    intro: |
+      **Tap the switch to work it.** This is the circuit from the question, with the switch after the lamp.
+
+      Then try the second drawing. It has a push-button in place of the switch.
+    tasks:
+      - id: open
+        text: Open the switch
+        event: switch-s-open
+        caption: "The lamp goes out at once, even though the switch comes after it."
+      - id: close
+        text: Close it again
+        event: switch-s-closed
+        caption: "Lit again. The switch stays where you leave it."
+      - id: press
+        text: Go to the push-button drawing, and press the button
+        event: button-pb
+        caption: "Lit only while the button is down. Let go, and it springs back open."
+    responses:
+      a: |
+        **Your guess: the lamp goes out. Correct.**
+
+        It went out the instant the switch opened. It makes no difference that the switch comes after the lamp.
+
+        Current doesn't set off from the battery and work its way round, part by part. It flows only when the **whole loop** is complete. Break the loop anywhere, and it stops everywhere.
+      b: |
+        **Your guess: the lamp stays lit, because the current reaches it first.**
+
+        This is the natural picture: current sets out from the battery like water from a tap, and lights whatever it meets before the gap.
+
+        But the lamp went out the instant the switch opened. Current flows only when the **whole loop** is complete, as lesson 1.1.4 showed. Break the loop anywhere, before the lamp or after it, and it stops everywhere.
+      c: |
+        **Your guess: the lamp dims, but stays on.**
+
+        An open switch doesn't squeeze the current down. It breaks the path completely.
+
+        The lamp went fully out, the instant the switch opened. Current flows only when the **whole loop** is complete. Break the loop anywhere, and it stops everywhere.
+      d: |
+        **Your guess: the lamp fades out slowly.**
+
+        A wire isn't a tank that holds a supply of current. Lesson 1.2.1 showed that the charges move like the links of a chain: all together, or not at all.
+
+        The lamp went out the instant the switch opened. Current flows only when the **whole loop** is complete. Break the loop anywhere, and it stops everywhere.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A drawbridge in the loop
+    figure:
+      scene: schematic
+      config:
+        status: true
+        cols: 4
+        rows: 2
+        wires: [[0, 0, 4, 0], [2, 2, 0, 2]]
+        parts:
+          - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 6, label: 6 V }
+          - { id: l1, kind: lamp, at: [4, 0, 4, 2], label: lamp }
+          - { id: s, kind: switch, at: [2, 2, 4, 2], label: switch }
+    body: |
+      **A switch is a drawbridge.** Bridge down, traffic crosses. Bridge up, nothing crosses, however much traffic is waiting.
+
+      The symbol shows exactly that. Tap the switch above and watch the lever.
+
+      - **Lever down, touching both sides:** the path is complete. The switch is **closed**.
+      - **Lever up, leaving a gap:** the path is broken. The switch is **open**.
+
+      Be careful with those two words, because they are the opposite of what doors have taught you. A closed door stops you. A **closed switch lets current through**: it closes the gap. An **open switch stops it**: it opens a gap.
+
+      **Where the switch sits in the loop doesn't matter.** A ring road with one bridge is blocked when that bridge is up, wherever along the ring the bridge happens to be. Before the lamp or after it, a single switch in a single loop controls the whole loop.
+    breaks: |
+      Cars queue up at a raised drawbridge. Charges don't pile up against an open switch, waiting.
+
+      The battery's push is still there across the gap, as lesson 1.5.5 said, but nothing moves anywhere in the loop.
+    simpler: |
+      Closed switch: path complete, current flows. Open switch: gap, no current. Anywhere in the loop.
+    deeper: |
+      If position doesn't matter, why are the switches in house wiring always put on the "live" wire, before the lamp?
+
+      For safety, not for function. With the switch before the lamp, the lamp's socket is disconnected from the dangerous wire when it is off. With the switch after, the lamp would still go out, but its socket would stay live. Lesson 2.2.7 is about why that matters.
+    another: |
+      Think of a circle of people passing buckets hand to hand. If one person anywhere in the circle stops, every bucket stops. It doesn't matter where that person stands.
+
+  - type: teach
+    title: Two kinds of switch
+    figure:
+      scene: legend
+      config:
+        kinds: [switch, button]
+    body: |
+      Switches come in two families, and the symbols tell them apart.
+
+      **A toggle switch stays where you put it.** A light switch on the wall is one. Flip it on and it stays on until you flip it back. Its symbol is the plain lever.
+
+      **A push-button springs back.** It is closed only while you hold it down. A doorbell is one, and so is every key on a keyboard. Its symbol has a bar floating above the two contacts, with a stalk on top for your finger. Pressing pushes the bar down to bridge the gap.
+
+      A schematic can only show a switch in one position, so by habit it shows the resting one: the state the switch is in when nobody is touching it. That is why push-buttons are nearly always drawn open.
+
+      When you read a circuit with a switch in it, ask two questions:
+
+      1. **Is the loop complete with the switch as drawn?**
+      2. **What changes when the switch is worked?**
+    simpler: |
+      A toggle stays put. A push-button is closed only while pressed.
+    deeper: |
+      A push-button that is open until pressed is called "normally open". There is also a "normally closed" kind, which is the reverse: it passes current until you press it.
+
+      The light inside a refrigerator uses one. The closed door holds the button down, and the light is off. Open the door, the button springs out, and the light comes on.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: two-in-a-row
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 2
+          expectLit: []
+          unlit: true
+          wires: [[4, 0, 5, 0], [5, 2, 0, 2]]
+          parts:
+            - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+            - { id: s1, kind: switch, at: [0, 0, 2, 0], closed: true, label: S1 }
+            - { id: s2, kind: switch, at: [2, 0, 4, 0], label: S2 }
+            - { id: l, kind: lamp, at: [5, 0, 5, 2] }
+      prompt: |
+        This loop has two switches. S1 is closed, and S2 is open.
+
+        **Is the lamp lit?**
+      hints:
+        - "Walk the loop from the battery's + end. Can you get all the way round?"
+      options:
+        - id: a
+          text: "No. The loop is broken at S2."
+          correct: true
+          short: "One gap anywhere breaks the whole loop."
+          feedback: |
+            **Right.** You can't get all the way round: the path stops at S2. With two switches in one loop, both must be closed.
+        - id: b
+          text: "Yes. S1 is closed, and it comes first."
+          misconception: first-switch-decides
+          short: "Order doesn't matter. Every switch in the loop must be closed."
+          feedback: |
+            **Not quite.** Coming first gives S1 no special say. The current needs the *whole* loop, and the loop is broken at S2.
+
+            **No**, the lamp is dark.
+        - id: c
+          text: "Yes, at half brightness. One of the two switches is closed."
+          misconception: switches-add-up
+          short: "A loop is complete or it isn't. There is no half."
+          feedback: |
+            **Not quite.** Switches don't add up to a share of the brightness. A loop is either complete or broken.
+
+            It is broken at S2, so **no**, the lamp is dark.
+        - id: d
+          text: "Yes. The gap in S2 is small enough for the current to jump."
+          misconception: current-jumps-gaps
+          short: "A few volts can't jump even a tiny air gap."
+          feedback: |
+            **Not quite.** Air is an insulator. Lesson 1.5.5 put the figure at about 3,000 volts to jump a single millimeter.
+
+            The loop is broken at S2, so **no**, the lamp is dark.
+      simpler: |
+        Two switches in one loop: both must be closed.
+      deeper: |
+        Machines use this on purpose. A paper cutter may need a button under each hand before the blade will move, so that neither hand can be in the way.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            cols: 5
+            rows: 2
+            expectLit: [l]
+            unlit: true
+            wires: [[4, 0, 5, 0], [5, 2, 0, 2]]
+            parts:
+              - { id: bat, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+              - { id: s1, kind: switch, at: [0, 0, 2, 0], closed: true, label: S1 }
+              - { id: s2, kind: switch, at: [2, 0, 4, 0], closed: true, label: S2 }
+              - { id: l, kind: lamp, at: [5, 0, 5, 2] }
+        prompt: |
+          Both switches are closed, and the lamp is lit.
+
+          **Which switch can turn the lamp off?**
+        hints:
+          - "What does opening either one do to the loop?"
+        options:
+          - id: a
+            text: "Either one."
+            correct: true
+            short: "Opening either switch breaks the single loop."
+            feedback: |
+              **Right.** There is one loop, and opening either switch breaks it.
+          - id: b
+            text: "Only S1, because it is nearer the battery."
+            misconception: first-switch-decides
+            short: "Position in the loop gives no switch extra say."
+            feedback: |
+              **Not quite.** Being nearer the battery gives S1 no extra say. Opening **either one** breaks the loop.
+          - id: c
+            text: "Only S2, because it is nearer the lamp."
+            misconception: nearest-switch-decides
+            short: "Position in the loop gives no switch extra say."
+            feedback: |
+              **Not quite.** Being nearer the lamp gives S2 no extra say. Opening **either one** breaks the loop.
+          - id: d
+            text: "Neither on its own. Both must be opened."
+            misconception: needs-both-open
+            short: "One gap is enough to stop the whole loop."
+            feedback: |
+              **Not quite.** One gap is enough. Opening **either one** breaks the loop.
+        simpler: |
+          One loop: any open switch stops it.
+        deeper: |
+          To turn the lamp *on*, both must be closed. To turn it *off*, one open is enough.
+
+  - type: question
+    id: closed-means-on
+    question:
+      kind: choice
+      prompt: |
+        A note beside a schematic says: *"With S1 closed, the motor runs."*
+
+        **What does "closed" mean here?**
+      hints:
+        - "Think of the lever in the symbol. What gap does it close?"
+      options:
+        - id: a
+          text: "The switch's contacts are touching, so current can pass. It is on."
+          correct: true
+          short: "A closed switch closes the gap: current flows."
+          feedback: |
+            **Right.** "Closed" means the gap in the path has been closed, so the loop is complete.
+        - id: b
+          text: "The path is shut, so no current can pass. It is off."
+          misconception: closed-means-blocked
+          short: "That is how doors work. Switches are the other way round."
+          feedback: |
+            **Not quite.** That is how the word works for doors and roads, which is why this catches almost everyone once.
+
+            For a switch, "closed" means **the gap is closed**. The contacts touch, and current passes. It is on.
+        - id: c
+          text: "The switch has a cover over it."
+          misconception: reads-closed-literally
+          short: "It describes the contacts, not the casing."
+          feedback: |
+            **Not quite.** The word describes the switch's contacts, not its casing.
+
+            "Closed" means **the contacts are touching**, and current passes. It is on.
+      simpler: |
+        Closed switch: on. Open switch: off.
+      deeper: |
+        The same words are used for whole circuits. A "closed circuit" is a complete loop. An "open circuit" has a break in it, which was the fault in lesson 1.5.5.
+    variants:
+      - kind: choice
+        prompt: |
+          A fault report says: *"The pump failed because its switch was stuck open."*
+
+          **What was the switch doing?**
+        hints:
+          - "Open means there is a gap."
+        options:
+          - id: a
+            text: "Leaving a gap, so no current could reach the pump."
+            correct: true
+            short: "An open switch is a gap in the loop."
+            feedback: |
+              **Right.** An open switch leaves a gap, so the loop was broken and the pump had no current.
+          - id: b
+            text: "Letting current through all the time."
+            misconception: open-means-flowing
+            short: "That is how faucets work. An open switch blocks current."
+            feedback: |
+              **Not quite.** An open faucet lets water through, so this is an easy slip. An open *switch* is the opposite.
+
+              It was **leaving a gap**, so no current could reach the pump.
+          - id: c
+            text: "Letting too much current through."
+            misconception: open-means-flowing
+            short: "An open switch passes no current at all."
+            feedback: |
+              **Not quite.** An open switch passes no current at all.
+
+              It was **leaving a gap**, so no current could reach the pump.
+        simpler: |
+          Open switch: a gap. Nothing flows.
+        deeper: |
+          "Stuck closed" is the other failure: the switch can't break the loop, and the pump can't be turned off.
+
+  - type: question
+    id: two-branches
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 4
+          expectLit: [l1]
+          unlit: true
+          wires: [[0, 0, 4, 0], [4, 4, 0, 4]]
+          dots: [[2, 0], [2, 4]]
+          parts:
+            - { id: bat, kind: battery, at: [0, 0, 0, 4], volts: 6 }
+            - { id: s1, kind: switch, at: [2, 0, 2, 2], closed: true, label: S1 }
+            - { id: l1, kind: lamp, at: [2, 2, 2, 4], label: L1 }
+            - { id: s2, kind: switch, at: [4, 0, 4, 2], label: S2 }
+            - { id: l2, kind: lamp, at: [4, 2, 4, 4], label: L2 }
+      prompt: |
+        This circuit has two paths. Each path has its own switch and its own lamp. S1 is closed, and S2 is open.
+
+        **Which lamps are lit?**
+      hints:
+        - "Walk from + down each path in turn. Which one can you get through?"
+        - "The dots join both paths to the top wire and to the bottom wire."
+      options:
+        - id: a
+          text: "L1 only."
+          correct: true
+          short: "The path through S1 is complete. The path through S2 is broken."
+          feedback: |
+            **Right.** From +, along the top, down through S1 and L1, and home along the bottom: a complete loop. The other path stops at S2.
+        - id: b
+          text: "Neither. An open switch stops the whole circuit."
+          misconception: any-open-switch-stops-all
+          short: "S2 breaks only its own path. L1 has another way round."
+          feedback: |
+            **Not quite.** That is true of a single loop. This circuit has two paths, and S2 breaks only its own.
+
+            The path through S1 and L1 is still complete, so **L1 is lit**.
+        - id: c
+          text: "Both. The current can get to L2 through the top wire."
+          misconception: reaching-is-enough
+          short: "L2's path is broken at S2, just above it."
+          feedback: |
+            **Not quite.** The top wire does reach S2. But S2 is open, and L2 sits just beyond it. Nothing gets through that path.
+
+            Only **L1** is lit.
+        - id: d
+          text: "L2 only."
+          misconception: mixes-up-open-and-closed
+          short: "S2 is the open one. Its lever is up."
+          feedback: |
+            **The other way round.** S2 is the open switch: its lever is up, leaving a gap. S1 is closed.
+
+            Only **L1** is lit.
+      simpler: |
+        Each lamp needs its own path complete. L1's is. L2's isn't.
+      deeper: |
+        This is how the lights in a house are wired: each on its own path across the supply, each with its own switch. Chapter 3 calls it a parallel circuit.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            cols: 4
+            rows: 4
+            expectLit: [l2]
+            unlit: true
+            wires: [[0, 0, 4, 0], [4, 4, 0, 4]]
+            dots: [[2, 0], [2, 4]]
+            parts:
+              - { id: bat, kind: battery, at: [0, 0, 0, 4], volts: 6 }
+              - { id: s1, kind: switch, at: [2, 0, 2, 2], label: S1 }
+              - { id: l1, kind: lamp, at: [2, 2, 2, 4], label: L1 }
+              - { id: s2, kind: switch, at: [4, 0, 4, 2], closed: true, label: S2 }
+              - { id: l2, kind: lamp, at: [4, 2, 4, 4], label: L2 }
+        prompt: |
+          Two paths, each with its own switch and lamp. This time S1 is open, and S2 is closed.
+
+          **Which lamps are lit?**
+        hints:
+          - "Which path can you walk all the way through?"
+        options:
+          - id: a
+            text: "L2 only."
+            correct: true
+            short: "The path through S2 is complete. The path through S1 is broken."
+            feedback: |
+              **Right.** The path through S2 and L2 is complete. The path through S1 is broken.
+          - id: b
+            text: "Neither. The current reaches the open switch first and stops."
+            misconception: any-open-switch-stops-all
+            short: "S1 breaks only its own path."
+            feedback: |
+              **Not quite.** S1 breaks its own path only. The top wire carries on past it to S2, which is closed.
+
+              **L2 is lit.**
+          - id: c
+            text: "L1 only."
+            misconception: mixes-up-open-and-closed
+            short: "S1 is the open one. Its lever is up."
+            feedback: |
+              **The other way round.** S1 is open, so L1 is dark. **L2 is lit.**
+        simpler: |
+          L2's path is complete. L1's isn't.
+        deeper: |
+          Note that the current doesn't "reach S1 first". Each complete path carries its own current, at the same moment.
+
+  - type: question
+    id: doorbell
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A doorbell uses a push-button, not a toggle switch.
+
+        **Why is a push-button the right choice?**
+      hints:
+        - "What would a toggle switch do after the visitor walked away?"
+      options:
+        - id: a
+          text: "The bell should ring only while the button is held, and stop when it is let go."
+          correct: true
+          short: "A push-button springs open when released."
+          feedback: |
+            **Right.** A push-button closes the loop only while it is pressed. Let go, and it springs open, and the bell stops.
+        - id: b
+          text: "A push-button lets more current through, so the bell is louder."
+          misconception: switch-type-sets-current
+          short: "Closed is closed. The kind of switch doesn't set the current."
+          feedback: |
+            **Not quite.** A closed switch of either kind is just a joined path. It doesn't decide how much current flows.
+
+            The reason is that **a push-button springs back open** when released.
+        - id: c
+          text: "A toggle switch can't be used with a bell."
+          misconception: switch-type-limits-load
+          short: "It could, but the bell would ring until someone flipped it back."
+          feedback: |
+            **Not quite.** A toggle would work, in a way: the bell would ring, and keep ringing until someone flipped it back.
+
+            The reason is that **a push-button springs back open** when released.
+      simpler: |
+        Pressed: rings. Released: stops.
+      deeper: |
+        Keyboards, game controllers and elevator buttons are all push-buttons. The device they are wired to notices the brief closing and decides what to do about it.
+    variants:
+      - kind: choice
+        prompt: |
+          A reading lamp needs to stay on for an hour while nobody touches it.
+
+          **Which kind of switch does it need?**
+        hints:
+          - "Which kind stays where you put it?"
+        options:
+          - id: a
+            text: "A toggle switch, which stays where it is put."
+            correct: true
+            short: "A toggle holds its position."
+            feedback: |
+              **Right.** A toggle stays closed until someone flips it back.
+          - id: b
+            text: "A push-button, which is quicker to use."
+            misconception: button-stays-on
+            short: "A plain push-button would need holding down for the whole hour."
+            feedback: |
+              **Not quite.** A plain push-button is closed only while pressed. Someone would have to hold it down for the hour.
+
+              It needs **a toggle switch**.
+          - id: c
+            text: "Either. All switches work the same way."
+            misconception: all-switches-alike
+            short: "One stays put, and the other springs back."
+            feedback: |
+              **Not quite.** A toggle stays put, and a push-button springs back.
+
+              It needs **a toggle switch**.
+        simpler: |
+          Stay on unattended: toggle.
+        deeper: |
+          Many lamps today have a button you press once for on and once for off. Inside, the button is only a push-button. A small circuit remembers the state for it.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A closed switch completes the path, and an open one breaks it.** In a single loop, it works the same wherever it sits.
+    points:
+      - Closed means on, and open means off, the opposite of a door.
+      - A switch after the lamp controls it just as well as a switch before it.
+      - A toggle stays where it is put. A push-button is closed only while pressed.
