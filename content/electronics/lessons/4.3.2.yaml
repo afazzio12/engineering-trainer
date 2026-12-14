@@ -1,0 +1,500 @@
+id: "4.3.2"
+title: "Why wires get warm"
+minutes: 5
+goal: Explain why a wire heats up when it carries current, and why a large current needs a thick wire.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: heat
+      config:
+        amps: 5
+        areas: 0.5
+        expect: { watts: 1, band: warm }
+    prompt: |
+      This is one meter of thin copper wire. It is carrying 5 A, and the current makes **1 W** of heat in it. The wire feels slightly warm.
+
+      Now the current doubles, to 10 A.
+
+      **How much heat does the same wire make now?**
+    options:
+      - { id: a, text: "2 W. Twice the current, twice the heat." }
+      - { id: b, text: "4 W. The heat goes up faster than the current does." }
+      - { id: c, text: "Still about 1 W. Copper has almost no resistance, so the current hardly matters." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: heat
+      config:
+        amps: [1, 2, 5, 10, 20]
+        areas: [0.5, 1, 2, 4]
+        startAmps: 5
+        startArea: 0.5
+        expect: { watts: 1, band: warm }
+    intro: |
+      **Here is the same meter of wire, with two sliders.** One sets the current. The other sets how thick the copper is, measured as the area of its cut end in square millimeters.
+
+      Under the wire you can read the heat made in each meter, and roughly how warm the wire ends up. The temperatures are estimates for a wire hanging in open air.
+    tasks:
+      - id: ten
+        text: Slide the current up to 10 A
+        event: wire-10-0.5
+        caption: "4 W in each meter. Twice the current, four times the heat. The wire is now hot to the touch."
+      - id: twenty
+        text: Now slide the current up to 20 A
+        event: wire-20-0.5
+        caption: "16 W in each meter, and close to 200 °C. The plastic around a real wire would be melting."
+      - id: thick
+        text: Keep the current at 20 A, and slide the thickness up to 4 mm²
+        event: wire-20-4
+        caption: "2 W in each meter. The same 20 A, and the wire is only a little warm."
+    responses:
+      b: |
+        **Your guess: 4 W, because the heat goes up faster than the current. Correct.**
+
+        At 5 A the wire made 1 W. At 10 A it made 4 W, and at 20 A it made 16 W. Each time the current doubled, the heat went up **four times**.
+
+        Then the thick wire carried the same 20 A and made only 2 W. **A wire's heat depends on the current through it and on how thick it is.**
+      a: |
+        **Your guess: 2 W, because twice the current means twice the heat.**
+
+        It is the natural guess, and it comes up short. At 5 A the wire made 1 W. At 10 A it made 4 W, and at 20 A it made 16 W. Each time the current doubled, the heat went up **four times**.
+
+        Then the thick wire carried the same 20 A and made only 2 W. **A wire's heat depends on the current through it and on how thick it is.**
+      c: |
+        **Your guess: still about 1 W, because copper has almost no resistance.**
+
+        Almost none is right. This meter of wire has 0.04 Ω. But "almost none" is not "none", and a large current finds it.
+
+        At 5 A the wire made 1 W. At 10 A it made 4 W, and at 20 A it made 16 W, enough to melt its plastic covering. Each time the current doubled, the heat went up **four times**.
+
+        Then the thick wire carried the same 20 A and made only 2 W. **A wire's heat depends on the current through it and on how thick it is.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A crowd in a narrow corridor
+    figure:
+      scene: heat
+      config:
+        amps: 10
+        areas: 0.5
+        expect: { watts: 4, band: hot }
+    body: |
+      **Picture people walking down a narrow corridor.** A few at a time pass through easily. Send a crowd through, and they jostle and rub shoulders the whole way. The corridor gets warm.
+
+      A wire is a corridor for charge. Lesson 1.4.2 showed that every wire has a little resistance, and that we usually ignore it. This meter of thin copper has just **0.04 Ω**.
+
+      Lesson 4.1.3 gave the power turned to heat in any resistance:
+
+      **P = I² × R**
+
+      Put the wire's numbers in:
+
+      - At 5 A: 5 × 5 × 0.04 = **1 W**
+      - At 10 A: 10 × 10 × 0.04 = **4 W**
+      - At 20 A: 20 × 20 × 0.04 = **16 W**
+
+      The current is multiplied by itself. So **doubling the current makes four times the heat**, and ten times the current makes a hundred times the heat.
+
+      That is why wire resistance can be ignored in a small circuit and not in a big one. At 0.1 A this same wire makes 0.0004 W, far too little to notice. At 20 A it is a fire risk.
+    breaks: |
+      People in a crowded corridor slow down and queue at the door. Charge doesn't do that. The current is the same at every point along a wire, and nothing piles up. What the squeeze costs shows up only as heat.
+    simpler: |
+      Every wire resists a little. A small current makes almost no heat in it. A big current makes a lot: twice the current, four times the heat.
+    deeper: |
+      Why four times, and not twice? Two things double together. Twice as much charge passes through the wire each second. And each bit of charge loses twice as much energy on the way, because the voltage dropped along the wire is I × R, which has doubled too. Twice as much charge, each giving up twice as much: four times the heat.
+
+      This also settles a promise from lesson 1.4.2. Power lines send their power at a very high voltage so that it can travel as a small current. A tenth of the current makes a hundredth of the heat in the cables.
+    another: |
+      Rub your hands together slowly, and they barely warm. Rub them twice as fast, and they get hot quickly. The rubbing is the same kind of thing each time. The heat climbs much faster than the speed does.
+
+  - type: teach
+    title: Big currents need thick wire
+    figure:
+      scene: heat
+      config:
+        amps: 20
+        areas: [0.5, 1, 2, 4]
+        startArea: 4
+        expect: { watts: 2, band: warm }
+    body: |
+      A wider corridor lets the same crowd through with less jostling. **A thicker wire has less resistance**, as lesson 1.4.2 showed: double the copper, and the resistance halves.
+
+      Less resistance means less heat from the same current. Here is 20 A in four sizes of wire. Slide the thickness to check them:
+
+      - 0.5 mm²: **16 W** in each meter. Dangerous.
+      - 1 mm²: **8 W**. Still far too hot.
+      - 2 mm²: **4 W**. Hot.
+      - 4 mm²: **2 W**. A little warm.
+
+      A thick wire helps in a second way. It has more surface, so it sheds its heat more easily and settles at a lower temperature.
+
+      **So every wire has a largest current it can carry safely, and a thicker wire can carry more.** You can see the choice being made all around you:
+
+      - A phone charger's lead carries an amp or two. It is thin.
+      - A space heater's cord carries about 12 A. It is thick.
+      - The cables on a car battery carry hundreds of amps to the starter. They are as thick as a finger.
+
+      Push more current through a wire than it was made for, and its plastic insulation softens, then melts. Bare wires can then touch, and a fire can start. The fuse from lesson 4.3.1 is there to stop this. It is chosen to blow **before** the wire it guards gets too hot.
+    simpler: |
+      Thin wire for small currents. Thick wire for big ones. Too much current in a thin wire overheats it.
+    deeper: |
+      The temperatures in the picture are rough, and they are for one wire in open air. A wire packed in a bundle, coiled on a reel, or buried in a wall can't shed heat as easily, so it runs hotter at the same current. That is why an extension reel should be fully unwound before it runs a heater.
+
+      Length matters in a different way. A longer wire makes the same heat in each meter, so it runs no hotter. But it has more resistance in total, so more of the supply's voltage is dropped along it, and less reaches the far end.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: why-a-thick-cord
+    question:
+      kind: choice
+      prompt: |
+        A space heater draws 12 A. A phone charger draws 1 A. The heater's cord is several times thicker than the charger's lead.
+
+        **Why is the heater's cord so thick?**
+      hints:
+        - "Every wire has a little resistance. What does a large current do in it?"
+      options:
+        - id: a
+          text: "A thick wire has less resistance, so the large current makes less heat in it."
+          correct: true
+          short: "Less resistance in the cord, less heat from the 12 A."
+          feedback: |
+            **Right.** The heat made in a wire is I² × R. At 12 A the I² part is large, so the R part has to be kept small. A thick cord has a low resistance, and stays only slightly warm.
+        - id: b
+          text: "A thick wire pushes more current into the heater, so that it can get hot."
+          misconception: thick-wire-pushes-current
+          short: "A wire doesn't push. The heater decides how much current it draws."
+          feedback: |
+            **Not quite.** A wire doesn't push anything. The current is set by the supply voltage and by the heater's own resistance, and it would be about 12 A through any sensible cord.
+
+            The thick cord is there to carry that current safely. **Its low resistance keeps the heat made in the cord small.**
+        - id: c
+          text: "Only to make it tougher. Wires have no resistance, so thickness makes no electrical difference."
+          misconception: wires-have-no-resistance
+          short: "Wires have a little resistance, and 12 A is enough to make it matter."
+          feedback: |
+            **Not quite.** Treating wires as having no resistance works well for small currents. It is an approximation, though. Every wire has a little, and the heat in it rises with the square of the current.
+
+            At 12 A, a thin lead would overheat. **The thick cord has less resistance, so it makes less heat.**
+        - id: d
+          text: "A thick wire holds more electricity, ready for the heater to use."
+          misconception: wire-stores-electricity
+          short: "A wire is a path, not a tank. Nothing is stored in it."
+          feedback: |
+            **Not quite.** A wire doesn't store electricity. It is a path, and the charge that enters one end is matched by charge leaving the other.
+
+            What thickness changes is resistance. **A thick cord has less, so the large current makes less heat in it.**
+      simpler: |
+        Big current, thick wire. Otherwise the cord itself would overheat.
+      deeper: |
+        The heater's glowing element is a wire too. It is made thin, and of a metal that resists, so that nearly all the heat appears there. The cord is made thick, and of copper, so that almost none appears in it. The same current flows through both.
+    variants:
+      - kind: choice
+        prompt: |
+          A friend plans to run a space heater from a long, thin extension lead meant for a lamp. "It's fine," they say. "Copper wire has no resistance, so it doesn't matter how thin it is."
+
+          **What is the best reply?**
+        hints:
+          - "A lamp draws well under 1 A. A heater draws about 12 A."
+        options:
+          - id: a
+            text: "Wire has a little resistance. At a lamp's current that doesn't matter, but at a heater's current the thin lead will overheat."
+            correct: true
+            short: "Heat goes with the square of the current. 12 A is a different story from a lamp's current."
+            feedback: |
+              **Right.** The lead's small resistance makes almost no heat at a lamp's current. A heater draws more than ten times as much, and that makes more than a hundred times the heat in the same wire.
+          - id: b
+            text: "You're right. That's why circuit lessons ignore the resistance of wires."
+            misconception: wires-have-no-resistance
+            short: "Ignoring it is a shortcut for small currents, not a fact about copper."
+            feedback: |
+              **Not quite.** Ignoring wire resistance is a shortcut that works when the current is small. Copper still has a little resistance, and the heat in it rises with the square of the current.
+
+              **At a heater's current, the thin lead will overheat.**
+          - id: c
+            text: "It will be safe, but the thin wire will hold back the current and the heater will stay cold."
+            misconception: thin-wire-blocks-current
+            short: "The lead adds very little resistance. The heater still draws nearly its full current."
+            feedback: |
+              **Not quite.** The lead's resistance is tiny next to the heater's, so the heater draws almost its full current and works normally. That is the danger: nothing seems wrong.
+
+              **That large current is flowing through a wire too thin for it, and the lead overheats.**
+        simpler: |
+          A thin lead is fine for a lamp. A heater's current will cook it.
+        deeper: |
+          This is a real cause of house fires. The heater works, so nobody suspects the lead, and the lead sits under a rug where its heat can't get away.
+
+  - type: question
+    id: double-the-current
+    question:
+      kind: numeric
+      prompt: |
+        A wire is carrying 4 A, and the current makes 3 W of heat in each meter of it.
+
+        The current rises to 8 A.
+
+        **How much heat is made in each meter now?**
+      template: "Heat in each meter = {watts}"
+      blanks:
+        - { id: watts, answer: 12, unit: W }
+      hints:
+        - "The current has doubled. The heat depends on the current multiplied by itself."
+        - "Twice the current gives 2 × 2 = 4 times the heat."
+      correct: |
+        **Right: 12 W.**
+
+        The heat in a wire is I² × R. The current doubled, so I² went up 2 × 2 = 4 times. The wire is the same, so R didn't change. 3 W × 4 = 12 W.
+      recognized:
+        - when: { watts: 6 }
+          misconception: heat-doubles-with-current
+          feedback: |
+            **Not quite.** 6 W is double the heat for double the current. The heat rises faster than that, because the current is multiplied by itself in I² × R.
+
+            Twice the current gives 2 × 2 = 4 times the heat: 3 W × 4 = **12 W**.
+        - when: { watts: 3 }
+          misconception: wires-have-no-resistance
+          feedback: |
+            **Not quite.** The heat doesn't stay put. The wire has a little resistance, and the heat in it is I² × R, so more current means more heat.
+
+            Twice the current gives 2 × 2 = 4 times the heat: 3 W × 4 = **12 W**.
+        - when: { watts: 9 }
+          misconception: squares-the-wrong-number
+          feedback: |
+            **Not quite.** 9 is 3 × 3, which squares the heat. It is the change in the **current** that gets squared.
+
+            The current doubled, so the heat goes up 2 × 2 = 4 times: 3 W × 4 = **12 W**.
+      fallback: |
+        **Not quite.** The heat in a wire is I² × R, and the wire's resistance hasn't changed.
+
+        The current doubled, from 4 A to 8 A. Because the current is multiplied by itself, the heat goes up 2 × 2 = 4 times.
+
+        3 W × 4 = **12 W**.
+      simpler: |
+        Double the current, four times the heat. 3 W becomes 12 W.
+      deeper: |
+        You can find the wire's resistance from the first pair of numbers: 3 W = 4 × 4 × R, so R is about 0.19 Ω for each meter. Then 8 × 8 × 0.19 gives 12 W, the same answer the long way round.
+    variants:
+      - kind: numeric
+        prompt: |
+          A cable is carrying 5 A, and the current makes 2 W of heat in each meter of it.
+
+          The current rises to 15 A, three times as much.
+
+          **How much heat is made in each meter now?**
+        template: "Heat in each meter = {watts}"
+        blanks:
+          - { id: watts, answer: 18, unit: W }
+        hints:
+          - "The current is three times as large. The heat depends on the current multiplied by itself."
+          - "Three times the current gives 3 × 3 = 9 times the heat."
+        correct: |
+          **Right: 18 W.**
+
+          Three times the current makes 3 × 3 = 9 times the heat in the same cable. 2 W × 9 = 18 W.
+        recognized:
+          - when: { watts: 6 }
+            misconception: heat-doubles-with-current
+            feedback: |
+              **Not quite.** 6 W is three times the heat for three times the current. The heat rises faster than the current, because the current is multiplied by itself in I² × R.
+
+              Three times the current gives 3 × 3 = 9 times the heat: 2 W × 9 = **18 W**.
+          - when: { watts: 2 }
+            misconception: wires-have-no-resistance
+            feedback: |
+              **Not quite.** The heat doesn't stay the same. The cable has a little resistance, and more current through it makes more heat.
+
+              Three times the current gives 3 × 3 = 9 times the heat: 2 W × 9 = **18 W**.
+        fallback: |
+          **Not quite.** The heat in a cable is I² × R, and the cable hasn't changed.
+
+          The current is three times as large, so the heat goes up 3 × 3 = 9 times.
+
+          2 W × 9 = **18 W**.
+        simpler: |
+          Three times the current, nine times the heat. 2 W becomes 18 W.
+        deeper: |
+          This steep rise is why an overloaded cable fails so quickly. A cable that is comfortable at its rated current can be in real trouble at only two or three times that.
+
+  - type: question
+    id: rank-the-heat
+    stretch: true
+    question:
+      kind: order
+      prompt: |
+        Three copper wires are each carrying a current.
+
+        **Put them in order of the heat made in each meter.**
+      hints:
+        - "Start with the 1 mm² wire carrying 10 A. Each of the others differs from it in one way."
+        - "Half the thickness doubles the resistance, so it doubles the heat. Twice the current makes four times the heat."
+      items:
+        - { id: thin10, text: "0.5 mm² wire carrying 10 A" }
+        - { id: mid10, text: "1 mm² wire carrying 10 A" }
+        - { id: mid20, text: "1 mm² wire carrying 20 A" }
+      answer: [mid20, thin10, mid10]
+      topLabel: Most heat
+      bottomLabel: Least heat
+      correct: |
+        **Right.** Compare each with the 1 mm² wire at 10 A. Halving the thickness doubles the resistance, which doubles the heat. Doubling the current makes four times the heat. So the wire with the doubled current is the hottest of the three.
+      recognized:
+        - order: [thin10, mid20, mid10]
+          misconception: thinnest-wire-always-hottest
+          feedback: |
+            **Close.** The thin wire does make more heat than the 1 mm² wire at the same 10 A: twice as much. But doubling the current does more than halving the thickness. It makes four times the heat.
+
+            Most heat first: **1 mm² at 20 A, 0.5 mm² at 10 A, 1 mm² at 10 A**.
+        - order: [mid10, thin10, mid20]
+          misconception: more-current-less-heat
+          feedback: |
+            **Upside down.** More current makes more heat, and a thinner wire makes more heat too.
+
+            Most heat first: **1 mm² at 20 A, 0.5 mm² at 10 A, 1 mm² at 10 A**.
+      fallback: |
+        **Not quite.** Use the 1 mm² wire carrying 10 A as the starting point.
+
+        The 0.5 mm² wire has half the copper, so twice the resistance. At the same 10 A it makes **twice** the heat.
+
+        The 1 mm² wire at 20 A has the same resistance and twice the current. It makes **four times** the heat.
+
+        Most heat first: **1 mm² at 20 A, 0.5 mm² at 10 A, 1 mm² at 10 A**.
+      simpler: |
+        Doubling the current beats halving the thickness. Four times against twice.
+      deeper: |
+        With the numbers from this lesson, the three wires make 8 W, 4 W and 2 W in each meter. Each step down the list halves the heat.
+    variants:
+      - kind: order
+        prompt: |
+          Three copper wires are each carrying a current.
+
+          **Put them in order of the heat made in each meter.**
+        hints:
+          - "Start with the 2 mm² wire carrying 5 A. Each of the others differs from it in one way."
+          - "A quarter of the thickness means four times the resistance. Four times the current means sixteen times the heat."
+        items:
+          - { id: thin5, text: "0.5 mm² wire carrying 5 A" }
+          - { id: thick5, text: "2 mm² wire carrying 5 A" }
+          - { id: thick20, text: "2 mm² wire carrying 20 A" }
+        answer: [thick20, thin5, thick5]
+        topLabel: Most heat
+        bottomLabel: Least heat
+        correct: |
+          **Right.** Compare each with the 2 mm² wire at 5 A. A quarter of the thickness gives four times the resistance and four times the heat. Four times the current gives 4 × 4 = 16 times the heat.
+        recognized:
+          - order: [thin5, thick20, thick5]
+            misconception: thinnest-wire-always-hottest
+            feedback: |
+              **Close.** The thin wire does make more heat than the thick one at the same 5 A: four times as much. But four times the current makes 4 × 4 = 16 times the heat.
+
+              Most heat first: **2 mm² at 20 A, 0.5 mm² at 5 A, 2 mm² at 5 A**.
+        fallback: |
+          **Not quite.** Use the 2 mm² wire carrying 5 A as the starting point.
+
+          The 0.5 mm² wire has a quarter of the copper, so four times the resistance. At the same 5 A it makes **four times** the heat.
+
+          The 2 mm² wire at 20 A has the same resistance and four times the current. It makes 4 × 4 = **16 times** the heat.
+
+          Most heat first: **2 mm² at 20 A, 0.5 mm² at 5 A, 2 mm² at 5 A**.
+        simpler: |
+          A change in current counts twice over. Four times the current beats a quarter of the thickness.
+        deeper: |
+          With this lesson's numbers, the three wires make 4 W, 1 W and 0.25 W in each meter.
+
+  - type: question
+    id: which-change-helps-most
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A cable is running too warm. Two fixes are possible.
+
+        - **Fix 1:** halve the current through it.
+        - **Fix 2:** swap it for a cable with twice as much copper.
+
+        **Which fix cuts the heat in each meter by more?**
+      hints:
+        - "The heat is I² × R. Which fix changes I, and which changes R?"
+      options:
+        - id: a
+          text: "Fix 1. Half the current leaves a quarter of the heat."
+          correct: true
+          short: "The current is squared, so halving it quarters the heat."
+          feedback: |
+            **Right.** The heat is I² × R. Halving the current halves it twice over, leaving a quarter of the heat. Doubling the copper halves the resistance, which leaves half.
+        - id: b
+          text: "Fix 2. Twice the copper leaves a quarter of the heat."
+          misconception: thickness-counts-squared
+          short: "Twice the copper halves the resistance, and so halves the heat."
+          feedback: |
+            **Not quite.** Twice the copper gives half the resistance, and the heat is I² × R, so the heat halves. That is a real help, but it is not a quarter.
+
+            **Fix 1 does more.** The current is multiplied by itself, so half the current leaves a quarter of the heat.
+        - id: c
+          text: "They are equal. Each one leaves half the heat."
+          misconception: heat-doubles-with-current
+          short: "Halving the resistance leaves half. Halving the current leaves a quarter."
+          feedback: |
+            **Not quite.** Twice the copper does leave half the heat. But the current counts twice over in I² × R: half of a half is a quarter.
+
+            **Fix 1 does more.**
+      simpler: |
+        Halve the current: a quarter of the heat. Double the copper: half the heat.
+      deeper: |
+        Often the current can't be changed, because the device at the far end needs what it needs. Then the only fix is more copper, and it takes four times the copper to match what halving the current would have done.
+    variants:
+      - kind: choice
+        prompt: |
+          A wire is carrying 10 A and making 4 W of heat in each meter. Two changes are tried, one at a time.
+
+          - **Change 1:** the current is cut to 5 A.
+          - **Change 2:** the wire is swapped for one with four times as much copper, still carrying 10 A.
+
+          **Which change leaves less heat in each meter?**
+        hints:
+          - "Half the current: what happens to I²? Four times the copper: what happens to R?"
+        options:
+          - id: a
+            text: "Neither. Both leave 1 W."
+            correct: true
+            short: "Half the current quarters the heat. Four times the copper quarters it too."
+            feedback: |
+              **Right.** Half the current leaves a quarter of the heat: 1 W. Four times the copper gives a quarter of the resistance, which also leaves a quarter of the heat: 1 W.
+          - id: b
+            text: "Change 1. It leaves 1 W, and Change 2 leaves 2 W."
+            misconception: thickness-halves-only
+            short: "Four times the copper means a quarter of the resistance, not half."
+            feedback: |
+              **Not quite.** Change 1 does leave 1 W. But four times the copper gives a quarter of the resistance, and a quarter of the heat: 1 W as well.
+
+              **Both changes leave 1 W.**
+          - id: c
+            text: "Change 2. It leaves 1 W, and Change 1 leaves 2 W."
+            misconception: heat-doubles-with-current
+            short: "Half the current leaves a quarter of the heat, not half."
+            feedback: |
+              **Not quite.** Change 2 does leave 1 W. But the current is multiplied by itself in I² × R, so half the current leaves a quarter of the heat: 1 W as well.
+
+              **Both changes leave 1 W.**
+        simpler: |
+          Halving the current does as much as four times the copper. Both leave 1 W.
+        deeper: |
+          This trade is at the heart of how electricity is delivered. Copper is costly and heavy, so wherever the current can be kept small, it is.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Every wire has a little resistance, and the heat in it rises with the square of the current. So a large current needs a thick wire.**
+    points:
+      - "The heat made in a wire is I² × R. Double the current, and the heat goes up four times."
+      - A thicker wire has less resistance, so the same current makes less heat in it.
+      - Every wire has a largest current it can carry safely. A thicker wire can carry more.
+      - A fuse is chosen to blow before the wire it guards overheats.
+    bench:
+      text: |
+        The next time a kettle, a hair dryer or a heater has been running for a few minutes, rest a hand lightly on the middle of its cord. Slight warmth is normal: that is the cord's own small resistance at work.
+
+        Then compare the thickness of that cord with a phone charger's lead.
+
+        A cord or plug that is too hot to hold is overloaded or damaged. Switch off and stop using it.

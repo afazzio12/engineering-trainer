@@ -5,6 +5,7 @@ import { LegendFigure, SchematicFigure } from './schematic';
 import { BreadboardFigure } from './breadboard';
 import { MultimeterFigure, OhmsFigure, SortFigure } from './bench';
 import { CellsFigure, PotFigure } from './divider';
+import { EnergyFigure, HeatFigure, PacksFigure, PowerFigure, RatingsFigure, RuntimeFigure, SplitFigure } from './power';
 import { ChainFigure, ChargesFigure, ColorsFigure, FamilyFigure, GraphFigure, HeightsFigure, LadderFigure, LanesFigure, MarblesFigure, OhmLabFigure, PumpFigure, ResistorFigure, SeatsFigure, SeriesFigure, StrawsFigure, SymbolsFigure, ToleranceFigure, WireFigure } from './figures';
 
 /** Draws whichever picture or simulation a lesson screen asks for. */
@@ -39,7 +40,14 @@ export function FigureView({ figure, interactive = false, onEvent }: { figure: F
       {figure.scene === 'sort' && <SortFigure {...props} />}
       {figure.scene === 'pot' && <PotFigure {...props} />}
       {figure.scene === 'cells' && <CellsFigure {...props} />}
-      {figure.caption && <figcaption className="mt-1 text-center text-sm text-ink-soft">{figure.caption}</figcaption>}
+      {figure.scene === 'energy' && <EnergyFigure {...props} />}
+      {figure.scene === 'power' && <PowerFigure {...props} />}
+      {figure.scene === 'ratings' && <RatingsFigure {...props} />}
+      {figure.scene === 'runtime' && <RuntimeFigure {...props} />}
+      {figure.scene === 'packs' && <PacksFigure {...props} />}
+      {figure.scene === 'heat' && <HeatFigure {...props} />}
+      {figure.scene === 'split' && <SplitFigure {...props} />}
+      {figure.caption && <figcaption className="mt-1 mb-3 text-center text-sm text-ink-soft">{figure.caption}</figcaption>}
     </figure>
   );
 }

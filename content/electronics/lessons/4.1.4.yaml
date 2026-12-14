@@ -1,0 +1,590 @@
+id: "4.1.4"
+title: "Where the power goes"
+minutes: 5
+goal: Account for all the power a battery supplies, and say where it ends up.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        power: true
+        blank: [r2]
+        wires: [[4, 0, 4, 2], [4, 2, 0, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12, label: "12 V" }
+          - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 2, label: R1 }
+          - { id: r2, kind: resistor, at: [2, 0, 4, 0], ohms: 4, label: R2 }
+        checks:
+          - { watts: { b: 24, r1: 8, r2: 16 } }
+    prompt: |
+      A battery drives two resistors in one loop. The bars show the power.
+
+      The battery supplies **24 W**. R1 turns **8 W** into heat. The bar for R2 is hidden.
+
+      **What can you say about the power in R2?**
+    options:
+      - { id: a, text: "Exactly 16 W. Whatever the battery supplies, the parts use." }
+      - { id: b, text: "Less than 16 W. Some power gets used up on the way round." }
+      - { id: c, text: "8 W, the same as R1. Parts in one loop share the power equally." }
+      - { id: d, text: "It can't be known without measuring R2." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 6
+        rows: 4
+        power: true
+        powerMax: 60
+        wires: [[0, 0, 4, 0], [0, 4, 6, 4]]
+        dots: [[2, 0], [2, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 12, label: "12 V" }
+          - { id: s, kind: switch, at: [2, 0, 2, 2] }
+          - { id: lamp, kind: lamp, at: [2, 2, 2, 4], ohms: 12, label: Lamp }
+          - { id: r1, kind: resistor, at: [4, 0, 6, 0], ohms: 2, label: "2 Ω" }
+          - { id: r2, kind: resistor, at: [6, 0, 6, 4], ohms: 4, label: R }
+        sliders:
+          - { part: r2, label: R, values: [1, 4, 10] }
+        checks:
+          - { watts: { b: 24, r1: 8, r2: 16, lamp: 0 } }
+          - { set: { r2: 10 }, watts: { b: 12, r1: 2, r2: 10 } }
+          - { set: { r2: 1 }, watts: { b: 48, r1: 32, r2: 16 } }
+          - { closed: { s: true }, watts: { b: 36, r1: 8, r2: 16, lamp: 12 } }
+          - { closed: { s: true }, set: { r2: 10 }, watts: { b: 24, r1: 2, r2: 10, lamp: 12 } }
+          - { closed: { s: true }, set: { r2: 1 }, watts: { b: 60, r1: 32, r2: 16, lamp: 12 } }
+    intro: |
+      **Here is the same loop, with room to change it.** The 2 Ω resistor and the resistor called R are in series. A lamp waits on a branch of its own, behind an open switch.
+
+      The top bar is the power the battery supplies. The bars under it are the power each part uses. Right now: 24 W supplied, with 8 W and 16 W used.
+
+      **Each time you change something, add up the "power used" bars.**
+    tasks:
+      - id: bigger
+        text: Slide R up to 10 Ω, and add up the "power used" bars
+        event: slide-r2-10
+        caption: "The 2 Ω resistor now uses 2 W, and R uses 10 W. Every bar changed, and the bars for the parts still add up to the battery's bar."
+      - id: smaller
+        text: Now slide R down to 1 Ω
+        event: slide-r2-1
+        caption: "32 W in the 2 Ω resistor, and 16 W in R. The parts are using far more, and the battery's bar grew to match."
+      - id: lamp
+        text: Close the switch to light the lamp
+        event: switch-s-closed
+        caption: "The lamp uses 12 W. The battery now supplies exactly 12 W more than it did a moment ago."
+    responses:
+      a: |
+        **Your guess: exactly 16 W. Correct.**
+
+        24 W supplied, 8 W in R1, so 16 W in R2. And it kept working. With R at 10 Ω the parts used 2 W and 10 W, and the battery supplied 12 W. With R at 1 Ω they used 32 W and 16 W, and the battery supplied 48 W.
+
+        When the lamp came on, it used 12 W, and the battery's bar rose by exactly 12 W.
+
+        **The power supplied always equals the power used, added up.** Nothing is left over and nothing goes missing.
+      b: |
+        **Your guess: less than 16 W, because some power gets used up on the way round.**
+
+        It is natural to expect a little to leak away. But look at the numbers. With R at 10 Ω the parts used 2 W and 10 W, and the battery supplied exactly 12 W. With R at 1 Ω they used 32 W and 16 W, and the battery supplied exactly 48 W.
+
+        There was never a gap. R2 in the first drawing uses the full 16 W.
+
+        **The power supplied always equals the power used, added up.** Power doesn't vanish on the way. Every watt turns up in one of the parts.
+      c: |
+        **Your guess: 8 W, the same as R1, because parts in one loop share the power equally.**
+
+        Parts in one loop share the same **current**. They share the power equally only if they are identical.
+
+        In the experiment the two resistors never used the same power: 8 W and 16 W, then 2 W and 10 W, then 32 W and 16 W. But each time, the two added up to exactly what the battery supplied.
+
+        So R2 in the first drawing gets what is left: 24 − 8 = 16 W.
+
+        **The power supplied always equals the power used, added up.**
+      d: |
+        **Your guess: it can't be known without measuring R2.**
+
+        Measuring would work. But there is a quicker way, and the experiment showed it.
+
+        Each time you changed something, the bars for the parts added up to exactly the battery's bar: 2 W + 10 W = 12 W, then 32 W + 16 W = 48 W. There was never a gap.
+
+        So R2 in the first drawing must use what is left: 24 − 8 = 16 W.
+
+        **The power supplied always equals the power used, added up.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A budget where every watt is spent
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        power: true
+        wires: [[4, 0, 4, 2], [4, 2, 0, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12, label: "12 V" }
+          - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 2, label: "2 Ω" }
+          - { id: r2, kind: resistor, at: [2, 0, 4, 0], ohms: 4, label: "4 Ω" }
+        checks:
+          - { amps: { r1: 2, r2: 2 }, watts: { b: 24, r1: 8, r2: 16 } }
+    body: |
+      **Think of a household budget in which nobody saves and nobody borrows.** Money comes in, and all of it is spent: so much on rent, so much on food. Add up the spending and you get the income, to the cent.
+
+      A circuit's power works the same way. The battery is the income. The parts are the spending.
+
+      **Power supplied = the power used by every part, added together**
+
+      Check it on the drawing with the formulas from lessons 4.1.2 and 4.1.3. The total resistance is 2 + 4 = 6 Ω, so the current is 12 ÷ 6 = 2 A.
+
+      - Battery: V × I = 12 × 2 = **24 W** supplied
+      - 2 Ω resistor: I² × R = 2 × 2 × 2 = **8 W**
+      - 4 Ω resistor: I² × R = 2 × 2 × 4 = **16 W**
+
+      8 + 16 = 24. The books balance.
+
+      They balance in every circuit, however the parts are joined: in series, in parallel, or a mixture. Add a lamp on its own branch and the battery supplies that much more, as you saw.
+
+      **This gives you a shortcut.** If you know the total and all the parts but one, the missing one is whatever is left.
+
+      It also explains something about batteries. **A battery doesn't push out a fixed amount of power.** It supplies exactly what the parts connected to it draw. Connect more, and it supplies more.
+    breaks: |
+      A real household can put money aside or run up a debt. The circuits in this lesson can do neither: each second's power is spent in that same second. Chapter 5 brings in a part that can hold a little energy for a while, and even there every joule is accounted for.
+    simpler: |
+      Add up the watts every part uses. That total is what the battery supplies. Always.
+    deeper: |
+      Watts are joules each second, as lesson 4.1.1 put it. So the rule is really about energy: each second the battery hands over 24 joules, and in that same second the resistors turn 8 and 16 joules into heat.
+
+      Energy can't be made from nothing or destroyed. It can only move or change form. Physicists call this the conservation of energy, and nobody has ever caught it failing.
+    another: |
+      Picture a water tank filling a row of buckets through separate hoses. However the hoses are arranged, the water leaving the tank each second equals the water landing in all the buckets, added up. None of it disappears in between.
+
+  - type: teach
+    title: Used doesn't mean gone
+    body: |
+      People say a resistor "uses" power, and a lamp "consumes" it. That makes it sound as if the power is destroyed. **It isn't. It is changed into something else, and it leaves the circuit.**
+
+      - **A resistor** turns it into heat.
+      - **A lamp** turns it into light, and a good deal of heat.
+      - **A motor** turns it into motion, and some heat.
+      - **A buzzer or a speaker** turns it into sound, and some heat.
+
+      The heat warms the part. The part warms the air around it. In the end, nearly all of it is spread thinly through the room as a tiny bit of extra warmth.
+
+      So where did the energy come from? **From the battery's chemicals.** A fresh battery is a store of chemical energy. As it works, that store runs down, and the same amount of energy turns up as heat, light and motion in the parts.
+
+      Two things are easy to mix up here.
+
+      **Current is not used up.** Lesson 1.2.2 showed that the same current that leaves the battery comes back to it. The charges go round and round.
+
+      **Energy is handed over.** Each charge picks up energy in the battery and gives it up in the parts. It returns to the battery with its energy spent, ready to be given more.
+
+      That is why a battery goes flat even though no charge has been lost. It hasn't run out of charges. **It has run out of stored energy to give them.**
+    simpler: |
+      Power that is "used" has only changed form: into heat, light, motion or sound. It came out of the battery's stored energy.
+    deeper: |
+      Heat is where almost everything ends up. The light from a lamp lands on the walls and warms them. The motion of a fan stirs the air, and the air's swirling dies away into warmth. Follow any watt far enough and it finishes as a little heat in the surroundings.
+
+      This is also why a part's power matters so much in practice. All those watts must leave as heat, and a part that can't get rid of its heat fast enough overheats. Lesson 4.1.5 takes that up.
+    another: |
+      Think of a delivery van on a round trip. It leaves the depot full, drops its parcels at the houses, and drives back empty to be loaded again. The van is never used up. The parcels are what get delivered. Charges are the vans, and energy is the parcels.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: missing-power
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 2
+          power: true
+          blank: [r2]
+          wires: [[4, 0, 4, 2], [4, 2, 0, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+            - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 6, label: R1 }
+            - { id: r2, kind: resistor, at: [2, 0, 4, 0], ohms: 12, label: R2 }
+          checks:
+            - { watts: { b: 4.5, r1: 1.5, r2: 3 } }
+      prompt: |
+        The battery supplies **4.5 W** to this loop. R1 uses **1.5 W**.
+
+        **How much power does R2 use?**
+      template: "R2 uses {watts}"
+      blanks:
+        - { id: watts, answer: 3, unit: W }
+      hints:
+        - "Everything the battery supplies is used by the two resistors."
+        - "Supplied − R1 = R2."
+      correct: |
+        **Right: 3 W.**
+
+        The two resistors use everything the battery supplies. 4.5 − 1.5 = 3 W.
+      recognized:
+        - when: { watts: 1.5 }
+          misconception: parts-share-power-equally
+          feedback: |
+            **Not quite.** The two resistors would use the same power only if they were identical. These aren't.
+
+            What must be true is that the two add up to the supply. 4.5 − 1.5 = **3 W**.
+        - when: { watts: 4.5 }
+          misconception: each-part-gets-the-full-supply
+          feedback: |
+            **Not quite.** 4.5 W is the whole supply, shared between both resistors. R1 has already taken 1.5 W of it.
+
+            R2 gets what is left: 4.5 − 1.5 = **3 W**.
+        - when: { watts: 6 }
+          misconception: adds-instead-of-subtracting
+          feedback: |
+            **Not quite.** 6 is 4.5 + 1.5. But the 4.5 W is the total, and R1's 1.5 W is already part of it. A part can't use more than the battery supplies.
+
+            Take R1's share away: 4.5 − 1.5 = **3 W**.
+        - when: { watts: "<3" }
+          misconception: power-lost-on-the-way
+          feedback: |
+            **Not quite.** No power goes missing on the way round. Every watt the battery supplies turns up in one of the parts.
+
+            R2 uses all that is left: 4.5 − 1.5 = **3 W**.
+      fallback: |
+        **Not quite.** The power supplied equals the power used, added up.
+
+        Supplied: 4.5 W. R1: 1.5 W. So R2 uses 4.5 − 1.5 = **3 W**.
+      simpler: |
+        4.5 W comes in. 1.5 W goes to R1. The other 3 W goes to R2.
+      deeper: |
+        R2 uses twice the power of R1. They carry the same current, so by P = I² × R, R2 must have twice the resistance. A power budget can tell you about the parts as well as the totals.
+    variants:
+      - kind: numeric
+        prompt: |
+          Three lamps are wired in parallel across one battery. The battery supplies **10 W** in all. The first lamp uses 3 W and the second uses 2 W.
+
+          **How much power does the third lamp use?**
+        template: "The third lamp uses {watts}"
+        blanks:
+          - { id: watts, answer: 5, unit: W }
+        hints:
+          - "Add up what the first two lamps use."
+          - "The three lamps together use all 10 W."
+        correct: |
+          **Right: 5 W.**
+
+          The first two lamps use 3 + 2 = 5 W. The third uses the rest: 10 − 5 = 5 W.
+        recognized:
+          - when: { watts: 10 }
+            misconception: each-part-gets-the-full-supply
+            feedback: |
+              **Not quite.** In parallel, each lamp does get the full **voltage**. But the 10 W is the total power, shared among all three.
+
+              The first two use 3 + 2 = 5 W. The third uses 10 − 5 = **5 W**.
+          - when: { watts: 15 }
+            misconception: adds-instead-of-subtracting
+            feedback: |
+              **Not quite.** 15 is 10 + 3 + 2. But the 10 W is already the total for all three lamps.
+
+              Take the first two away: 10 − 3 − 2 = **5 W**.
+          - when: { watts: 7 }
+            misconception: subtracts-only-one-part
+            feedback: |
+              **Not quite.** 7 is 10 − 3, which takes away only the first lamp. The second lamp uses 2 W of the total too.
+
+              10 − 3 − 2 = **5 W**.
+        fallback: |
+          **Not quite.** The power supplied equals the power used, added up.
+
+          The first two lamps use 3 + 2 = 5 W. The third uses 10 − 5 = **5 W**.
+        simpler: |
+          10 W comes in. 3 W and 2 W are spoken for. The last 5 W goes to the third lamp.
+        deeper: |
+          The rule didn't care that these lamps are in parallel and the resistors in the other version were in series. Power adds up the same way for any arrangement.
+
+  - type: question
+    id: where-it-ends-up
+    question:
+      kind: choice
+      prompt: |
+        A resistor in a circuit uses 2 W, hour after hour.
+
+        **Where does all that energy go?**
+      hints:
+        - "Touch a resistor that has been working hard. What do you notice?"
+      options:
+        - id: a
+          text: "It leaves the resistor as heat, and warms the air around it."
+          correct: true
+          short: "A resistor turns electrical energy into heat, which spreads into the room."
+          feedback: |
+            **Right.** The resistor turns the energy into heat. It warms up until it is passing heat to the air as fast as it makes it, and from then on all 2 W flows out into the room.
+        - id: b
+          text: "Nowhere. Once power is used, it is gone."
+          misconception: used-power-disappears
+          short: "Energy is never destroyed. It changes form."
+          feedback: |
+            **Not quite.** "Used" makes it sound as if the energy stops existing. It doesn't. Energy can't be destroyed, only changed into another form.
+
+            The resistor turns it into **heat, which warms the air around it**.
+        - id: c
+          text: "It flows back to the battery with the returning current."
+          misconception: energy-returns-with-the-current
+          short: "The charges return. The energy they carried has been dropped off."
+          feedback: |
+            **Not quite.** The charges do return to the battery. But they come back with their energy spent, like a delivery van driving home empty.
+
+            The energy was handed over in the resistor, and left it as **heat**.
+        - id: d
+          text: "It builds up inside the resistor for as long as the circuit runs."
+          misconception: energy-piles-up-in-the-part
+          short: "A resistor can't store it. It sheds heat as fast as it makes it."
+          feedback: |
+            **Not quite.** If energy kept piling up, the resistor would get hotter without end. It warms up only until it is losing heat as fast as it gains it.
+
+            After that, all 2 W leaves as **heat into the air around it**.
+      simpler: |
+        A resistor makes heat. The heat goes into the room.
+      deeper: |
+        Two watts for one hour is 2 × 3,600 = 7,200 joules. That energy came out of the battery's chemical store, and by the end of the hour all of it is a little extra warmth in the room.
+    variants:
+      - kind: choice
+        prompt: |
+          A small motor takes 10 W from its battery while it turns a fan.
+
+          **Where do those 10 W go?**
+        hints:
+          - "What does a motor do? And what do you feel if you touch one that has been running?"
+        options:
+          - id: a
+            text: "Partly into the motion of the fan and the air, and the rest into heat."
+            correct: true
+            short: "Motion plus heat, adding up to the full 10 W."
+            feedback: |
+              **Right.** Most of the power goes into turning the fan and moving the air. The rest warms the motor. The two shares add up to exactly 10 W.
+          - id: b
+            text: "All of it into motion. A motor doesn't make heat."
+            misconception: no-waste-heat
+            short: "Every motor warms up as it runs. Some of the power becomes heat."
+            feedback: |
+              **Not quite.** A motor's windings are wire, and wire has resistance. Current through them makes heat, which is why a hard-working motor feels warm.
+
+              The 10 W goes **partly into motion, and the rest into heat**.
+          - id: c
+            text: "The motor uses them up, and they no longer exist."
+            misconception: used-power-disappears
+            short: "Energy is never destroyed. It changes form."
+            feedback: |
+              **Not quite.** Energy can't be destroyed. "Used" only means it has been changed into another form.
+
+              Here it goes **partly into motion, and the rest into heat**.
+          - id: d
+            text: "Back into the battery, once the charges have been round the loop."
+            misconception: energy-returns-with-the-current
+            short: "The charges return. Their energy was handed over in the motor."
+            feedback: |
+              **Not quite.** The charges return to the battery, but with their energy spent. It was handed over in the motor.
+
+              It went **partly into motion, and the rest into heat**.
+        simpler: |
+          A motor makes things move, and it gets warm. Motion and heat: that is where the 10 W goes.
+        deeper: |
+          How much of the power does the useful job, and how much becomes unwanted heat, is called efficiency. Lesson 4.3.3 puts a number on it.
+
+  - type: question
+    id: supply-current
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        Three lamps are wired in parallel across a **12 V** battery. They use 6 W, 6 W and 12 W.
+
+        **What current does the battery supply?**
+      template: "Current = {amps}"
+      blanks:
+        - { id: amps, answer: 2, unit: A }
+      hints:
+        - "First find the total power the battery supplies."
+        - "P = V × I, so I = P ÷ V."
+      correct: |
+        **Right: 2 A.**
+
+        The battery supplies everything the lamps use: 6 + 6 + 12 = 24 W.
+
+        Then P = V × I, so I = P ÷ V = 24 ÷ 12 = 2 A.
+      recognized:
+        - when: { amps: 24 }
+          misconception: gives-power-not-current
+          feedback: |
+            **Halfway there.** 24 is the total power in watts: 6 + 6 + 12. The question asks for the current.
+
+            P = V × I, so I = P ÷ V = 24 ÷ 12 = **2 A**.
+        - when: { amps: 288 }
+          misconception: multiplies-instead-of-dividing
+          feedback: |
+            **Not quite.** 288 is 24 × 12. The total power is right, but P = V × I has to be turned round to find the current.
+
+            I = P ÷ V = 24 ÷ 12 = **2 A**.
+        - when: { amps: 1 }
+          misconception: uses-one-part-not-the-total
+          feedback: |
+            **Not quite.** 1 A is 12 W ÷ 12 V, the current for the biggest lamp alone. The battery feeds all three.
+
+            Total power: 6 + 6 + 12 = 24 W. Then I = 24 ÷ 12 = **2 A**.
+        - when: { amps: 0.5 }
+          misconception: uses-one-part-not-the-total
+          feedback: |
+            **Not quite.** 0.5 A is 6 W ÷ 12 V, the current for one of the small lamps alone. The battery feeds all three.
+
+            Total power: 6 + 6 + 12 = 24 W. Then I = 24 ÷ 12 = **2 A**.
+      fallback: |
+        **Not quite.** Do it in two steps.
+
+        Total power supplied: 6 + 6 + 12 = 24 W.
+
+        Then P = V × I, so I = P ÷ V = 24 ÷ 12 = **2 A**.
+      simpler: |
+        The lamps use 24 W in all. 24 W from a 12 V battery takes 2 A.
+      deeper: |
+        You can also get there lamp by lamp. Each 6 W lamp draws 6 ÷ 12 = 0.5 A, and the 12 W lamp draws 1 A. Lesson 3.2.2 showed that branch currents add up: 0.5 + 0.5 + 1 = 2 A. The power budget and the current rule agree, as they must.
+    variants:
+      - kind: numeric
+        prompt: |
+          A motor and a lamp are wired in parallel across a **5 V** supply. The motor uses 2 W and the lamp uses 3 W.
+
+          **What current does the supply provide?**
+        template: "Current = {amps}"
+        blanks:
+          - { id: amps, answer: 1, unit: A }
+        hints:
+          - "First find the total power supplied."
+          - "P = V × I, so I = P ÷ V."
+        correct: |
+          **Right: 1 A.**
+
+          Total power: 2 + 3 = 5 W. Then I = P ÷ V = 5 ÷ 5 = 1 A.
+        recognized:
+          - when: { amps: 5 }
+            misconception: gives-power-not-current
+            feedback: |
+              **Halfway there.** 5 is the total power in watts: 2 + 3. The question asks for the current.
+
+              I = P ÷ V = 5 ÷ 5 = **1 A**.
+          - when: { amps: 25 }
+            misconception: multiplies-instead-of-dividing
+            feedback: |
+              **Not quite.** 25 is 5 × 5. P = V × I has to be turned round to find the current.
+
+              I = P ÷ V = 5 ÷ 5 = **1 A**.
+          - when: { amps: 0.6 }
+            misconception: uses-one-part-not-the-total
+            feedback: |
+              **Not quite.** 0.6 A is 3 W ÷ 5 V, the lamp's current alone. The supply feeds the motor too.
+
+              Total power: 2 + 3 = 5 W. Then I = 5 ÷ 5 = **1 A**.
+          - when: { amps: 0.4 }
+            misconception: uses-one-part-not-the-total
+            feedback: |
+              **Not quite.** 0.4 A is 2 W ÷ 5 V, the motor's current alone. The supply feeds the lamp too.
+
+              Total power: 2 + 3 = 5 W. Then I = 5 ÷ 5 = **1 A**.
+        fallback: |
+          **Not quite.** Do it in two steps.
+
+          Total power supplied: 2 + 3 = 5 W. Then I = P ÷ V = 5 ÷ 5 = **1 A**.
+        simpler: |
+          The two parts use 5 W in all. 5 W from a 5 V supply takes 1 A.
+        deeper: |
+          Part by part: the motor draws 2 ÷ 5 = 0.4 A and the lamp draws 3 ÷ 5 = 0.6 A. Together that is 1 A, the same answer.
+
+  - type: question
+    id: one-more-lamp
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A battery lights one lamp, and supplies 3 W to do it. You add a second, identical lamp **in parallel** with the first. Both glow at full brightness.
+
+        **How much power does the battery supply now?**
+      hints:
+        - "Each lamp still has the full battery voltage across it. What does each one use?"
+      options:
+        - id: a
+          text: "6 W. Each lamp uses 3 W, and the battery supplies both."
+          correct: true
+          short: "Supply = the sum of what the parts use: 3 + 3."
+          feedback: |
+            **Right.** In parallel, each lamp has the full battery voltage and uses 3 W. The battery supplies the sum: 3 + 3 = 6 W. It will also go flat about twice as fast.
+        - id: b
+          text: "Still 3 W. The two lamps share it, 1.5 W each."
+          misconception: battery-supplies-fixed-power
+          short: "A battery doesn't give out a fixed power. It supplies what is drawn."
+          feedback: |
+            **Not quite.** That would be true if a battery pushed out a fixed amount of power to be divided up. It doesn't. It holds its voltage, and supplies whatever the parts draw.
+
+            Each lamp still gets the full voltage and uses 3 W. **The battery supplies 6 W.**
+        - id: c
+          text: "Less than 3 W. Two lamps are harder to drive than one."
+          misconception: more-parts-always-more-resistance
+          short: "A second branch gives the current another way round. More flows, not less."
+          feedback: |
+            **Not quite.** Adding a lamp in series would make the loop harder to drive. But lesson 3.2.1 showed that a part added in parallel gets the full voltage on a branch of its own.
+
+            Each lamp uses 3 W. **The battery supplies 6 W.**
+        - id: d
+          text: "12 W. Doubling the lamps makes the power go up four times."
+          misconception: squares-the-wrong-thing
+          short: "Nothing is squared here. Two equal lamps use twice the power of one."
+          feedback: |
+            **Not quite.** Power goes up four times when the **voltage** across a resistor doubles. Here the voltage hasn't changed.
+
+            There are simply two lamps using 3 W each. **The battery supplies 6 W.**
+      simpler: |
+        One lamp takes 3 W. Two lamps side by side take 3 W each. The battery supplies 6 W.
+      deeper: |
+        This is the main reason a battery's power isn't printed on it. The battery sets the voltage, and the circuit decides the power. The same battery might supply a thousandth of a watt to one circuit and several watts to another.
+    variants:
+      - kind: choice
+        prompt: |
+          Three identical heaters are wired in parallel across a supply. Each uses 500 W, so the supply provides 1,500 W. One heater is switched off.
+
+          **How much power does the supply provide now?**
+        hints:
+          - "The two heaters still on have the same voltage as before. What does each use?"
+        options:
+          - id: a
+            text: "1,000 W. The two heaters still on use 500 W each."
+            correct: true
+            short: "Supply = the sum of what is still connected: 500 + 500."
+            feedback: |
+              **Right.** The two remaining heaters still have the full voltage, so each still uses 500 W. The supply provides the sum: 1,000 W.
+          - id: b
+            text: "Still 1,500 W. The other two heaters now get 750 W each."
+            misconception: battery-supplies-fixed-power
+            short: "A supply doesn't push out a fixed power. It provides what is drawn."
+            feedback: |
+              **Not quite.** A supply doesn't have a fixed amount of power that must go somewhere. It holds its voltage, and provides whatever the connected parts draw.
+
+              Two heaters at 500 W each: **1,000 W**.
+          - id: c
+            text: "500 W. Switching one off leaves only one share."
+            misconception: subtracts-too-much
+            short: "Two heaters are still on, not one."
+            feedback: |
+              **Not quite.** One heater went off, which leaves two still running at 500 W each.
+
+              500 + 500 = **1,000 W**.
+        simpler: |
+          Three heaters used 1,500 W. Take one away and the other two use 1,000 W.
+        deeper: |
+          Your home's electricity meter works on this rule. It measures what the supply provides, and that is always the sum of whatever happens to be switched on.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **The power a battery supplies equals the power used by every part, added together. None of it disappears: it leaves as heat, light, motion or sound.**
+    points:
+      - "To find a missing power, take the known ones away from the total."
+      - A battery doesn't push out a fixed power. It supplies whatever the connected parts draw.
+      - "\"Used\" means changed into another form. The energy came from the battery's chemical store."
+      - Current is not used up. The charges return, having handed over their energy.

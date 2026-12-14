@@ -1,0 +1,467 @@
+id: "4.2.1"
+title: "Battery capacity: milliamp-hours"
+minutes: 5
+goal: Read a battery's mAh rating as "this much current for this long".
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      A rechargeable AA cell has **2,000 mAh** printed on it. You fit it in a small radio that draws 100 mA.
+
+      **What does the 2,000 mAh tell you?**
+    options:
+      - { id: a, text: "The cell pushes out 2,000 mA, so the radio gets far more current than it needs." }
+      - { id: b, text: "The cell can keep the radio's 100 mA going for about 20 hours." }
+      - { id: c, text: "The cell will last 2,000 hours, whatever it is powering." }
+      - { id: d, text: "Nothing about time. It is the most current the cell can safely give." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: runtime
+      config:
+        label: AA cell
+        capacity: 2000
+        current: [50, 100, 200, 500, 1000]
+        startCurrent: 100
+        expect: 20
+    intro: |
+      **This cell is marked 2,000 mAh.** Right now the circuit on the right draws 100 mA from it, as the radio would.
+
+      The slider swaps in a different circuit, one that draws more current or less. The cell stays the same. Watch how long it lasts.
+    tasks:
+      - id: double
+        text: Slide the current up to 200 mA
+        event: hours-10
+        caption: "10 hours. Twice the current, half the time."
+      - id: heavy
+        text: Now all the way up to 1,000 mA
+        event: hours-2
+        caption: "2 hours. At 1,000 mA, which is one whole amp, the cell is empty in an afternoon."
+      - id: light
+        text: Slide down to 50 mA
+        event: hours-40
+        caption: "40 hours. A gentle current makes the same cell go a long way."
+    responses:
+      b: |
+        **Your guess: about 20 hours at 100 mA. Correct.**
+
+        At 100 mA the cell lasted 20 hours. At 200 mA it lasted 10. At 1,000 mA it lasted 2, and at 50 mA it lasted 40.
+
+        Multiply each pair: 100 × 20, 200 × 10, 1,000 × 2, 50 × 40. **Every one comes to 2,000.** That is what the label is counting: milliamps multiplied by hours.
+      a: |
+        **Your guess: the cell pushes out 2,000 mA.**
+
+        It is easy to read it that way, because "mA" is in the unit. But the cell never chose the current. The circuit did: you set it to 50, 100, 200, 500 and 1,000 mA, and the cell supplied each one.
+
+        What changed was the time. At 100 mA the cell lasted 20 hours. At 200 mA, 10 hours. At 1,000 mA, 2 hours.
+
+        Multiply each pair and you get 2,000 every time. **The label counts milliamps multiplied by hours.** For the radio's 100 mA, that means about 20 hours.
+      c: |
+        **Your guess: 2,000 hours, whatever it is powering.**
+
+        You were right that the number is about how long the cell lasts. But the time depends on the current. At 100 mA the cell lasted 20 hours. At 200 mA, 10 hours. At 1,000 mA, only 2.
+
+        Multiply each pair and you get 2,000 every time. **The label counts milliamps multiplied by hours.** It would be 2,000 hours only for a circuit that draws 1 mA.
+      d: |
+        **Your guess: it is the most current the cell can safely give.**
+
+        Some batteries do print a limit like that, in amps. This number is something else, and the "h" for hours is the clue.
+
+        At 100 mA the cell lasted 20 hours. At 200 mA, 10 hours. At 1,000 mA, 2 hours. Multiply each pair and you get 2,000 every time.
+
+        **The label counts milliamps multiplied by hours.** For the radio's 100 mA, that means about 20 hours.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The size of the fuel tank
+    figure:
+      scene: packs
+      config:
+        show: mah
+        packs:
+          - { id: aaa, label: AAA cell, volts: 1.5, mah: 1000 }
+          - { id: aa, label: AA cell, volts: 1.5, mah: 2500 }
+          - { id: c, label: C cell, volts: 1.5, mah: 8000 }
+          - { id: d, label: D cell, volts: 1.5, mah: 15000 }
+        expect: { aaa: 1000, aa: 2500, c: 8000, d: 15000 }
+      caption: Typical throwaway cells, with rounded figures. Same voltage, very different capacity.
+    body: |
+      Lesson 1.3.3 pictured a battery as a pump, and said the pump needs fuel. Its **voltage** is how hard the pump pushes. Its **capacity** is the size of its fuel tank.
+
+      Capacity is measured in **milliamp-hours (mAh)**. The unit is a current multiplied by a time:
+
+      **Capacity = current × time**
+
+      One milliamp-hour is 1 mA flowing for 1 hour. So a 2,000 mAh cell can supply:
+
+      - 2,000 mA for 1 hour, or
+      - 100 mA for 20 hours, or
+      - 50 mA for 40 hours.
+
+      Any pair that multiplies to 2,000 will do. That is what you saw in the experiment.
+
+      **A bigger tank doesn't make a car faster.** In the same way, a bigger capacity doesn't push more current. The four cells in the picture are all 1.5 V, so they all push equally hard. The D cell simply holds 15 times as much as the AAA, and keeps going 15 times as long.
+
+      Large batteries are rated in **amp-hours (Ah)**. The step is the same factor of 1,000 that lesson 1.2.4 used for amps and milliamps:
+
+      **1 Ah = 1,000 mAh**
+
+      A car battery of 50 Ah holds 50,000 mAh.
+    breaks: |
+      A fuel gauge drops steadily, and the engine runs the same until the last drop. A battery is less tidy. Its label is measured with a gentle current, and a heavy current gets less out of it. The next lesson allows for that.
+    simpler: |
+      mAh is the size of the battery's tank. Current × hours = mAh.
+    deeper: |
+      A milliamp-hour is really an amount of **charge**. One amp is one coulomb passing each second (lesson 1.2.1), so 1 mA for an hour is 0.001 × 3,600 = 3.6 coulombs.
+
+      That charge isn't sitting in the battery waiting to be poured out. Lesson 1.3.3 showed that charge only goes round and round. The mAh figure counts how much charge the battery can push round the loop before its chemicals are spent.
+
+  - type: teach
+    title: What the number doesn't say
+    body: |
+      The "mA" inside "mAh" causes a lot of confusion. Here is what a capacity of 2,000 mAh does **not** mean.
+
+      **It is not the current the battery pushes out.** A battery holds a voltage, and the circuit decides the current (lesson 1.3.3). A 2,000 mAh cell in a clock supplies a fraction of a milliamp. The same cell in a toy car supplies several hundred.
+
+      **It is not a limit on the current.** Some batteries print a largest safe current as well. That is a separate number, in amps.
+
+      **It is not a time.** The time depends on the current, so there is no single answer until you know what is connected.
+
+      What it does give you is a trade. **More current, less time. Less current, more time.** The two always multiply to the capacity.
+
+      So if you know any two of the three, you can find the third:
+
+      - A lamp draws 250 mA and runs for 8 hours. Capacity used: 250 × 8 = 2,000 mAh.
+      - A 2,000 mAh cell must last 40 hours. Current it can keep up: 2,000 ÷ 40 = 50 mA.
+    simpler: |
+      mAh isn't a current and isn't a time. It is the two multiplied together.
+    deeper: |
+      Throwaway cells rarely print their capacity, because it depends so much on how they are used. Rechargeable cells, phone batteries and power banks nearly always do.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: what-mah-means
+    question:
+      kind: choice
+      prompt: |
+        A power bank is marked **10,000 mAh**. A friend says: *"So it pushes out 10,000 milliamps."*
+
+        **What does the number really mean?**
+      hints:
+        - "The unit is milliamps multiplied by hours."
+      options:
+        - id: a
+          text: "It could supply 10,000 mA for one hour, or a smaller current for a longer time."
+          correct: true
+          short: "Current × time. Less current, more hours."
+          feedback: |
+            **Right.** Capacity is current multiplied by time. 10,000 mA for 1 hour, 1,000 mA for 10 hours and 500 mA for 20 hours all come to 10,000 mAh.
+        - id: b
+          text: "The friend is right. It pushes 10,000 mA into whatever is plugged in."
+          misconception: mah-is-the-current-pushed
+          short: "The device plugged in decides the current. The power bank doesn't."
+          feedback: |
+            **Not quite.** A battery holds a voltage, and whatever is plugged in decides the current. A phone might draw 1,000 mA from this power bank. A small light might draw 50 mA.
+
+            The number is current **multiplied by time**: 10,000 mA for one hour, or a smaller current for longer.
+        - id: c
+          text: "It is the largest current the power bank can safely supply."
+          misconception: mah-is-a-current-limit
+          short: "A limit would be in mA or A. This unit has hours in it."
+          feedback: |
+            **Not quite.** A limit on current would be written in mA or A. The "h" shows this is something else: milliamps multiplied by hours.
+
+            It could supply 10,000 mA for one hour, or a smaller current for a longer time.
+        - id: d
+          text: "It will run for 10,000 hours."
+          misconception: mah-is-a-time
+          short: "The hours depend on the current being drawn."
+          feedback: |
+            **Not quite.** It would last 10,000 hours only if the circuit drew just 1 mA. Draw 1,000 mA and it lasts 10 hours.
+
+            The number is current **multiplied by time**. The time depends on what is plugged in.
+      simpler: |
+        mAh is how much the battery holds. It isn't how fast it comes out.
+      deeper: |
+        Many power banks print two numbers. One is the capacity in mAh. The other is an output limit such as "2.4 A max". The first is the size of the tank. The second is the size of the outlet.
+    variants:
+      - kind: choice
+        prompt: |
+          Two cells are both 1.5 V. One is marked 1,000 mAh and the other 2,500 mAh. Each takes a turn powering the same wall clock.
+
+          **What is different between the two turns?**
+        hints:
+          - "Same voltage, same clock. What decides the current?"
+        options:
+          - id: a
+            text: "The current is the same. The 2,500 mAh cell runs the clock two and a half times as long."
+            correct: true
+            short: "Same voltage, same clock, same current. More capacity, more time."
+            feedback: |
+              **Right.** Both cells push with 1.5 V, so the clock draws the same current from each. The bigger capacity only means the cell can keep it up for longer.
+          - id: b
+            text: "The 2,500 mAh cell pushes more current through the clock."
+            misconception: mah-is-the-current-pushed
+            short: "Voltage and the clock set the current. Both are unchanged."
+            feedback: |
+              **Not quite.** The current is set by the voltage and by the clock, and neither has changed. Capacity is the size of the tank, not the strength of the push.
+
+              **The current is the same. The 2,500 mAh cell lasts two and a half times as long.**
+          - id: c
+            text: "The 2,500 mAh cell has a higher voltage."
+            misconception: capacity-is-voltage
+            short: "Both are 1.5 V. Capacity and voltage are separate numbers."
+            feedback: |
+              **Not quite.** Both cells are 1.5 V. Voltage and capacity are two separate things: how hard the cell pushes, and how long it can keep pushing.
+
+              **The current is the same. The 2,500 mAh cell lasts two and a half times as long.**
+        simpler: |
+          Same push, bigger tank. The clock runs the same, for longer.
+        deeper: |
+          A wall clock draws so little current that either cell would run it for a year or more.
+
+  - type: question
+    id: capacity-from-current-and-time
+    question:
+      kind: numeric
+      prompt: |
+        A fully charged cell powers a lamp that draws 250 mA. The lamp goes out after 8 hours.
+
+        **How much capacity did the cell have?**
+      template: "Capacity = {mah}"
+      blanks:
+        - { id: mah, answer: 2000, unit: mAh }
+      hints:
+        - "Capacity = current × time."
+        - "250 mA × 8 hours."
+      correct: |
+        **Right: 2,000 mAh.**
+
+        Capacity = current × time = 250 mA × 8 h = 2,000 mAh.
+      recognized:
+        - when: { mah: 31.25 }
+          misconception: divides-current-by-time
+          feedback: |
+            **Not quite.** 31.25 is 250 ÷ 8. Capacity is current **multiplied** by time, as the unit says: milliamp-hours.
+
+            250 mA × 8 h = **2,000 mAh**.
+        - when: { mah: 258 }
+          misconception: adds-current-and-time
+          feedback: |
+            **Not quite.** 258 is 250 + 8. Capacity is current **multiplied** by time.
+
+            250 mA × 8 h = **2,000 mAh**.
+        - when: { mah: 2 }
+          misconception: answers-in-amp-hours
+          feedback: |
+            **Right amount, wrong unit.** 2 is the capacity in amp-hours. The blank asks for milliamp-hours, and 1 Ah = 1,000 mAh.
+
+            250 mA × 8 h = **2,000 mAh**.
+      fallback: |
+        **Not quite.** Capacity = current × time.
+
+        250 mA × 8 h = **2,000 mAh**.
+      simpler: |
+        250 mA, 8 times over: 2,000 mAh.
+      deeper: |
+        Makers measure capacity in just this way. They drain a full cell at a steady current, time it until the voltage falls too low, and multiply.
+    variants:
+      - kind: numeric
+        prompt: |
+          A fully charged battery powers a sensor that draws 40 mA. It runs for 30 hours before the battery is flat.
+
+          **How much capacity did the battery have?**
+        template: "Capacity = {mah}"
+        blanks:
+          - { id: mah, answer: 1200, unit: mAh }
+        hints:
+          - "Capacity = current × time."
+        correct: |
+          **Right: 1,200 mAh.**
+
+          Capacity = current × time = 40 mA × 30 h = 1,200 mAh.
+        recognized:
+          - when: { mah: 70 }
+            misconception: adds-current-and-time
+            feedback: |
+              **Not quite.** 70 is 40 + 30. Capacity is current **multiplied** by time.
+
+              40 mA × 30 h = **1,200 mAh**.
+          - when: { mah: 1.2 }
+            misconception: answers-in-amp-hours
+            feedback: |
+              **Right amount, wrong unit.** 1.2 is the capacity in amp-hours. In milliamp-hours it is 1,000 times bigger.
+
+              40 mA × 30 h = **1,200 mAh**.
+        fallback: |
+          **Not quite.** Capacity = current × time.
+
+          40 mA × 30 h = **1,200 mAh**.
+        simpler: |
+          40 mA, 30 times over: 1,200 mAh.
+        deeper: |
+          Written in amp-hours, the same capacity is 1.2 Ah.
+
+  - type: question
+    id: rank-by-capacity
+    question:
+      kind: order
+      prompt: |
+        Four batteries, with their capacities written in a mix of units.
+
+        **Put them in order of capacity.**
+      hints:
+        - "Put them all in the same unit first."
+        - "1 Ah = 1,000 mAh. So 0.8 Ah is 800 mAh."
+      items:
+        - { id: m2200, text: "2,200 mAh" }
+        - { id: a08, text: "0.8 Ah" }
+        - { id: m950, text: "950 mAh" }
+        - { id: a3, text: "3 Ah" }
+      answer: [a3, m2200, m950, a08]
+      topLabel: Largest capacity
+      bottomLabel: Smallest capacity
+      correct: |
+        **Right.** In milliamp-hours they are 3,000, 2,200, 950 and 800. The units have to match before the numbers can be compared.
+      recognized:
+        - order: [m2200, m950, a3, a08]
+          misconception: compares-numbers-ignores-units
+          feedback: |
+            **Check the units.** That order goes by the bare numbers. But an amp-hour is 1,000 milliamp-hours, so 3 Ah is 3,000 mAh and 0.8 Ah is 800 mAh.
+
+            Largest first: **3 Ah, 2,200 mAh, 950 mAh, 0.8 Ah**.
+        - order: [a08, m950, m2200, a3]
+          misconception: reads-the-order-backward
+          feedback: |
+            **Upside down.** You have them sorted correctly, but with the smallest at the top.
+
+            Largest first: **3 Ah, 2,200 mAh, 950 mAh, 0.8 Ah**.
+      fallback: |
+        **Not quite.** Change everything to milliamp-hours: 1 Ah = 1,000 mAh. That makes 3 Ah into 3,000 mAh, and 0.8 Ah into 800 mAh.
+
+        Largest first: **3 Ah, 2,200 mAh, 950 mAh, 0.8 Ah**.
+      simpler: |
+        Amp-hours are the big unit. 3 Ah beats 2,200 mAh, and 950 mAh beats 0.8 Ah.
+      deeper: |
+        This is the habit from lesson 1.2.4: one unit first, compare second. Battery labels mix mAh and Ah all the time.
+    variants:
+      - kind: order
+        prompt: |
+          Three batteries of the same voltage take turns powering the same lamp. Their capacities are 1,800 mAh, 0.5 Ah and 2.5 Ah.
+
+          **Put them in order of how long the lamp stays lit.**
+        hints:
+          - "Same lamp, same voltage, so the same current each time."
+          - "0.5 Ah is 500 mAh. 2.5 Ah is 2,500 mAh."
+        items:
+          - { id: m1800, text: "The 1,800 mAh battery" }
+          - { id: a05, text: "The 0.5 Ah battery" }
+          - { id: a25, text: "The 2.5 Ah battery" }
+        answer: [a25, m1800, a05]
+        topLabel: Lit the longest
+        bottomLabel: Lit the shortest
+        correct: |
+          **Right.** In milliamp-hours they are 2,500, 1,800 and 500. The lamp draws the same current from each, so the biggest capacity lasts longest.
+        recognized:
+          - order: [m1800, a25, a05]
+            misconception: compares-numbers-ignores-units
+            feedback: |
+              **Check the units.** 1,800 is the biggest number, but it is in milliamp-hours. 2.5 Ah is 2,500 mAh, which is more.
+
+              Longest first: **2.5 Ah, 1,800 mAh, 0.5 Ah**.
+        fallback: |
+          **Not quite.** Change everything to milliamp-hours: 2.5 Ah = 2,500 mAh, and 0.5 Ah = 500 mAh. The lamp draws the same current each time, so more capacity means more hours.
+
+          Longest first: **2.5 Ah, 1,800 mAh, 0.5 Ah**.
+        simpler: |
+          Biggest tank, longest run: 2.5 Ah, then 1,800 mAh, then 0.5 Ah.
+        deeper: |
+          If the lamp draws 100 mA, the three run times are 25 hours, 18 hours and 5 hours.
+
+  - type: question
+    id: current-it-can-keep-up
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A 2,400 mAh battery has to keep a circuit running for 12 hours.
+
+        **What is the most current the circuit can draw?**
+      template: "Current = {ma}"
+      blanks:
+        - { id: ma, answer: 200, unit: mA }
+      hints:
+        - "Current × time must come to 2,400 mAh."
+        - "2,400 ÷ 12."
+      correct: |
+        **Right: 200 mA.**
+
+        Current × 12 h has to equal 2,400 mAh, so the current is 2,400 ÷ 12 = 200 mA.
+      recognized:
+        - when: { ma: 28800 }
+          misconception: multiplies-capacity-by-time
+          feedback: |
+            **Not quite.** 28,800 is 2,400 × 12. The capacity is already current × time, so to get back to the current you **divide** by the time.
+
+            2,400 mAh ÷ 12 h = **200 mA**.
+        - when: { ma: 2400 }
+          misconception: mah-is-the-current-pushed
+          feedback: |
+            **Not quite.** At 2,400 mA this battery would be empty in one hour. To last 12 hours, the current has to be 12 times smaller.
+
+            2,400 mAh ÷ 12 h = **200 mA**.
+      fallback: |
+        **Not quite.** Capacity = current × time, so current = capacity ÷ time.
+
+        2,400 mAh ÷ 12 h = **200 mA**.
+      simpler: |
+        Spread 2,400 over 12 hours: 200 mA.
+      deeper: |
+        Designers work this way round when the run time is the requirement. They fix the hours, then trim the circuit's current until the battery can cover them.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 3,000 mAh battery has to keep a circuit running for 20 hours.
+
+          **What is the most current the circuit can draw?**
+        template: "Current = {ma}"
+        blanks:
+          - { id: ma, answer: 150, unit: mA }
+        hints:
+          - "Current = capacity ÷ time."
+        correct: |
+          **Right: 150 mA.**
+
+          3,000 mAh ÷ 20 h = 150 mA.
+        recognized:
+          - when: { ma: 60000 }
+            misconception: multiplies-capacity-by-time
+            feedback: |
+              **Not quite.** 60,000 is 3,000 × 20. To get from capacity back to current, **divide** by the time.
+
+              3,000 mAh ÷ 20 h = **150 mA**.
+        fallback: |
+          **Not quite.** Capacity = current × time, so current = capacity ÷ time.
+
+          3,000 mAh ÷ 20 h = **150 mA**.
+        simpler: |
+          Spread 3,000 over 20 hours: 150 mA.
+        deeper: |
+          Halve the current to 75 mA and the same battery covers 40 hours.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A battery's capacity, in mAh, is the current it can supply multiplied by the time it can keep that up.**
+    points:
+      - "Capacity = current × time. A 2,000 mAh cell gives 100 mA for 20 hours, or 200 mA for 10."
+      - Capacity is the size of the tank. It doesn't set the current. The circuit does that.
+      - More current, less time. Less current, more time.
+      - "1 Ah = 1,000 mAh."
+    bench:
+      text: |
+        Look for capacity markings around the house. Phone batteries, power banks and rechargeable AA cells nearly always print one, in mAh or Ah.
+
+        Pick one and say its rating out loud as a trade: "this many milliamps for one hour, or a tenth of that for ten hours".

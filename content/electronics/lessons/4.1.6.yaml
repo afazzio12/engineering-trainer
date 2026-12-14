@@ -1,0 +1,681 @@
+id: "4.1.6"
+title: "Which bulb is brighter?"
+minutes: 6
+goal: Predict how bright identical lamps are when they are wired in series and in parallel, by comparing the power each one gets.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        view: all
+        unlit: true
+        drawings:
+          - label: In series
+            cols: 4
+            rows: 2
+            wires: [[4, 0, 4, 2], [0, 2, 4, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: l1, kind: lamp, at: [0, 0, 2, 0] }
+              - { id: l2, kind: lamp, at: [2, 0, 4, 0] }
+          - label: In parallel
+            cols: 4
+            rows: 2
+            wires: [[0, 0, 4, 0], [0, 2, 4, 2]]
+            dots: [[2, 0], [2, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: l3, kind: lamp, at: [2, 0, 2, 2] }
+              - { id: l4, kind: lamp, at: [4, 0, 4, 2] }
+        checks:
+          - { watts: { l1: 0.3, l2: 0.3 } }
+          - { drawing: 2, watts: { l3: 1.2, l4: 1.2 } }
+    prompt: |
+      Here are four identical lamps and two identical 6 V batteries.
+
+      On the left, two lamps are wired in series: one path through both. On the right, two lamps are wired in parallel: each has its own path. The drawings show the lamps unlit.
+
+      **Which lamps glow the brightest?**
+    options:
+      - { id: b, text: "The two lamps in series." }
+      - { id: a, text: "The two lamps in parallel." }
+      - { id: c, text: "All four glow the same. The lamps are identical, and so are the batteries." }
+      - { id: d, text: "In each circuit, the lamp nearest the battery's + end." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        view: tabs
+        power: true
+        powerMax: 2.4
+        drawings:
+          - label: One
+            cols: 4
+            rows: 2
+            wires: [[0, 0, 4, 0], [0, 2, 4, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: l1, kind: lamp, at: [4, 0, 4, 2], label: lamp }
+          - label: Two in series
+            cols: 5
+            rows: 2
+            wires: [[0, 0, 1, 0], [5, 0, 5, 2], [0, 2, 5, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: l1, kind: lamp, at: [1, 0, 3, 0], label: lamp 1 }
+              - { id: l2, kind: lamp, at: [3, 0, 5, 0], label: lamp 2 }
+          - label: Two in parallel
+            cols: 5
+            rows: 2
+            wires: [[0, 0, 5, 0], [0, 2, 5, 2]]
+            dots: [[3, 0], [3, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: l1, kind: lamp, at: [3, 0, 3, 2], label: lamp 1 }
+              - { id: l2, kind: lamp, at: [5, 0, 5, 2], label: lamp 2 }
+        checks:
+          - { amps: { b: 0.2 }, volts: { l1: 6 }, watts: { l1: 1.2, b: 1.2 }, lit: [l1] }
+          - { drawing: 2, amps: { b: 0.1 }, volts: { l1: 3, l2: 3 }, watts: { l1: 0.3, l2: 0.3, b: 0.6 }, lit: [l1, l2] }
+          - { drawing: 3, amps: { b: 0.4, l1: 0.2, l2: 0.2 }, volts: { l1: 6, l2: 6 }, watts: { l1: 1.2, l2: 1.2, b: 2.4 }, lit: [l1, l2] }
+    intro: |
+      **Start with one lamp on its own, as a yardstick.** It has the battery's full 6 V across it, and the bar under the drawing shows the power it gets: 1.2 W. That is this lamp at full brightness.
+
+      Every lamp in these drawings is identical. Switch between the drawings, and for each one look at two things: how brightly the lamps glow, and the power each lamp gets.
+    tasks:
+      - id: series
+        text: Tap "Two in series" and read the power for each lamp
+        event: drawing-2
+        caption: "0.3 W each. That is a quarter of the 1.2 W the single lamp got, and both lamps are dim."
+      - id: parallel
+        text: Tap "Two in parallel" and read the power for each lamp
+        event: drawing-3
+        caption: "1.2 W each. Both lamps are as bright as the single lamp was."
+    responses:
+      a: |
+        **Your guess: the two lamps in parallel. Correct.**
+
+        In parallel, each lamp got 1.2 W, the same as a lamp on its own. In series, each lamp got only 0.3 W, and both were dim.
+
+        The lamps are identical, so the difference comes from the wiring. In parallel each lamp has the battery's full 6 V across it. In series the two lamps have to share it.
+
+        **A lamp's brightness follows the power it gets.**
+      b: |
+        **Your guess: the two lamps in series.**
+
+        It was the other way round. In series, each lamp got only 0.3 W, and both were dim. In parallel, each lamp got 1.2 W, the same as a lamp on its own.
+
+        In series the two lamps have to share the battery's 6 V. In parallel each lamp has the full 6 V across it.
+
+        **A lamp's brightness follows the power it gets.**
+      c: |
+        **Your guess: all four glow the same, because the lamps and batteries are identical.**
+
+        The parts are identical, but the wiring isn't, and the wiring decides how much power each lamp gets.
+
+        In series, each lamp got only 0.3 W, and both were dim. In parallel, each lamp got 1.2 W, the same as a lamp on its own.
+
+        **A lamp's brightness follows the power it gets.**
+      d: |
+        **Your guess: in each circuit, the lamp nearest the battery's + end.**
+
+        Look at the power bars again. Within each circuit, the two lamps got exactly the same power: 0.3 W each in series, and 1.2 W each in parallel. Where a lamp sits made no difference.
+
+        The difference was between the circuits. The lamps in parallel were bright, and the lamps in series were dim.
+
+        **A lamp's brightness follows the power it gets**, and position doesn't change the power.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: One wage split, or a wage each
+    figure:
+      scene: schematic
+      config:
+        view: all
+        drawings:
+          - label: In series
+            cols: 4
+            rows: 2
+            wires: [[4, 0, 4, 2], [0, 2, 4, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: l1, kind: lamp, at: [0, 0, 2, 0] }
+              - { id: l2, kind: lamp, at: [2, 0, 4, 0] }
+          - label: In parallel
+            cols: 4
+            rows: 2
+            wires: [[0, 0, 4, 0], [0, 2, 4, 2]]
+            dots: [[2, 0], [2, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: l3, kind: lamp, at: [2, 0, 2, 2] }
+              - { id: l4, kind: lamp, at: [4, 0, 4, 2] }
+        checks:
+          - { volts: { l1: 3, l2: 3 }, amps: { l1: 0.1 }, watts: { l1: 0.3, l2: 0.3 }, lit: [l1, l2] }
+          - { drawing: 2, volts: { l3: 6, l4: 6 }, amps: { l3: 0.2 }, watts: { l3: 1.2, l4: 1.2 }, lit: [l3, l4] }
+    body: |
+      A lamp turns electrical power into light and heat. Give it more power and it gives more light.
+
+      **So to compare lamps, compare their power.** Lesson 4.1.2 gave the rule: P = V × I.
+
+      **One lamp on its own** has the full 6 V across it, and 0.2 A flows.
+
+      P = 6 × 0.2 = **1.2 W**
+
+      **Two lamps in series.** Picture two workers put on one job that pays one wage. They split it. Lesson 3.1.3 showed that equal parts in series share the voltage equally, so each lamp gets 3 V.
+
+      Half the voltage across a lamp also pushes only half the current through it: 0.1 A.
+
+      P = 3 × 0.1 = **0.3 W**
+
+      Half the voltage and half the current. Half of a half is **a quarter of the power**, and the lamps are dim.
+
+      **Two lamps in parallel.** Now each worker has a job of their own, at a full wage. Lesson 3.2.1 showed that each part in parallel has the same voltage across it, and here that is the battery's 6 V. Each lamp carries 0.2 A, as if the other weren't there.
+
+      P = 6 × 0.2 = **1.2 W** each
+
+      Both lamps are as bright as a lamp on its own.
+    breaks: |
+      A split wage leaves each worker with half the pay. A lamp at half the voltage gets only a quarter of the power, because the current falls as well. The wage picture gets the direction right and the size wrong.
+    simpler: |
+      In series, the lamps share the battery's voltage, so each one is dim. In parallel, each lamp gets all of it, so each one is bright.
+    deeper: |
+      Lesson 4.1.3 gives a shortcut: P = V² ÷ R. Halve the voltage across a part and its power falls to a quarter. Cut it to a third, with three lamps in series, and the power falls to a ninth.
+
+      These sums treat a lamp as a fixed resistance. Lesson 1.5.6 showed that a real filament's resistance rises as it heats. A dim lamp runs cooler, so its resistance is lower, and a little more current flows than these sums say. Real lamps in series get somewhat more than a quarter of the power. The ranking stays the same.
+    another: |
+      Think of two water wheels and one waterfall. Put one wheel below the other and each gets half the drop. Put them side by side and each gets the whole drop, as long as the river can keep both supplied.
+
+  - type: teach
+    title: Position doesn't matter, and brightness has a price
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        power: true
+        wires: [[0, 0, 1, 0], [5, 0, 5, 2], [0, 2, 5, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+          - { id: l1, kind: lamp, at: [1, 0, 3, 0], label: lamp 1 }
+          - { id: l2, kind: lamp, at: [3, 0, 5, 0], label: lamp 2 }
+        checks:
+          - { amps: { l1: 0.1, l2: 0.1, b: 0.1 }, watts: { l1: 0.3, l2: 0.3, b: 0.6 } }
+    body: |
+      **The lamp nearest the battery is not the brightest.** Many people expect it to be, as if the first lamp took what it wanted and passed the leftovers along.
+
+      In series, that can't happen. Lesson 3.1.1 showed that the same current flows through every part of a series path. Lamp 1 does not use any current up. Every bit that goes into it comes out again and goes on through lamp 2.
+
+      Identical lamps carrying the same current have the same voltage across them. Same voltage, same current, **same power, same brightness**. Swap the two lamps over and nothing changes.
+
+      In parallel, position doesn't matter either. Every lamp is joined to the same two wires, so every lamp has the full battery voltage across it, wherever it sits along them.
+
+      **Brightness has a price.** Look at what the battery had to supply:
+
+      - Two lamps in series: 0.3 + 0.3 = **0.6 W**
+      - Two lamps in parallel: 1.2 + 1.2 = **2.4 W**
+
+      The parallel pair is brighter because it takes four times the power. The battery runs down four times as fast.
+    simpler: |
+      Lamps in the same series path glow the same, wherever they sit. Lamps in parallel glow brighter, and drain the battery faster.
+    deeper: |
+      Position starts to matter a little in real wiring with very long, thin wires. Wire has a small resistance of its own, so a lamp at the far end of a long run gets slightly less voltage. In circuit diagrams, wires are treated as having no resistance, and on a breadboard that is very nearly true.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: rank-the-lamps
+    question:
+      kind: order
+      figure:
+        scene: schematic
+        config:
+          view: all
+          unlit: true
+          drawings:
+            - label: Two in parallel
+              cols: 4
+              rows: 2
+              wires: [[0, 0, 4, 0], [0, 2, 4, 2]]
+              dots: [[2, 0], [2, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+                - { id: l1, kind: lamp, at: [2, 0, 2, 2] }
+                - { id: l2, kind: lamp, at: [4, 0, 4, 2] }
+            - label: Two in series
+              cols: 4
+              rows: 2
+              wires: [[4, 0, 4, 2], [0, 2, 4, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+                - { id: l1, kind: lamp, at: [0, 0, 2, 0] }
+                - { id: l2, kind: lamp, at: [2, 0, 4, 0] }
+            - label: Three in series
+              cols: 4
+              rows: 2
+              wires: [[0, 2, 4, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+                - { id: l1, kind: lamp, at: [0, 0, 2, 0] }
+                - { id: l2, kind: lamp, at: [2, 0, 4, 0] }
+                - { id: l3, kind: lamp, at: [4, 0, 4, 2] }
+          checks:
+            - { volts: { l1: 6, l2: 6 }, watts: { l1: 1.2, l2: 1.2 } }
+            - { drawing: 2, volts: { l1: 3, l2: 3 }, watts: { l1: 0.3, l2: 0.3 } }
+            - { drawing: 3, volts: { l1: 2, l2: 2, l3: 2 }, watts: { l1: 0.1333, l2: 0.1333, l3: 0.1333 } }
+      prompt: |
+        All of these lamps are identical, and all three batteries are 6 V. The drawings show the lamps unlit.
+
+        **Rank the lamps from brightest to dimmest.**
+      items:
+        - { id: three, text: "A lamp in the series row of three" }
+        - { id: par, text: "A lamp in the parallel pair" }
+        - { id: two, text: "A lamp in the series pair" }
+      answer: [par, two, three]
+      topLabel: Brightest
+      bottomLabel: Dimmest
+      hints:
+        - "Brightness follows power. How much of the 6 V does each lamp get?"
+        - "Parallel: 6 V each. Series pair: 3 V each. Series row of three: 2 V each."
+      correct: |
+        **Right.** The more voltage a lamp gets, the more power it gets.
+
+        - In the parallel pair, each lamp has the full 6 V: **1.2 W**.
+        - In the series pair, each lamp has 3 V: **0.3 W**.
+        - In the row of three, each lamp has 2 V: about **0.13 W**.
+      recognized:
+        - order: [three, two, par]
+          misconception: more-lamps-in-series-more-light
+          feedback: |
+            **That is the order from dimmest to brightest.** Lamps in series share the battery's voltage, so the more lamps in the row, the less each one gets.
+
+            In the row of three, each lamp has 2 V and about 0.13 W. In the series pair, 3 V and 0.3 W. In the parallel pair, each lamp has the full 6 V and 1.2 W.
+
+            Brightest to dimmest: **parallel pair, series pair, row of three**.
+        - order: [two, par, three]
+          misconception: series-is-brighter
+          feedback: |
+            **Not quite.** The row of three is rightly last. But the series pair is dimmer than the parallel pair.
+
+            In series, the two lamps share the 6 V: 3 V and 0.3 W each. In parallel, each lamp has the full 6 V and 1.2 W.
+
+            Brightest to dimmest: **parallel pair, series pair, row of three**.
+        - order: [par, three, two]
+          misconception: more-lamps-in-series-more-light
+          feedback: |
+            **The parallel pair is rightly first.** But a third lamp in series makes every lamp in the row dimmer.
+
+            Three lamps share 6 V as 2 V each, about 0.13 W. Two lamps share it as 3 V each, 0.3 W.
+
+            Brightest to dimmest: **parallel pair, series pair, row of three**.
+      fallback: |
+        **Not quite.** Find the voltage across one lamp in each circuit. More voltage means more power, and more light.
+
+        - Parallel pair: 6 V each, **1.2 W**.
+        - Series pair: 3 V each, **0.3 W**.
+        - Row of three: 2 V each, about **0.13 W**.
+
+        Brightest to dimmest: **parallel pair, series pair, row of three**.
+      simpler: |
+        A lamp in parallel gets the whole battery. Lamps in series share it, and the more lamps share, the dimmer each one is.
+      deeper: |
+        The powers fall faster than the voltages. A third of the voltage gives a ninth of the power: 1.2 ÷ 9 is about 0.13 W. Old strings of holiday lights used this on purpose. Dozens of small lamps in series each took a small share of the outlet's voltage.
+    variants:
+      - kind: order
+        prompt: |
+          Three circuits each use a 12 V battery, and every lamp is identical.
+
+          **Rank the lamps from brightest to dimmest.**
+        items:
+          - { id: two, text: "A lamp in a series pair" }
+          - { id: four, text: "A lamp in a series row of four" }
+          - { id: alone, text: "A lamp on its own across the battery" }
+        answer: [alone, two, four]
+        topLabel: Brightest
+        bottomLabel: Dimmest
+        hints:
+          - "How many volts does each lamp get? Divide 12 V by the number of lamps in the row."
+        correct: |
+          **Right.** The lamp on its own has all 12 V. In the pair, each lamp has 6 V. In the row of four, each lamp has 3 V.
+
+          More voltage across a lamp means more power, and more light.
+        recognized:
+          - order: [four, two, alone]
+            misconception: more-lamps-in-series-more-light
+            feedback: |
+              **That is the order from dimmest to brightest.** Lamps in series share the battery's voltage. In the row of four, each lamp has only 3 V.
+
+              Brightest to dimmest: **the lamp on its own, the series pair, the row of four**.
+        fallback: |
+          **Not quite.** Lamps in series share the battery's 12 V equally.
+
+          On its own, a lamp has 12 V. In a pair, 6 V each. In a row of four, 3 V each. More voltage means more power, and more light.
+
+          Brightest to dimmest: **the lamp on its own, the series pair, the row of four**.
+        simpler: |
+          The fewer lamps sharing the battery, the brighter each one is.
+        deeper: |
+          Treating each lamp as a fixed resistance, a lamp in the pair gets a quarter of the single lamp's power, and a lamp in the row of four gets a sixteenth. At that level a real filament lamp would barely glow.
+
+  - type: question
+    id: first-in-line
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 2
+          unlit: true
+          wires: [[0, 0, 1, 0], [5, 0, 5, 2], [0, 2, 5, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+            - { id: l1, kind: lamp, at: [1, 0, 3, 0], label: lamp 1 }
+            - { id: l2, kind: lamp, at: [3, 0, 5, 0], label: lamp 2 }
+          checks:
+            - { amps: { l1: 0.1, l2: 0.1 }, watts: { l1: 0.3, l2: 0.3 } }
+      prompt: |
+        Two identical lamps are in series. Current leaves the battery's + end and reaches lamp 1 first, then lamp 2.
+
+        **How do the two lamps compare?**
+      hints:
+        - "What did lesson 3.1.1 say about the current in a series path?"
+      options:
+        - id: a
+          text: "They are equally bright."
+          correct: true
+          short: "Same current, same voltage, same power."
+          feedback: |
+            **Right.** The same current flows through both lamps. They are identical, so they also have the same voltage across them. Same voltage and same current means the same power, and the same brightness.
+        - id: b
+          text: "Lamp 1 is brighter. It gets the current first."
+          misconception: nearest-battery-is-brightest
+          short: "Lamp 1 uses no current up. All of it goes on to lamp 2."
+          feedback: |
+            **Not quite.** It feels as if lamp 1 should take its fill and leave less for lamp 2. But a lamp doesn't use current up. All the current that enters lamp 1 leaves it and flows on through lamp 2.
+
+            Same current through identical lamps: **they are equally bright.**
+        - id: c
+          text: "Lamp 2 is brighter. The current has built up by the time it gets there."
+          misconception: current-builds-up
+          short: "Current doesn't grow along a path. It is the same all the way round."
+          feedback: |
+            **Not quite.** Current doesn't gather speed or strength along a wire. In a series path it is the same at every point.
+
+            Same current through identical lamps: **they are equally bright.**
+        - id: d
+          text: "Only lamp 1 lights. Nothing is left for lamp 2."
+          misconception: current-used-up
+          short: "If current flows through lamp 1, the same current flows through lamp 2."
+          feedback: |
+            **Not quite.** If lamp 1 is lit, current is flowing through it, and that same current has to flow through lamp 2 to get back to the battery.
+
+            Both lamps light, and **they are equally bright.**
+      simpler: |
+        One path, one current. Two identical lamps on it glow the same.
+      deeper: |
+        What a lamp does take from the charge passing through it is energy. The charge arrives at lamp 2 with less energy than it had at lamp 1, and that is what the falling voltage round the loop measures. The amount of charge flowing each second, the current, stays the same.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            cols: 6
+            rows: 2
+            unlit: true
+            wires: [[0, 0, 6, 0], [0, 2, 6, 2]]
+            dots: [[2, 0], [2, 2], [4, 0], [4, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: l1, kind: lamp, at: [2, 0, 2, 2] }
+              - { id: l2, kind: lamp, at: [4, 0, 4, 2] }
+              - { id: l3, kind: lamp, at: [6, 0, 6, 2] }
+            checks:
+              - { volts: { l1: 6, l2: 6, l3: 6 }, watts: { l1: 1.2, l2: 1.2, l3: 1.2 } }
+        prompt: |
+          Three identical lamps are in parallel. One is close to the battery, one is in the middle, and one is at the far end.
+
+          **How do the three lamps compare?**
+        hints:
+          - "Which two wires is each lamp joined to?"
+        options:
+          - id: a
+            text: "All three are equally bright."
+            correct: true
+            short: "Each lamp is across the same two wires, at the full 6 V."
+            feedback: |
+              **Right.** Every lamp is joined to the same top wire and the same bottom wire. So every lamp has the battery's full 6 V across it, and gets the same power.
+          - id: b
+            text: "The lamp nearest the battery is brightest, and the farthest is dimmest."
+            misconception: nearest-battery-is-brightest
+            short: "A wire is one node. Its voltage is the same all along it."
+            feedback: |
+              **Not quite.** It seems that the push should fade with distance. But a wire in a diagram is one node, at one voltage all the way along. The far lamp is joined to the same two wires as the near one.
+
+              Each lamp has the full 6 V, so **all three are equally bright.**
+          - id: c
+            text: "The farthest lamp is brightest, because the others don't block it."
+            misconception: current-builds-up
+            short: "No lamp is in another's way. Each has its own path."
+            feedback: |
+              **Not quite.** In parallel, no lamp stands in another's way. Each has its own path between the two wires.
+
+              Each lamp has the full 6 V, so **all three are equally bright.**
+          - id: d
+            text: "All three are dim, because they have to share the battery."
+            misconception: parallel-shares-voltage
+            short: "Parts in parallel don't share voltage. Each gets all of it."
+            feedback: |
+              **Not quite.** Sharing the voltage is what parts in series do. Parts in parallel each have the same voltage across them, and here that is the whole 6 V.
+
+              **All three are equally bright**, and each is as bright as a lamp on its own.
+        simpler: |
+          Same two wires, same 6 V, same brightness for every lamp.
+        deeper: |
+          What the three lamps do share is the battery's current. Each takes 0.2 A, so the battery supplies 0.6 A in all. A real battery sags a little under that load, as lesson 3.3.6 showed, and all three lamps dim very slightly together.
+
+  - type: question
+    id: series-pair-power
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        A lamp on its own across a battery gets 2 W.
+
+        A second, identical lamp is added in series with it, on the same battery. Treat each lamp as a fixed resistance.
+
+        **How much power does each lamp get now, and how much does the battery supply to the pair?**
+      template: "Each lamp = {each}\nBoth together = {both}"
+      blanks:
+        - { id: each, answer: 0.5, unit: W }
+        - { id: both, answer: 1, unit: W }
+      hints:
+        - "Each lamp now has half the voltage across it. What happens to the current through it?"
+        - "Half the voltage and half the current: a quarter of the power."
+      correct: |
+        **Right: 0.5 W each, and 1 W together.**
+
+        Each lamp now has half the voltage, and half the current flows. Half of a half is a quarter, and a quarter of 2 W is 0.5 W.
+
+        Two lamps at 0.5 W make 1 W. The pair takes half the power the single lamp did.
+      recognized:
+        - when: { each: 1, both: 2 }
+          misconception: halves-power-with-voltage
+          feedback: |
+            **Not quite.** 1 W each would be right if only the voltage halved. But half the voltage also pushes only half the current through each lamp.
+
+            Half the voltage × half the current = a quarter of the power: **0.5 W** each, and **1 W** together.
+        - when: { each: 1 }
+          misconception: halves-power-with-voltage
+          feedback: |
+            **Not quite.** 1 W each would be right if only the voltage halved. But half the voltage also pushes only half the current through each lamp.
+
+            Half the voltage × half the current = a quarter of the power: **0.5 W** each, and **1 W** together.
+        - when: { each: 2 }
+          misconception: series-lamps-keep-full-power
+          feedback: |
+            **Not quite.** 2 W each is what the lamps would get in parallel, where each has the full battery voltage. In series they share it, half each.
+
+            Half the voltage × half the current = a quarter of the power: **0.5 W** each, and **1 W** together.
+        - when: { each: 0.5, both: 2 }
+          misconception: battery-supplies-fixed-power
+          feedback: |
+            **Each lamp is right. The total isn't fixed at 2 W.**
+
+            A battery supplies whatever power the circuit takes. Two lamps at 0.5 W take **1 W** together.
+        - when: { each: 0.5, both: 0.5 }
+          misconception: forgets-to-add
+          feedback: |
+            **Each lamp is right.** There are two of them, each getting 0.5 W.
+
+            Together: 0.5 + 0.5 = **1 W**.
+      fallback: |
+        **Not quite.** In series, the two lamps share the voltage, half each. Half the voltage pushes half the current through each lamp.
+
+        Half × half = a quarter. A quarter of 2 W is **0.5 W** for each lamp.
+
+        Together: 0.5 + 0.5 = **1 W**.
+      simpler: |
+        Each lamp gets a quarter of what the single lamp got: 0.5 W. Two of them make 1 W.
+      deeper: |
+        The total makes sense on its own. Two equal lamps in series have twice the resistance of one, so the battery drives half the current. The same voltage with half the current is half the power: 1 W.
+    variants:
+      - kind: numeric
+        prompt: |
+          A lamp on its own across a 12 V battery gets 12 W.
+
+          A second, identical lamp is added in series with it, on the same battery. Treat each lamp as a fixed resistance.
+
+          **How much power does each lamp get now, and how much does the battery supply to the pair?**
+        template: "Each lamp = {each}\nBoth together = {both}"
+        blanks:
+          - { id: each, answer: 3, unit: W }
+          - { id: both, answer: 6, unit: W }
+        hints:
+          - "Each lamp has half the voltage, and half the current flows."
+          - "A quarter of 12 W for each lamp."
+        correct: |
+          **Right: 3 W each, and 6 W together.**
+
+          Half the voltage and half the current give each lamp a quarter of the power: 12 ÷ 4 = 3 W. Two lamps at 3 W make 6 W.
+        recognized:
+          - when: { each: 6 }
+            misconception: halves-power-with-voltage
+            feedback: |
+              **Not quite.** 6 W each would be right if only the voltage halved. But half the voltage also pushes only half the current through each lamp.
+
+              Half × half = a quarter of the power: **3 W** each, and **6 W** together.
+          - when: { each: 12 }
+            misconception: series-lamps-keep-full-power
+            feedback: |
+              **Not quite.** 12 W each is what the lamps would get in parallel. In series they share the battery's voltage, half each.
+
+              Half the voltage × half the current = a quarter of the power: **3 W** each, and **6 W** together.
+          - when: { each: 3, both: 12 }
+            misconception: battery-supplies-fixed-power
+            feedback: |
+              **Each lamp is right. The total isn't fixed at 12 W.**
+
+              A battery supplies whatever power the circuit takes. Two lamps at 3 W take **6 W** together.
+        fallback: |
+          **Not quite.** In series, each lamp has half the voltage, and half the current flows.
+
+          Half × half = a quarter. A quarter of 12 W is **3 W** for each lamp, and the two together take **6 W**.
+        simpler: |
+          A quarter of 12 W each: 3 W. Two of them: 6 W.
+        deeper: |
+          You can check with real numbers. A 12 W lamp on 12 V draws 1 A, so its resistance is 12 Ω. Two in series make 24 Ω, the current is 0.5 A, and each lamp has 6 V: 6 × 0.5 = 3 W.
+
+  - type: question
+    id: brighter-costs-more
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        You have two identical lamps and one battery. Wired in parallel, the lamps are bright. Wired in series, they are dim.
+
+        **Which wiring runs the battery down faster?**
+      hints:
+        - "Where does the extra light come from?"
+      options:
+        - id: a
+          text: "Parallel. The lamps take four times the power in all."
+          correct: true
+          short: "Each lamp gets four times the power, and the battery has to supply it."
+          feedback: |
+            **Right.** In parallel each lamp gets full power. In series each gets a quarter. The battery supplies whatever the lamps take, so the parallel pair draws four times the power and empties the battery four times as fast.
+        - id: b
+          text: "Series. Dim lamps waste the battery's power."
+          misconception: dim-means-wasteful
+          short: "Dim lamps take less power, not more."
+          feedback: |
+            **Not quite.** A dim lamp is dim because it is getting less power. Nothing extra is being lost somewhere else.
+
+            **Parallel** runs the battery down faster: the pair takes four times the power.
+        - id: c
+          text: "Neither. Two lamps on one battery take the same power either way."
+          misconception: battery-supplies-fixed-power
+          short: "A battery supplies what the circuit takes, and the wiring changes that."
+          feedback: |
+            **Not quite.** A battery doesn't hand out a fixed amount of power. It supplies whatever the circuit takes, and the wiring changes that a great deal.
+
+            **Parallel** runs the battery down faster: the pair takes four times the power.
+        - id: d
+          text: "Series. The current has to go through two lamps, which is harder work."
+          misconception: more-resistance-more-drain
+          short: "More resistance means less current and less power from the battery."
+          feedback: |
+            **Not quite.** Two lamps in series have more resistance, and that makes the battery's job lighter. Less current flows, so less power leaves the battery.
+
+            **Parallel** runs the battery down faster: the pair takes four times the power.
+      simpler: |
+        Brighter lamps use more power. The battery pays for it.
+      deeper: |
+        The current tells the same story. Lesson 3.2.3 showed that adding a branch in parallel raises the current from the battery. Here the parallel pair draws four times the current of the series pair, at the same voltage.
+    variants:
+      - kind: choice
+        prompt: |
+          The lamps in a house are wired in parallel, each one straight across the supply.
+
+          **Why are they wired that way, and not in one long series row?**
+        hints:
+          - "What voltage does each lamp get in parallel? And what happens to a series row when one lamp is removed?"
+        options:
+          - id: a
+            text: "Each lamp gets the full supply voltage, so each is fully bright, and each can be switched off without affecting the others."
+            correct: true
+            short: "Full voltage for every lamp, and each on its own path."
+            feedback: |
+              **Right.** In parallel every lamp has the full supply voltage, so it glows as brightly as it was built to. And each lamp has its own path, so switching one off leaves the rest as they were.
+          - id: b
+            text: "Parallel wiring uses less power than series wiring."
+            misconception: parallel-saves-power
+            short: "Parallel lamps take more power. That is why they are brighter."
+            feedback: |
+              **Not quite.** Lamps in parallel take more power than the same lamps in series. That is exactly why they are brighter.
+
+              They are wired in parallel so that **each lamp gets the full voltage, and each can be switched on its own.**
+          - id: c
+            text: "In series, the lamps far from the supply would be dimmer than the near ones."
+            misconception: nearest-battery-is-brightest
+            short: "In series, identical lamps are all equally dim."
+            feedback: |
+              **Not quite.** Identical lamps in series all carry the same current, so they would all be equally bright. The trouble is that they would all be very dim, and one lamp switched off would put out every other.
+
+              In parallel, **each lamp gets the full voltage, and each can be switched on its own.**
+        simpler: |
+          In parallel, every lamp is fully bright, and each one works on its own.
+        deeper: |
+          Lesson 3.2.1 gave the second reason: each branch has its own path, so removing one branch leaves the others as they were. In a series row, one lamp failing breaks the only path, and every lamp goes dark.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A lamp's brightness follows its power. Identical lamps in series share the voltage and are dim. In parallel each gets all of it and is fully bright.**
+    points:
+      - Two identical lamps in series each get half the voltage, half the current, and a quarter of the power.
+      - Two identical lamps in parallel each get the same power as a lamp on its own.
+      - Where a lamp sits in the circuit doesn't change its brightness.
+      - Brighter lamps take more power, so the battery runs down faster.

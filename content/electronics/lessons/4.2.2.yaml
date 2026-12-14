@@ -1,0 +1,515 @@
+id: "4.2.2"
+title: "How long will it run?"
+minutes: 5
+goal: Estimate how long a battery will power a circuit, and leave a sensible margin.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      A flashlight runs on a 1,000 mAh battery. You swap it for a 3,000 mAh battery of the same voltage.
+
+      **What changes?**
+    options:
+      - { id: a, text: "The light is about three times as bright." }
+      - { id: b, text: "The light is just as bright, and it runs about three times as long." }
+      - { id: c, text: "The light is brighter, and it runs longer too." }
+      - { id: d, text: "Nothing you would notice. Capacity matters only for recharging." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: runtime
+      config:
+        load: flashlight
+        capacity: [1000, 2000, 3000]
+        startCapacity: 1000
+        current: [100, 200, 500]
+        startCurrent: 200
+        expect: 5
+    intro: |
+      **The flashlight's bulb draws 200 mA.** With the 1,000 mAh battery, it runs for 5 hours.
+
+      There are two sliders. One swaps the battery for a bigger one of the same voltage. The other swaps the bulb for one that draws more current or less.
+    tasks:
+      - id: bigger
+        text: Slide the capacity up to 3,000 mAh
+        event: drain-3000-200
+        caption: "15 hours, up from 5. The current is still 200 mA, so the light is no brighter."
+      - id: hungrier
+        text: Now fit a brighter bulb. Slide the current up to 500 mA
+        event: drain-3000-500
+        caption: "6 hours. The bulb decides the current, and a hungrier bulb empties the same battery sooner."
+      - id: smaller
+        text: Slide the capacity back down to 1,000 mAh
+        event: drain-1000-500
+        caption: "2 hours. Each time, the run time is the capacity divided by the current: 1,000 ÷ 500 = 2."
+    responses:
+      b: |
+        **Your guess: just as bright, for about three times as long. Correct.**
+
+        With the bigger battery the current stayed at 200 mA, and the run time went from 5 hours to 15. Only a different bulb changed the current.
+
+        A battery of the same voltage pushes exactly as hard, whatever its capacity. So the flashlight behaves the same. It just keeps going for longer.
+
+        Each run time was **capacity ÷ current**: 1,000 ÷ 200 = 5 hours, and 3,000 ÷ 200 = 15 hours.
+      a: |
+        **Your guess: about three times as bright.**
+
+        Three times the number does sound like three times the light. But when you slid the capacity up, the current stayed at 200 mA. The same current through the same bulb gives the same brightness.
+
+        What tripled was the time: 5 hours became 15.
+
+        A battery of the same voltage pushes exactly as hard, whatever its capacity. Each run time was **capacity ÷ current**: 3,000 ÷ 200 = 15 hours.
+      c: |
+        **Your guess: brighter, and longer too.**
+
+        Half of that is right. The run time went from 5 hours to 15. But the current stayed at 200 mA, and the same current through the same bulb gives the same brightness.
+
+        A battery of the same voltage pushes exactly as hard, whatever its capacity. All of the extra capacity goes into extra time. Each run time was **capacity ÷ current**: 3,000 ÷ 200 = 15 hours.
+      d: |
+        **Your guess: nothing you would notice.**
+
+        The brightness didn't change, so for the first few hours you would notice nothing. The difference comes later. The 1,000 mAh battery was empty after 5 hours, and the 3,000 mAh battery kept going for 15.
+
+        Each run time was **capacity ÷ current**: 1,000 ÷ 200 = 5 hours, and 3,000 ÷ 200 = 15 hours.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Tank size divided by fuel use
+    figure:
+      scene: runtime
+      config:
+        capacity: 2000
+        current: 250
+        expect: 8
+    body: |
+      A car has 12 gallons in the tank and burns 2 gallons an hour. It can drive for 12 ÷ 2 = 6 hours.
+
+      A battery works the same way. Its capacity is the tank, and the circuit's current is the rate the tank empties.
+
+      **Run time = capacity ÷ current**
+
+      For the picture above: 2,000 mAh ÷ 250 mA = **8 hours**.
+
+      **Match the units before you divide.** Milliamp-hours go with milliamps, and amp-hours go with amps. If a 2 Ah battery feeds a 250 mA circuit, change 2 Ah to 2,000 mAh first.
+
+      And remember which part decides what:
+
+      - **The circuit decides the current.** The battery holds its voltage, and the circuit draws what that voltage drives through it (lesson 1.3.3).
+      - **The capacity decides the time.**
+
+      So a bigger battery of the same voltage doesn't make a device run harder, faster or brighter. It makes it run **longer**.
+    breaks: |
+      A car burns fuel at the same rate until the tank is dry. Many circuits draw a little less current as their battery runs down, because its voltage sags. The division gives a good first estimate, and that is all it is meant to give.
+    simpler: |
+      Hours = mAh ÷ mA. A bigger battery means more hours, not more power.
+    deeper: |
+      To make something brighter or faster you need more **voltage** or a different circuit. That is why a tool's battery pack is sold by two numbers: volts for how hard it works, and amp-hours for how long.
+
+  - type: teach
+    title: Leave a margin
+    figure:
+      scene: runtime
+      config:
+        capacity: 2000
+        current: 250
+        margin: 0.8
+        expect: 8
+    body: |
+      The division gives the best case. **Real batteries fall short of it.** Three reasons:
+
+      1. **The label is measured gently.** Makers test capacity with a small, steady current. A heavier current loses more voltage inside the battery, across its internal resistance (lesson 3.3.6), and less of the capacity can be used.
+      2. **The device gives up early.** As a battery wears down, its voltage sags under load (lesson 3.3.6 again). Most devices stop working once the voltage is too low, with some capacity still left inside.
+      3. **Batteries age.** Cold weather, old cells and months on a shelf all take a share.
+
+      So engineers don't promise the full figure. A common rule of thumb:
+
+      **Count on about 80% of the calculated run time.**
+
+      For the battery above: 8 hours × 0.8 = **6.4 hours**. A sensible claim would be "about 6 hours".
+
+      Treat the answer as an estimate. If something must last 8 hours, a battery that works out at exactly 8 is too small.
+    simpler: |
+      Work out the hours, then knock a fifth off.
+    deeper: |
+      80% is a habit, not a law. A gentle load on a fresh battery at room temperature can do better. A heavy load on a cold day can do much worse, and careful designs are tested with the real battery under the real load.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: run-time-basic
+    question:
+      kind: numeric
+      prompt: |
+        A 1,200 mAh battery powers a circuit that draws 150 mA.
+
+        **In the best case, how long does it run?**
+      template: "Run time = {hours}"
+      blanks:
+        - { id: hours, answer: 8, unit: hours }
+      hints:
+        - "Run time = capacity ÷ current."
+        - "1,200 ÷ 150."
+      correct: |
+        **Right: 8 hours.**
+
+        Run time = capacity ÷ current = 1,200 mAh ÷ 150 mA = 8 hours.
+      recognized:
+        - when: { hours: 180000 }
+          misconception: multiplies-capacity-by-current
+          feedback: |
+            **Not quite.** 180,000 is 1,200 × 150. The capacity is already current × time, so to find the time you **divide** by the current.
+
+            1,200 mAh ÷ 150 mA = **8 hours**.
+        - when: { hours: 0.125 }
+          misconception: divides-upside-down
+          feedback: |
+            **Upside down.** 0.125 is 150 ÷ 1,200. The capacity goes on top: the tank divided by the rate it empties.
+
+            1,200 mAh ÷ 150 mA = **8 hours**.
+        - when: { hours: 6.4 }
+          misconception: applies-margin-when-not-asked
+          feedback: |
+            **Good instinct, different question.** 6.4 hours is what you would count on after taking off a fifth. This question asks for the best case, before any margin.
+
+            1,200 mAh ÷ 150 mA = **8 hours**.
+      fallback: |
+        **Not quite.** Run time = capacity ÷ current.
+
+        1,200 mAh ÷ 150 mA = **8 hours**.
+      simpler: |
+        150 mA goes into 1,200 mAh eight times. 8 hours.
+      deeper: |
+        The units check themselves. Milliamp-hours divided by milliamps leaves hours.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 3,000 mAh battery powers a circuit that draws 120 mA.
+
+          **In the best case, how long does it run?**
+        template: "Run time = {hours}"
+        blanks:
+          - { id: hours, answer: 25, unit: hours }
+        hints:
+          - "Run time = capacity ÷ current."
+        correct: |
+          **Right: 25 hours.**
+
+          Run time = capacity ÷ current = 3,000 mAh ÷ 120 mA = 25 hours.
+        recognized:
+          - when: { hours: 360000 }
+            misconception: multiplies-capacity-by-current
+            feedback: |
+              **Not quite.** 360,000 is 3,000 × 120. To find the time, **divide** the capacity by the current.
+
+              3,000 mAh ÷ 120 mA = **25 hours**.
+          - when: { hours: 0.04 }
+            misconception: divides-upside-down
+            feedback: |
+              **Upside down.** 0.04 is 120 ÷ 3,000. The capacity goes on top.
+
+              3,000 mAh ÷ 120 mA = **25 hours**.
+          - when: { hours: 20 }
+            misconception: applies-margin-when-not-asked
+            feedback: |
+              **Good instinct, different question.** 20 hours is what you would count on after taking off a fifth. This question asks for the best case.
+
+              3,000 mAh ÷ 120 mA = **25 hours**.
+        fallback: |
+          **Not quite.** Run time = capacity ÷ current.
+
+          3,000 mAh ÷ 120 mA = **25 hours**.
+        simpler: |
+          120 mA goes into 3,000 mAh twenty-five times. 25 hours.
+        deeper: |
+          A little over a day. With the usual margin, you would count on about 20 hours.
+
+  - type: question
+    id: bigger-battery-same-work
+    question:
+      kind: choice
+      prompt: |
+        A toy car runs for 2 hours on an 800 mAh battery pack. You fit a 2,400 mAh pack of the same voltage.
+
+        **What happens?**
+      hints:
+        - "The voltage is the same, and the motor is the same. So what about the current?"
+      options:
+        - id: a
+          text: "The car goes at the same speed, for about 6 hours."
+          correct: true
+          short: "Same voltage and motor, same current. Three times the capacity, three times the time."
+          feedback: |
+            **Right.** The new pack pushes with the same voltage, so the motor draws the same current and the car goes at the same speed. Three times the capacity lasts three times as long: about 6 hours.
+        - id: b
+          text: "The car goes about three times as fast, for 2 hours."
+          misconception: bigger-capacity-runs-harder
+          short: "Capacity doesn't push. Voltage does, and it hasn't changed."
+          feedback: |
+            **Not quite.** It is natural to expect a bigger battery to give more go. But the push comes from the voltage, and that is the same. The motor draws the same current and turns at the same speed.
+
+            The extra capacity all goes into time: **the same speed, for about 6 hours**.
+        - id: c
+          text: "The car goes faster, and for longer as well."
+          misconception: bigger-capacity-runs-harder
+          short: "Longer, yes. Faster, no: the voltage is unchanged."
+          feedback: |
+            **Half right.** It does run longer. It doesn't run faster, because the voltage is the same and so the motor draws the same current.
+
+            **The same speed, for about 6 hours.**
+        - id: d
+          text: "The car still stops after 2 hours. The motor can only use 800 mAh."
+          misconception: device-uses-a-fixed-amount
+          short: "The motor draws current for as long as the battery can supply it."
+          feedback: |
+            **Not quite.** A motor has no fixed amount to use up. It draws its current for as long as the battery can keep its voltage up, and a 2,400 mAh pack can do that three times as long.
+
+            **The same speed, for about 6 hours.**
+      simpler: |
+        Same voltage, same speed. Three times the tank, three times the hours.
+      deeper: |
+        You can work out the motor's current from the first pack: 800 mAh ÷ 2 h = 400 mA. Then the second pack gives 2,400 ÷ 400 = 6 hours.
+    variants:
+      - kind: choice
+        prompt: |
+          Two AA cells are both 1.5 V. One holds 1,300 mAh and the other holds 2,600 mAh. Each takes a turn in the same small lamp.
+
+          **Which cell makes the lamp brighter?**
+        hints:
+          - "What sets the current through the lamp?"
+        options:
+          - id: a
+            text: "Neither. The lamp is equally bright, and the 2,600 mAh cell lasts twice as long."
+            correct: true
+            short: "Same voltage, same lamp, same current, same brightness."
+            feedback: |
+              **Right.** Both cells push with 1.5 V, so the lamp draws the same current and glows the same. The bigger capacity gives twice the time.
+          - id: b
+            text: "The 2,600 mAh cell. It has twice as much to give."
+            misconception: bigger-capacity-runs-harder
+            short: "It has twice as much, and gives it at the same rate."
+            feedback: |
+              **Not quite.** It does hold twice as much. But the lamp takes it at the same rate, because the voltage is the same.
+
+              **Neither is brighter. The 2,600 mAh cell lasts twice as long.**
+          - id: c
+            text: "The 1,300 mAh cell. A smaller cell empties faster, so it gives more current."
+            misconception: smaller-battery-pushes-harder
+            short: "It empties sooner because it holds less, not because it gives more."
+            feedback: |
+              **Not quite.** The smaller cell does go flat sooner. That is because it holds less, not because it pushes out more. The current is the same from both.
+
+              **Neither is brighter. The 2,600 mAh cell lasts twice as long.**
+        simpler: |
+          Same volts, same glow. More mAh, more hours.
+        deeper: |
+          In practice the bigger cell may be very slightly brighter under a heavy load, because larger cells tend to have less internal resistance (lesson 3.3.6). With a small lamp you would never see it.
+
+  - type: question
+    id: with-a-margin
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        A 2 Ah battery powers a circuit that draws 50 mA.
+
+        **Find the best-case run time. Then find the run time you would count on, using the 80% rule.**
+      template: "Best case = {ideal}\nCounting on 80% = {real}"
+      blanks:
+        - { id: ideal, answer: 40, unit: hours }
+        - { id: real, answer: 32, unit: hours }
+      hints:
+        - "The units don't match yet. 2 Ah is how many mAh?"
+        - "2,000 mAh ÷ 50 mA gives the best case. Then take 80% of it."
+      correct: |
+        **Right: 40 hours, and 32 hours.**
+
+        2 Ah is 2,000 mAh. Best case: 2,000 ÷ 50 = 40 hours.
+
+        Counting on 80%: 40 × 0.8 = 32 hours.
+      recognized:
+        - when: { ideal: 0.04 }
+          misconception: divides-without-matching-units
+          feedback: |
+            **Check the units.** 0.04 is 2 ÷ 50, which divides amp-hours by milliamps. Change the capacity to milliamp-hours first: 2 Ah = 2,000 mAh.
+
+            Best case: 2,000 ÷ 50 = **40 hours**. Counting on 80%: 40 × 0.8 = **32 hours**.
+        - when: { ideal: 40, real: 50 }
+          misconception: margin-applied-backward
+          feedback: |
+            **The best case is right. The margin went the wrong way.** 50 is 40 ÷ 0.8, which makes the estimate longer. A margin has to make it shorter.
+
+            Counting on 80%: 40 × 0.8 = **32 hours**.
+        - when: { ideal: 40, real: 8 }
+          misconception: gives-the-margin-not-the-remainder
+          feedback: |
+            **The best case is right. 8 hours is the part you give up.** It is 20% of 40. What you count on is the other 80%.
+
+            40 × 0.8 = **32 hours**.
+        - when: { ideal: 40, real: 40 }
+          misconception: forgets-the-margin
+          feedback: |
+            **The best case is right. The second blank needs the margin.** Real batteries fall short, so count on 80% of the best case.
+
+            40 × 0.8 = **32 hours**.
+      fallback: |
+        **Not quite.** Match the units first: 2 Ah = 2,000 mAh.
+
+        Best case: 2,000 mAh ÷ 50 mA = **40 hours**.
+
+        Counting on 80%: 40 × 0.8 = **32 hours**.
+      simpler: |
+        2,000 ÷ 50 = 40 hours on paper. Four fifths of that is 32.
+      deeper: |
+        You could also change the current instead: 50 mA is 0.05 A, and 2 Ah ÷ 0.05 A = 40 hours. Either way works, as long as both numbers use the same size of unit.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 1.5 Ah battery powers a circuit that draws 30 mA.
+
+          **Find the best-case run time. Then find the run time you would count on, using the 80% rule.**
+        template: "Best case = {ideal}\nCounting on 80% = {real}"
+        blanks:
+          - { id: ideal, answer: 50, unit: hours }
+          - { id: real, answer: 40, unit: hours }
+        hints:
+          - "1.5 Ah is 1,500 mAh."
+          - "1,500 ÷ 30, then take 80% of the answer."
+        correct: |
+          **Right: 50 hours, and 40 hours.**
+
+          1.5 Ah is 1,500 mAh. Best case: 1,500 ÷ 30 = 50 hours. Counting on 80%: 50 × 0.8 = 40 hours.
+        recognized:
+          - when: { ideal: 0.05 }
+            misconception: divides-without-matching-units
+            feedback: |
+              **Check the units.** 0.05 is 1.5 ÷ 30, which divides amp-hours by milliamps. Change the capacity first: 1.5 Ah = 1,500 mAh.
+
+              Best case: 1,500 ÷ 30 = **50 hours**. Counting on 80%: 50 × 0.8 = **40 hours**.
+          - when: { ideal: 50, real: 62.5 }
+            misconception: margin-applied-backward
+            feedback: |
+              **The best case is right. The margin went the wrong way.** 62.5 is 50 ÷ 0.8. A margin has to make the estimate shorter.
+
+              Counting on 80%: 50 × 0.8 = **40 hours**.
+          - when: { ideal: 50, real: 10 }
+            misconception: gives-the-margin-not-the-remainder
+            feedback: |
+              **The best case is right. 10 hours is the part you give up.** What you count on is the other 80%.
+
+              50 × 0.8 = **40 hours**.
+        fallback: |
+          **Not quite.** Match the units first: 1.5 Ah = 1,500 mAh.
+
+          Best case: 1,500 mAh ÷ 30 mA = **50 hours**. Counting on 80%: 50 × 0.8 = **40 hours**.
+        simpler: |
+          1,500 ÷ 30 = 50 hours on paper. Four fifths of that is 40.
+        deeper: |
+          Two days on paper, and a day and two thirds to rely on.
+
+  - type: question
+    id: rank-by-run-time
+    held: true
+    question:
+      kind: order
+      prompt: |
+        Three battery-powered gadgets:
+
+        - a 3,000 mAh battery feeding 600 mA
+        - a 1,000 mAh battery feeding 100 mA
+        - a 2,000 mAh battery feeding 1,000 mA
+
+        **Put them in order of run time.**
+      hints:
+        - "The biggest battery doesn't have to last longest. What is each one feeding?"
+        - "Divide each capacity by its current."
+      items:
+        - { id: big, text: "3,000 mAh feeding 600 mA" }
+        - { id: small, text: "1,000 mAh feeding 100 mA" }
+        - { id: mid, text: "2,000 mAh feeding 1,000 mA" }
+      answer: [small, big, mid]
+      topLabel: Runs the longest
+      bottomLabel: Runs the shortest
+      correct: |
+        **Right.** The run times are 10 hours, 5 hours and 2 hours. The smallest battery lasts longest, because it has by far the gentlest load.
+      recognized:
+        - order: [big, mid, small]
+          misconception: biggest-battery-lasts-longest
+          feedback: |
+            **Not quite.** That order goes by capacity alone. Run time depends on the current as well: divide each capacity by what it feeds.
+
+            1,000 ÷ 100 = 10 hours. 3,000 ÷ 600 = 5 hours. 2,000 ÷ 1,000 = 2 hours.
+
+            Longest first: **the 1,000 mAh, the 3,000 mAh, the 2,000 mAh**.
+        - order: [mid, big, small]
+          misconception: reads-the-order-backward
+          feedback: |
+            **Upside down.** The run times are right, but the shortest is at the top.
+
+            Longest first: **the 1,000 mAh (10 hours), the 3,000 mAh (5 hours), the 2,000 mAh (2 hours)**.
+      fallback: |
+        **Not quite.** Divide each capacity by its current.
+
+        1,000 ÷ 100 = 10 hours. 3,000 ÷ 600 = 5 hours. 2,000 ÷ 1,000 = 2 hours.
+
+        Longest first: **the 1,000 mAh, the 3,000 mAh, the 2,000 mAh**.
+      simpler: |
+        A small tank with a tiny leak outlasts a big tank with a big one.
+      deeper: |
+        This is why a coin cell can run a watch for years. Its capacity is small, but the watch draws only a few millionths of an amp.
+    variants:
+      - kind: order
+        prompt: |
+          Three battery-powered gadgets:
+
+          - a 5,000 mAh battery feeding 250 mA
+          - a 500 mAh battery feeding 10 mA
+          - a 2,500 mAh battery feeding 100 mA
+
+          **Put them in order of run time.**
+        hints:
+          - "Divide each capacity by its current."
+        items:
+          - { id: big, text: "5,000 mAh feeding 250 mA" }
+          - { id: small, text: "500 mAh feeding 10 mA" }
+          - { id: mid, text: "2,500 mAh feeding 100 mA" }
+        answer: [small, mid, big]
+        topLabel: Runs the longest
+        bottomLabel: Runs the shortest
+        correct: |
+          **Right.** The run times are 50 hours, 25 hours and 20 hours. The smallest battery wins again, because its load is so light.
+        recognized:
+          - order: [big, mid, small]
+            misconception: biggest-battery-lasts-longest
+            feedback: |
+              **Not quite.** That order goes by capacity alone. Divide each capacity by the current it feeds.
+
+              500 ÷ 10 = 50 hours. 2,500 ÷ 100 = 25 hours. 5,000 ÷ 250 = 20 hours.
+
+              Longest first: **the 500 mAh, the 2,500 mAh, the 5,000 mAh**.
+        fallback: |
+          **Not quite.** Divide each capacity by its current.
+
+          500 ÷ 10 = 50 hours. 2,500 ÷ 100 = 25 hours. 5,000 ÷ 250 = 20 hours.
+
+          Longest first: **the 500 mAh, the 2,500 mAh, the 5,000 mAh**.
+        simpler: |
+          What matters is the tank compared with the leak, not the tank alone.
+        deeper: |
+          Here the order of run times is the exact reverse of the order of capacities.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Run time = capacity ÷ current. Then count on about 80% of it.**
+    points:
+      - Match the units first. mAh go with mA, and Ah go with A.
+      - A bigger battery of the same voltage doesn't run a device harder. It runs it longer.
+      - Real batteries fall short of the label, so leave a margin.
+    bench:
+      text: |
+        Estimate how long your battery would run your LED circuit.
+
+        Lesson 2.2.5's bench task measured its current: about 15 mA with a 9 V battery and 470 Ω. A typical 9 V battery holds roughly 500 mAh.
+
+        Best case: 500 ÷ 15 is about 33 hours. Counting on 80%, about 27 hours. If your battery or your current is different, use your own numbers.

@@ -8,7 +8,7 @@
  */
 import { solve, type Element } from './solver';
 
-export type SchematicKind = 'battery' | 'resistor' | 'lamp' | 'switch' | 'button' | 'led' | 'ground' | 'meter' | 'voltmeter';
+export type SchematicKind = 'battery' | 'resistor' | 'lamp' | 'switch' | 'button' | 'led' | 'ground' | 'meter' | 'voltmeter' | 'fuse';
 
 export interface SchematicPart {
   id: string;
@@ -22,12 +22,24 @@ export interface SchematicPart {
   volts?: number;
   /** Switch or button: is it closed at the start? */
   closed?: boolean;
+  /** Resistor or lamp: the most power it can turn into heat without overheating, in watts. */
+  maxWatts?: number;
+  /** Fuse: the current above which it blows, in amps. */
+  maxAmps?: number;
 }
 
 /** What the learner has changed since the drawing first appeared. */
 export interface Changes {
   /** A new resistance for a part (from a slider). */
   ohms?: Record<string, number>;
+  /** A new voltage for a battery (from a slider). */
+  volts?: Record<string, number>;
+  /**
+   * The battery voltage at which a lamp joined straight across the battery glows fully. Left out, it is the
+   * battery's own voltage. A figure with a voltage slider sets it to the slider's top value, so that turning
+   * the voltage up makes the lamps brighter.
+   */
+  fullVolts?: number;
   /** A part that has failed: `open` passes nothing, `short` is bridged by plain wire. */
   fault?: Record<string, 'open' | 'short'>;
 }
@@ -64,6 +76,8 @@ export interface Analysis {
   across: Record<string, number>;
   /** Brightness of each lamp or LED, from 0 (dark) to 1. */
   glow: Record<string, number>;
+  /** Power of each part, in watts: what a battery supplies, or what any other part turns into heat and light. */
+  watts: Record<string, number>;
   /** True when a battery is joined + to − with nothing to hold the current back. */
   short: boolean;
 }
@@ -89,6 +103,11 @@ const keyOf = (x: number, y: number) => `${x},${y}`;
 /** A part's resistance as it stands, after any slider has changed it. */
 export function ohmsOf(p: SchematicPart, changes: Changes = {}): number {
   return changes.ohms?.[p.id] ?? p.ohms ?? DEFAULT_OHMS[p.kind] ?? 100;
+}
+
+/** A battery's voltage as it stands, after any slider has changed it. */
+export function voltsOf(p: SchematicPart, changes: Changes = {}): number {
+  return changes.volts?.[p.id] ?? p.volts ?? 9;
 }
 
 /** Is the point on the wire (ends included)? Wires are horizontal or vertical. */
@@ -152,7 +171,7 @@ export function analyze(spec: SchematicSpec, closed: Record<string, boolean> = {
     const b = net(p.at[2], p.at[3]);
     if (p.kind === 'battery') {
       const inside = nodeCount++;
-      elements.push({ kind: 'source', id: p.id, plus: inside, minus: b, volts: p.volts ?? 9 });
+      elements.push({ kind: 'source', id: p.id, plus: inside, minus: b, volts: voltsOf(p, changes) });
       elements.push({ kind: 'resistor', id: `${p.id}/inside`, a: inside, b: a, ohms: BATTERY_INSIDE_OHMS });
       batteries.push(p.id);
       continue;
@@ -168,6 +187,11 @@ export function analyze(spec: SchematicSpec, closed: Record<string, boolean> = {
       elements.push({ kind: 'resistor', id: p.id, a, b, ohms: VOLTMETER_OHMS });
       continue;
     }
+    if (p.kind === 'fuse') {
+      // An intact fuse is a short piece of thin wire. (A blown one was left out above, as an open part.)
+      elements.push({ kind: 'resistor', id: p.id, a, b, ohms: CLOSED_OHMS });
+      continue;
+    }
     if (p.kind === 'switch' || p.kind === 'button') {
       if (closed[p.id] ?? p.closed ?? false) elements.push({ kind: 'resistor', id: p.id, a, b, ohms: CLOSED_OHMS });
       continue;
@@ -179,11 +203,15 @@ export function analyze(spec: SchematicSpec, closed: Record<string, boolean> = {
   const amps: Record<string, number> = {};
   const across: Record<string, number> = {};
   const glow: Record<string, number> = {};
+  const watts: Record<string, number> = {};
   const tidy = (v: number) => (Math.abs(v) < 1e-6 ? 0 : v);
-  const supply = Math.max(...spec.parts.filter((p) => p.kind === 'battery').map((p) => p.volts ?? 9), 1);
+  const supply = changes.fullVolts ?? Math.max(...spec.parts.filter((p) => p.kind === 'battery').map((p) => voltsOf(p, changes)), 1);
   for (const p of spec.parts) {
     amps[p.id] = tidy(Math.abs(solution.currents[p.id] ?? 0));
     if (p.kind !== 'ground') across[p.id] = tidy(solution.voltages[net(p.at[0], p.at[1])] - solution.voltages[net(p.at[2], p.at[3])]);
+    // Power = voltage × current. For a battery this is what it supplies; for anything else, what it uses.
+    // (The current "through" a bridged part goes through the wire across it, so the part itself uses nothing.)
+    watts[p.id] = changes.fault?.[p.id] === 'short' ? 0 : tidy(Math.abs(across[p.id] ?? 0) * amps[p.id]);
     if (p.kind === 'lamp' || p.kind === 'led') {
       // A shorted lamp has no voltage across it, so it is dark however much current the wire across it carries.
       const share = changes.fault?.[p.id] ? 0 : (amps[p.id] * ohmsOf(p, changes)) / supply;
@@ -200,13 +228,83 @@ export function analyze(spec: SchematicSpec, closed: Record<string, boolean> = {
     amps,
     across,
     glow,
+    watts,
     short,
   };
 }
 
+/** The circuit once every fuse that should blow has blown. */
+export interface Settled {
+  result: Analysis;
+  /** The changes handed in, with every blown fuse added as an open part. */
+  changes: Changes;
+  /** The fuses that blew just now (not the ones that were open already). */
+  blown: string[];
+}
+
+/**
+ * Works the circuit out, then blows any fuse carrying more than its limit and works it out again, until
+ * nothing more blows. Fuses go one at a time, the most overloaded first, as they would on a bench:
+ * once one has opened, the others on the same path are safe. A fuse that has blown stays blown, so the
+ * caller keeps `changes` for next time. Whether the battery is shorted is read from `result`, after the
+ * fuses have had their say: a fuse that clears a short leaves no short behind.
+ */
+export function settle(spec: SchematicSpec, closed: Record<string, boolean> = {}, changes: Changes = {}): Settled {
+  const fuses = spec.parts.filter((p) => p.kind === 'fuse' && p.maxAmps !== undefined);
+  let now = changes;
+  const blown: string[] = [];
+  for (;;) {
+    const result = analyze(spec, closed, now);
+    let worst: SchematicPart | undefined;
+    for (const f of fuses) {
+      const over = result.amps[f.id] / (f.maxAmps as number);
+      if (over > 1 + 1e-9 && (!worst || over > result.amps[worst.id] / (worst.maxAmps as number))) worst = f;
+    }
+    if (!worst) return { result, changes: now, blown };
+    blown.push(worst.id);
+    now = { ...now, fault: { ...now.fault, [worst.id]: 'open' } };
+  }
+}
+
+/** The fuses that are open (blown), by id, in alphabetical order. */
+export function blownFuses(spec: SchematicSpec, changes: Changes = {}): string[] {
+  return spec.parts
+    .filter((p) => p.kind === 'fuse' && changes.fault?.[p.id] === 'open')
+    .map((p) => p.id)
+    .sort();
+}
+
+/** The parts handling more power than they are rated for, by id, in alphabetical order. */
+export function hotParts(spec: SchematicSpec, result: Analysis): string[] {
+  return spec.parts
+    .filter((p) => p.maxWatts !== undefined && result.watts[p.id] > p.maxWatts * (1 + 1e-9))
+    .map((p) => p.id)
+    .sort();
+}
+
+/** The parts that turn power into heat or light: the ones that get a bar in a power chart. */
+export function usesPower(p: SchematicPart): boolean {
+  return p.kind === 'resistor' || p.kind === 'lamp' || p.kind === 'led';
+}
+
+export type WattUnit = 'mW' | 'W' | 'kW';
+
+/** The unit that suits a power: milliwatts under a tenth of a watt, kilowatts from a thousand watts up. */
+export function wattUnit(watts: number): WattUnit {
+  const size = Math.abs(watts);
+  return size >= 1000 ? 'kW' : size >= 0.1 || size < 1e-9 ? 'W' : 'mW';
+}
+
+/** "0.36 W", "45 mW", "1.2 kW": a power to three figures. Give a unit to keep a list of powers in step. */
+export function formatWatts(watts: number, unit: WattUnit = wattUnit(watts)): string {
+  const scaled = watts * (unit === 'mW' ? 1000 : unit === 'kW' ? 0.001 : 1);
+  const shown = Math.abs(scaled) < 5e-4 ? 0 : Number(scaled.toPrecision(3));
+  return `${shown} ${unit}`;
+}
+
 /** The lamps and LEDs that are lit, by id, in alphabetical order. */
 export function litParts(spec: SchematicSpec, closed: Record<string, boolean> = {}, changes: Changes = {}): string[] {
-  const { glow } = analyze(spec, closed, changes);
+  const { glow } = settle(spec, closed, changes).result;
   return Object.keys(glow)
     .filter((id) => glow[id] > 0)
     .sort();

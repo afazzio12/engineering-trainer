@@ -1,0 +1,663 @@
+id: "4.3.1"
+title: "Fuses: the deliberate weak link"
+minutes: 6
+goal: Explain what a fuse does, and choose a sensible rating for one.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 6
+        rows: 4
+        expectLit: [l1, l2]
+        wires: [[2, 0, 6, 0], [2, 4, 6, 4]]
+        dots: [[2, 0], [4, 0], [2, 4], [4, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 12, label: "12 V" }
+          - { id: f, kind: fuse, at: [0, 0, 2, 0], maxAmps: 2.5, label: 2.5 A fuse }
+          - { id: m, kind: meter, at: [0, 4, 2, 4] }
+          - { id: l1, kind: lamp, at: [2, 0, 2, 4], ohms: 12, label: lamp 1 }
+          - { id: s2, kind: switch, at: [4, 0, 4, 2], label: S2, closed: true }
+          - { id: l2, kind: lamp, at: [4, 2, 4, 4], ohms: 12, label: lamp 2 }
+          - { id: s3, kind: switch, at: [6, 0, 6, 2], label: S3 }
+          - { id: l3, kind: lamp, at: [6, 2, 6, 4], ohms: 12, label: lamp 3 }
+        checks:
+          - { amps: { m: 2, f: 2, l1: 1, l2: 1 }, lit: [l1, l2], blown: [] }
+    prompt: |
+      This circuit has a new part at the top left: a **fuse**, marked 2.5 A. Inside it is a thin wire that melts if more than 2.5 A flows through it.
+
+      Lamps 1 and 2 are lit. Each draws 1 A, so the ammeter shows 2 A.
+
+      **You close switch S3 to light lamp 3 as well. What happens?**
+    options:
+      - { id: c, text: "All three lamps light, a little dimmer. The fuse holds the current down to 2.5 A." }
+      - { id: b, text: "All three lamps go out, and stay out." }
+      - { id: a, text: "Lamps 1 and 2 stay lit. Only lamp 3 fails to light, because the fuse turns the extra current away." }
+      - { id: d, text: "Everything goes out for a moment, then comes back on once the fuse has cooled." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 6
+        rows: 4
+        wires: [[2, 0, 6, 0], [2, 4, 6, 4]]
+        dots: [[2, 0], [4, 0], [2, 4], [4, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 12, label: "12 V" }
+          - { id: f, kind: fuse, at: [0, 0, 2, 0], maxAmps: 2.5, label: 2.5 A fuse }
+          - { id: m, kind: meter, at: [0, 4, 2, 4] }
+          - { id: l1, kind: lamp, at: [2, 0, 2, 4], ohms: 12, label: lamp 1 }
+          - { id: s2, kind: switch, at: [4, 0, 4, 2], label: S2 }
+          - { id: l2, kind: lamp, at: [4, 2, 4, 4], ohms: 12, label: lamp 2 }
+          - { id: s3, kind: switch, at: [6, 0, 6, 2], label: S3 }
+          - { id: l3, kind: lamp, at: [6, 2, 6, 4], ohms: 12, label: lamp 3 }
+        checks:
+          - { amps: { m: 1, l1: 1 }, lit: [l1], blown: [] }
+          - { closed: { s2: true }, amps: { m: 2, l1: 1, l2: 1 }, lit: [l1, l2], blown: [] }
+          - { closed: { s2: true, s3: true }, amps: { m: 0, l1: 0 }, lit: [], blown: [f], short: false }
+          - { closed: { s3: true }, amps: { m: 2, l1: 1, l3: 1 }, lit: [l1, l3], blown: [] }
+    intro: |
+      **Find the fuse's limit.** Lamp 1 is wired straight in, and draws 1 A. Lamps 2 and 3 each wait behind a switch. Tap a switch to close it, and tap it again to open it.
+
+      The fuse and the ammeter both sit in the one path that all the current shares. So the meter shows exactly what is flowing through the fuse.
+    tasks:
+      - id: two
+        text: Close S2 to light lamp 2
+        event: switch-s2-closed
+        caption: "2.00 A. That is under the fuse's 2.5 A limit, and the fuse does nothing at all."
+      - id: three
+        text: Close S3 to light lamp 3 as well
+        event: blown-f
+        caption: "Three lamps ask for 3 A. The thin wire in the fuse has melted, the loop is open, and every lamp is dark: 0.00 A."
+      - id: again
+        text: Press "Replace the fuse" while all three lamps are still switched on
+        event: blown-f
+        count: 2
+        caption: "The new fuse went the same way. Whenever 3 A flows, the fuse melts. A fresh fuse doesn't cure an overload."
+      - id: lighten
+        text: Open S3 to switch lamp 3 off, then replace the fuse once more
+        event: switch-s3-open
+        caption: "With lamp 3 off, only 2 A can flow. A new fuse holds this time, and lamps 1 and 2 come back."
+    responses:
+      b: |
+        **Your guess: all three lamps go out, and stay out. Correct.**
+
+        With two lamps on, 2 A flowed and the fuse did nothing. The third lamp took the current to 3 A. The thin wire inside the fuse melted, and that opened the loop.
+
+        All three lamps went dark, not only lamp 3. They stayed dark until the fuse was replaced, and a new fuse blew again at once while lamp 3 was still switched on.
+
+        **A fuse is a wire that gives up when the current is too high, and it takes the whole circuit down with it.**
+      c: |
+        **Your guess: all three light a little dimmer, with the fuse holding the current to 2.5 A.**
+
+        It is a reasonable thing to expect from a part with "2.5 A" printed on it. But a fuse can't hold a current back. It is only a thin wire. It either carries the current, or it melts.
+
+        With two lamps on, 2 A flowed and the fuse did nothing. The third lamp took the current to 3 A, the wire inside the fuse melted, and all three lamps went dark.
+
+        **A fuse doesn't limit the current. It is a wire that gives up when the current is too high, and it takes the whole circuit down with it.**
+      a: |
+        **Your guess: lamps 1 and 2 stay lit, and only lamp 3 is turned away.**
+
+        That would be handy, but a fuse has no way to choose. It can't tell which lamp was one too many. All it feels is the total current passing through its own thin wire.
+
+        With two lamps on, 2 A flowed and the fuse did nothing. The third lamp took the total to 3 A, the wire inside the fuse melted, and all three lamps went dark, not only lamp 3.
+
+        **A fuse doesn't pick out the culprit. It is a wire that gives up when the current is too high, and it takes the whole circuit down with it.**
+      d: |
+        **Your guess: everything goes out, then comes back once the fuse has cooled.**
+
+        You were right that everything goes out. It doesn't come back. The wire inside the fuse melted through, and a melted wire doesn't mend itself. The lamps stayed dark until a new fuse was fitted.
+
+        Even then, the new fuse blew at once while lamp 3 was still switched on. It held only after the current was back down to 2 A.
+
+        **A fuse is a wire that gives up when the current is too high. It works once, and it takes the whole circuit down with it.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The weakest link, put there on purpose
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        expectLit: [lamp]
+        wires: [[0, 2, 4, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12, label: "12 V" }
+          - { id: f, kind: fuse, at: [0, 0, 2, 0], maxAmps: 2.5, label: 2.5 A fuse }
+          - { id: m, kind: meter, at: [2, 0, 4, 0] }
+          - { id: lamp, kind: lamp, at: [4, 0, 4, 2], ohms: 12, label: lamp }
+        faults:
+          - { part: lamp, kind: short, label: Drop a wire across the lamp, undo: Take the wire off }
+        checks:
+          - { amps: { m: 1, f: 1 }, lit: [lamp], blown: [] }
+          - { fault: { lamp: short }, amps: { m: 0 }, lit: [], blown: [f], short: false }
+    body: |
+      **A chain always snaps at its weakest link.** Usually nobody knows which link that is until it fails. A fuse is a weakest link that the designer chose in advance. It is put where it is easy to reach, and it costs a few cents to replace.
+
+      Inside a fuse is a short piece of thin wire. The fuse is in **series** with everything else, so all of the circuit's current passes through that wire. An ordinary current only warms it. Too much current heats it until it melts.
+
+      **A fuse is rated in amps.** The number is the most current it will carry without melting. Go above it, and the wire melts and leaves a gap. The loop is now open, and lesson 1.5.5 showed what an open circuit means: no current anywhere.
+
+      That is why all three lamps went out. The fuse sits in the one path they all share.
+
+      **What is it protecting? The wiring.** Every wire warms up as it carries current. A wire carrying far too much can get hot enough to melt its insulation and start a fire. Lesson 4.3.2 looks at why. The fuse is made to be the first thing that fails, so that the wires never get the chance.
+
+      **Now try the worst case.** The picture shows one lamp drawing 1 A through a 2.5 A fuse. Tap the button to drop a wire across the lamp. That is a short circuit. Without a fuse, the current would be enormous. Watch what the fuse does about it.
+    breaks: |
+      A chain link snaps the instant the pull is too great. A fuse needs time to heat up. A current a little over its rating may take seconds, or even minutes, to melt it. A short circuit melts it in a fraction of a second.
+    simpler: |
+      A fuse is a thin wire that melts when too much current flows. When it melts, the circuit is broken and everything on it stops.
+    deeper: |
+      A **circuit breaker** does the same job with a switch in place of a wire. Too much current flips the switch open, and you reset it by hand instead of fitting a new part. The panel in a house is a row of breakers, one for each group of outlets and lights.
+
+      Some fuses are made slow on purpose. A motor draws a burst of extra current for a moment as it starts. A slow fuse rides through that burst, and still melts if the overload lasts.
+    another: |
+      Think of the safety valve on a pressure cooker. While the pressure is normal, it does nothing. If the pressure climbs too far, the valve is built to give way first, so that the pot itself never has to.
+
+  - type: teach
+    title: Picking the right size
+    body: |
+      **A fuse's rating has to sit between two numbers.**
+
+      1. **Above the normal current.** A fuse rated below what the circuit draws every day would blow every day.
+      2. **Below what the wiring can safely carry.** Otherwise the wire overheats first, and the fuse never notices.
+
+      Take a circuit that normally draws 4 A, on wire that is safe up to 10 A. A 5 A fuse fits. It ignores the everyday 4 A, and it melts long before the wire is in danger.
+
+      **"A bigger fuse is safer" is exactly backward.** Fit a 30 A fuse to that circuit, and a fault drawing 20 A flows on and on. The wire is carrying twice what it can stand, and the fuse is perfectly content. The bigger fuse didn't make the circuit any stronger. It took the guard away.
+
+      So treat a blown fuse as a message: **something drew too much current. Find out what.** Fitting a bigger fuse makes the message stop. So does bridging the gap with a piece of wire or foil. Both remove the only protection the wiring had.
+
+      **A fuse does not protect you from electric shock.** A current of a few hundredths of an amp through a person's chest can kill. The fuses in a house or a car are rated at several amps or more, hundreds of times that. A current that is deadly to you is far too small for a fuse to notice.
+
+      **Fuses protect wires and equipment. They are not there to protect people.**
+    simpler: |
+      Pick a fuse a little bigger than the normal current, and smaller than what the wire can take. Never swap in a bigger one to stop it blowing. And never count on a fuse to save you from a shock.
+    deeper: |
+      Protecting people takes a different device. In the US it is the GFCI outlet, the kind with Test and Reset buttons that is fitted in bathrooms and kitchens. It compares the current going out with the current coming back. If even a few thousandths of an amp go missing, some current is taking another path, perhaps through a person, and it cuts the power in a fraction of a second.
+
+      Fuses come in a fixed set of sizes, so in practice you pick the next size above the normal current. Designers also leave some room, and run a fuse at no more than about three quarters of its rating. A fuse kept right at its limit ages, and can blow one day for no clear reason.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: choose-the-rating
+    question:
+      kind: choice
+      prompt: |
+        A small heater normally draws 4 A. Its cord is safe up to 10 A.
+
+        **Which fuse should protect it?**
+      hints:
+        - "The fuse must not blow in normal use. Which choice does that rule out?"
+        - "It must blow before the cord is overloaded. Which choices does that rule out?"
+      options:
+        - id: b
+          text: "3 A"
+          misconception: smallest-fuse-is-safest
+          short: "Below the normal 4 A. It would blow every time the heater ran."
+          feedback: |
+            **Not quite.** A small fuse sounds like the cautious choice. But the heater draws 4 A whenever it is on, and a 3 A fuse would melt in ordinary use. A fuse has to let the normal current through.
+
+            **5 A** is above the normal 4 A, and below the cord's 10 A.
+        - id: a
+          text: "5 A"
+          correct: true
+          short: "Above the normal 4 A, and below the cord's 10 A."
+          feedback: |
+            **Right.** 5 A is above the everyday 4 A, so it won't blow in normal use. It is well below the 10 A that the cord can take, so it melts before the cord is in any danger.
+        - id: c
+          text: "15 A"
+          misconception: fuse-rated-above-the-wiring
+          short: "Above the cord's 10 A. The cord would overheat first."
+          feedback: |
+            **Not quite.** A 15 A fuse would never blow in normal use, which is half the job. But a fault drawing 12 A would overload the cord, and this fuse wouldn't react. The fuse must give up before the wire does.
+
+            **5 A** is above the normal 4 A, and below the cord's 10 A.
+        - id: d
+          text: "30 A. The biggest one leaves the most room, so it is the safest."
+          misconception: bigger-fuse-is-safer
+          short: "Far above the cord's 10 A. It protects nothing."
+          feedback: |
+            **Not quite.** Room is the wrong thing to want here. A 30 A fuse lets up to 30 A flow, and the cord is safe only to 10 A. In a fault, the cord would cook while the fuse sat there untroubled.
+
+            **5 A** is above the normal 4 A, and below the cord's 10 A.
+      simpler: |
+        Above the normal current, below the wire's limit. Only 5 A sits between 4 A and 10 A.
+      deeper: |
+        The fuse is chosen for the cord as much as for the heater. Give the same heater a thinner cord, safe only to 6 A, and the 5 A fuse still does its job. A 7.5 A fuse no longer would, even though the heater hasn't changed.
+    variants:
+      - kind: choice
+        prompt: |
+          A circuit board normally draws 0.8 A. The thin copper tracks on the board are safe up to 3 A.
+
+          **Which fuse should protect it?**
+        hints:
+          - "Find the choice that is above 0.8 A and below 3 A."
+        options:
+          - id: a
+            text: "1 A"
+            correct: true
+            short: "Above the normal 0.8 A, and below the tracks' 3 A."
+            feedback: |
+              **Right.** 1 A lets the everyday 0.8 A through, and melts long before the current reaches the 3 A that would damage the tracks.
+          - id: b
+            text: "0.5 A"
+            misconception: smallest-fuse-is-safest
+            short: "Below the normal 0.8 A. It would blow as soon as the board was switched on."
+            feedback: |
+              **Not quite.** The board draws 0.8 A in ordinary use, and a 0.5 A fuse would melt as soon as it was switched on. A fuse has to let the normal current through.
+
+              **1 A** is above the normal 0.8 A, and below the tracks' 3 A.
+          - id: c
+            text: "5 A"
+            misconception: fuse-rated-above-the-wiring
+            short: "Above the tracks' 3 A. They would burn first."
+            feedback: |
+              **Not quite.** A fault drawing 4 A would burn the copper tracks, and a 5 A fuse wouldn't react. The fuse must give up before the wiring does.
+
+              **1 A** is above the normal 0.8 A, and below the tracks' 3 A.
+          - id: d
+            text: "10 A, to be on the safe side."
+            misconception: bigger-fuse-is-safer
+            short: "Far above the tracks' 3 A. It protects nothing."
+            feedback: |
+              **Not quite.** With a fuse, bigger is not the safe side. A 10 A fuse lets through more than three times what the tracks can stand.
+
+              **1 A** is above the normal 0.8 A, and below the tracks' 3 A.
+        simpler: |
+          Above the normal current, below the wiring's limit. Only 1 A sits between 0.8 A and 3 A.
+        deeper: |
+          On a board this small, the fuse is often a tiny part soldered in place. It is there less to save the board than to stop a fault on it from overheating and starting a fire.
+
+  - type: question
+    id: keeps-blowing
+    question:
+      kind: choice
+      prompt: |
+        A car's power socket has a 10 A fuse. The fuse blows every time a certain tire pump is plugged in. A friend says: "Just put a 30 A fuse in. Then it'll stop."
+
+        **What is wrong with that advice?**
+      hints:
+        - "What was the 10 A fuse chosen to match?"
+        - "With a 30 A fuse fitted, what now happens to the pump's current?"
+      options:
+        - id: b
+          text: "Nothing. A bigger fuse is a stronger fuse, and it makes the circuit safer."
+          misconception: bigger-fuse-is-safer
+          short: "A bigger fuse only waits longer before acting. The wires are no stronger."
+          feedback: |
+            **Not quite.** A bigger fuse is stronger, but the fuse isn't the thing that needs protecting. The wires behind the socket are the same wires as before. A 30 A fuse lets through a current they were never made for.
+
+            **The fuse was sized to match the wiring.** With a bigger one, the wires overheat and nothing stops it.
+        - id: a
+          text: "The socket's wiring was made for about 10 A. With a 30 A fuse, the pump's current can overheat the wires, and the fuse won't stop it."
+          correct: true
+          short: "The fuse was sized to match the wires. A bigger one leaves them unguarded."
+          feedback: |
+            **Right.** The 10 A fuse was chosen because of the wires behind the socket. The pump is drawing more than they were built for, and the fuse keeps saying so. A 30 A fuse stops the message, and leaves the wires to overheat.
+        - id: c
+          text: "A 30 A fuse will force 30 A through the socket and burn out the pump."
+          misconception: fuse-rating-sets-the-current
+          short: "A fuse doesn't push current. Its rating is only where it gives up."
+          feedback: |
+            **Not quite.** A fuse doesn't push anything. The current is set by the voltage and by what is plugged in, as Ohm's law says. The pump will draw what it drew before. The rating is only the level at which the fuse gives up.
+
+            The danger is to the wiring. **It was made for about 10 A**, and a 30 A fuse lets the pump's larger current overheat it.
+        - id: d
+          text: "Nothing will change. A 30 A fuse blows just as easily as a 10 A one."
+          misconception: all-fuses-blow-alike
+          short: "A 30 A fuse carries three times the current before it melts."
+          feedback: |
+            **Not quite.** The rating is the whole difference between them. A 30 A fuse has a thicker wire inside, and it carries three times the current before melting. The friend is right that it would stop blowing.
+
+            That is the trouble. **The wiring was made for about 10 A**, and now nothing guards it.
+      simpler: |
+        The fuse was sized to match the wires. Fit a bigger one, and the wires can overheat with nothing to stop it.
+      deeper: |
+        The blowing fuse was the only sign that the pump draws more than the socket was built to give. The real fixes are a pump that draws less, or a socket that was wired and fused for more from the start.
+    variants:
+      - kind: choice
+        prompt: |
+          A fuse in an old fuse box has blown, and there is no spare. Someone suggests wrapping the dead fuse in kitchen foil and pushing it back in, "just for tonight".
+
+          **What does the foil do?**
+        hints:
+          - "Foil is a strip of metal much thicker than the wire in a fuse. How much current would it take to melt it?"
+        options:
+          - id: a
+            text: "It joins the gap with metal that won't melt at any current the house can draw. The circuit now has no protection at all."
+            correct: true
+            short: "Foil carries a dangerous current without melting. The protection is gone."
+            feedback: |
+              **Right.** The foil carries current happily, which is why the lights come back. It will go on carrying it during a fault too, long after the wires in the walls have become dangerously hot. Whatever blew the first fuse is still there.
+          - id: b
+            text: "It acts as a weak fuse of its own, so it is safe enough for one night."
+            misconception: foil-makes-a-small-fuse
+            short: "Foil is far thicker than fuse wire. It won't melt in time."
+            feedback: |
+              **Not quite.** A fuse works because its wire is thin and made to melt at a known current. A wrap of foil is far thicker. It would carry many times the old fuse's rating without melting.
+
+              **The circuit now has no protection at all.**
+          - id: c
+            text: "Nothing. Kitchen foil can't carry enough current to run a house circuit."
+            misconception: foil-barely-conducts
+            short: "Foil is aluminum, a good conductor. It carries the current easily."
+            feedback: |
+              **Not quite.** Foil is aluminum, and aluminum is a good conductor. It will run the circuit easily, and that is the danger. It will also carry a fault current that the fuse would have stopped.
+
+              **The circuit now has no protection at all.**
+        simpler: |
+          Foil carries the current and never melts. So nothing is left to stop an overload.
+        deeper: |
+          The fuse blew for a reason, and the reason hasn't gone away. Bridging it means the next thing to melt will be the weakest piece of the house wiring, somewhere out of sight.
+
+  - type: question
+    id: most-lamps
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        A 12 V battery feeds a row of identical lamps through a 5 A fuse. The lamps are all in parallel, and each one has a resistance of 8 Ω.
+
+        **How much current does each lamp draw? And what is the largest number of lamps that can be lit without blowing the fuse?**
+      template: "Each lamp draws {amps}\nMost lamps: {lamps}"
+      blanks:
+        - { id: amps, answer: 1.5, unit: A }
+        - { id: lamps, answer: 3, unit: lamps }
+      hints:
+        - "Every lamp in parallel has the full 12 V across it. Ohm's law gives its current."
+        - "The branch currents add up, and the total goes through the fuse. How many lots of 1.5 A fit under 5 A?"
+      correct: |
+        **Right: 1.5 A each, and 3 lamps.**
+
+        Each lamp has the full 12 V across it, so I = 12 ÷ 8 = 1.5 A.
+
+        Branch currents add. Three lamps draw 3 × 1.5 = 4.5 A, which is under 5 A. A fourth would make 6 A, and the fuse would blow.
+      recognized:
+        - when: { amps: 1.5, lamps: 4 }
+          misconception: rounds-up-past-the-limit
+          feedback: |
+            **The current is right. Four lamps is one too many.**
+
+            4 × 1.5 = 6 A, which is over the 5 A limit. Three lamps draw 4.5 A, and that is the most that fits: **3 lamps**.
+        - when: { amps: 1.5, lamps: 2 }
+          misconception: stops-short-of-the-limit
+          feedback: |
+            **The current is right. There is room for one more lamp.**
+
+            Two lamps draw 3 A. A third makes 4.5 A, still under the 5 A limit. Only the fourth, at 6 A, goes over: **3 lamps**.
+        - when: { amps: 0.67 }
+          misconception: ohms-law-upside-down
+          feedback: |
+            **Not quite.** 0.67 is 8 ÷ 12, which is resistance divided by voltage. Ohm's law goes the other way up: I = V ÷ R = 12 ÷ 8 = **1.5 A**.
+
+            Three lamps then draw 4.5 A, and a fourth would make 6 A. The most is **3 lamps**.
+        - when: { amps: 5 }
+          misconception: fuse-rating-sets-the-current
+          feedback: |
+            **Not quite.** 5 A is the fuse's limit, not what a lamp draws. The fuse doesn't set the current. Each lamp sets its own: I = 12 ÷ 8 = **1.5 A**.
+
+            Three lamps then draw 4.5 A, and a fourth would make 6 A. The most is **3 lamps**.
+      fallback: |
+        **Not quite.** Take one lamp first. It has the full 12 V across it, so I = 12 ÷ 8 = **1.5 A**.
+
+        Branch currents add, and the total passes through the fuse. Two lamps: 3 A. Three lamps: 4.5 A. Four lamps: 6 A, which is over the limit.
+
+        The most is **3 lamps**.
+      simpler: |
+        12 V across 8 Ω is 1.5 A for each lamp. Three lamps make 4.5 A, which is fine. Four make 6 A, which is too much.
+      deeper: |
+        Three lamps load this fuse to 4.5 A out of 5 A, which is 90% of its rating. That is closer than a designer would like. A fuse kept that near its limit ages, and may blow one day with no fault at all. Two lamps on this fuse would be a more comfortable load.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 6 V battery feeds a row of identical lamps through a 15 A fuse. The lamps are all in parallel, and each one has a resistance of 3 Ω.
+
+          **How much current does each lamp draw? And what is the largest number of lamps that can be lit without blowing the fuse?**
+        template: "Each lamp draws {amps}\nMost lamps: {lamps}"
+        blanks:
+          - { id: amps, answer: 2, unit: A }
+          - { id: lamps, answer: 7, unit: lamps }
+        hints:
+          - "Every lamp has the full 6 V across it. I = V ÷ R."
+          - "How many lots of 2 A fit under 15 A?"
+        correct: |
+          **Right: 2 A each, and 7 lamps.**
+
+          Each lamp has the full 6 V across it, so I = 6 ÷ 3 = 2 A. Seven lamps draw 14 A, which is under 15 A. An eighth would make 16 A, and the fuse would blow.
+        recognized:
+          - when: { amps: 2, lamps: 8 }
+            misconception: rounds-up-past-the-limit
+            feedback: |
+              **The current is right. Eight lamps is one too many.**
+
+              8 × 2 = 16 A, which is over the 15 A limit. Seven lamps draw 14 A, and that is the most that fits: **7 lamps**.
+          - when: { amps: 0.5 }
+            misconception: ohms-law-upside-down
+            feedback: |
+              **Not quite.** 0.5 is 3 ÷ 6, which is resistance divided by voltage. Ohm's law goes the other way up: I = V ÷ R = 6 ÷ 3 = **2 A**.
+
+              Seven lamps then draw 14 A, and an eighth would make 16 A. The most is **7 lamps**.
+        fallback: |
+          **Not quite.** One lamp has the full 6 V across it, so I = 6 ÷ 3 = **2 A**.
+
+          Branch currents add, and the total passes through the fuse. Seven lamps: 14 A. Eight lamps: 16 A, which is over the limit.
+
+          The most is **7 lamps**.
+        simpler: |
+          6 V across 3 Ω is 2 A for each lamp. Seven lamps make 14 A, which is fine. Eight make 16 A, which is too much.
+        deeper: |
+          Fifteen divided by two is 7.5, and you can't light half a lamp. With a fuse you always round down. Rounding up puts the current over the limit.
+
+  - type: question
+    id: fuse-and-shock
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A lamp is plugged into an outlet that is protected by a 15 A fuse. The lamp's cord is damaged, and bare metal is showing. Someone says: "It's safe enough to touch. If anything went wrong, the fuse would blow and save you."
+
+        **Why is that wrong?**
+      hints:
+        - "How much current does it take to hurt a person? How much does it take to blow this fuse?"
+      options:
+        - id: b
+          text: "It isn't wrong. A fuse cuts the power the moment anything goes wrong."
+          misconception: fuse-protects-from-shock
+          short: "A fuse reacts only to currents above its rating. A deadly shock is far below it."
+          feedback: |
+            **No, and this one matters.** A fuse reacts to one thing only: more current than its rating. A shock through a person is a small fraction of an amp. A 15 A fuse carries that all day and never melts.
+
+            **A current far too small to blow the fuse can kill.** Fuses protect wires and equipment. They are not there to protect people.
+        - id: a
+          text: "A current far smaller than 15 A can kill a person. The fuse would never notice it."
+          correct: true
+          short: "A deadly shock is hundredths of an amp. The fuse waits for 15 A."
+          feedback: |
+            **Right.** A few hundredths of an amp through the chest can kill. The fuse does nothing until more than 15 A flows, hundreds of times as much. Fuses protect wires and equipment. They are not there to protect people.
+        - id: c
+          text: "The fuse would blow, but a second or two too late."
+          misconception: fuse-is-only-too-slow
+          short: "It wouldn't blow at all. The shock current is far below its rating."
+          feedback: |
+            **Not quite.** Speed isn't the problem. The fuse wouldn't blow at all. The current through a person is a small fraction of an amp, and a 15 A fuse carries that forever.
+
+            **A current far too small to blow the fuse can kill.**
+        - id: d
+          text: "Fuses only work in battery circuits, not on outlets."
+          misconception: fuses-only-for-batteries
+          short: "Fuses work on outlets too. They just aren't made to protect people."
+          feedback: |
+            **Not quite.** Fuses and breakers protect outlet circuits all the time. They guard the wiring against overheating, and they do it well. What they can't do is react to the small current of a shock.
+
+            **A current far too small to blow the fuse can kill.**
+      simpler: |
+        A fuse waits for amps. A person is hurt by hundredths of an amp. The fuse never sees the shock.
+      deeper: |
+        Ohm's law explains the size of the gap. A person's body has thousands of ohms of resistance, so even an outlet's voltage drives only a small fraction of an amp through it. That is nothing to a fuse, and it is serious for a heart.
+    variants:
+      - kind: choice
+        prompt: |
+          **What is the fuse in a house or a car there to protect?**
+        hints:
+          - "What gets hot when far too much current flows?"
+        options:
+          - id: a
+            text: "The wiring and the equipment, from overheating when too much current flows."
+            correct: true
+            short: "It opens the circuit before the wires get dangerously hot."
+            feedback: |
+              **Right.** Too much current makes wires hot. The fuse is built to melt first, which opens the circuit before the wiring can overheat and start a fire.
+          - id: b
+            text: "People, from electric shock."
+            misconception: fuse-protects-from-shock
+            short: "A deadly shock is far too small a current for a fuse to notice."
+            feedback: |
+              **No, and this one matters.** A shock that can kill is a few hundredths of an amp. A fuse is rated in amps, and carries a current that small all day.
+
+              **A fuse protects the wiring and the equipment** from overheating.
+          - id: c
+            text: "The battery or the supply, from being used up too quickly."
+            misconception: fuse-saves-energy
+            short: "A fuse doesn't ration anything. It acts only on a dangerous current."
+            feedback: |
+              **Not quite.** A fuse doesn't ration energy. In normal use it does nothing at all. It acts only when the current is high enough to be dangerous.
+
+              **A fuse protects the wiring and the equipment** from overheating.
+          - id: d
+            text: "The voltage, by holding it steady."
+            misconception: fuse-regulates-voltage
+            short: "A fuse is just a wire. It carries the current, or it melts."
+            feedback: |
+              **Not quite.** A fuse can't adjust anything. It is a thin wire with two states: whole, or melted.
+
+              **A fuse protects the wiring and the equipment** from overheating.
+        simpler: |
+          Wires and equipment. A fuse stops them from overheating.
+        deeper: |
+          This is why a house has both. Breakers or fuses in the panel guard the wiring. GFCI outlets, in the places where people and water meet, guard the people.
+
+  - type: question
+    id: why-everything-stops
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 6
+          rows: 4
+          unlit: true
+          blank: [m]
+          fault: { f: open }
+          wires: [[2, 0, 6, 0], [2, 4, 6, 4]]
+          dots: [[2, 0], [4, 0], [2, 4], [4, 4]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 12, label: "12 V" }
+            - { id: f, kind: fuse, at: [0, 0, 2, 0], maxAmps: 2.5, label: 2.5 A fuse }
+            - { id: m, kind: meter, at: [0, 4, 2, 4] }
+            - { id: l1, kind: lamp, at: [2, 0, 2, 4], ohms: 12, label: lamp 1 }
+            - { id: s2, kind: switch, at: [4, 0, 4, 2], label: S2, closed: true }
+            - { id: l2, kind: lamp, at: [4, 2, 4, 4], ohms: 12, label: lamp 2 }
+            - { id: s3, kind: switch, at: [6, 0, 6, 2], label: S3, closed: true }
+            - { id: l3, kind: lamp, at: [6, 2, 6, 4], ohms: 12, label: lamp 3 }
+          checks:
+            - { amps: { m: 0, l1: 0, l2: 0, l3: 0 }, lit: [], blown: [f] }
+      prompt: |
+        Lamp 3 was switched on, and the fuse blew. The drawing shows the fuse with its wire melted through. All the lamps are drawn dark, whatever they are really doing.
+
+        **Which lamps are dark now?**
+      hints:
+        - "Trace the path from the battery's + end to any lamp. What does it have to pass through first?"
+      options:
+        - id: b
+          text: "Only lamp 3. It was the one that caused the overload."
+          misconception: fuse-picks-the-culprit
+          short: "The fuse can't tell the lamps apart. It only feels the total."
+          feedback: |
+            **Not quite.** It would be fair if only lamp 3 paid for it. But the fuse can't tell the lamps apart. It sits in the one wire that feeds all three, and that wire now has a gap in it.
+
+            **All three lamps are dark.**
+        - id: a
+          text: "All three."
+          correct: true
+          short: "The fuse is in the one path that feeds every lamp."
+          feedback: |
+            **Right.** Every lamp's current has to come through the fuse. With the fuse open, no lamp has a complete loop, so all three are dark.
+        - id: c
+          text: "Lamps 2 and 3. Lamp 1 has no switch, so it stays on."
+          misconception: unswitched-branch-is-always-fed
+          short: "Lamp 1's current comes through the fuse as well."
+          feedback: |
+            **Not quite.** Lamp 1 has no switch of its own, but its current still has to come through the fuse. The gap in the fuse breaks lamp 1's loop just as it breaks the others.
+
+            **All three lamps are dark.**
+        - id: d
+          text: "None. The current finds its way around the blown fuse."
+          misconception: current-gets-around-a-break
+          short: "There is no other way round. The fuse is in the only path from the battery."
+          feedback: |
+            **Not quite.** Look for another route from the battery's + end to the lamps. There isn't one. Everything goes through the fuse, and the fuse is now an open circuit.
+
+            **All three lamps are dark.**
+      simpler: |
+        The fuse is in the wire that feeds everything. When it melts, everything stops.
+      deeper: |
+        This is the series rule from lesson 3.4.1: a break in series stops everything in that path. The three lamps are in parallel with one another, but the fuse is in series with all of them together.
+    variants:
+      - kind: choice
+        prompt: |
+          One fuse in a car feeds both the radio and the small light in the roof. A fault inside the radio blows the fuse.
+
+          **What happens to the roof light?**
+        hints:
+          - "Where does the roof light's current come from?"
+        options:
+          - id: a
+            text: "It goes out too. Its current came through the same fuse."
+            correct: true
+            short: "Everything fed through a fuse stops when that fuse blows."
+            feedback: |
+              **Right.** The light did nothing wrong, but its current came through the same fuse as the radio's. With the fuse open, neither has a complete loop.
+          - id: b
+            text: "It stays on. The fault was in the radio, not in the light."
+            misconception: fuse-picks-the-culprit
+            short: "The fuse can't tell which part was at fault."
+            feedback: |
+              **Not quite.** The fuse has no idea where the fault was. It felt too much current in the one wire that feeds both, and it melted. Now that wire has a gap.
+
+              **The light goes out too.**
+          - id: c
+            text: "It gets brighter, now that the radio isn't taking a share."
+            misconception: parallel-parts-share-a-fixed-current
+            short: "With the fuse open, there is no current left to take."
+            feedback: |
+              **Not quite.** In parallel, each part draws its own current, and nothing is handed on when another stops. Here there is nothing to draw from anyway: the blown fuse has cut both off.
+
+              **The light goes out too.**
+        simpler: |
+          Same fuse, same fate. When it blows, everything it feeds goes off.
+        deeper: |
+          This is useful for finding faults. If several things in a car die at the same moment, look for the one fuse they have in common.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A fuse is a weak link put there on purpose: a thin wire in series that melts when the current is too high, and opens the whole circuit.**
+    points:
+      - It protects wiring and equipment from overheating. It does not protect people from shock.
+      - Choose a rating a little above the normal current, and below what the wiring can safely carry.
+      - A blown fuse is a message. Find what drew too much current, then fit a new fuse of the same rating.
+      - Never fit a bigger fuse, or a piece of wire or foil, to stop one from blowing.
+    bench:
+      text: |
+        Go looking for fuses, with your eyes only. A car's fuse box has a chart inside its cover that lists each fuse and its rating. Many power strips have a reset button, which is a small circuit breaker.
+
+        Notice that the ratings differ. Circuits with thicker wires and hungrier loads get bigger fuses.
+
+        Don't pull a fuse out of anything that is switched on, and don't open anything that plugs into an outlet.

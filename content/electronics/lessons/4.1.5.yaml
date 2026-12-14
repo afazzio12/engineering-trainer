@@ -1,0 +1,589 @@
+id: "4.1.5"
+title: "Power ratings: don't cook your parts"
+minutes: 6
+goal: Check that a resistor can survive the power it must handle, and choose a rating that leaves a margin.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: ratings
+      caption: "Five resistors. Every one of them is 100 Ω."
+    prompt: |
+      These five resistors all have the same resistance: 100 Ω. Put any one of them in a circuit and Ohm's law gives the same current.
+
+      They differ in one way you can see. Some are much bigger than others.
+
+      **What is the extra size for?**
+    options:
+      - { id: a, text: "Nothing electrical. Different makers build them in different sizes." }
+      - { id: b, text: "A bigger resistor can turn more power into heat without overheating." }
+      - { id: c, text: "A bigger resistor has more resistance than its label says." }
+      - { id: d, text: "A bigger resistor lets more current through." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        power: true
+        powerMax: 1.5
+        wires: [[0, 0, 3, 0], [0, 2, 3, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 3, label: "3 V" }
+          - { id: r, kind: resistor, at: [3, 0, 3, 2], ohms: 100, label: "100 Ω", maxWatts: 0.25 }
+        sliders:
+          - { part: b, label: Battery voltage, values: [3, 5, 6, 9, 12] }
+        checks:
+          - { watts: { r: 0.09, b: 0.09 }, amps: { r: 0.03 }, hot: [] }
+          - { set: { b: 5 }, watts: { r: 0.25 }, amps: { r: 0.05 }, hot: [] }
+          - { set: { b: 6 }, watts: { r: 0.36 }, hot: [r] }
+          - { set: { b: 9 }, watts: { r: 0.81 }, hot: [r] }
+          - { set: { b: 12 }, watts: { r: 1.44, b: 1.44 }, hot: [r] }
+    intro: |
+      **Here is the smallest size from a typical kit: a 100 Ω resistor rated for ¼ W.** A quarter of a watt is 0.25 W.
+
+      The bars under the drawing show the power the battery supplies, and the power the resistor is turning into heat. At 3 V that is 0.09 W.
+
+      In this app nothing can burn. Turn the voltage up and find out where the resistor's limit is.
+    tasks:
+      - id: limit
+        text: Slide the battery up one step, to 5 V
+        event: slide-b-5
+        caption: "0.25 W. The resistor is handling exactly what it is rated for. It is at its limit."
+      - id: over
+        text: Go one more step, to 6 V
+        event: hot-r
+        caption: "0.36 W into a part rated for 0.25 W. It can't shed heat that fast, so it overheats."
+      - id: far-over
+        text: Turn the battery all the way up to 12 V
+        event: watts-r-1.44
+        caption: "1.44 W, nearly six times the rating. A real resistor would scorch, smoke and fail."
+      - id: safe-again
+        text: Bring the voltage back down until the resistor stops overheating
+        event: cool-r
+        caption: "Back inside its rating. A real resistor that has been cooked may not recover: its value can shift for good."
+    responses:
+      b: |
+        **Your guess: a bigger resistor can turn more power into heat without overheating. Correct.**
+
+        The small ¼ W resistor was fine at 3 V, where it handled 0.09 W. At 5 V it reached 0.25 W, its limit. At 6 V it was handling 0.36 W, and it overheated.
+
+        Nothing about its resistance was wrong. It was 100 Ω the whole time. It was simply too small to get rid of that much heat. A bigger 100 Ω resistor would have coped.
+      a: |
+        **Your guess: nothing electrical, just different makers.**
+
+        It is a fair guess, because the size changes nothing about the current. All five would have drawn the same current here.
+
+        But the small ¼ W resistor was fine only up to 5 V, where it handled 0.25 W. At 6 V it was handling 0.36 W, and it overheated.
+
+        **The size sets how much power a resistor can turn into heat without overheating.** A bigger 100 Ω resistor would have coped.
+      c: |
+        **Your guess: a bigger resistor has more resistance than its label says.**
+
+        The resistance comes from the material inside, and the label gives it. All five in the picture really are 100 Ω, and all five would have drawn the same current here.
+
+        What the size changes is how much heat the part can cope with. The small ¼ W resistor was fine up to 5 V, where it handled 0.25 W. At 6 V it was handling 0.36 W, and it overheated.
+
+        **A bigger resistor can turn more power into heat without overheating.**
+      d: |
+        **Your guess: a bigger resistor lets more current through.**
+
+        It looks that way, because a thick pipe carries more water than a thin one. But the current is set by the voltage and the ohms, and all five resistors are 100 Ω. Each would have drawn the same current here.
+
+        What the size changes is how much heat the part can cope with. The small ¼ W resistor was fine up to 5 V, where it handled 0.25 W. At 6 V it was handling 0.36 W, and it overheated.
+
+        **A bigger resistor can turn more power into heat without overheating.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The load limit on a ladder
+    figure:
+      scene: ratings
+      config:
+        highlight: 0.25
+      caption: "All 100 Ω. The ¼ W size is the one in most kits."
+    body: |
+      **A ladder has a load limit printed on its side.** Stay under it and the ladder holds you all day. Go over it and the ladder may hold for a while, and then it fails.
+
+      A resistor has a limit like that. It is called the **power rating**, and it is measured in watts.
+
+      Here is why a limit exists. A resistor turns all the electrical power it handles into heat. That heat has to escape into the air through the resistor's surface. A small body has a small surface, so it can shed only a little heat each second. Give it more than that and it keeps getting hotter.
+
+      **The power rating is the most power a resistor can handle, all day long, without overheating.**
+
+      A bigger body has more surface, so it can shed more heat. That is all the extra size is for. Common ratings are ⅛ W, ¼ W, ½ W, 1 W and 2 W.
+
+      So a resistor comes with **two separate numbers**:
+
+      - **Ohms** say how much it holds the current back. The color bands give this.
+      - **Watts** say how much heat it can survive. The size gives this.
+
+      A ladder's height and its load limit are separate facts too. Knowing one tells you nothing about the other.
+
+      One more point. **The rating is a limit. It is not what the resistor uses.** The ¼ W resistor in the experiment handled 0.09 W at 3 V. The circuit decides the power. The rating only says how much is too much.
+    breaks: |
+      An overloaded ladder gives way in one moment. An overloaded resistor goes more slowly. It gets too hot to touch, then its paint darkens, then its resistance drifts, and then it burns out. A small overload can go unnoticed for a long time.
+    simpler: |
+      A resistor turns power into heat. A small one can only get rid of a little heat. The power rating says how much is safe.
+    deeper: |
+      The rating assumes the resistor is sitting in open air at room temperature. Inside a closed box, or next to other warm parts, the air around it is already hot. It sheds heat more slowly there, and the power it can really handle is lower than the number printed in the catalog.
+    another: |
+      Think of a kitchen sink with the faucet running. The drain can carry away only so much water each second. Run the faucet faster than that and the sink fills, however long you wait. Heat in a resistor behaves like the water, and the resistor's surface is the drain.
+
+  - type: teach
+    title: Check the power, then leave a margin
+    figure:
+      scene: ratings
+      config:
+        highlight: 2
+      caption: "For 0.81 W, the 2 W size is the sensible pick."
+    body: |
+      Before you trust a resistor in a circuit, check it in three steps.
+
+      1. **Find the power it will handle.** Lesson 4.1.3 gave the formulas: P = V² ÷ R when you know the voltage across it, and P = I² × R when you know the current through it.
+      2. **Compare that with its rating.**
+      3. **Leave a margin.** A good habit is to run a resistor at **no more than about half its rating**.
+
+      Why half? A resistor running at its full rating is safe, but it is hot enough to burn a finger, and heat ages parts. At half its rating it runs far cooler and lasts for years.
+
+      **Take the experiment's resistor: 100 Ω across 9 V.**
+
+      P = 9² ÷ 100 = 81 ÷ 100 = 0.81 W
+
+      - **¼ W** is far too small. That is the one that overheated.
+      - **1 W** would survive, but 0.81 W is most of its limit. It would run very hot.
+      - **2 W** handles 0.81 W at well under half its rating. That is the one to use.
+
+      **Now a circuit that is fine as it stands.** The LED circuit in lesson 2.2.2 has about 7 V across a 470 Ω resistor.
+
+      P = 7² ÷ 470 = 49 ÷ 470, which is about 0.1 W
+
+      Half of ¼ W is 0.125 W. The resistor handles less than that, so an ordinary ¼ W part is the right choice.
+
+      **Most small circuits come out like this.** With a few volts and resistors of several hundred ohms or more, the power is tiny. Do the check anyway. It takes one line, and it catches the case that would have burned.
+    simpler: |
+      Work out the watts. Then pick a resistor rated for about double that.
+    deeper: |
+      There is a second way out when a resistor would run too hot: change the circuit so it handles less power. At a fixed voltage, a larger resistance means less power, because P = V² ÷ R. That only helps if the circuit still works with the smaller current.
+
+      Two resistors can also share the load. Two 200 Ω resistors in parallel act as 100 Ω, and each one handles half the power.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: which-one-overheats
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 2
+          hideHeat: true
+          wires: [[0, 0, 5, 0], [0, 2, 5, 2]]
+          dots: [[3, 0], [3, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+            - { id: r1, kind: resistor, at: [3, 0, 3, 2], ohms: 100, label: "100 Ω", maxWatts: 0.25 }
+            - { id: r2, kind: resistor, at: [5, 0, 5, 2], ohms: 470, label: "470 Ω", maxWatts: 0.25 }
+          checks:
+            - { volts: { r1: 6, r2: 6 }, watts: { r1: 0.36, r2: 0.0766 }, hot: [r1] }
+      prompt: |
+        Two resistors are in parallel across a 6 V battery, so each has 6 V across it. Both are rated for ¼ W.
+
+        **Which of them overheats?**
+      hints:
+        - "Each has 6 V across it. Use P = V² ÷ R for each one."
+        - "6² is 36. Divide 36 by each resistance and compare with 0.25 W."
+      options:
+        - id: a
+          text: "The 100 Ω resistor."
+          correct: true
+          short: "36 ÷ 100 = 0.36 W, which is over 0.25 W."
+          feedback: |
+            **Right.** Each resistor has 6 V across it, so P = 36 ÷ R.
+
+            The 100 Ω resistor handles 36 ÷ 100 = 0.36 W. That is over its 0.25 W rating. The 470 Ω resistor handles 36 ÷ 470, about 0.08 W, which is well inside.
+        - id: b
+          text: "The 470 Ω resistor."
+          misconception: more-ohms-more-heat
+          short: "At the same voltage, more ohms means less current and less heat."
+          feedback: |
+            **Not quite.** It is natural to expect the bigger resistance to make more heat. But both resistors have the same 6 V across them, and the bigger one lets less current through.
+
+            The 470 Ω resistor handles 36 ÷ 470, about 0.08 W. **The 100 Ω resistor** handles 36 ÷ 100 = 0.36 W, which is over its 0.25 W rating.
+        - id: c
+          text: "Both of them."
+          misconception: same-rating-same-fate
+          short: "They have the same rating but handle very different powers."
+          feedback: |
+            **Not quite.** They share a rating and a voltage, but they don't handle the same power. P = 36 ÷ R gives a different answer for each.
+
+            The 470 Ω resistor handles about 0.08 W and is fine. **Only the 100 Ω resistor** goes over, at 0.36 W.
+        - id: d
+          text: "Neither. 6 V is too little to overheat anything."
+          misconception: low-voltage-is-always-safe
+          short: "6 V across 100 Ω is already 0.36 W."
+          feedback: |
+            **Not quite.** A low voltage can still mean too much power if the resistance is low as well.
+
+            **The 100 Ω resistor** handles 36 ÷ 100 = 0.36 W, which is over its 0.25 W rating. The experiment showed the same thing: that resistor overheated at 6 V.
+      simpler: |
+        Same voltage on both. The smaller resistance draws more current, so it makes more heat. The 100 Ω one goes over.
+      deeper: |
+        Put the same two resistors in series and the answer swaps. In series they carry the same current, and P = I² × R gives the larger share of the heat to the 470 Ω resistor. Which resistor runs hotter depends on how they are connected.
+    variants:
+      - kind: choice
+        prompt: |
+          Three resistors are tried, one at a time, across a 9 V battery. Each is rated for ¼ W.
+
+          The three are 150 Ω, 470 Ω and 1 kΩ.
+
+          **Which of them overheat?**
+        hints:
+          - "Each has 9 V across it, and 9² is 81."
+          - "81 ÷ 150, 81 ÷ 470, 81 ÷ 1,000. Which answers are over 0.25?"
+        options:
+          - id: a
+            text: "Only the 150 Ω resistor."
+            correct: true
+            short: "81 ÷ 150 = 0.54 W. The other two stay under 0.25 W."
+            feedback: |
+              **Right.** With 9 V across each, P = 81 ÷ R.
+
+              The 150 Ω resistor handles 0.54 W, more than double its rating. The 470 Ω resistor handles about 0.17 W, and the 1 kΩ resistor about 0.08 W. Those two are inside the limit.
+          - id: b
+            text: "Only the 1 kΩ resistor."
+            misconception: more-ohms-more-heat
+            short: "The biggest resistance draws the least current and runs coolest."
+            feedback: |
+              **Not quite.** At the same voltage, the largest resistance draws the least current, so it makes the least heat. The 1 kΩ resistor handles 81 ÷ 1,000, about 0.08 W.
+
+              **Only the 150 Ω resistor** goes over, at 81 ÷ 150 = 0.54 W.
+          - id: c
+            text: "The 150 Ω and the 470 Ω resistors."
+            misconception: no-margin-means-failure
+            short: "470 Ω handles about 0.17 W, which is still under 0.25 W."
+            feedback: |
+              **Not quite.** The 470 Ω resistor handles 81 ÷ 470, about 0.17 W. That is more than half its rating, so it runs warm and has little margin. But it is under 0.25 W, and it doesn't overheat.
+
+              **Only the 150 Ω resistor** goes over, at 0.54 W.
+          - id: d
+            text: "All three. 9 V is too much for ¼ W parts."
+            misconception: voltage-alone-decides
+            short: "The power depends on the ohms as well as the volts."
+            feedback: |
+              **Not quite.** Voltage alone doesn't settle it. The same 9 V gives 0.54 W in 150 Ω and only about 0.08 W in 1 kΩ.
+
+              **Only the 150 Ω resistor** goes over its 0.25 W rating.
+        simpler: |
+          Divide 81 by each resistance. Only 150 Ω gives more than 0.25.
+        deeper: |
+          The 470 Ω resistor is worth a second look. It survives, but at about 0.17 W it is using two thirds of its rating. In a closed box on a warm day, that is the part most likely to give trouble.
+
+  - type: question
+    id: pick-a-rating
+    question:
+      kind: choice
+      figure:
+        scene: ratings
+        config:
+          watts: [0.25, 0.5, 1, 2]
+        caption: "The same resistance, in four sizes."
+      prompt: |
+        A circuit needs a 200 Ω resistor, and that resistor will have 10 V across it.
+
+        **Which is the smallest rating that leaves a sensible margin?**
+      hints:
+        - "First find the power: P = V² ÷ R."
+        - "10² ÷ 200 = 0.5 W. Now look for a rating about double that."
+      options:
+        - id: a
+          text: "¼ W"
+          misconception: ignores-power-rating
+          short: "It would handle 0.5 W, twice its rating."
+          feedback: |
+            **Not quite.** P = 10² ÷ 200 = 100 ÷ 200 = 0.5 W. A ¼ W resistor would be handling twice what it is rated for, and it would overheat.
+
+            Aim for about half the rating or less. **A 1 W resistor** handles 0.5 W comfortably.
+        - id: b
+          text: "½ W"
+          misconception: rating-equal-to-load-is-enough
+          short: "0.5 W in a ½ W part is its full limit, with no margin."
+          feedback: |
+            **Close, but there is no margin.** P = 10² ÷ 200 = 0.5 W, which is exactly this resistor's limit. It would survive on an open bench, running very hot. In a warm box it might not.
+
+            Aim for about half the rating or less. **A 1 W resistor** does that.
+        - id: c
+          text: "1 W"
+          correct: true
+          short: "0.5 W is half of 1 W: cool running, with room to spare."
+          feedback: |
+            **Right.** P = 10² ÷ 200 = 100 ÷ 200 = 0.5 W. A 1 W resistor handles that at half its rating, which is the margin to aim for.
+        - id: d
+          text: "2 W"
+          misconception: bigger-than-needed
+          short: "It works, but 1 W already gives the margin."
+          feedback: |
+            **It would work, but it isn't the smallest.** P = 10² ÷ 200 = 0.5 W, and a 2 W resistor would run very cool. It is also bigger and costs more than the job needs.
+
+            **A 1 W resistor** already handles 0.5 W at half its rating.
+      simpler: |
+        The resistor will handle 0.5 W. Double it for safety: 1 W.
+      deeper: |
+        Going up a size never harms the circuit. A 2 W resistor of 200 Ω draws exactly the same current as a 1 W one. The only costs are space and money, which is why designers pick the smallest size that still leaves a margin.
+    variants:
+      - kind: choice
+        prompt: |
+          A 22 Ω resistor will carry 0.1 A.
+
+          **Which is the smallest rating that leaves a sensible margin?**
+        hints:
+          - "You know the current, so use P = I² × R."
+          - "0.1 × 0.1 = 0.01, and 0.01 × 22 = 0.22 W."
+        options:
+          - id: a
+            text: "⅛ W"
+            misconception: ignores-power-rating
+            short: "⅛ W is 0.125 W. The resistor handles 0.22 W."
+            feedback: |
+              **Not quite.** P = 0.1² × 22 = 0.01 × 22 = 0.22 W. An ⅛ W resistor is rated for 0.125 W, so it would overheat.
+
+              Aim for about half the rating or less. **A ½ W resistor** does that.
+          - id: b
+            text: "¼ W"
+            misconception: rating-equal-to-load-is-enough
+            short: "0.22 W is almost all of 0.25 W. No margin."
+            feedback: |
+              **Close, but there is almost no margin.** P = 0.1² × 22 = 0.22 W. That is nearly the whole of a ¼ W rating, so the resistor would run very hot.
+
+              Aim for about half the rating or less. **A ½ W resistor** handles 0.22 W comfortably.
+          - id: c
+            text: "½ W"
+            correct: true
+            short: "0.22 W is under half of 0.5 W."
+            feedback: |
+              **Right.** P = 0.1² × 22 = 0.01 × 22 = 0.22 W. That is under half of ½ W, so the resistor runs cool with room to spare.
+          - id: d
+            text: "2 W"
+            misconception: bigger-than-needed
+            short: "It works, but ½ W already gives the margin."
+            feedback: |
+              **It would work, but it isn't the smallest.** P = 0.1² × 22 = 0.22 W. A 2 W resistor would barely get warm, and it is far bigger than the job needs.
+
+              **A ½ W resistor** already handles 0.22 W at under half its rating.
+        simpler: |
+          0.22 W of heat. Double it: about 0.44 W. The next size up is ½ W.
+        deeper: |
+          Notice how small the voltage is here. By Ohm's law it is 0.1 × 22 = 2.2 V. A low voltage across a low resistance can still mean real heat, because the current is large.
+
+  - type: question
+    id: highest-safe-voltage
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        A 100 Ω resistor is rated for ¼ W, which is 0.25 W.
+
+        **What is the highest voltage it can have across it without going over its rating?**
+
+        Start from P = V² ÷ R, and work backward.
+      template: "Highest voltage = {volts}"
+      blanks:
+        - { id: volts, answer: 5, unit: V }
+      hints:
+        - "If P = V² ÷ R, then V² = P × R."
+        - "V² = 0.25 × 100 = 25. What number times itself makes 25?"
+      correct: |
+        **Right: 5 V.**
+
+        V² = P × R = 0.25 × 100 = 25, and 5 × 5 = 25.
+
+        The experiment agrees. At 5 V the resistor was handling exactly 0.25 W, and one step higher it overheated.
+      recognized:
+        - when: { volts: 25 }
+          misconception: stops-at-v-squared
+          feedback: |
+            **One step short.** 0.25 × 100 = 25 is right, but that is V², the voltage times itself.
+
+            The voltage is the number that makes 25 when multiplied by itself: **5 V**.
+        - when: { volts: 0.05 }
+          misconception: gives-current-not-voltage
+          feedback: |
+            **Not quite.** 0.05 is the current in amps at the limit. The question asks for the voltage.
+
+            V² = P × R = 0.25 × 100 = 25, so V = **5 V**. And 5 V across 100 Ω does give 0.05 A.
+        - when: { volts: 400 }
+          misconception: divides-instead-of-multiplies
+          feedback: |
+            **Not quite.** 400 is 100 ÷ 0.25. Working backward from P = V² ÷ R means multiplying: V² = P × R.
+
+            V² = 0.25 × 100 = 25, so V = **5 V**.
+        - when: { volts: 6 }
+          misconception: uses-first-failing-value
+          feedback: |
+            **Not quite.** 6 V is where the resistor in the experiment first overheated, handling 0.36 W. The question asks for the highest voltage that stays inside the rating.
+
+            V² = 0.25 × 100 = 25, so V = **5 V**.
+      fallback: |
+        **Not quite.** Turn P = V² ÷ R around: V² = P × R.
+
+        V² = 0.25 × 100 = 25. The number that makes 25 when multiplied by itself is 5.
+
+        The highest voltage is **5 V**.
+      simpler: |
+        At 5 V, the power is 5 × 5 ÷ 100 = 0.25 W. That is exactly the limit.
+      deeper: |
+        That is the limit, and a careful design stays well below it. To run this resistor at half its rating, 0.125 W, the voltage has to stay under about 3.5 V. Halving the power does not halve the voltage, because power goes with the voltage squared.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 400 Ω resistor is rated for 1 W.
+
+          **What is the highest voltage it can have across it without going over its rating?**
+
+          Start from P = V² ÷ R, and work backward.
+        template: "Highest voltage = {volts}"
+        blanks:
+          - { id: volts, answer: 20, unit: V }
+        hints:
+          - "V² = P × R."
+          - "V² = 1 × 400 = 400. What number times itself makes 400?"
+        correct: |
+          **Right: 20 V.**
+
+          V² = P × R = 1 × 400 = 400, and 20 × 20 = 400.
+        recognized:
+          - when: { volts: 400 }
+            misconception: stops-at-v-squared
+            feedback: |
+              **One step short.** 1 × 400 = 400 is right, but that is V², the voltage times itself.
+
+              The voltage is the number that makes 400 when multiplied by itself: **20 V**.
+          - when: { volts: 0.05 }
+            misconception: gives-current-not-voltage
+            feedback: |
+              **Not quite.** 0.05 is the current in amps at the limit. The question asks for the voltage.
+
+              V² = P × R = 1 × 400 = 400, so V = **20 V**.
+        fallback: |
+          **Not quite.** Turn P = V² ÷ R around: V² = P × R.
+
+          V² = 1 × 400 = 400. The number that makes 400 when multiplied by itself is 20.
+
+          The highest voltage is **20 V**.
+        simpler: |
+          At 20 V, the power is 20 × 20 ÷ 400 = 1 W. That is exactly the limit.
+        deeper: |
+          Compare this with the ¼ W, 100 Ω resistor, whose limit was 5 V. This one has four times the rating and four times the resistance, and it can take four times the voltage. Both changes help: more ohms means less current for each volt.
+
+  - type: question
+    id: what-the-rating-means
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A resistor's packet says **470 Ω, ¼ W**.
+
+        **What does the "¼ W" tell you?**
+      hints:
+        - "Think of the load limit on a ladder. Does it say how heavy you are?"
+      options:
+        - id: a
+          text: "It can handle up to ¼ W without overheating. How much it really handles depends on the circuit."
+          correct: true
+          short: "The rating is a limit. The circuit decides the actual power."
+          feedback: |
+            **Right.** The rating is a limit, like the load limit on a ladder. The circuit decides how much power the resistor really handles, and that can be anything from nearly nothing up to the limit.
+        - id: b
+          text: "It uses ¼ W whenever it is connected."
+          misconception: rating-is-what-it-uses
+          short: "The power it handles comes from the voltage and the ohms."
+          feedback: |
+            **Not quite.** The power a resistor handles is set by the circuit: P = V² ÷ R. With 3 V across it, this one handles about 0.02 W. With 9 V, about 0.17 W.
+
+            **The ¼ W is a limit**: the most it can handle without overheating.
+        - id: c
+          text: "It lets at most a quarter of an amp through."
+          misconception: confuses-watts-with-amps
+          short: "Watts measure power. Amps measure current."
+          feedback: |
+            **Not quite.** A watt is a unit of power, and an amp is a unit of current. The current through this resistor is set by Ohm's law.
+
+            **The ¼ W is a power limit**: the most heat it can make, second after second, without overheating.
+        - id: d
+          text: "Its resistance may be off by a quarter."
+          misconception: confuses-rating-with-tolerance
+          short: "That is tolerance, a different marking, given in percent."
+          feedback: |
+            **Not quite.** How far the resistance may be off is the **tolerance**, from lesson 1.4.5. It is given in percent.
+
+            **The ¼ W is a power limit**: the most the resistor can handle without overheating.
+      simpler: |
+        ¼ W is the most heat it can take. What it actually gets depends on the circuit.
+      deeper: |
+        Many parts carry a limit like this. A fuse has a current it must not exceed for long, and a capacitor has a voltage it must not exceed at all. Reading a part's limits is as much a part of choosing it as reading its value.
+    variants:
+      - kind: choice
+        prompt: |
+          A circuit has a 100 Ω, ¼ W resistor that runs hot. You swap it for a 100 Ω, 2 W resistor and change nothing else.
+
+          **What changes?**
+        hints:
+          - "The ohms are the same. What does Ohm's law say about the current?"
+        options:
+          - id: a
+            text: "The current and the power stay the same. The bigger resistor just runs cooler."
+            correct: true
+            short: "Same ohms, same current, same power. More surface, less heat build-up."
+            feedback: |
+              **Right.** The resistance hasn't changed, so the current and the power haven't either. The same heat is now spread over a much bigger body with more surface, so the resistor stays far cooler.
+          - id: b
+            text: "The resistor now uses 2 W."
+            misconception: rating-is-what-it-uses
+            short: "The rating is a limit. The circuit sets the power."
+            feedback: |
+              **Not quite.** The 2 W is the most the new resistor can handle. The power it really handles is set by the circuit, and the circuit hasn't changed.
+
+              **The current and the power stay the same. The bigger resistor just runs cooler.**
+          - id: c
+            text: "More current flows, because a bigger resistor has more room for it."
+            misconception: bigger-body-more-current
+            short: "100 Ω is 100 Ω at any size."
+            feedback: |
+              **Not quite.** Current is set by the voltage and the resistance, and both resistors are 100 Ω.
+
+              **The current and the power stay the same. The bigger resistor just runs cooler.**
+          - id: d
+            text: "Less current flows, because a bigger resistor resists more."
+            misconception: bigger-body-more-ohms
+            short: "Size shows the watts. The ohms are on the label."
+            feedback: |
+              **Not quite.** A resistor's size shows its power rating. Its resistance is whatever the label says, and both of these say 100 Ω.
+
+              **The current and the power stay the same. The bigger resistor just runs cooler.**
+        simpler: |
+          Same ohms, so the circuit behaves the same. The big one just copes with the heat better.
+        deeper: |
+          The heat is still made, and it still ends up in the air around the circuit. A bigger resistor doesn't remove it. It only spreads it out, so that no single spot gets hot enough to do damage.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A resistor has a power rating as well as a resistance. Check the power it will handle, and keep that to about half the rating.**
+    points:
+      - A resistor turns the power it handles into heat, and a bigger body can shed more of it.
+      - The small resistors in most kits are rated for ¼ W.
+      - "The rating is a limit. The circuit decides the actual power: P = V² ÷ R, or P = I² × R."
+      - The same resistance in a bigger size behaves the same in the circuit, and runs cooler.
+    bench:
+      text: |
+        Check the LED circuit from lesson 2.2.2: a 9 V battery, a 470 Ω resistor and an LED.
+
+        About 7 V is across the resistor. Work out 7 × 7 ÷ 470. You should get about 0.1 W, which is under half of the resistor's ¼ W rating. If you have a multimeter, measure the voltage across your own resistor and use that number.
+
+        Run the same check on any other resistor circuit you have built.
+
+        Never overload a real resistor on purpose. It gets hot enough to burn skin, and it can scorch a breadboard. That experiment belongs in the app.

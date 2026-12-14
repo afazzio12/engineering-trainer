@@ -1,0 +1,512 @@
+id: "4.2.3"
+title: "Watt-hours and the electricity bill"
+minutes: 6
+goal: Compare the energy in different batteries, and work out what an appliance costs to run.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      A 9 V battery holds 500 mAh. An AA cell is 1.5 V and holds 2,500 mAh, five times as much.
+
+      **Which one holds more energy?**
+    options:
+      - { id: a, text: "The AA cell. Five times the mAh means five times the energy." }
+      - { id: b, text: "The 9 V battery. Its higher voltage more than makes up the difference." }
+      - { id: c, text: "They hold the same. Batteries of about the same size hold about the same energy." }
+      - { id: d, text: "There is no way to compare batteries of different voltages." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: packs
+      config:
+        tap: true
+        packs:
+          - { id: nine, label: 9 V battery, volts: 9, mah: 500 }
+          - { id: aa, label: AA cell, volts: 1.5, mah: 2500 }
+          - { id: phone, label: Phone battery, volts: 3.7, mah: 3000 }
+        expect: { nine: 4.5, aa: 3.75, phone: 11.1 }
+    intro: |
+      **Three batteries, three voltages, three capacities.**
+
+      The mAh figure counts how much charge a battery can push round a circuit. But the 9 V battery pushes each bit of that charge six times as hard as the AA cell does, and a harder push hands over more energy.
+
+      So the energy depends on both numbers. Work it out for each battery.
+    tasks:
+      - id: nine
+        text: Work out the energy in the 9 V battery
+        event: reveal-nine
+        caption: "9 V × 0.5 Ah = 4.5 Wh. The unit is the watt-hour."
+      - id: aa
+        text: Now the AA cell
+        event: reveal-aa
+        caption: "1.5 V × 2.5 Ah = 3.75 Wh. Five times the mAh, and still less energy than the 9 V battery."
+      - id: phone
+        text: And the phone battery
+        event: reveal-phone
+        caption: "3.7 V × 3 Ah = 11.1 Wh. More than the other two put together."
+    responses:
+      b: |
+        **Your guess: the 9 V battery, because of its higher voltage. Correct.**
+
+        The 9 V battery holds 9 × 0.5 = 4.5 Wh. The AA cell holds 1.5 × 2.5 = 3.75 Wh.
+
+        The AA cell has five times the mAh, but the 9 V battery pushes six times as hard. Six beats five, so the 9 V battery comes out a little ahead.
+
+        **Energy is voltage multiplied by capacity.** The unit is the **watt-hour (Wh)**.
+      a: |
+        **Your guess: the AA cell, with five times the mAh.**
+
+        That would be right if both batteries had the same voltage. They don't. The 9 V battery pushes each bit of charge six times as hard, and a harder push hands over more energy.
+
+        The 9 V battery holds 9 × 0.5 = 4.5 Wh. The AA cell holds 1.5 × 2.5 = 3.75 Wh. Six times the voltage beats five times the mAh.
+
+        **Energy is voltage multiplied by capacity.** The unit is the **watt-hour (Wh)**.
+      c: |
+        **Your guess: about the same, because they are about the same size.**
+
+        It is close. The 9 V battery holds 9 × 0.5 = 4.5 Wh, and the AA cell holds 1.5 × 2.5 = 3.75 Wh. But size is a rough guide at best: the phone battery is thinner than either, and holds 11.1 Wh.
+
+        What you can rely on is the label. **Energy is voltage multiplied by capacity.** The unit is the **watt-hour (Wh)**.
+      d: |
+        **Your guess: batteries of different voltages can't be compared.**
+
+        You were right to be wary. Their mAh figures can't be compared directly, because the voltages differ. But there is a fair way to do it.
+
+        **Energy is voltage multiplied by capacity.** The 9 V battery holds 9 × 0.5 = 4.5 Wh. The AA cell holds 1.5 × 2.5 = 3.75 Wh. The unit is the **watt-hour (Wh)**, and in watt-hours any two batteries can be set side by side.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Compare tanks by how far they take you
+    figure:
+      scene: packs
+      config:
+        packs:
+          - { id: nine, label: 9 V battery, volts: 9, mah: 500 }
+          - { id: aa, label: AA cell, volts: 1.5, mah: 2500 }
+          - { id: phone, label: Phone battery, volts: 3.7, mah: 3000 }
+        expect: { nine: 4.5, aa: 3.75, phone: 11.1 }
+    body: |
+      Two cars have 10-gallon tanks. One burns ordinary gasoline. The other burns a weaker fuel that takes it only half as far on each gallon.
+
+      The tanks are the same size, but the first car goes twice the distance. **Gallons alone don't tell you how far you'll get.** You also need to know how much each gallon is worth.
+
+      Batteries are the same. The mAh figure is the gallons. The voltage is how much energy each "gallon" carries. Multiply them and you have the energy:
+
+      **Energy (Wh) = voltage (V) × capacity (Ah)**
+
+      The capacity has to be in amp-hours, so divide mAh by 1,000 first. For the phone battery: 3,000 mAh is 3 Ah, and 3.7 V × 3 Ah = **11.1 Wh**.
+
+      **A watt-hour is the energy used by 1 watt running for 1 hour.** The formula comes from the last two lessons:
+
+      - Power = voltage × current (lesson 4.1.2).
+      - Energy = power × time (lesson 4.1.1).
+      - So energy = voltage × current × time. And current × time is the capacity.
+
+      **mAh compares batteries fairly only when their voltages match.** Two AA cells can be compared by mAh. An AA cell and a phone battery can't. Watt-hours work for any pair.
+    breaks: |
+      In the story, the weaker fuel is simply worse. A low voltage isn't worse. It is a different way of packing the energy: a gentler push, kept up for more milliamp-hours.
+    simpler: |
+      Volts × amp-hours = watt-hours. Watt-hours are the fair way to compare.
+    deeper: |
+      Watt-hours also explain the battery packs of lesson 3.3.5. Take six AA cells at 3.75 Wh each.
+
+      In series they make a 9 V pack that still holds 2,500 mAh: 9 × 2.5 = 22.5 Wh. In parallel they make a 1.5 V pack holding 15,000 mAh: 1.5 × 15 = 22.5 Wh. The mAh figures are wildly different, but the energy is the same either way. It is six cells' worth: 6 × 3.75 = 22.5 Wh.
+
+      One watt-hour is 3,600 joules, because a watt is a joule each second and an hour has 3,600 seconds.
+
+  - type: teach
+    title: The kilowatt-hour on your bill
+    body: |
+      Electricity from the wall is sold by energy too. The watt-hour is too small for a whole house, so the bill uses a unit 1,000 times bigger:
+
+      **One kilowatt-hour (kWh) is 1,000 watts running for one hour.**
+
+      To find it, put the power in kilowatts and the time in hours, then multiply:
+
+      **Energy (kWh) = power (kW) × time (h)**
+
+      A 1,500 W heater runs for 4 hours.
+
+      1. Power in kilowatts: 1,500 ÷ 1,000 = 1.5 kW
+      2. Energy: 1.5 kW × 4 h = **6 kWh**
+
+      The power company charges for each kilowatt-hour. Prices vary a lot from place to place. These lessons use **15 cents per kWh** as an example price.
+
+      3. Cost: 6 kWh × 15 cents = **90 cents**
+
+      Now a 10 W LED bulb, for the same 4 hours: 0.01 kW × 4 h = 0.04 kWh. That costs 0.04 × 15 = 0.6 cents, less than a penny.
+
+      **The cost follows the energy, and energy needs both the power and the time.** A powerful appliance used briefly can cost less than a weak one left on all day.
+    simpler: |
+      Kilowatts × hours = kilowatt-hours. Kilowatt-hours × price = cost.
+    deeper: |
+      "Kilowatt-hour" means kilowatts **multiplied by** hours. It is easy to say "kilowatts per hour" by mistake, and that would mean something else.
+
+      Batteries hold very little on this scale. The phone battery's 11.1 Wh is 0.0111 kWh. Filling it from empty costs about a sixth of a cent at the example price.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: same-mah-different-energy
+    question:
+      kind: choice
+      prompt: |
+        Two battery packs are both marked **2,000 mAh**. One is a 3.7 V pack. The other is a 7.4 V pack.
+
+        **Which holds more energy?**
+      hints:
+        - "Energy = voltage × capacity."
+      options:
+        - id: a
+          text: "The 7.4 V pack. It holds twice as much."
+          correct: true
+          short: "Same capacity, twice the voltage, twice the energy."
+          feedback: |
+            **Right.** Energy = voltage × capacity. The 3.7 V pack holds 3.7 × 2 = 7.4 Wh. The 7.4 V pack holds 7.4 × 2 = 14.8 Wh, which is twice as much.
+        - id: b
+          text: "Neither. The same mAh means the same energy."
+          misconception: same-mah-same-energy
+          short: "mAh counts charge. The voltage decides how much energy it carries."
+          feedback: |
+            **Not quite.** It looks as if they must match, because the numbers on the labels do. But mAh is only half of the sum. Each bit of charge from the 7.4 V pack is pushed twice as hard, and carries twice the energy.
+
+            3.7 × 2 = 7.4 Wh, and 7.4 × 2 = 14.8 Wh. **The 7.4 V pack holds twice as much.**
+        - id: c
+          text: "The 3.7 V pack. A lower voltage uses the energy up more slowly."
+          misconception: low-voltage-stores-more
+          short: "The question is how much each holds, not how fast it is used."
+          feedback: |
+            **Not quite.** How fast a pack is drained depends on the circuit. The question is how much each one **holds**, and that is voltage × capacity.
+
+            3.7 × 2 = 7.4 Wh, and 7.4 × 2 = 14.8 Wh. **The 7.4 V pack holds twice as much.**
+        - id: d
+          text: "You can't tell without knowing what they are connected to."
+          misconception: stored-energy-depends-on-the-load
+          short: "What is stored doesn't depend on the load. The label is enough."
+          feedback: |
+            **Not quite.** The load decides how fast the energy is taken out. How much is in there to begin with depends only on the pack: voltage × capacity.
+
+            3.7 × 2 = 7.4 Wh, and 7.4 × 2 = 14.8 Wh. **The 7.4 V pack holds twice as much.**
+      simpler: |
+        Same mAh, double the volts: double the energy.
+      deeper: |
+        A 7.4 V pack is usually two 3.7 V cells in series. Two cells hold twice the energy of one, so the answer could hardly be anything else.
+    variants:
+      - kind: choice
+        prompt: |
+          A power bank is marked 5,000 mAh at 3.7 V. A cordless drill's pack is marked 2,000 mAh at 18 V.
+
+          **Which holds more energy?**
+        hints:
+          - "Change mAh to Ah, then multiply by the volts."
+        options:
+          - id: a
+            text: "The drill's pack."
+            correct: true
+            short: "18 × 2 = 36 Wh, against 3.7 × 5 = 18.5 Wh."
+            feedback: |
+              **Right.** The drill's pack holds 18 V × 2 Ah = 36 Wh. The power bank holds 3.7 V × 5 Ah = 18.5 Wh. The drill's pack holds nearly twice as much, on less than half the mAh.
+          - id: b
+            text: "The power bank. 5,000 mAh is more than 2,000 mAh."
+            misconception: same-mah-same-energy
+            short: "mAh can't be compared across different voltages."
+            feedback: |
+              **Not quite.** 5,000 is the bigger number, but the two packs have very different voltages, so their mAh can't be compared directly. Multiply each by its voltage.
+
+              Power bank: 3.7 × 5 = 18.5 Wh. Drill: 18 × 2 = 36 Wh. **The drill's pack holds more.**
+          - id: c
+            text: "They can't be compared. One is for phones and the other is for tools."
+            misconception: batteries-cant-be-compared
+            short: "Watt-hours compare any two batteries."
+            feedback: |
+              **Not quite.** Their mAh can't be compared, but their energy can. Watt-hours work for any battery.
+
+              Power bank: 3.7 × 5 = 18.5 Wh. Drill: 18 × 2 = 36 Wh. **The drill's pack holds more.**
+        simpler: |
+          Volts × amp-hours for each. 36 Wh beats 18.5 Wh.
+        deeper: |
+          Airlines limit spare batteries by watt-hours, not mAh, for this reason. Watt-hours measure how much energy is really in the bag.
+
+  - type: question
+    id: watt-hours-of-a-pack
+    question:
+      kind: numeric
+      prompt: |
+        An alarm system's backup battery is marked **12 V** and **7,000 mAh**.
+
+        **How much energy does it hold?**
+      template: "Energy = {wh}"
+      blanks:
+        - { id: wh, answer: 84, unit: Wh }
+      hints:
+        - "Energy (Wh) = voltage (V) × capacity (Ah)."
+        - "7,000 mAh is 7 Ah."
+      correct: |
+        **Right: 84 Wh.**
+
+        7,000 mAh is 7 Ah. Energy = 12 V × 7 Ah = 84 Wh.
+      recognized:
+        - when: { wh: 84000 }
+          misconception: forgets-to-convert-mah
+          feedback: |
+            **Nearly.** 84,000 is 12 × 7,000, which multiplies volts by milliamp-hours. That gives milliwatt-hours. Change the capacity to amp-hours first: 7,000 mAh = 7 Ah.
+
+            12 V × 7 Ah = **84 Wh**.
+        - when: { wh: 7 }
+          misconception: gives-capacity-not-energy
+          feedback: |
+            **Not quite.** 7 is the capacity in amp-hours. That is the first step. The energy is the capacity multiplied by the voltage.
+
+            12 V × 7 Ah = **84 Wh**.
+        - when: { wh: 19 }
+          misconception: adds-volts-and-amp-hours
+          feedback: |
+            **Not quite.** 19 is 12 + 7. Energy is voltage **multiplied** by capacity.
+
+            12 V × 7 Ah = **84 Wh**.
+      fallback: |
+        **Not quite.** Change the capacity to amp-hours, then multiply by the voltage.
+
+        7,000 mAh = 7 Ah. Energy = 12 V × 7 Ah = **84 Wh**.
+      simpler: |
+        7 amp-hours at 12 volts: 84 watt-hours.
+      deeper: |
+        84 Wh would run a 7 W alarm panel for 12 hours on paper. With the usual margin from lesson 4.2.2, count on nearer 10.
+    variants:
+      - kind: numeric
+        prompt: |
+          A power bank's label reads **3.7 V** and **5,000 mAh**.
+
+          **How much energy does it hold?**
+        template: "Energy = {wh}"
+        blanks:
+          - { id: wh, answer: 18.5, unit: Wh }
+        hints:
+          - "5,000 mAh is 5 Ah."
+          - "Energy = 3.7 V × 5 Ah."
+        correct: |
+          **Right: 18.5 Wh.**
+
+          5,000 mAh is 5 Ah. Energy = 3.7 V × 5 Ah = 18.5 Wh.
+        recognized:
+          - when: { wh: 18500 }
+            misconception: forgets-to-convert-mah
+            feedback: |
+              **Nearly.** 18,500 is 3.7 × 5,000, which multiplies volts by milliamp-hours. Change the capacity to amp-hours first: 5,000 mAh = 5 Ah.
+
+              3.7 V × 5 Ah = **18.5 Wh**.
+          - when: { wh: 5 }
+            misconception: gives-capacity-not-energy
+            feedback: |
+              **Not quite.** 5 is the capacity in amp-hours. The energy is the capacity multiplied by the voltage.
+
+              3.7 V × 5 Ah = **18.5 Wh**.
+        fallback: |
+          **Not quite.** Change the capacity to amp-hours, then multiply by the voltage.
+
+          5,000 mAh = 5 Ah. Energy = 3.7 V × 5 Ah = **18.5 Wh**.
+        simpler: |
+          5 amp-hours at 3.7 volts: 18.5 watt-hours.
+        deeper: |
+          Many power banks print the watt-hours next to the mAh. If yours does, you can check the label's own arithmetic.
+
+  - type: question
+    id: cost-of-a-heater
+    question:
+      kind: numeric
+      prompt: |
+        A 1,500 W heater runs for 6 hours. Electricity costs 15 cents per kWh.
+
+        **Find the energy used, and then the cost.**
+      template: "Energy = {kwh}\nCost = {cents}"
+      blanks:
+        - { id: kwh, answer: 9, unit: kWh }
+        - { id: cents, answer: 135, unit: cents }
+      hints:
+        - "Put the power in kilowatts first: 1,500 W is 1.5 kW."
+        - "Energy = 1.5 kW × 6 h. Then multiply the kWh by 15 cents."
+      correct: |
+        **Right: 9 kWh, and 135 cents.**
+
+        1,500 W is 1.5 kW. Energy = 1.5 kW × 6 h = 9 kWh.
+
+        Cost = 9 kWh × 15 cents = 135 cents, which is $1.35.
+      recognized:
+        - when: { kwh: 9000 }
+          misconception: forgets-to-convert-watts
+          feedback: |
+            **Check the units.** 9,000 is 1,500 × 6, which gives watt-hours. A kilowatt-hour is 1,000 of those, so put the power in kilowatts first: 1,500 W = 1.5 kW.
+
+            Energy = 1.5 kW × 6 h = **9 kWh**. Cost = 9 × 15 = **135 cents**.
+        - when: { kwh: 9, cents: 1.35 }
+          misconception: answers-in-dollars
+          feedback: |
+            **Right amount, wrong unit.** $1.35 is correct in dollars. The blank asks for cents.
+
+            9 kWh × 15 cents = **135 cents**.
+        - when: { kwh: 9, cents: 90 }
+          misconception: prices-the-hours-not-the-energy
+          feedback: |
+            **The energy is right.** 90 is 6 × 15, which prices the hours. The price is for each **kilowatt-hour**, and the heater used 9 of them.
+
+            9 kWh × 15 cents = **135 cents**.
+        - when: { kwh: 250 }
+          misconception: divides-power-by-time
+          feedback: |
+            **Not quite.** 250 is 1,500 ÷ 6. Energy is power **multiplied** by time, with the power in kilowatts.
+
+            Energy = 1.5 kW × 6 h = **9 kWh**. Cost = 9 × 15 = **135 cents**.
+      fallback: |
+        **Not quite.** Work in kilowatts and hours.
+
+        1,500 W = 1.5 kW. Energy = 1.5 kW × 6 h = **9 kWh**.
+
+        Cost = 9 kWh × 15 cents = **135 cents**.
+      simpler: |
+        1.5 kW for 6 hours is 9 kWh. Nine lots of 15 cents is 135 cents.
+      deeper: |
+        Run that heater 6 hours a day for a 30-day month and it uses 270 kWh, which costs $40.50 at this price. Heating is where most of a household's electricity goes, because heaters are powerful and they run for a long time.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 2,000 W oven runs for 3 hours. Electricity costs 15 cents per kWh.
+
+          **Find the energy used, and then the cost.**
+        template: "Energy = {kwh}\nCost = {cents}"
+        blanks:
+          - { id: kwh, answer: 6, unit: kWh }
+          - { id: cents, answer: 90, unit: cents }
+        hints:
+          - "2,000 W is 2 kW."
+          - "Energy = 2 kW × 3 h. Then multiply by 15 cents."
+        correct: |
+          **Right: 6 kWh, and 90 cents.**
+
+          2,000 W is 2 kW. Energy = 2 kW × 3 h = 6 kWh. Cost = 6 × 15 = 90 cents.
+        recognized:
+          - when: { kwh: 6000 }
+            misconception: forgets-to-convert-watts
+            feedback: |
+              **Check the units.** 6,000 is 2,000 × 3, which gives watt-hours. Put the power in kilowatts first: 2,000 W = 2 kW.
+
+              Energy = 2 kW × 3 h = **6 kWh**. Cost = 6 × 15 = **90 cents**.
+          - when: { kwh: 6, cents: 0.9 }
+            misconception: answers-in-dollars
+            feedback: |
+              **Right amount, wrong unit.** $0.90 is correct in dollars. The blank asks for cents.
+
+              6 kWh × 15 cents = **90 cents**.
+          - when: { kwh: 6, cents: 45 }
+            misconception: prices-the-hours-not-the-energy
+            feedback: |
+              **The energy is right.** 45 is 3 × 15, which prices the hours. The price is for each **kilowatt-hour**, and the oven used 6 of them.
+
+              6 kWh × 15 cents = **90 cents**.
+        fallback: |
+          **Not quite.** Work in kilowatts and hours.
+
+          2,000 W = 2 kW. Energy = 2 kW × 3 h = **6 kWh**. Cost = 6 kWh × 15 cents = **90 cents**.
+        simpler: |
+          2 kW for 3 hours is 6 kWh. Six lots of 15 cents is 90 cents.
+        deeper: |
+          A real oven costs less than this. Once it is hot, its heating element switches off and on to hold the temperature, so it draws full power for only part of the time.
+
+  - type: question
+    id: which-costs-more
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A 2,000 W kettle boils for 6 minutes. A 100 W television is on for 4 hours.
+
+        **Which one adds more to the electricity bill?**
+      hints:
+        - "The bill counts kilowatt-hours: kilowatts × hours."
+        - "6 minutes is a tenth of an hour."
+      options:
+        - id: a
+          text: "The television."
+          correct: true
+          short: "0.1 kW × 4 h = 0.4 kWh, against the kettle's 0.2 kWh."
+          feedback: |
+            **Right.** The television uses 0.1 kW × 4 h = 0.4 kWh. The kettle uses 2 kW × 0.1 h = 0.2 kWh. The television uses twice the energy, because it runs for so much longer.
+        - id: b
+          text: "The kettle. It is twenty times as powerful."
+          misconception: higher-watts-costs-more
+          short: "Power is only the rate. The bill counts power × time."
+          feedback: |
+            **Not quite.** The kettle does use energy twenty times as fast. But it runs for only 6 minutes, a tenth of an hour, and the television runs for 4 hours.
+
+            Kettle: 2 kW × 0.1 h = 0.2 kWh. Television: 0.1 kW × 4 h = 0.4 kWh. **The television adds more.**
+        - id: c
+          text: "They add the same."
+          misconception: guesses-they-balance
+          short: "Close, but the sums differ: 0.2 kWh and 0.4 kWh."
+          feedback: |
+            **Not quite.** A big power for a short time can balance a small power for a long time, but here it doesn't. Do the sum for each.
+
+            Kettle: 2 kW × 0.1 h = 0.2 kWh. Television: 0.1 kW × 4 h = 0.4 kWh. **The television adds more.**
+        - id: d
+          text: "You can't tell without knowing the price of electricity."
+          misconception: needs-price-to-compare
+          short: "Both pay the same price per kWh. More kWh costs more."
+          feedback: |
+            **Not quite.** The price turns kilowatt-hours into money, but it is the same price for both. Whichever uses more kilowatt-hours costs more.
+
+            Kettle: 2 kW × 0.1 h = 0.2 kWh. Television: 0.1 kW × 4 h = 0.4 kWh. **The television adds more.**
+      simpler: |
+        Kilowatts × hours for each. 0.4 kWh beats 0.2 kWh.
+      deeper: |
+        At 15 cents per kWh, the kettle costs 3 cents and the television 6 cents. Neither is much. The costly appliances are the ones that are powerful **and** run for hours, such as heaters and air conditioners.
+    variants:
+      - kind: choice
+        prompt: |
+          A 1,000 W microwave runs for 3 minutes. A 5 W phone charger is left charging for 20 hours.
+
+          **Which one uses more energy?**
+        hints:
+          - "3 minutes is a twentieth of an hour: 0.05 h."
+          - "5 W is 0.005 kW."
+        options:
+          - id: a
+            text: "The phone charger."
+            correct: true
+            short: "0.005 kW × 20 h = 0.1 kWh, against the microwave's 0.05 kWh."
+            feedback: |
+              **Right.** The charger uses 0.005 kW × 20 h = 0.1 kWh. The microwave uses 1 kW × 0.05 h = 0.05 kWh. The tiny charger uses twice the energy, because it runs 400 times as long.
+          - id: b
+            text: "The microwave. It is far more powerful."
+            misconception: higher-watts-costs-more
+            short: "Power is the rate. Energy is power × time."
+            feedback: |
+              **Not quite.** The microwave uses energy 200 times as fast. But it runs for 3 minutes, and the charger runs for 20 hours.
+
+              Microwave: 1 kW × 0.05 h = 0.05 kWh. Charger: 0.005 kW × 20 h = 0.1 kWh. **The charger uses more.**
+          - id: c
+            text: "They use the same."
+            misconception: guesses-they-balance
+            short: "The sums differ: 0.05 kWh and 0.1 kWh."
+            feedback: |
+              **Not quite.** Do the sum for each.
+
+              Microwave: 1 kW × 0.05 h = 0.05 kWh. Charger: 0.005 kW × 20 h = 0.1 kWh. **The charger uses more.**
+        simpler: |
+          A small power for a very long time can beat a big power for a moment.
+        deeper: |
+          Both amounts are tiny: under 2 cents each at 15 cents per kWh. The point is the method, not the saving.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Energy is what a battery holds and what a power company sells. Volts × amp-hours gives watt-hours, and kilowatts × hours gives kilowatt-hours.**
+    points:
+      - "Energy (Wh) = voltage (V) × capacity (Ah). Change mAh to Ah first."
+      - The same mAh at a higher voltage is more energy. Compare different batteries in watt-hours.
+      - "Energy (kWh) = power (kW) × time (h). Cost = kWh × the price per kWh."
+      - A big power for a short time can cost less than a small power for a long time.
+    bench:
+      text: |
+        Find a battery that prints its voltage and its capacity, such as a power bank, a phone battery or a laptop battery. Multiply volts by amp-hours. Many labels print the watt-hours as well, so you can check your answer.
+
+        Then find the price per kWh on an electricity bill, and work out what one of your appliances costs for an hour.

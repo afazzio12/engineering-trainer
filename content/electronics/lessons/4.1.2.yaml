@@ -1,0 +1,537 @@
+id: "4.1.2"
+title: "Power = voltage × current"
+minutes: 5
+goal: Calculate the power a part uses from the voltage across it and the current through it.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      Two devices are running.
+
+      - **Device one** runs on 12 V and draws 0.5 A.
+      - **Device two** runs on 3 V and draws 3 A.
+
+      **Which one is using more power?**
+    options:
+      - { id: a, text: "Device one. It has four times the voltage." }
+      - { id: b, text: "Device two." }
+      - { id: c, text: "They use the same power." }
+      - { id: d, text: "You can't tell from voltage and current. You would need the watts printed on each." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: power
+      config:
+        volts: [3, 6, 9, 12]
+        amps: [0.5, 1, 2, 3]
+        startVolts: 12
+        startAmps: 0.5
+        expect: 6
+    intro: |
+      **This rectangle stands for a device that is running.** Its height is the voltage across the device. Its width is the current through it. The number underneath is the power the device uses, in watts.
+
+      It starts as device one: 12 V and 0.5 A.
+    tasks:
+      - id: device-two
+        text: Turn it into device two. Slide the voltage down to 3 V and the current up to 3 A
+        event: pv-3-3
+        caption: "9 W. Device one was 6 W. The device with a quarter of the voltage uses more power."
+      - id: double-volts
+        text: Keep the current at 3 A and double the voltage to 6 V
+        event: pv-6-3
+        caption: "18 W. Twice the voltage at the same current is twice the power."
+      - id: another-way
+        text: Now set 9 V and 2 A
+        event: pv-9-2
+        caption: "18 W again. A different voltage and a different current, but the same area."
+      - id: biggest
+        text: Make the most power these sliders allow
+        event: power-36
+        caption: "36 W, at 12 V and 3 A. The tallest and widest rectangle has the biggest area."
+    responses:
+      b: |
+        **Your guess: device two. Correct.**
+
+        Device one, at 12 V and 0.5 A, used 6 W. Device two, at 3 V and 3 A, used 9 W.
+
+        Each time, the power was the voltage multiplied by the current. That is why 6 V with 3 A and 9 V with 2 A both gave 18 W. **Power = voltage × current.**
+      a: |
+        **Your guess: device one, because it has four times the voltage.**
+
+        It does have four times the voltage. But it draws only a sixth of the current, and the current counts just as much.
+
+        Device one, at 12 V and 0.5 A, used 6 W. Device two, at 3 V and 3 A, used 9 W.
+
+        Each time, the power was the voltage multiplied by the current. **Power = voltage × current.**
+      c: |
+        **Your guess: they use the same power.**
+
+        One has more voltage and the other has more current, so it is reasonable to think they might balance out. Sometimes they do: 6 V with 3 A and 9 V with 2 A both gave 18 W.
+
+        These two don't quite balance. Device one, at 12 V and 0.5 A, used 6 W. Device two, at 3 V and 3 A, used 9 W.
+
+        Each time, the power was the voltage multiplied by the current. **Power = voltage × current.**
+      d: |
+        **Your guess: you can't tell without the watts printed on each.**
+
+        The label is the easy way to find out. But voltage and current turn out to be enough.
+
+        Device one, at 12 V and 0.5 A, used 6 W. Device two, at 3 V and 3 A, used 9 W.
+
+        Each time, the power was the voltage multiplied by the current. **Power = voltage × current.** With a voltmeter and an ammeter you can find the power of anything, label or no label.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A water wheel needs push and flow
+    figure:
+      scene: power
+      config:
+        volts: [3, 6, 9, 12]
+        amps: [0.5, 1, 2, 3]
+        startVolts: 6
+        startAmps: 2
+        expect: 12
+    body: |
+      **Picture a water wheel on a stream.** Two things decide how much work it can do each second.
+
+      - **How hard the water pushes.** Water falling from high up hits the paddles hard.
+      - **How much water arrives.** A river turns the wheel with far more force than a trickle.
+
+      A thin trickle from a great height does very little. So does a wide river that hardly drops at all. For a powerful wheel you need both: plenty of water, pushed hard.
+
+      A circuit works the same way.
+
+      - **Voltage** is how hard each bit of charge is pushed.
+      - **Current** is how much charge arrives each second.
+
+      Multiply them and you have the power:
+
+      **Power = voltage × current**
+
+      In symbols, **P = V × I**. Volts times amps gives watts.
+
+      - Device one: 12 V × 0.5 A = **6 W**
+      - Device two: 3 V × 3 A = **9 W**
+
+      That is why the picture is a rectangle. Its height is the voltage and its width is the current, so its **area** is the power. A tall, thin rectangle and a short, wide one can have the same area.
+
+      **Use the voltage across the part and the current through that same part.** Then P = V × I gives the power of that part, whatever it is: a lamp, a motor, a resistor or a whole phone.
+    breaks: |
+      A real water wheel catches only some of the water's energy. The rest flows on downstream. P = V × I has no such loss: it gives all of the power the part takes in.
+    simpler: |
+      Power is volts times amps. You need both numbers.
+    deeper: |
+      Here is why multiplying works. Lesson 1.3.1 said that one volt means one joule of energy for every coulomb of charge. Lesson 1.2.1 said that one amp is one coulomb going past each second.
+
+      So volts × amps is joules per coulomb × coulombs per second. The coulombs cancel, and what is left is **joules per second**. A joule per second is a watt.
+    another: |
+      Think of carrying boxes up a flight of stairs. How hard you work depends on how heavy each box is and on how many boxes you carry each minute. Heavy boxes, one an hour, is easy work. So is a stream of empty ones.
+
+  - type: teach
+    title: High voltage isn't high power
+    body: |
+      It is easy to assume that a big voltage means a lot of power. **Voltage alone says nothing about power. Neither does current alone.**
+
+      **Thousands of volts, hardly any power.** A classroom static generator, the metal dome that makes your hair stand on end, reaches about 200,000 V. But it can supply only a few millionths of an amp:
+
+      200,000 V × 0.000005 A = **1 W**
+
+      A night light uses more. The spark from a door handle in lesson 2.2.7 is the same story: about 5,000 V, with almost no charge behind it.
+
+      **A few volts, a lot of power.** A car's starter motor runs on only 12 V. While it cranks the engine it draws about 200 A:
+
+      12 V × 200 A = **2,400 W**
+
+      That is more than an electric kettle.
+
+      **Watch the units.** P = V × I gives watts only when the voltage is in volts and the current is in amps. Small currents are usually given in milliamps, so convert first, as in lesson 1.2.4.
+
+      A lit LED has about 2 V across it and carries about 20 mA:
+
+      1. 20 mA = 0.02 A
+      2. P = 2 V × 0.02 A = **0.04 W**
+
+      Small powers like this are often written in **milliwatts (mW)**. A milliwatt is a thousandth of a watt, so 0.04 W is 40 mW.
+    simpler: |
+      Lots of volts with almost no current is very little power. Change milliamps to amps before you multiply.
+    deeper: |
+      The formula can be turned round, the same way Ohm's law can. If you know the power and the voltage, the current is **I = P ÷ V**. If you know the power and the current, the voltage is **V = P ÷ I**.
+
+      The first of these is the useful one. A 1,200 W hair dryer on a 120 V outlet draws 1,200 ÷ 120 = 10 A, and that tells you how much current the wiring has to carry.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: power-of-a-motor
+    question:
+      kind: numeric
+      prompt: |
+        A small motor has 6 V across it and draws 2 A.
+
+        **How much power does it use?**
+      template: "P = {watts}"
+      blanks:
+        - { id: watts, answer: 12, unit: W }
+      hints:
+        - "Power depends on both the push and the flow."
+        - "P = V × I"
+      correct: |
+        **Right: 12 W.**
+
+        P = V × I = 6 V × 2 A = 12 W.
+      recognized:
+        - when: { watts: 3 }
+          misconception: divides-volts-by-amps
+          feedback: |
+            **Not quite.** 3 is 6 ÷ 2. Voltage divided by current is the Ohm's law sum for resistance. It doesn't give power.
+
+            For power, multiply: P = 6 V × 2 A = **12 W**.
+        - when: { watts: 8 }
+          misconception: adds-volts-and-amps
+          feedback: |
+            **Not quite.** 8 is 6 + 2. Volts and amps measure different things, so they can't be added.
+
+            Multiply them: P = 6 V × 2 A = **12 W**.
+      fallback: |
+        **Not quite.** Power is the voltage across the part multiplied by the current through it.
+
+        P = V × I = 6 V × 2 A = **12 W**.
+      simpler: |
+        Volts times amps: 6 × 2 = 12 watts.
+      deeper: |
+        Twelve watts means the motor takes in 12 joules every second. Run it for a minute and it uses 12 × 60 = 720 J, by the rule from lesson 4.1.1.
+    variants:
+      - kind: numeric
+        prompt: |
+          A lamp has 9 V across it and draws 0.5 A.
+
+          **How much power does it use?**
+        template: "P = {watts}"
+        blanks:
+          - { id: watts, answer: 4.5, unit: W }
+        hints:
+          - "Power depends on both the push and the flow."
+          - "P = V × I"
+        correct: |
+          **Right: 4.5 W.**
+
+          P = V × I = 9 V × 0.5 A = 4.5 W.
+        recognized:
+          - when: { watts: 18 }
+            misconception: divides-volts-by-amps
+            feedback: |
+              **Not quite.** 18 is 9 ÷ 0.5. Voltage divided by current is the Ohm's law sum for resistance. It doesn't give power.
+
+              For power, multiply: P = 9 V × 0.5 A = **4.5 W**.
+          - when: { watts: 9.5 }
+            misconception: adds-volts-and-amps
+            feedback: |
+              **Not quite.** 9.5 is 9 + 0.5. Volts and amps measure different things, so they can't be added.
+
+              Multiply them: P = 9 V × 0.5 A = **4.5 W**.
+        fallback: |
+          **Not quite.** Power is the voltage across the part multiplied by the current through it.
+
+          P = V × I = 9 V × 0.5 A = **4.5 W**.
+        simpler: |
+          Volts times amps: 9 × 0.5 = 4.5 watts.
+        deeper: |
+          Multiplying by 0.5 is the same as halving. Half an amp at 9 V gives half of 9 W.
+
+  - type: question
+    id: volts-alone-dont-decide
+    question:
+      kind: choice
+      prompt: |
+        A household LED bulb runs on 120 V and draws 0.075 A.
+
+        A car headlight runs on 12 V and draws 5 A.
+
+        **Which one uses more power?**
+      hints:
+        - "Voltage is only half of the sum."
+        - "Work out V × I for each."
+      options:
+        - id: a
+          text: "The car headlight."
+          correct: true
+          short: "12 V × 5 A = 60 W, against 120 V × 0.075 A = 9 W."
+          feedback: |
+            **Right.** Work each one out:
+
+            - LED bulb: 120 V × 0.075 A = 9 W
+            - Headlight: 12 V × 5 A = 60 W
+
+            The headlight has a tenth of the voltage. It draws so much more current that it uses nearly seven times the power.
+        - id: b
+          text: "The LED bulb. It has ten times the voltage."
+          misconception: high-voltage-means-high-power
+          short: "Ten times the voltage, but only a tiny current."
+          feedback: |
+            **Not quite.** It does have ten times the voltage. But voltage is only half of the sum, and this bulb draws very little current.
+
+            - LED bulb: 120 V × 0.075 A = 9 W
+            - Headlight: 12 V × 5 A = 60 W
+
+            **The headlight uses more power.**
+        - id: c
+          text: "They use the same power. A light is a light."
+          misconception: guesses-without-the-sum
+          short: "The sums come out at 9 W and 60 W."
+          feedback: |
+            **Not quite.** Two lights can use very different amounts of power. The sums show it:
+
+            - LED bulb: 120 V × 0.075 A = 9 W
+            - Headlight: 12 V × 5 A = 60 W
+
+            **The headlight uses more power.**
+        - id: d
+          text: "You can't compare them. They run on different voltages."
+          misconception: cannot-compare-across-voltages
+          short: "Watts are watts, whatever the voltage."
+          feedback: |
+            **Not quite.** That is what makes the watt so useful. Multiply volts by amps and you get a number that can be compared across any two devices.
+
+            - LED bulb: 120 V × 0.075 A = 9 W
+            - Headlight: 12 V × 5 A = 60 W
+
+            **The headlight uses more power.**
+      simpler: |
+        Multiply volts by amps for each. The headlight's answer is bigger.
+      deeper: |
+        The LED bulb isn't much dimmer than the headlight, though it uses about a seventh of the power. Much less of its power is wasted as heat. Lesson 4.3.3 is about that.
+    variants:
+      - kind: choice
+        prompt: |
+          A science-museum static generator reaches 100,000 V. It can supply 0.00001 A.
+
+          A flashlight bulb runs on 3 V and draws 0.5 A.
+
+          **Which one is delivering more power?**
+        hints:
+          - "A huge voltage with a tiny current: what does the multiplying give?"
+          - "100,000 × 0.00001 = 1"
+        options:
+          - id: a
+            text: "The flashlight bulb."
+            correct: true
+            short: "3 V × 0.5 A = 1.5 W, against 100,000 V × 0.00001 A = 1 W."
+            feedback: |
+              **Right.** Work each one out:
+
+              - Generator: 100,000 V × 0.00001 A = 1 W
+              - Flashlight bulb: 3 V × 0.5 A = 1.5 W
+
+              The generator's voltage is enormous. Its current is so small that a pocket flashlight beats it.
+          - id: b
+            text: "The generator. 100,000 V is far more than 3 V."
+            misconception: high-voltage-means-high-power
+            short: "A huge voltage times a tiny current is still a small power."
+            feedback: |
+              **Not quite.** The voltage is enormous, and that is what makes the sparks. But power needs current as well, and this machine can supply almost none.
+
+              - Generator: 100,000 V × 0.00001 A = 1 W
+              - Flashlight bulb: 3 V × 0.5 A = 1.5 W
+
+              **The flashlight bulb delivers more power.**
+          - id: c
+            text: "They deliver the same power."
+            misconception: guesses-without-the-sum
+            short: "Close: 1 W against 1.5 W."
+            feedback: |
+              **Not quite.** They are close, which is the surprise. The sums separate them:
+
+              - Generator: 100,000 V × 0.00001 A = 1 W
+              - Flashlight bulb: 3 V × 0.5 A = 1.5 W
+
+              **The flashlight bulb delivers more power.**
+        simpler: |
+          Multiply volts by amps for each. The huge voltage comes to only 1 W.
+        deeper: |
+          This is why you can touch a static generator at a science museum and only get your hair raised. The same 100,000 V on a power line, where thousands of amps are available, would be deadly. Lesson 2.2.7 explained what makes the difference.
+
+  - type: question
+    id: current-from-power
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        A heated seat pad in a car is marked 48 W. It runs on the car's 12 V.
+
+        **How much current does it draw?**
+      template: "I = {amps}"
+      blanks:
+        - { id: amps, answer: 4, unit: A }
+      hints:
+        - "P = V × I. You know P and V. Which number is missing?"
+        - "12 × what = 48?"
+      correct: |
+        **Right: 4 A.**
+
+        P = V × I, so I = P ÷ V = 48 W ÷ 12 V = 4 A. Check it forward: 12 V × 4 A = 48 W.
+      recognized:
+        - when: { amps: 576 }
+          misconception: multiplies-when-rearranging
+          feedback: |
+            **Not quite.** 576 is 48 × 12. Multiplying is for finding the power, and here the power is already known.
+
+            The current is the missing number in 12 × I = 48. So I = 48 ÷ 12 = **4 A**.
+        - when: { amps: 0.25 }
+          misconception: divides-upside-down
+          feedback: |
+            **Not quite.** 0.25 is 12 ÷ 48, which is upside down. Check it: 12 V × 0.25 A would be only 3 W.
+
+            I = P ÷ V = 48 ÷ 12 = **4 A**.
+        - when: { amps: 36 }
+          misconception: subtracts-volts-from-watts
+          feedback: |
+            **Not quite.** 36 is 48 − 12. Watts and volts measure different things, so one can't be taken from the other.
+
+            The current is the missing number in 12 × I = 48. So I = 48 ÷ 12 = **4 A**.
+      fallback: |
+        **Not quite.** Start from P = V × I and put in what you know: 48 = 12 × I.
+
+        So I = 48 ÷ 12 = **4 A**.
+      simpler: |
+        12 times what makes 48? Four. The pad draws 4 A.
+      deeper: |
+        This is how wiring and fuses are chosen. The pad's label gives its watts, the car gives the volts, and dividing gives the current the wire must carry. Lesson 4.3.1 is about fuses.
+    variants:
+      - kind: numeric
+        prompt: |
+          A USB charger is delivering 10 W to a phone, at 5 V.
+
+          **How much current is flowing to the phone?**
+        template: "I = {amps}"
+        blanks:
+          - { id: amps, answer: 2, unit: A }
+        hints:
+          - "P = V × I. You know P and V. Which number is missing?"
+          - "5 × what = 10?"
+        correct: |
+          **Right: 2 A.**
+
+          P = V × I, so I = P ÷ V = 10 W ÷ 5 V = 2 A. Check it forward: 5 V × 2 A = 10 W.
+        recognized:
+          - when: { amps: 50 }
+            misconception: multiplies-when-rearranging
+            feedback: |
+              **Not quite.** 50 is 10 × 5. Multiplying is for finding the power, and here the power is already known.
+
+              The current is the missing number in 5 × I = 10. So I = 10 ÷ 5 = **2 A**.
+          - when: { amps: 0.5 }
+            misconception: divides-upside-down
+            feedback: |
+              **Not quite.** 0.5 is 5 ÷ 10, which is upside down. Check it: 5 V × 0.5 A would be only 2.5 W.
+
+              I = P ÷ V = 10 ÷ 5 = **2 A**.
+        fallback: |
+          **Not quite.** Start from P = V × I and put in what you know: 10 = 5 × I.
+
+          So I = 10 ÷ 5 = **2 A**.
+        simpler: |
+          5 times what makes 10? Two. The charger supplies 2 A.
+        deeper: |
+          Fast chargers raise the voltage for this reason. At 20 V, the same 2 A carries 40 W, four times the power through the same thin cable.
+
+  - type: question
+    id: milliamps-first
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A lit LED has 2 V across it. The current through it is 20 mA.
+
+        **How much power does the LED use, in watts?**
+      template: "P = {watts}"
+      blanks:
+        - { id: watts, answer: 0.04, unit: W }
+      hints:
+        - "P = V × I gives watts only when the current is in amps."
+        - "20 mA = 0.02 A"
+      correct: |
+        **Right: 0.04 W.**
+
+        20 mA is 0.02 A. Then P = 2 V × 0.02 A = 0.04 W, which is 40 mW.
+      recognized:
+        - when: { watts: 40 }
+          misconception: milliamps-used-as-amps
+          feedback: |
+            **Nearly.** 2 × 20 = 40 is right if the answer is in milliwatts: volts × milliamps gives milliwatts. The question asks for watts.
+
+            20 mA = 0.02 A, so P = 2 V × 0.02 A = **0.04 W**.
+        - when: { watts: 0.4 }
+          misconception: decimal-point-slip
+          feedback: |
+            **Not quite.** The decimal point has slipped one place. A milliamp is a thousandth of an amp, so 20 mA is 0.02 A, not 0.2 A.
+
+            P = 2 V × 0.02 A = **0.04 W**.
+        - when: { watts: 0.01 }
+          misconception: divides-volts-by-amps
+          feedback: |
+            **Not quite.** That is 0.02 ÷ 2. For power the two numbers are multiplied.
+
+            P = 2 V × 0.02 A = **0.04 W**.
+      fallback: |
+        **Not quite.** Change the current into amps first: 20 mA = 0.02 A.
+
+        Then P = V × I = 2 V × 0.02 A = **0.04 W**.
+      simpler: |
+        20 mA is 0.02 A. Two times 0.02 is 0.04 watts.
+      deeper: |
+        Forty milliwatts is tiny. A 60 W bulb of the old kind uses 1,500 times as much. That is why an indicator LED can stay lit for days on a small battery.
+    variants:
+      - kind: numeric
+        prompt: |
+          A sensor board has 3 V across it. It draws 50 mA.
+
+          **How much power does it use, in watts?**
+        template: "P = {watts}"
+        blanks:
+          - { id: watts, answer: 0.15, unit: W }
+        hints:
+          - "P = V × I gives watts only when the current is in amps."
+          - "50 mA = 0.05 A"
+        correct: |
+          **Right: 0.15 W.**
+
+          50 mA is 0.05 A. Then P = 3 V × 0.05 A = 0.15 W, which is 150 mW.
+        recognized:
+          - when: { watts: 150 }
+            misconception: milliamps-used-as-amps
+            feedback: |
+              **Nearly.** 3 × 50 = 150 is right if the answer is in milliwatts: volts × milliamps gives milliwatts. The question asks for watts.
+
+              50 mA = 0.05 A, so P = 3 V × 0.05 A = **0.15 W**.
+          - when: { watts: 1.5 }
+            misconception: decimal-point-slip
+            feedback: |
+              **Not quite.** The decimal point has slipped one place. A milliamp is a thousandth of an amp, so 50 mA is 0.05 A, not 0.5 A.
+
+              P = 3 V × 0.05 A = **0.15 W**.
+        fallback: |
+          **Not quite.** Change the current into amps first: 50 mA = 0.05 A.
+
+          Then P = V × I = 3 V × 0.05 A = **0.15 W**.
+        simpler: |
+          50 mA is 0.05 A. Three times 0.05 is 0.15 watts.
+        deeper: |
+          There is a shortcut worth knowing: volts × milliamps gives milliwatts directly. 3 V × 50 mA = 150 mW. It is the same sum with the thousandths carried through.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Power = voltage × current. In symbols, P = V × I: volts times amps gives watts.**
+    points:
+      - Use the voltage across a part and the current through that same part.
+      - Voltage alone says nothing about power. A huge voltage with a tiny current is very little power.
+      - "Change milliamps to amps before you multiply: 20 mA = 0.02 A."
+      - "Turned round, the same rule finds a current: I = P ÷ V."
+    bench:
+      text: |
+        Find the power of the LED in your circuit from lesson 2.2.2.
+
+        Measure the voltage across the LED, as in lesson 2.2.4. Expect about 2 V. Then measure the current in the loop, as in lesson 2.2.5. Expect about 15 mA with a 9 V battery and 470 Ω.
+
+        Change the milliamps to amps and multiply. You should get about 0.03 W.

@@ -1,0 +1,534 @@
+id: "4.3.3"
+title: "Efficiency"
+minutes: 5
+goal: Work out a device's efficiency as its useful output divided by its total input, and say where the rest goes.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      An old-style light bulb, the kind with a glowing wire inside, takes in **60 W** of electrical power.
+
+      **How much of that 60 W comes out as light?**
+    options:
+      - { id: a, text: "Nearly all of it, about 55 W. Making light is the bulb's whole job." }
+      - { id: b, text: "About half, 30 W." }
+      - { id: c, text: "Very little, about 3 W." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: split
+      config:
+        tap: true
+        devices:
+          - { id: filament, label: Filament bulb, input: 60, useful: 3, as: light }
+          - { id: led, label: LED bulb, input: 9, useful: 3, as: light }
+          - { id: motor, label: Electric motor, input: 100, useful: 80, as: motion }
+        expect: { filament: 5, led: 33.3, motor: 80 }
+    intro: |
+      **Each bar stands for the power going into a device.** A longer bar means more power going in.
+
+      Tap a device to split its bar in two: the part that does the job, and the part that turns into heat.
+    tasks:
+      - id: filament
+        text: See where the filament bulb's 60 W goes
+        event: device-filament
+        caption: "3 W of light and 57 W of heat. Only 5% of what goes in comes out as light."
+      - id: led
+        text: Now the LED bulb, which gives the same light
+        event: device-led
+        caption: "The same 3 W of light, from 9 W going in. A third of it is light, and far less is heat."
+      - id: motor
+        text: Now the electric motor
+        event: device-motor
+        caption: "80 W of motion from 100 W going in. The other 20 W warms the motor."
+    responses:
+      c: |
+        **Your guess: very little, about 3 W. Correct.**
+
+        The filament bulb turns 3 W into light and 57 W into heat. It is a small heater that happens to glow.
+
+        The LED bulb gives the same 3 W of light from only 9 W. The motor turns 80 W of its 100 W into motion.
+
+        **The share of the input that does the job is called the efficiency.** The three devices score 5%, about 33% and 80%.
+      a: |
+        **Your guess: nearly all of it, about 55 W, because making light is the bulb's job.**
+
+        It is the bulb's job, and it does that job badly. Only 3 W comes out as light. The other 57 W comes out as heat, which is why a lit filament bulb is far too hot to touch.
+
+        The LED bulb gives the same 3 W of light from only 9 W. The motor turns 80 W of its 100 W into motion.
+
+        **The share of the input that does the job is called the efficiency.** The three devices score 5%, about 33% and 80%.
+      b: |
+        **Your guess: about half, 30 W.**
+
+        It is much less than that. Only 3 W comes out as light. The other 57 W comes out as heat, which is why a lit filament bulb is far too hot to touch.
+
+        The LED bulb gives the same 3 W of light from only 9 W. The motor turns 80 W of its 100 W into motion.
+
+        **The share of the input that does the job is called the efficiency.** The three devices score 5%, about 33% and 80%.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Take-home pay
+    figure:
+      scene: split
+      config:
+        devices:
+          - { id: filament, label: Filament bulb, input: 60, useful: 3, as: light }
+          - { id: led, label: LED bulb, input: 9, useful: 3, as: light }
+          - { id: motor, label: Electric motor, input: 100, useful: 80, as: motion }
+        expect: { filament: 5, led: 33.3, motor: 80 }
+    body: |
+      **Think of a paycheck.** You earn $1,000. After the deductions, $800 reaches your pocket. Your take-home pay is 800 ÷ 1,000 = 0.8 of what you earned, or 80%.
+
+      A device is paid in electrical power, and its take-home pay is the part that does the job. That share is its **efficiency**:
+
+      **Efficiency = useful power out ÷ total power in**
+
+      Multiply by 100 to give it as a percentage.
+
+      - Filament bulb: 3 ÷ 60 = 0.05, which is **5%**
+      - LED bulb: 3 ÷ 9 = 0.33, which is about **33%**
+      - Motor: 80 ÷ 100 = 0.8, which is **80%**
+
+      "Useful" depends on what the device is for. For a bulb it is light. For a motor it is motion. For a speaker it is sound.
+
+      **Efficiency can never be more than 100%.** A device can't give out more than it takes in.
+
+      Look at the two bulbs again. They give the same light. The LED bulb is more efficient, so it needs far less power going in: 9 W in place of 60 W. That is the reason to care about efficiency. **The same job gets done for less.**
+    breaks: |
+      Money taken out of a paycheck goes on to be spent by someone else. The heat a device wastes mostly just warms the air around it.
+    simpler: |
+      Efficiency is the fraction of the power going in that does what you wanted. Divide the useful part by the total.
+    deeper: |
+      The formula can be turned round. If you know the efficiency and the useful output, the input is the output divided by the efficiency. An LED bulb that is 40% efficient and gives 4 W of light must take in 4 ÷ 0.4 = 10 W.
+
+      Efficiency works the same way with energy as with power. Each second, the filament bulb takes in 60 J and gives out 3 J of light. The ratio is still 5%.
+    another: |
+      Picture carrying water from a well in a leaky bucket. You lift 10 liters out and arrive home with 8. The bucket is 80% efficient. The other 2 liters haven't vanished. They are on the path behind you.
+
+  - type: teach
+    title: Wasted doesn't mean gone
+    figure:
+      scene: split
+      config:
+        devices:
+          - { id: charger, label: Phone charger, input: 6, useful: 5, as: power for the phone }
+        expect: { charger: 83.3 }
+    body: |
+      It is easy to talk as if wasted power disappears. It doesn't. Lesson 4.1.4 showed that every watt going in can be accounted for. **Whatever doesn't come out as useful power comes out as heat.**
+
+      So the missing part is always a subtraction:
+
+      **Heat = power in − useful power out**
+
+      - Filament bulb: 60 − 3 = **57 W** of heat
+      - Motor: 100 − 80 = **20 W** of heat
+      - This phone charger: 6 − 5 = **1 W** of heat
+
+      You can feel this. A charger is warm after an hour of work. A laptop needs a fan. A filament bulb will burn your fingers. In each case the warmth **is** the wasted power.
+
+      Waste heat costs you twice.
+
+      1. **You pay for it.** It comes out of the battery or onto the electricity bill, along with the useful part.
+      2. **It has to get out.** Heat that can't escape builds up, and the device overheats. That is why parts have power ratings, and why wires have a largest safe current.
+
+      So an inefficient device runs its battery down sooner, and runs hotter while it does.
+    simpler: |
+      Wasted power turns into heat. Take the useful part away from the input, and what is left is the heat.
+    deeper: |
+      One device is 100% efficient without even trying: an electric heater. Heat is the output you wanted, so nothing counts as waste.
+
+      Heat is also where all the rest ends up in the end. The light from a lamp lands on the walls and warms them. The motion of a fan stirs the air, and the air warms a little as it settles. Electrical energy put to any use finishes as heat spread thinly around the room.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: where-the-rest-went
+    question:
+      kind: choice
+      prompt: |
+        A laptop charger takes 65 W from the wall socket. It delivers 60 W to the laptop.
+
+        **What has happened to the other 5 W?**
+      hints:
+        - "Chargers get warm while they work."
+      options:
+        - id: a
+          text: "It has turned into heat in the charger."
+          correct: true
+          short: "Power that isn't delivered comes out as heat. That is why the charger is warm."
+          feedback: |
+            **Right.** Every watt going in comes out somewhere. 60 W goes on to the laptop, and the remaining 5 W becomes heat in the charger itself. That is the warmth you feel when you pick it up.
+        - id: b
+          text: "It is gone. The charger used it up."
+          misconception: wasted-power-vanishes
+          short: "Power doesn't vanish. It changes form, and here it becomes heat."
+          feedback: |
+            **Not quite.** "Used up" is how we say it, but nothing vanishes. Energy only changes form, so the 5 W must come out as something.
+
+            **It comes out as heat in the charger**, which is why a working charger feels warm.
+        - id: c
+          text: "It stays in the wall socket. The charger never drew it."
+          misconception: unused-power-stays-behind
+          short: "The charger really does draw 65 W. All of it goes in."
+          feedback: |
+            **Not quite.** The 65 W is what the charger actually takes from the socket. All of it goes in, so all of it has to come out.
+
+            60 W comes out to the laptop. **The other 5 W comes out as heat in the charger.**
+        - id: d
+          text: "It is stored inside the charger, ready for later."
+          misconception: waste-is-stored
+          short: "A charger has nowhere to keep it. The 5 W leaves as heat, second by second."
+          feedback: |
+            **Not quite.** If the charger kept 5 W back every second, the stored energy would pile up without limit. It doesn't. The charger passes power along as it arrives.
+
+            **The 5 W that isn't passed along leaves as heat.**
+      simpler: |
+        65 W goes in. 60 W goes to the laptop. The last 5 W warms the charger.
+      deeper: |
+        This charger's efficiency is 60 ÷ 65, which is about 92%. A cheap charger might manage 75%. For the same 60 W out it would take in 80 W and make 20 W of heat, four times as much. It would run a good deal hotter.
+    variants:
+      - kind: choice
+        prompt: |
+          A cordless drill's motor takes 300 W from its battery. It delivers 210 W to the drill bit as motion.
+
+          **After a few minutes of hard drilling, the drill's body feels hot. Why?**
+        hints:
+          - "300 W goes in and 210 W comes out as motion. Where is the rest?"
+        options:
+          - id: a
+            text: "The other 90 W is turning into heat inside the drill."
+            correct: true
+            short: "300 − 210 = 90 W, and it all becomes heat in the drill."
+            feedback: |
+              **Right.** The power that doesn't come out as motion comes out as heat: 300 − 210 = 90 W. That is more heat than a filament bulb makes, all of it inside the drill's body.
+          - id: b
+            text: "Something must be wrong with it. A healthy motor turns all its power into motion."
+            misconception: real-devices-waste-nothing
+            short: "No motor is 100% efficient. Some heat is normal."
+            feedback: |
+              **Not quite.** No real motor turns everything into motion. This one manages 210 ÷ 300 = 70%, which is ordinary for a small motor.
+
+              **The other 90 W becomes heat inside the drill.**
+          - id: c
+            text: "The 90 W is simply lost, so it can't be what heats the drill. The heat must be from the battery running down."
+            misconception: wasted-power-vanishes
+            short: "\"Lost\" power is the heat. It doesn't vanish."
+            feedback: |
+              **Not quite.** Power can't simply be lost. The 90 W that doesn't become motion has to come out in some form, and that form is heat.
+
+              **The 90 W is the heat you feel.**
+        simpler: |
+          300 W in, 210 W of motion out. The other 90 W heats the drill.
+        deeper: |
+          This is why power tools have vents and a fan on the motor shaft. Getting 90 W of heat out of a hand-sized case takes moving air.
+
+  - type: question
+    id: fan-efficiency
+    question:
+      kind: numeric
+      prompt: |
+        A desk fan's motor takes in 20 W of electrical power. It delivers 15 W to the blades as motion.
+
+        **Find the motor's efficiency, and the heat it makes.**
+      template: "Efficiency = {percent}\nHeat = {heat}"
+      blanks:
+        - { id: percent, answer: 75, tolerance: 0.5, unit: "%" }
+        - { id: heat, answer: 5, unit: W }
+      hints:
+        - "Efficiency = useful power out ÷ total power in. Then multiply by 100."
+        - "15 ÷ 20 = 0.75. The heat is whatever is left: 20 − 15."
+      correct: |
+        **Right: 75%, and 5 W.**
+
+        Efficiency = 15 ÷ 20 = 0.75, which is 75%.
+
+        The rest becomes heat: 20 − 15 = 5 W.
+      recognized:
+        - when: { percent: 25 }
+          misconception: gives-the-wasted-share
+          feedback: |
+            **Not quite.** 25% is the share that is **wasted**: 5 ÷ 20. Efficiency is the share that does the job.
+
+            Efficiency = 15 ÷ 20 = 0.75, which is **75%**. The heat is 20 − 15 = **5 W**.
+        - when: { percent: ">100" }
+          misconception: divides-input-by-output
+          feedback: |
+            **Not quite.** An efficiency above 100% would mean the fan gives out more than it takes in. The division is upside down: 20 ÷ 15.
+
+            Put the useful output on top: 15 ÷ 20 = 0.75, which is **75%**. The heat is 20 − 15 = **5 W**.
+        - when: { percent: 0.75 }
+          misconception: leaves-efficiency-as-a-fraction
+          feedback: |
+            **Nearly.** 0.75 is the right fraction. As a percentage, multiply it by 100.
+
+            Efficiency = **75%**. The heat is 20 − 15 = **5 W**.
+        - when: { percent: 75, heat: 15 }
+          misconception: gives-useful-not-heat
+          feedback: |
+            **The efficiency is right. 15 W is the useful part, the motion.**
+
+            The heat is what is left over: 20 − 15 = **5 W**.
+      fallback: |
+        **Not quite.** Take it in two steps.
+
+        Efficiency = useful power out ÷ total power in = 15 ÷ 20 = 0.75, which is **75%**.
+
+        Heat = power in − useful power out = 20 − 15 = **5 W**.
+      simpler: |
+        15 out of 20 is three quarters: 75%. The other 5 W is heat.
+      deeper: |
+        The two answers are tied together. 75% useful means 25% wasted, and 25% of 20 W is the 5 W of heat. Either one gives you the other.
+    variants:
+      - kind: numeric
+        prompt: |
+          A computer's power supply takes 50 W from the wall socket. It delivers 40 W to the computer's parts.
+
+          **Find the power supply's efficiency, and the heat it makes.**
+        template: "Efficiency = {percent}\nHeat = {heat}"
+        blanks:
+          - { id: percent, answer: 80, tolerance: 0.5, unit: "%" }
+          - { id: heat, answer: 10, unit: W }
+        hints:
+          - "Efficiency = useful power out ÷ total power in. Then multiply by 100."
+          - "40 ÷ 50 = 0.8. The heat is whatever is left: 50 − 40."
+        correct: |
+          **Right: 80%, and 10 W.**
+
+          Efficiency = 40 ÷ 50 = 0.8, which is 80%. The rest becomes heat: 50 − 40 = 10 W.
+        recognized:
+          - when: { percent: 20 }
+            misconception: gives-the-wasted-share
+            feedback: |
+              **Not quite.** 20% is the share that is **wasted**: 10 ÷ 50. Efficiency is the share that is delivered.
+
+              Efficiency = 40 ÷ 50 = 0.8, which is **80%**. The heat is 50 − 40 = **10 W**.
+          - when: { percent: ">100" }
+            misconception: divides-input-by-output
+            feedback: |
+              **Not quite.** An efficiency above 100% would mean more comes out than goes in. The division is upside down: 50 ÷ 40.
+
+              Put the useful output on top: 40 ÷ 50 = 0.8, which is **80%**. The heat is 50 − 40 = **10 W**.
+          - when: { percent: 0.8 }
+            misconception: leaves-efficiency-as-a-fraction
+            feedback: |
+              **Nearly.** 0.8 is the right fraction. As a percentage, multiply it by 100.
+
+              Efficiency = **80%**. The heat is 50 − 40 = **10 W**.
+        fallback: |
+          **Not quite.** Take it in two steps.
+
+          Efficiency = useful power out ÷ total power in = 40 ÷ 50 = 0.8, which is **80%**.
+
+          Heat = power in − useful power out = 50 − 40 = **10 W**.
+        simpler: |
+          40 out of 50 is four fifths: 80%. The other 10 W is heat.
+        deeper: |
+          The 10 W of heat is why a computer's power supply has a fan of its own.
+
+  - type: question
+    id: rank-by-efficiency
+    question:
+      kind: order
+      prompt: |
+        Four devices, each with the power going in and the useful power coming out.
+
+        **Put them in order of efficiency.**
+      hints:
+        - "Efficiency is a share, not an amount. Divide each output by its input."
+        - "4.5 ÷ 5 = 0.9. Now do the other three."
+      items:
+        - { id: motor, text: "Motor: 200 W in, 150 W of motion" }
+        - { id: filament, text: "Filament bulb: 100 W in, 5 W of light" }
+        - { id: charger, text: "Charger: 5 W in, 4.5 W to the phone" }
+        - { id: led, text: "LED bulb: 10 W in, 4 W of light" }
+      answer: [charger, motor, led, filament]
+      topLabel: Most efficient
+      bottomLabel: Least efficient
+      correct: |
+        **Right.** Charger: 4.5 ÷ 5 = 90%. Motor: 150 ÷ 200 = 75%. LED bulb: 4 ÷ 10 = 40%. Filament bulb: 5 ÷ 100 = 5%.
+
+        The little charger delivers the fewest watts of the four, and still comes out on top. Efficiency is about the share.
+      recognized:
+        - order: [motor, filament, charger, led]
+          misconception: ranks-by-useful-watts
+          feedback: |
+            **Not quite.** That order ranks the devices by how many watts come out. Efficiency is the **share** of the input that comes out as useful power.
+
+            Charger 90%, motor 75%, LED bulb 40%, filament bulb 5%.
+
+            Most efficient first: **charger, motor, LED bulb, filament bulb**.
+        - order: [charger, led, filament, motor]
+          misconception: low-power-means-efficient
+          feedback: |
+            **Not quite.** That order ranks the devices by how little power they take in. A device can take in very little and still waste most of it.
+
+            Divide each output by its input: charger 90%, motor 75%, LED bulb 40%, filament bulb 5%.
+
+            Most efficient first: **charger, motor, LED bulb, filament bulb**.
+        - order: [filament, led, motor, charger]
+          misconception: reads-the-scale-backward
+          feedback: |
+            **Upside down.** The percentages are right, but the highest goes at the top.
+
+            Most efficient first: **charger, motor, LED bulb, filament bulb**.
+      fallback: |
+        **Not quite.** Divide each useful output by its input.
+
+        - Charger: 4.5 ÷ 5 = 90%
+        - Motor: 150 ÷ 200 = 75%
+        - LED bulb: 4 ÷ 10 = 40%
+        - Filament bulb: 5 ÷ 100 = 5%
+
+        Most efficient first: **charger, motor, LED bulb, filament bulb**.
+      simpler: |
+        Work out output ÷ input for each one. The biggest fraction wins: 90%, 75%, 40%, 5%.
+      deeper: |
+        Now look at the heat each one makes: the motor 50 W, the filament bulb 95 W, the LED bulb 6 W and the charger 0.5 W. The motor is the second most efficient of the four and still the second biggest heater, because so much power passes through it.
+    variants:
+      - kind: order
+        prompt: |
+          Three devices, each with the power going in and the useful power coming out.
+
+          **Put them in order of efficiency.**
+        hints:
+          - "Divide each output by its input."
+        items:
+          - { id: drill, text: "Drill: 600 W in, 420 W of motion" }
+          - { id: solar, text: "Solar panel: 1,000 W of sunlight in, 200 W of electrical power out" }
+          - { id: adapter, text: "Power adapter: 20 W in, 19 W out" }
+        answer: [adapter, drill, solar]
+        topLabel: Most efficient
+        bottomLabel: Least efficient
+        correct: |
+          **Right.** Power adapter: 19 ÷ 20 = 95%. Drill: 420 ÷ 600 = 70%. Solar panel: 200 ÷ 1,000 = 20%.
+        recognized:
+          - order: [drill, solar, adapter]
+            misconception: ranks-by-useful-watts
+            feedback: |
+              **Not quite.** That order ranks the devices by how many watts come out. Efficiency is the **share** of the input that comes out as useful power.
+
+              Power adapter 95%, drill 70%, solar panel 20%.
+
+              Most efficient first: **power adapter, drill, solar panel**.
+          - order: [solar, drill, adapter]
+            misconception: reads-the-scale-backward
+            feedback: |
+              **Upside down.** The highest percentage goes at the top.
+
+              Most efficient first: **power adapter, drill, solar panel**.
+        fallback: |
+          **Not quite.** Divide each useful output by its input.
+
+          - Power adapter: 19 ÷ 20 = 95%
+          - Drill: 420 ÷ 600 = 70%
+          - Solar panel: 200 ÷ 1,000 = 20%
+
+          Most efficient first: **power adapter, drill, solar panel**.
+        simpler: |
+          Output ÷ input for each: 95%, 70%, 20%.
+        deeper: |
+          A solar panel's input is sunlight, not electricity. Efficiency works for any device that turns one kind of power into another. The 800 W that doesn't become electricity warms the panel.
+
+  - type: question
+    id: same-light-less-power
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Two bulbs give exactly the same amount of light. Bulb 1 is 5% efficient. Bulb 2 is 40% efficient.
+
+        **What is different about bulb 2?**
+      hints:
+        - "The useful output is the same for both. So what must differ?"
+      options:
+        - id: a
+          text: "It takes in much less power, and makes much less heat."
+          correct: true
+          short: "Same output from a bigger share means a smaller input, and less left over as heat."
+          feedback: |
+            **Right.** Both give the same light. Bulb 2 turns a bigger share of its input into light, so it needs a smaller input to do it. With less going in and the same light coming out, there is far less left over as heat.
+        - id: b
+          text: "It is eight times brighter."
+          misconception: efficient-means-more-output
+          short: "The light is the same. Efficiency is about what it costs to make it."
+          feedback: |
+            **Not quite.** The question says the light is the same. Efficiency doesn't say how much comes out. It says how much has to go in to get it.
+
+            **Bulb 2 takes in much less power, and makes much less heat.**
+        - id: c
+          text: "It takes in the same power, but stores what bulb 1 would waste."
+          misconception: waste-is-stored
+          short: "A bulb stores nothing. Less waste means less power drawn in the first place."
+          feedback: |
+            **Not quite.** A bulb has nowhere to store power. If both took in the same power, the more efficient one would give more light, and here the light is the same.
+
+            **Bulb 2 takes in much less power, and makes much less heat.**
+        - id: d
+          text: "Nothing you would notice. Efficiency is only a label."
+          misconception: efficiency-is-cosmetic
+          short: "You would notice it on the bill, and with your fingers."
+          feedback: |
+            **Not quite.** You would notice it twice. Bulb 2 costs far less to run, and it stays much cooler.
+
+            **It takes in much less power, and makes much less heat.**
+      simpler: |
+        Same light, better efficiency: less power in, less heat out.
+      deeper: |
+        Put numbers on it. For 4 W of light, bulb 1 needs 4 ÷ 0.05 = 80 W and makes 76 W of heat. Bulb 2 needs 4 ÷ 0.4 = 10 W and makes 6 W of heat.
+    variants:
+      - kind: choice
+        prompt: |
+          Two motors do the same job, each delivering 90 W of motion. Motor 1 is 60% efficient. Motor 2 is 90% efficient.
+
+          **Which motor runs hotter?**
+        hints:
+          - "Which one has to take in more power to deliver its 90 W?"
+        options:
+          - id: a
+            text: "Motor 1, the 60% one."
+            correct: true
+            short: "Lower efficiency means more power in, and more left over as heat."
+            feedback: |
+              **Right.** Motor 1 has to take in 90 ÷ 0.6 = 150 W to deliver 90 W, so it makes 60 W of heat. Motor 2 takes in 90 ÷ 0.9 = 100 W and makes only 10 W of heat.
+          - id: b
+            text: "Motor 2, the 90% one. It is working at a higher level."
+            misconception: efficient-means-more-output
+            short: "Both deliver the same 90 W. The efficient one wastes less doing it."
+            feedback: |
+              **The other way round.** A higher efficiency doesn't mean the motor works harder. Both deliver the same 90 W. Motor 2 simply wastes less on the way.
+
+              **Motor 1 runs hotter.** It makes 60 W of heat, against 10 W for motor 2.
+          - id: c
+            text: "Neither. They do the same job, so they make the same heat."
+            misconception: same-job-same-heat
+            short: "Same job, different waste. The heat is the wasted part."
+            feedback: |
+              **Not quite.** They do the same job, but they don't waste the same amount doing it. The heat is the wasted part.
+
+              **Motor 1 runs hotter.** It makes 60 W of heat, against 10 W for motor 2.
+        simpler: |
+          The less efficient motor wastes more, and the waste is heat. Motor 1.
+        deeper: |
+          A change from 60% to 90% doesn't sound dramatic. But the heat falls from 60 W to 10 W, a sixth as much. Small gains in efficiency make large cuts in heat.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Efficiency is the share of the power going in that comes out doing the job. The rest comes out as heat.**
+
+      That completes Chapter 4: power, energy, batteries, and keeping parts and wires from overheating. Capacitors come next.
+    points:
+      - "Efficiency = useful power out ÷ total power in. Multiply by 100 for a percentage."
+      - "Heat = power in − useful power out. Wasted power isn't gone. It is heat you didn't want."
+      - Efficiency can never be more than 100%.
+      - A more efficient device does the same job with less power going in, and runs cooler.
+    bench:
+      text: |
+        Charge a phone for half an hour, and then hold the charger in your hand. The warmth you feel is the charger's wasted power.
+
+        Then feel an LED bulb that has been on for a while. It is warm, not hot: most of what a filament bulb would waste was never drawn in the first place.
+
+        Don't test a filament bulb with your fingers. A lit one is hot enough to burn.

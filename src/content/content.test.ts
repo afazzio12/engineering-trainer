@@ -6,8 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { bandsFor, readBands } from '../sim/bands';
 import { JUMPER_OHMS, solveLoop, type LoopPartInput } from '../sim/loop';
 import { MATERIALS } from '../sim/materials';
-import { analyze, drawingsOf, litParts, type Changes } from '../sim/schematic';
+import { analyze, blownFuses, drawingsOf, hotParts, litParts, settle, type Changes } from '../sim/schematic';
 import { analyzeBoard, netOf, parseHole, type BoardPart } from '../sim/breadboard';
+import { efficiency, joules, runHours, wattHours, wireHeat, type TimeUnit } from '../sim/power';
 import { allFigures, course, lessonOrder, lessons, loopConfigOf, questionScreens } from './load';
 import type { Figure, LoopConfig, QuestionBody } from './schema';
 
@@ -28,10 +29,10 @@ const KNOWN_EVENTS = [
   'meterMoved', 'switchOpened', 'switchClosed', 'swapped', 'swappedBack', 'conductor', 'insulator', 'cut', 'mended',
   'view-electron', 'view-conventional', 'strength', 'pushed', 'same', 'opposite', 'zone-A', 'zone-mA', 'zone-uA',
   'probes-placed', 'probes-same-wire', 'across-battery', 'across-battery-flipped', 'measured', 'locked', 'short-on', 'short-off',
-  'slide', 'turn', 'cell-flipped', 'shorted',
+  'slide', 'turn', 'cell-flipped', 'shorted', 'revealed-all',
   'hole', 'hole-row', 'hole-rail', 'xray-on', 'xray-off', 'placed', 'mismatch', 'unsafe', 'ohms-live', 'ohms-safe', 'beep', 'no-beep', 'found', 'sorted',
 ];
-const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/, /^node(-\w+)?$/, /^switch-\w+-(closed|open)$/, /^button-\w+$/, /^(lit|dark)-\w+$/, /^drawing-\d$/, /^symbol(-\w+)?$/, /^board-(short|same-row|over|lit|backward)$/, /^dial-(off|volts|ohms|beep|amps)$/, /^lead-[va]$/, /^ready-(volts|ohms|beep|amps)$/, /^slide-\w+-\d+(\.\d+)?$/, /^fault-\w+-(open|short|off)$/, /^reading-\w+-\d+(\.\d+)?$/, /^step-\d$/, /^turn-\d+$/, /^pack-\d+(\.\d+)?$/, /^cells-\d$/, /^mode-(series|parallel)$/];
+const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/, /^node(-\w+)?$/, /^switch-\w+-(closed|open)$/, /^button-\w+$/, /^(lit|dark)-\w+$/, /^drawing-\d$/, /^symbol(-\w+)?$/, /^board-(short|same-row|over|lit|backward)$/, /^dial-(off|volts|ohms|beep|amps)$/, /^lead-[va]$/, /^ready-(volts|ohms|beep|amps)$/, /^slide-\w+-\d+(\.\d+)?$/, /^fault-\w+-(open|short|off)$/, /^reading-\w+-\d+(\.\d+)?$/, /^step-\d$/, /^turn-\d+$/, /^pack-\d+(\.\d+)?$/, /^cells-\d$/, /^mode-(series|parallel)$/, /^watts-\w+-\d+(\.\d+)?$/, /^(hot|cool|blown|replaced)-\w+$/, /^joules-\w+-\d+$/, /^pv-\d+(\.\d+)?-\d+(\.\d+)?$/, /^power-\d+(\.\d+)?$/, /^hours-\d+(\.\d+)?$/, /^drain-\d+-\d+(\.\d+)?$/, /^reveal-\w+$/, /^wire-\d+(\.\d+)?-\d+(\.\d+)?$/, /^temp-(cool|warm|hot|danger)$/, /^device-\w+$/];
 
 /** What the voltmeter in a loop figure reads at the start (red probe compared with black). */
 function startingVolts(config: LoopConfig): number | undefined {
@@ -155,7 +156,18 @@ describe.each(written)('lesson %s', (id) => {
         for (const p of d.parts) for (const [x, y] of [[p.at[0], p.at[1]], [p.at[2], p.at[3]]]) expect(x >= 0 && x <= d.cols && y >= 0 && y <= d.rows, `part "${p.id}" is off the grid`).toBe(true);
         expect(new Set(d.parts.map((p) => p.id)).size, 'part ids must be different').toBe(d.parts.length);
         expect(() => analyze(d)).not.toThrow();
+        for (const p of d.parts) {
+          // Power ratings belong to the parts that get hot; current limits belong to fuses.
+          if (p.maxWatts !== undefined) {
+            expect(p.kind === 'resistor' || p.kind === 'lamp', `"${p.id}" has a power rating, but only resistors and lamps can have one`).toBe(true);
+            expect(p.maxWatts, `the power rating of "${p.id}"`).toBeGreaterThan(0);
+          }
+          if (p.maxAmps !== undefined) expect(p.kind, `"${p.id}" has a current limit, but only fuses can have one`).toBe('fuse');
+          if (p.kind === 'fuse') expect(p.maxAmps, `fuse "${p.id}" needs the current it blows at (maxAmps)`).toBeGreaterThan(0);
+        }
       }
+      if (config.power === true) expect(drawings.every((d) => d.parts.some((p) => p.kind === 'battery')), 'a power chart needs a battery to measure against').toBe(true);
+      if (config.powerMax !== undefined) expect(config.powerMax as number, 'powerMax is the power a full bar stands for').toBeGreaterThan(0);
       if (config.expectLit !== undefined) expect(litParts(drawings[0], {}, { fault: config.fault as Changes['fault'] }), 'the lamps lit at the start').toEqual([...(config.expectLit as string[])].sort());
 
       // A tag has to sit on a wire or at the end of a part, or tapping there never reports the tag.
@@ -169,22 +181,32 @@ describe.each(written)('lesson %s', (id) => {
       for (const sl of (config.sliders as { part: string; values: number[] }[] | undefined) ?? []) {
         const part = drawings[0].parts.find((p) => p.id === sl.part);
         expect(part, `slider for "${sl.part}", which is not in the drawing`).toBeDefined();
-        expect(sl.values, `the slider for "${sl.part}" must include its starting value`).toContain(part?.ohms);
+        // A slider on a battery sets its voltage; on anything else, its resistance.
+        expect(sl.values, `the slider for "${sl.part}" must include its starting value`).toContain(part?.kind === 'battery' ? (part.volts ?? 9) : part?.ohms);
       }
       for (const f of (config.faults as { part: string }[] | undefined) ?? []) expect(ids, `fault for "${f.part}", which is not in the drawing`).toContain(f.part);
       for (const id of Object.keys((config.fault as object | undefined) ?? {})) expect(ids, `"${id}" has failed, but is not in the drawing`).toContain(id);
       for (const id of (config.blank as string[] | undefined) ?? []) expect(ids).toContain(id);
 
       /**
-       * Readings the lesson quotes. Each check may first change things (`set` a resistance, open or close
-       * a switch, `fault` a part, or look at a later `drawing`), then lists what the meters must show.
+       * Readings the lesson quotes. Each check may first change things (`set` a resistance or a battery's
+       * voltage, open or close a switch, `fault` a part, or look at a later `drawing`), then lists what the
+       * meters must show: `amps`, `volts` and `watts` by part, the lamps `lit`, the parts too `hot`, the fuses
+       * `blown`, and whether the battery is `short`ed. Fuses blow before anything is read.
        */
-      interface Check { drawing?: number; set?: Record<string, number>; closed?: Record<string, boolean>; fault?: Record<string, 'open' | 'short'>; amps?: Record<string, number>; volts?: Record<string, number>; lit?: string[]; short?: boolean }
+      interface Check { drawing?: number; set?: Record<string, number>; closed?: Record<string, boolean>; fault?: Record<string, 'open' | 'short'>; amps?: Record<string, number>; volts?: Record<string, number>; watts?: Record<string, number>; lit?: string[]; hot?: string[]; blown?: string[]; short?: boolean }
       for (const c of (config.checks as Check[] | undefined) ?? []) {
         const d = drawings[(c.drawing ?? 1) - 1];
         expect(d, 'a check names a drawing that is not there').toBeDefined();
-        const changes: Changes = { ohms: c.set, fault: { ...(config.fault as Changes['fault']), ...c.fault } };
-        const result = analyze(d, c.closed ?? {}, changes);
+        const isBattery = (id: string) => d.parts.some((p) => p.id === id && p.kind === 'battery');
+        for (const id of Object.keys(c.set ?? {})) expect(d.parts.some((p) => p.id === id), `a check sets "${id}", which is not in the drawing`).toBe(true);
+        const asked: Changes = {
+          ohms: Object.fromEntries(Object.entries(c.set ?? {}).filter(([id]) => !isBattery(id))),
+          volts: Object.fromEntries(Object.entries(c.set ?? {}).filter(([id]) => isBattery(id))),
+          fault: { ...(config.fault as Changes['fault']), ...c.fault },
+        };
+        // Any fuse over its limit blows first, as it does on screen.
+        const { result, changes } = settle(d, c.closed ?? {}, asked);
         const near = (got: number, want: number, what: string) => expect(Math.abs(got - want) <= Math.abs(want) * 0.005 + 1e-6, `${what}: the lesson says ${want}, the solver says ${Number(got.toPrecision(5))}`).toBe(true);
         for (const [id, want] of Object.entries(c.amps ?? {})) {
           expect(result.amps[id], `no part called "${id}"`).toBeDefined();
@@ -194,7 +216,13 @@ describe.each(written)('lesson %s', (id) => {
           expect(result.across[id], `no part called "${id}"`).toBeDefined();
           near(result.across[id], want, `voltage across "${id}"`);
         }
+        for (const [id, want] of Object.entries(c.watts ?? {})) {
+          expect(result.watts[id], `no part called "${id}"`).toBeDefined();
+          near(result.watts[id], want, `power of "${id}"`);
+        }
         if (c.lit !== undefined) expect(litParts(d, c.closed ?? {}, changes), 'the lamps lit').toEqual([...c.lit].sort());
+        if (c.hot !== undefined) expect(hotParts(d, result), 'the parts that overheat').toEqual([...c.hot].sort());
+        if (c.blown !== undefined) expect(blownFuses(d, changes), 'the fuses that have blown').toEqual([...c.blown].sort());
         if (c.short !== undefined) expect(result.short).toBe(c.short);
       }
       if (config.sameTotal === true) {
@@ -263,6 +291,71 @@ describe.each(written)('lesson %s', (id) => {
       if (figure.scene === 'ohms' && config.mode === 'hunt') {
         const points = (config.points as number | undefined) ?? 5;
         expect((config.broken as number | undefined) ?? 3).toBeLessThan(points);
+      }
+    }
+  });
+
+  it('has power, energy and battery pictures whose numbers match the text', () => {
+    const list = (setting: unknown): number[] => (Array.isArray(setting) ? (setting as number[]) : [setting as number]);
+    const start = (setting: unknown, chosen: unknown, what: string): number => {
+      const values = list(setting);
+      expect(values.length > 0 && values.every((v) => typeof v === 'number' && v > 0), `${what} must be a positive number, or a list of them`).toBe(true);
+      if (chosen !== undefined) expect(values, `${what}: the starting value ${chosen} is not one of the choices`).toContain(chosen);
+      return (chosen as number | undefined) ?? values[0];
+    };
+    const near = (got: number, claimed: unknown, what: string) => {
+      expect(typeof claimed, `${what}: add an "expect" entry, so the checker can confirm the number in the text`).toBe('number');
+      expect(Math.abs(got - (claimed as number)) <= Math.abs(got) * 0.005 + 1e-9, `${what}: the picture gives ${got}, but the lesson expects ${claimed}`).toBe(true);
+    };
+    for (const figure of allFigures(lesson)) {
+      const config = figure.config ?? {};
+      if (figure.scene === 'energy') {
+        const rows = (config.rows as { id: string; label: string; watts: unknown; time: unknown; unit?: TimeUnit; startWatts?: number; startTime?: number }[] | undefined) ?? [];
+        expect(rows.length, 'an energy picture needs at least one device').toBeGreaterThan(0);
+        expect(new Set(rows.map((r) => r.id)).size, 'two devices share an id').toBe(rows.length);
+        const claimed = (config.expect as Record<string, number> | undefined) ?? {};
+        for (const row of rows) {
+          expect(['s', 'min', 'h'], `device "${row.id}" has an unknown unit of time`).toContain(row.unit ?? 's');
+          const energy = joules(start(row.watts, row.startWatts, `watts of "${row.id}"`), start(row.time, row.startTime, `time of "${row.id}"`), row.unit ?? 's');
+          near(energy, claimed[row.id], `energy of "${row.id}"`);
+        }
+      }
+      if (figure.scene === 'power') {
+        near(start(config.volts, config.startVolts, 'volts') * start(config.amps, config.startAmps, 'amps'), config.expect, 'power');
+      }
+      if (figure.scene === 'runtime') {
+        near(runHours(start(config.capacity, config.startCapacity, 'capacity'), start(config.current, config.startCurrent, 'current')), config.expect, 'run time in hours');
+        if (config.margin !== undefined) expect((config.margin as number) > 0 && (config.margin as number) <= 1, 'margin must be a fraction such as 0.8').toBe(true);
+      }
+      if (figure.scene === 'packs') {
+        const packs = (config.packs as { id: string; label: string; volts: number; mah: number }[] | undefined) ?? [];
+        expect(packs.length, 'a battery comparison needs at least two batteries').toBeGreaterThan(1);
+        expect(new Set(packs.map((p) => p.id)).size, 'two batteries share an id').toBe(packs.length);
+        const claimed = (config.expect as Record<string, number> | undefined) ?? {};
+        for (const pack of packs) near(config.show === 'mah' ? pack.mah : wattHours(pack.volts, pack.mah), claimed[pack.id], `battery "${pack.id}"`);
+      }
+      if (figure.scene === 'heat') {
+        const heat = wireHeat(start(config.amps, config.startAmps, 'amps'), start(config.areas, config.startArea, 'wire size'));
+        const claimed = (config.expect as { watts?: number; band?: string } | undefined) ?? {};
+        near(heat.watts, claimed.watts, 'heat in each meter');
+        expect(heat.band, 'how warm the wire gets').toBe(claimed.band);
+      }
+      if (figure.scene === 'split') {
+        const devices = (config.devices as { id: string; label: string; input: number; useful: number; as: string }[] | undefined) ?? [];
+        expect(devices.length, 'an efficiency picture needs at least one device').toBeGreaterThan(0);
+        expect(new Set(devices.map((d) => d.id)).size, 'two devices share an id').toBe(devices.length);
+        const claimed = (config.expect as Record<string, number> | undefined) ?? {};
+        for (const d of devices) {
+          expect(d.useful > 0 && d.useful <= d.input, `device "${d.id}": the useful part must be no more than what goes in`).toBe(true);
+          expect(typeof d.as, `device "${d.id}" needs "as": what its useful output is`).toBe('string');
+          expect(Math.abs(efficiency(d.input, d.useful) - (claimed[d.id] ?? NaN)) <= 0.06, `device "${d.id}": the picture gives ${efficiency(d.input, d.useful).toFixed(2)}%, but the lesson expects ${claimed[d.id]}`).toBe(true);
+        }
+      }
+      if (figure.scene === 'ratings') {
+        const ratings = (config.watts as number[] | undefined) ?? [0.125, 0.25, 0.5, 1, 2];
+        expect(ratings.length >= 2 && ratings.length <= 5, 'a ratings picture shows two to five resistors').toBe(true);
+        expect([...ratings].sort((a, b) => a - b), 'ratings go smallest first').toEqual(ratings);
+        if (config.highlight !== undefined) expect(ratings, 'the highlighted rating is not one of those drawn').toContain(config.highlight);
       }
     }
   });

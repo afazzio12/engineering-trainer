@@ -108,7 +108,7 @@ export const loopConfigSchema = z
 
 export const figureSchema = z
   .object({
-    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights', 'wire', 'straws', 'symbols', 'colors', 'tolerance', 'series', 'ohmlab', 'graph', 'family', 'schematic', 'legend', 'breadboard', 'multimeter', 'ohms', 'sort', 'pot', 'cells']),
+    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights', 'wire', 'straws', 'symbols', 'colors', 'tolerance', 'series', 'ohmlab', 'graph', 'family', 'schematic', 'legend', 'breadboard', 'multimeter', 'ohms', 'sort', 'pot', 'cells', 'energy', 'power', 'ratings', 'runtime', 'packs', 'heat', 'split']),
     config: z.record(z.string(), z.unknown()).optional(),
     caption: z.string().optional(),
   })

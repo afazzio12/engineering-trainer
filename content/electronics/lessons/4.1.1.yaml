@@ -1,0 +1,581 @@
+id: "4.1.1"
+title: "Energy and power are different things"
+minutes: 5
+goal: Tell energy, which is a total, from power, which is how fast that total is being used.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: energy
+      config:
+        hide: true
+        rows:
+          - { id: kettle, label: Electric kettle, watts: 2000, time: 3, unit: min }
+          - { id: lamp, label: LED lamp, watts: 10, time: 12, unit: h }
+        expect: { kettle: 360000, lamp: 432000 }
+    prompt: |
+      An electric kettle is marked **2,000 W**. It boils your water in 3 minutes and switches off.
+
+      An LED lamp is marked **10 W**. It is left on for 12 hours.
+
+      **Which of the two uses more energy?**
+    options:
+      - { id: b, text: "The kettle. 2,000 W is two hundred times more than 10 W." }
+      - { id: a, text: "The lamp." }
+      - { id: c, text: "They use the same amount." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: energy
+      config:
+        rows:
+          - { id: kettle, label: Electric kettle, watts: 2000, time: [1, 2, 3], unit: min, startTime: 3 }
+          - { id: lamp, label: LED lamp, watts: 10, time: [1, 4, 8, 10, 12], unit: h, startTime: 1 }
+        expect: { kettle: 360000, lamp: 36000 }
+    intro: |
+      **Each bar shows the energy a device has used.** Energy is counted in **joules**, written J.
+
+      The kettle has had its 3 minutes. The lamp has been on for 1 hour so far. Leave it on longer and watch its bar.
+    tasks:
+      - id: catch-up
+        text: Slide the lamp's time up to 10 hours
+        event: joules-lamp-360000
+        caption: "360,000 J. The little lamp has now used exactly as much energy as the kettle did."
+      - id: overtake
+        text: Now leave the lamp on for the full 12 hours
+        event: joules-lamp-432000
+        caption: "432,000 J. The lamp has passed the kettle, at one two-hundredth of the watts."
+      - id: short-boil
+        text: Slide the kettle's time down to 1 minute
+        event: joules-kettle-120000
+        caption: "120,000 J. The same 2,000 W kettle, for a third of the time, uses a third of the energy."
+    responses:
+      a: |
+        **Your guess: the lamp. Correct.**
+
+        The kettle used 360,000 J in its 3 minutes. The lamp reached the same 360,000 J after 10 hours, and by 12 hours it had used 432,000 J.
+
+        The number of watts didn't settle it. **Watts say how fast a device uses energy. How much it uses in the end also depends on how long it runs.**
+      b: |
+        **Your guess: the kettle, because 2,000 W is two hundred times more than 10 W.**
+
+        The kettle does use energy two hundred times faster. While both are on, nothing in the house comes close to it.
+
+        But it is on for only 3 minutes, and it used 360,000 J. The lamp caught up with that after 10 hours, and by 12 hours it had used 432,000 J.
+
+        **Watts say how fast a device uses energy. How much it uses in the end also depends on how long it runs.**
+      c: |
+        **Your guess: they use the same amount.**
+
+        That was very nearly right, and at 10 hours it is exactly right: both had used 360,000 J. By 12 hours the lamp was ahead, with 432,000 J.
+
+        Seeing that a small number of watts can catch up with a big one is the point of this lesson. **Watts say how fast a device uses energy. How much it uses in the end also depends on how long it runs.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: How far, and how fast
+    figure:
+      scene: energy
+      config:
+        rows:
+          - { id: lamp, label: LED lamp, watts: 10, time: [1, 10, 30, 60], unit: s, startTime: 30 }
+        expect: { lamp: 300 }
+    body: |
+      **Think of a road trip.** Two different numbers describe it.
+
+      - **Distance** is how far you have gone. It is a total, in miles.
+      - **Speed** is how fast you are covering it. It is a rate, in miles per hour.
+
+      A race car is far faster than a hiker. But a race car that runs for three minutes covers less ground than a hiker who walks all day. Speed alone doesn't say how far anyone gets.
+
+      Electricity has the same pair.
+
+      - **Energy** is the total. It is what actually heats the water or lights the room. It is measured in **joules (J)**. Lifting an apple from the floor to a table takes about one joule.
+      - **Power** is the rate: how fast energy is being used, right now. It is measured in **watts (W)**.
+
+      **One watt is one joule every second.**
+
+      So the 10 W lamp in the picture uses 10 joules every second it is on. After 30 seconds it has used 300 J. Slide the time and check.
+
+      To get from one number to the other, multiply:
+
+      **Energy = power × time**
+
+      with the energy in joules, the power in watts and the time in **seconds**.
+
+      - Kettle: 3 minutes is 180 s. 2,000 W × 180 s = **360,000 J**
+      - Lamp: 12 hours is 43,200 s. 10 W × 43,200 s = **432,000 J**
+    breaks: |
+      A driver picks a speed with one foot, moment by moment. Most devices don't get a choice. A 10 W lamp uses 10 W whenever it is on, because of how it is built. What you control is the time.
+    simpler: |
+      Energy is how much. Power is how fast. A watt is a joule every second.
+    deeper: |
+      You have met the joule once already. Lesson 1.3.1 said that voltage is the energy each bit of charge is given: one volt is one joule for every coulomb.
+
+      The next lesson puts that to work. Volts are joules per coulomb, and amps are coulombs per second. Multiply the two and you get joules per second, which is watts.
+    another: |
+      Think of filling a bathtub. The water in the tub is the total, in gallons. The faucet sets the rate, in gallons per minute. A faucet barely turned on still fills the tub if you leave it long enough.
+
+  - type: teach
+    title: A total or a rate?
+    figure:
+      scene: sort
+      config:
+        buckets:
+          - { id: energy, label: "Energy: a total", tone: glow }
+          - { id: power, label: "Power: a rate", tone: leaf }
+        items:
+          - id: charger
+            text: "A phone charger is marked 20 W."
+            bucket: power
+            why: "Watts are a rate. While it is working, the charger passes on 20 joules every second."
+          - id: battery
+            text: "A phone battery holds about 40,000 J."
+            bucket: energy
+            why: "Joules are a total. That is how much the battery has stored, however fast or slowly it is used."
+          - id: motor
+            text: "A motor takes in 50 joules every second."
+            bucket: power
+            why: "So much every second is a rate. Fifty joules every second is 50 W."
+          - id: evening
+            text: "The heater used 3,600,000 J this evening."
+            bucket: energy
+            why: "It is a total for the whole evening. It doesn't say how fast the heater was going."
+          - id: microwave
+            text: "The microwave oven is marked 800 W."
+            bucket: power
+            why: "Watts again: a rate. How much energy it uses depends on how long you run it."
+          - id: snack
+            text: "A cereal bar gives your body about 400,000 J."
+            bucket: energy
+            why: "An amount of energy, in joules. Food energy and electrical energy are counted in the same unit."
+    body: |
+      **Sort the six cards.** Each one is a statement about energy or about power.
+
+      Two clues help:
+
+      - **The unit.** Joules mean energy. Watts mean power.
+      - **The wording.** "Every second" means a rate, so it is power. "Holds", "used" and "in total" mean an amount, so it is energy.
+
+      **The watts printed on a device are its power.** They say how fast it uses energy while it is switched on. They don't say how much it will use. For that you also need to know how long it runs.
+
+      This is why a big number of watts can't be read as "expensive to run". A 2,000 W kettle that runs for a few minutes a day uses less energy than a 60 W fan left on around the clock.
+    simpler: |
+      Joules: how much. Watts: how fast. The label on a device gives the watts.
+    deeper: |
+      Your electricity bill charges for energy, not power. It has to: the company supplies a total over the month, and that is what you pay for.
+
+      The joule is too small a unit for a whole month, so bills use a bigger unit of energy. Lesson 4.2.3 introduces it.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: total-or-rate
+    question:
+      kind: choice
+      prompt: |
+        Here are four statements about a toaster.
+
+        **Which one is about its power, not its energy?**
+      hints:
+        - "Power is a rate. Look for something happening every second."
+      options:
+        - id: a
+          text: "It takes in 900 joules every second."
+          correct: true
+          short: "Joules every second is a rate, and a rate of energy is power."
+          feedback: |
+            **Right.** So many joules every second is a rate, and that makes it power. 900 joules every second is 900 W.
+
+            The other three are amounts of energy: totals in joules, with no "every second" attached.
+        - id: b
+          text: "It used 108,000 joules making breakfast."
+          misconception: total-read-as-rate
+          short: "A total for the whole breakfast: energy."
+          feedback: |
+            **Not quite.** 108,000 joules is the total for the whole job. It doesn't say whether the toaster worked fast or slowly to get there. A total is energy.
+
+            The power is the rate: **900 joules every second**, which is 900 W.
+        - id: c
+          text: "Two more slices would use another 108,000 joules."
+          misconception: total-read-as-rate
+          short: "An amount for each batch of toast, not for each second: energy."
+          feedback: |
+            **Not quite.** "For two more slices" isn't a rate in time. It is another amount of energy: 108,000 joules, however long the toasting takes.
+
+            The power is the one counted every second: **900 joules every second**, which is 900 W.
+        - id: d
+          text: "Over a year it uses about 40 million joules."
+          misconception: total-read-as-rate
+          short: "A total for the year: energy."
+          feedback: |
+            **Not quite.** A year is mentioned, so it can look like a rate. But this is the total built up over the year: an amount of energy.
+
+            The power is how fast the toaster uses energy while it is on: **900 joules every second**, which is 900 W.
+      simpler: |
+        "Every second" is the giveaway. That one is power.
+      deeper: |
+        The first two statements fit together. At 900 joules every second, 108,000 joules takes 108,000 ÷ 900 = 120 seconds. Breakfast took two minutes of toasting.
+    variants:
+      - kind: choice
+        prompt: |
+          Here are four statements about a cordless drill.
+
+          **Which one is about energy, not power?**
+        hints:
+          - "Energy is a total: an amount that is held, stored or used up."
+        options:
+          - id: a
+            text: "Its battery holds 130,000 joules when full."
+            correct: true
+            short: "An amount that is stored: energy, in joules."
+            feedback: |
+              **Right.** That is an amount, stored and waiting. However fast or slowly the drill uses it, the battery starts with 130,000 joules.
+
+              The other three are rates. They say how fast energy is moving.
+          - id: b
+            text: "Its motor is marked 300 W."
+            misconception: rate-read-as-total
+            short: "Watts are a rate: power."
+            feedback: |
+              **Not quite.** Watts are a rate. A 300 W motor uses 300 joules every second while it runs, and that is its power.
+
+              The statement about energy is the amount stored: **the battery holds 130,000 joules**.
+          - id: c
+            text: "Its charger delivers 40 joules every second."
+            misconception: rate-read-as-total
+            short: "Joules every second is a rate: power."
+            feedback: |
+              **Not quite.** It is given in joules, which is tempting. But joules **every second** is a rate, and that is power: 40 W.
+
+              The statement about energy is the amount stored: **the battery holds 130,000 joules**.
+          - id: d
+            text: "Drilling into brick, it works at 250 W."
+            misconception: rate-read-as-total
+            short: "Watts again: how fast, not how much."
+            feedback: |
+              **Not quite.** 250 W says how fast the drill is using energy at that moment. How much it uses depends on how long you keep drilling.
+
+              The statement about energy is the amount stored: **the battery holds 130,000 joules**.
+        simpler: |
+          What the battery holds is an amount. An amount is energy.
+        deeper: |
+          Put the first two together and you can see how long the drill lasts. 130,000 joules, used at 300 joules every second, is gone in about 430 seconds: roughly seven minutes of flat-out drilling.
+
+  - type: question
+    id: energy-from-power-and-time
+    question:
+      kind: numeric
+      prompt: |
+        A phone charger works at a steady 5 W.
+
+        **How much energy does it deliver in 60 seconds?**
+      template: "Energy = {joules}"
+      blanks:
+        - { id: joules, answer: 300, unit: J }
+      hints:
+        - "5 W means 5 joules every second."
+        - "Energy = power × time, with the time in seconds."
+      correct: |
+        **Right: 300 J.**
+
+        5 W is 5 joules every second. Over 60 seconds, that comes to 5 × 60 = 300 J.
+      recognized:
+        - when: { joules: 12 }
+          misconception: divides-instead-of-multiplying
+          feedback: |
+            **Not quite.** 12 is 60 ÷ 5. Dividing would mean a longer time gives less energy, and it is the other way round.
+
+            Five joules arrive every second, for 60 seconds: 5 × 60 = **300 J**.
+        - when: { joules: 5 }
+          misconception: power-read-as-energy
+          feedback: |
+            **Not quite.** 5 is the charger's power: the joules it delivers in **one** second.
+
+            It keeps that up for 60 seconds: 5 × 60 = **300 J**.
+        - when: { joules: 65 }
+          misconception: adds-instead-of-multiplying
+          feedback: |
+            **Not quite.** 65 is 5 + 60. The two numbers have to be multiplied: 5 joules, 60 times over.
+
+            5 × 60 = **300 J**.
+      fallback: |
+        **Not quite.** 5 W means 5 joules every second.
+
+        Energy = power × time = 5 W × 60 s = **300 J**.
+      simpler: |
+        Five joules a second, for sixty seconds: 300 joules.
+      deeper: |
+        A phone battery holds roughly 40,000 J. At 300 J a minute, filling it takes over two hours, which is about how long a small 5 W charger takes.
+    variants:
+      - kind: numeric
+        prompt: |
+          A soldering iron works at a steady 40 W.
+
+          **How much energy does it use in 30 seconds?**
+        template: "Energy = {joules}"
+        blanks:
+          - { id: joules, answer: 1200, unit: J }
+        hints:
+          - "40 W means 40 joules every second."
+          - "Energy = power × time, with the time in seconds."
+        correct: |
+          **Right: 1,200 J.**
+
+          40 W is 40 joules every second. Over 30 seconds, that comes to 40 × 30 = 1,200 J.
+        recognized:
+          - when: { joules: 40 }
+            misconception: power-read-as-energy
+            feedback: |
+              **Not quite.** 40 is the iron's power: the joules it uses in **one** second.
+
+              It runs for 30 seconds: 40 × 30 = **1,200 J**.
+          - when: { joules: 70 }
+            misconception: adds-instead-of-multiplying
+            feedback: |
+              **Not quite.** 70 is 40 + 30. The two numbers have to be multiplied: 40 joules, 30 times over.
+
+              40 × 30 = **1,200 J**.
+          - when: { joules: 1.33 }
+            misconception: divides-instead-of-multiplying
+            feedback: |
+              **Not quite.** That is 40 ÷ 30. Dividing would mean a longer time gives less energy, and it is the other way round.
+
+              40 joules every second, for 30 seconds: 40 × 30 = **1,200 J**.
+        fallback: |
+          **Not quite.** 40 W means 40 joules every second.
+
+          Energy = power × time = 40 W × 30 s = **1,200 J**.
+        simpler: |
+          Forty joules a second, for thirty seconds: 1,200 joules.
+        deeper: |
+          Nearly all of those joules leave the iron as heat. That is the whole job of a soldering iron, so nothing is wasted.
+
+  - type: question
+    id: more-watts-or-more-time
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: energy
+        config:
+          hide: true
+          rows:
+            - { id: dryer, label: Hair dryer, watts: 1200, time: 5, unit: min }
+            - { id: fan, label: Fan, watts: 60, time: 2, unit: h }
+          expect: { dryer: 360000, fan: 432000 }
+      prompt: |
+        A 1,200 W hair dryer runs for 5 minutes. A 60 W fan runs for 2 hours.
+
+        **Which one uses more energy?**
+      hints:
+        - "Energy = power × time. Put both times into seconds first."
+        - "5 minutes is 300 s. 2 hours is 7,200 s."
+      options:
+        - id: a
+          text: "The fan."
+          correct: true
+          short: "60 W × 7,200 s = 432,000 J, against the dryer's 360,000 J."
+          feedback: |
+            **Right.** Work each one out:
+
+            - Hair dryer: 1,200 W × 300 s = 360,000 J
+            - Fan: 60 W × 7,200 s = 432,000 J
+
+            The dryer has twenty times the power. The fan runs twenty-four times as long, and that is enough to put it ahead.
+        - id: b
+          text: "The hair dryer. It has twenty times the power."
+          misconception: more-watts-always-more-energy
+          short: "Twenty times the power, but one twenty-fourth of the time."
+          feedback: |
+            **Not quite.** The dryer does use energy twenty times faster. But power is only half of the sum. The time counts just as much.
+
+            - Hair dryer: 1,200 W × 300 s = 360,000 J
+            - Fan: 60 W × 7,200 s = 432,000 J
+
+            **The fan uses more**, because it runs twenty-four times as long.
+        - id: c
+          text: "They use the same amount."
+          misconception: guesses-without-the-sum
+          short: "Close, but the sums come out 360,000 J and 432,000 J."
+          feedback: |
+            **Not quite.** They are close, so it is a fair guess. The sums separate them:
+
+            - Hair dryer: 1,200 W × 300 s = 360,000 J
+            - Fan: 60 W × 7,200 s = 432,000 J
+
+            **The fan uses more.**
+        - id: d
+          text: "You can't tell without knowing the voltage of each."
+          misconception: needs-voltage-for-energy
+          short: "Watts and seconds are all the sum needs."
+          feedback: |
+            **Not quite.** The watts already say how fast each device uses energy. Multiply by the time and you have the total. The voltage isn't needed.
+
+            - Hair dryer: 1,200 W × 300 s = 360,000 J
+            - Fan: 60 W × 7,200 s = 432,000 J
+
+            **The fan uses more.**
+      simpler: |
+        Multiply watts by seconds for each. The fan's answer is bigger.
+      deeper: |
+        There is a shortcut that skips the seconds. The dryer has 20 times the power, and the fan has 24 times the time. Since 24 beats 20, the fan wins. Comparing ratios like this works whenever both times are in the same unit.
+    variants:
+      - kind: choice
+        figure:
+          scene: energy
+          config:
+            hide: true
+            rows:
+              - { id: oven, label: Oven, watts: 3000, time: 1, unit: h }
+              - { id: light, label: Night light, watts: 5, time: 24, unit: h }
+            expect: { oven: 10800000, light: 432000 }
+        prompt: |
+          A 3,000 W oven runs for 1 hour. A 5 W night light runs for 24 hours.
+
+          **Which one uses more energy?**
+        hints:
+          - "Energy = power × time. Do the sum for each before you decide."
+          - "1 hour is 3,600 s. 24 hours is 86,400 s."
+        options:
+          - id: a
+            text: "The oven."
+            correct: true
+            short: "3,000 W × 3,600 s = 10,800,000 J, far more than the light's 432,000 J."
+            feedback: |
+              **Right.** Work each one out:
+
+              - Oven: 3,000 W × 3,600 s = 10,800,000 J
+              - Night light: 5 W × 86,400 s = 432,000 J
+
+              The night light runs 24 times as long. But the oven has 600 times the power, and this time the watts win easily.
+          - id: b
+            text: "The night light. It is on twenty-four times as long."
+            misconception: longer-time-always-more-energy
+            short: "24 times the time can't make up for one six-hundredth of the power."
+            feedback: |
+              **Not quite.** A long running time can beat a big number of watts. It doesn't always. You have to do the sum.
+
+              - Oven: 3,000 W × 3,600 s = 10,800,000 J
+              - Night light: 5 W × 86,400 s = 432,000 J
+
+              **The oven uses more**, by a factor of 25.
+          - id: c
+            text: "They use the same amount."
+            misconception: guesses-without-the-sum
+            short: "The sums come out 10,800,000 J and 432,000 J."
+            feedback: |
+              **Not quite.** The sums are far apart:
+
+              - Oven: 3,000 W × 3,600 s = 10,800,000 J
+              - Night light: 5 W × 86,400 s = 432,000 J
+
+              **The oven uses more**, by a factor of 25.
+        simpler: |
+          Multiply watts by seconds for each. This time the big number of watts wins.
+        deeper: |
+          By ratios: the oven has 600 times the power, and the light has 24 times the time. 600 beats 24, so the oven wins, and 600 ÷ 24 = 25 says by how much.
+
+  - type: question
+    id: what-the-watts-mean
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A lamp has **8 W** printed on it.
+
+        **What does that tell you?**
+      hints:
+        - "A watt is a joule every second."
+      options:
+        - id: a
+          text: "While it is on, it uses 8 joules of energy every second."
+          correct: true
+          short: "A watt is a joule every second, so 8 W is 8 joules every second."
+          feedback: |
+            **Right.** Watts are a rate. One watt is one joule every second, so an 8 W lamp uses 8 joules every second for as long as it is on.
+        - id: b
+          text: "It holds 8 joules of energy in total."
+          misconception: power-read-as-energy
+          short: "Watts aren't an amount. A lamp doesn't store its energy anyway."
+          feedback: |
+            **Not quite.** Watts aren't an amount of energy, and a lamp doesn't hold a store of it. The energy arrives through the wires as it is needed.
+
+            8 W is a rate: **8 joules every second** while the lamp is on.
+        - id: c
+          text: "It uses 8 joules each time it is switched on."
+          misconception: power-read-as-energy
+          short: "How much it uses depends on how long it stays on."
+          feedback: |
+            **Not quite.** The label can't know how long you will leave the lamp on. Ten minutes and ten hours use very different amounts.
+
+            8 W is a rate: **8 joules every second** while the lamp is on.
+        - id: d
+          text: "It needs a push of 8 volts."
+          misconception: mixes-up-watts-and-volts
+          short: "Volts measure the push. Watts measure how fast energy is used."
+          feedback: |
+            **Not quite.** The push is voltage, in volts, and it would be marked with a V. The W stands for watts, which measure power.
+
+            8 W is a rate: **8 joules every second** while the lamp is on.
+      simpler: |
+        8 W means 8 joules every second.
+      deeper: |
+        Leave that lamp on for an hour and it uses 8 × 3,600 = 28,800 J. A phone battery, with about 40,000 J in it, could run this lamp for well over an hour.
+    variants:
+      - kind: choice
+        prompt: |
+          **Which pair of units is matched correctly?**
+        hints:
+          - "One of the two is a total, and the other is a rate."
+        options:
+          - id: a
+            text: "Energy in joules, power in watts."
+            correct: true
+            short: "Joules count the total. Watts count joules every second."
+            feedback: |
+              **Right.** Energy is the total, counted in joules. Power is how fast energy is used, counted in watts, and one watt is one joule every second.
+          - id: b
+            text: "Energy in watts, power in joules."
+            misconception: swaps-joules-and-watts
+            short: "The other way round: watts are the rate."
+            feedback: |
+              **The other way round.** The watt is the rate: one joule every second. So watts go with power, and joules go with the total.
+
+              **Energy in joules, power in watts.**
+          - id: c
+            text: "Energy in volts, power in amps."
+            misconception: mixes-up-watts-and-volts
+            short: "Volts measure the push, and amps measure the current."
+            feedback: |
+              **Not quite.** Volts measure the push, and amps measure the current. They are connected to power, as the next lesson shows, but they aren't units of energy or power.
+
+              **Energy in joules, power in watts.**
+          - id: d
+            text: "Both in watts. They are two words for the same thing."
+            misconception: energy-and-power-are-the-same
+            short: "They are as different as distance and speed."
+            feedback: |
+              **Not quite.** People do swap the two words in everyday talk. But they are as different as distance and speed: one is a total, and the other is how fast the total grows.
+
+              **Energy in joules, power in watts.**
+        simpler: |
+          Joules for how much. Watts for how fast.
+        deeper: |
+          Both units are named after people who studied heat and engines. James Joule measured how much work it takes to warm water. James Watt made the steam engine practical, and needed a way to say how fast an engine could work.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Energy is a total, in joules. Power is how fast energy is used, in watts. Energy = power × time.**
+    points:
+      - One watt is one joule every second.
+      - The watts printed on a device are its power while it is on. They don't say how much energy it will use.
+      - A low-power device left on for a long time can use more energy than a high-power one used briefly.
+      - "For energy in joules, put the time in seconds: 3 minutes is 180 s, and 1 hour is 3,600 s."
+    bench:
+      text: |
+        No parts needed for this one. Find the watts printed on three things at home: a phone charger, a lamp and a kettle or microwave are good choices. The figure is usually on a label underneath or on the plug.
+
+        For each, guess how many minutes it runs on an ordinary day. Multiply the watts by the seconds and see which one really uses the most energy.
