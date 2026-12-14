@@ -98,6 +98,33 @@ body {
   overscroll-behavior-y: none;
 }
 
+/*
+ * Added to a phone's home screen, the app fills the whole display, including the strip
+ * where the clock and battery sit (and the bar at the bottom for swiping home).
+ * --safe-top and --safe-bottom are the heights of those strips; they are zero in a browser.
+ */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Every screen starts below the clock, and ends above the home bar. */
+#root {
+  box-sizing: border-box;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+
+/* A solid strip behind the clock, so the page scrolls under it out of sight. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--safe-top);
+  background: var(--color-paper);
+  z-index: 30;
+}
+
 button {
   cursor: pointer;
   touch-action: manipulation;

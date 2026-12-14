@@ -57,7 +57,7 @@ export function Review({ go }: { go: (path: string) => void }) {
 
   return (
     <div className="mx-auto flex min-h-full max-w-2xl flex-col px-4 pb-10">
-      <header className="sticky top-0 z-10 -mx-4 flex items-center gap-3 bg-paper/95 px-4 py-3 backdrop-blur">
+      <header className="sticky top-[var(--safe-top)] z-10 -mx-4 flex items-center gap-3 bg-paper/95 px-4 py-3 backdrop-blur">
         <button onClick={() => go('/')} aria-label="Leave review" className="flex h-9 w-9 items-center justify-center rounded-full border border-mist bg-card text-lg">
           ×
         </button>

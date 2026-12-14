@@ -57,7 +57,7 @@ export function LessonPlayer({ lessonId, onExit, onOpenLesson }: { lessonId: str
   return (
     <div className="mx-auto flex min-h-full max-w-2xl flex-col px-4 pb-10">
       <div ref={topRef} />
-      <header className="sticky top-0 z-10 -mx-4 flex items-center gap-3 bg-paper/95 px-4 py-3 backdrop-blur">
+      <header className="sticky top-[var(--safe-top)] z-10 -mx-4 flex items-center gap-3 bg-paper/95 px-4 py-3 backdrop-blur">
         <button onClick={onExit} aria-label="Leave the lesson" className="flex h-9 w-9 items-center justify-center rounded-full border border-mist bg-card text-lg">
           ×
         </button>
