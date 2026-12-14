@@ -1,0 +1,640 @@
+id: "7.1.4"
+title: "The base needs a resistor"
+minutes: 6
+goal: Calculate a base resistor that turns a transistor fully on, and explain why the base must never be wired straight to the supply.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: lamp, ohms: 100, label: lamp }
+        control: 5
+        baseResistor: 4300
+        show: [base, collector, state]
+        still: true
+        expect: { base: 1, collector: 88, state: saturated }
+      caption: "A 5 V control signal turns the transistor on through a 4.3 kΩ resistor. The lamp is lit."
+    prompt: |
+      This transistor is switching a lamp. The 5 V control signal reaches the base through a resistor, and 1 mA flows into the base.
+
+      A friend looks at it and says: "That resistor is holding the transistor back. Wire the base **straight to the 5 V** and it will switch on properly."
+
+      **What happens if you do?**
+    options:
+      - { id: a, text: "The lamp gets brighter. More base current turns the transistor on harder." }
+      - { id: b, text: "The transistor burns out. With the resistor gone, nothing limits the base current." }
+      - { id: c, text: "Nothing changes. The base only takes the current it needs." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: lamp, ohms: 100, label: lamp }
+        controls: [0, 0.5, 5]
+        control: 0
+        baseResistor: none
+        show: [collector, state]
+        expect:
+          - { control: 0, collector: 0, state: "off", burnt: false }
+          - { control: 0.5, collector: 0, state: "off", burnt: false }
+          - { control: 5, burnt: true }
+    intro: |
+      **Here is your friend's version.** The base resistor is gone. The control signal is wired straight to the base.
+
+      The slider sets the control voltage. It starts at 0 V, so nothing is happening yet.
+
+      This transistor's base is damaged by more than 50 mA.
+
+      **Burning out a transistor on purpose is for the app only.** Here a new one is a tap away.
+    tasks:
+      - id: half-volt
+        text: Set the control voltage to 0.5 V
+        event: control-0.5
+        caption: "At 0.5 V nothing flows into the base, and the lamp stays dark. The base needs about 0.7 V before it conducts at all."
+      - id: five-volts
+        text: Set the control voltage to 5 V
+        event: burnt
+        caption: "The transistor has burned out. At 5 V, with nothing to limit it, the base current shot far past the 50 mA limit."
+      - id: again
+        text: Press "Fit a new transistor"
+        event: replaced
+        caption: "A new transistor only survives while the control voltage is low. Wired straight to 5 V, it goes the same way as the first."
+    responses:
+      b: |
+        **Your guess: the transistor burns out, because nothing limits the base current. Correct.**
+
+        At 0.5 V the base passed nothing at all. At 5 V it passed far more than it could stand, and the transistor was destroyed. There was no safe middle setting where the base "took what it needed."
+
+        **The base does not limit its own current. Something else in the circuit has to.**
+      a: |
+        **Your guess: the lamp gets brighter, because more base current turns the transistor on harder.**
+
+        The first picture's transistor was already fully on. The lamp had nearly the whole 9 V, and more base current could not give it any more.
+
+        What the extra base current did was destroy the transistor. At 5 V, with no resistor, the base current shot far past its 50 mA limit.
+
+        **Once a transistor is fully on, extra base current adds nothing but heat in the base.**
+      c: |
+        **Your guess: nothing changes, because the base only takes the current it needs.**
+
+        It would be handy if that were true. But the base has no way to refuse current.
+
+        At 0.5 V it passed nothing. At 5 V it passed far more than its 50 mA limit, and the transistor burned out.
+
+        **The base does not limit its own current. Something else in the circuit has to.**
+
+  # ------------------------------------------------------------ Teach
+  - type: teach
+    title: The base is a diode in disguise
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: lamp, ohms: 100, label: lamp }
+        control: 5
+        baseResistor: 4300
+        names: true
+        show: [base, collector, state]
+        still: true
+        expect: { base: 1, collector: 88, state: saturated }
+      caption: "The path from base to emitter behaves like a diode. It keeps about 0.7 V, and the resistor gets the rest."
+    body: |
+      You have met this behavior before. **Inside the transistor, the path from the base to the emitter is a diode.**
+
+      Lesson 6.1.3 said what a silicon diode does:
+
+      - Below about 0.7 V it passes nothing. That is why 0.5 V did nothing in the experiment.
+      - Once it conducts, it keeps about **0.7 V** for itself, whatever the current.
+
+      Lesson 6.2.2 showed the catch with a part like that. An LED on a supply with no resistor burned out, because **a conducting diode does nothing to limit its own current.** The base is the same.
+
+      Wire the base straight to 5 V and you are asking a 0.7 V part to hold back 5 V. It can't. The current climbs until something gives, and the something is the transistor.
+
+      **So the base gets a resistor, for the same reason an LED does.** The resistor takes up the difference between the control voltage and the base's 0.7 V, and it sets the current.
+
+      In the picture, the control signal is 5 V. The base keeps about 0.7 V. The resistor has the other 4.3 V across it, and 4.3 V ÷ 4,300 Ω = 0.001 A, which is **1 mA**.
+
+      Chapter 7's tap picture has a line for this. **The handle is delicate: turn it with a finger, not a hammer.**
+    simpler: |
+      The base acts like a diode. A diode with no resistor takes far too much current. So the base always gets a resistor.
+    deeper: |
+      This is why a meter set to its diode test shows about 0.7 V between a transistor's base and emitter one way round, and nothing the other way. The same test works from base to collector. Technicians use it to check whether a transistor is still alive.
+
+      The 0.7 V is a round figure, as it was for the diode. On a real transistor it is nearer 0.6 V at tiny base currents and 0.8 V or more at large ones.
+    another: |
+      Think of a doorbell button. A light press of a finger works it. Hitting it with your fist doesn't ring the bell any louder. It only breaks the button. The base resistor makes sure the base gets the finger and not the fist.
+
+  - type: teach
+    title: Working out the base resistor
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: lamp, ohms: 100, label: lamp }
+        control: 5
+        baseResistors: [430, 4300, 43000, 430000]
+        baseResistor: 430
+        show: [base, collector, state]
+        expect:
+          - { baseResistor: 430, base: 10, collector: 88, state: saturated }
+          - { baseResistor: 4300, base: 1, collector: 88, state: saturated }
+          - { baseResistor: 43000, base: 0.1, collector: 10, state: active }
+          - { baseResistor: 430000, base: 0.01, collector: 1, state: active }
+      caption: "Slide the base resistor. Too big, and the transistor is only partly on."
+    body: |
+      A resistor that is too small harms the base. **A resistor that is too big starves it.** Slide the resistor in the picture up to 43 kΩ. The base gets only 0.1 mA. With a gain of 100 the transistor can pass only 10 mA, and the lamp barely glows. The transistor is **partly on**.
+
+      So there is a right size. Four steps find it.
+
+      **1. Find the load current.** When this lamp is fully on it takes about 90 mA. (The picture shows 88 mA, because a fully-on transistor keeps about 0.2 V for itself.)
+
+      **2. Find the least base current that could work.** Lesson 7.1.3 gave it: load current ÷ gain. Here that is 90 mA ÷ 100 = **0.9 mA**.
+
+      **3. Choose a base current with plenty to spare.** A common rule of thumb for a switch: **aim for about a tenth of the load current.** A tenth of 90 mA is 9 mA. Call it **10 mA**, which is 0.01 A.
+
+      **4. Use Ohm's law on the resistor.** The base keeps about 0.7 V, so the resistor has 5 − 0.7 = 4.3 V across it.
+
+      4.3 V ÷ 0.01 A = **430 Ω**
+
+      In one line:
+
+      **Base resistor = (control voltage − 0.7 V) ÷ base current**
+
+      It is the LED sum from lesson 6.2.2, with 0.7 V in place of the LED's forward voltage.
+
+      **Why not stop at the bare minimum?** The 4.3 kΩ resistor gives 1 mA, only a shade over the 0.9 mA needed, and in the picture it works. But gain is not a dependable number. Two transistors of the same type can differ by a factor of two or more. With a weaker one, 1 mA would no longer be enough. The spare base current costs almost nothing, and it means the switch is fully on with any transistor of that type.
+    simpler: |
+      Take 0.7 away from the control voltage. Divide by the base current you want. For a switch, a tenth of the load current is a safe base current to want.
+    deeper: |
+      "A tenth of the load current" is a habit, not a law. For a load of an amp or more it asks for more base current than many control signals can give, and designers then settle for less, or use a different kind of transistor. Section 7.2 meets one that needs no steady control current at all.
+
+      A transistor's gain also drops when it is fully on. A data sheet may promise a gain of 100 or more when the transistor is partly on, and quote its fully-on figures with a base current of a tenth or a twentieth of the load current. That is where the rule of thumb comes from.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: base-resistor-from-control-voltage
+    question:
+      kind: numeric
+      prompt: |
+        A **5 V** control signal has to push **10 mA** (0.01 A) into a transistor's base. The base keeps about 0.7 V.
+
+        **What base resistor does it need?**
+      template: "Voltage across the resistor = {volts}\nBase resistor = {ohms}"
+      blanks:
+        - { id: volts, answer: 4.3, tolerance: 0.01, unit: V }
+        - { id: ohms, answer: 430, tolerance: 1, unit: Ω }
+      hints:
+        - "The base keeps 0.7 V of the control voltage. What is left for the resistor?"
+        - "5 − 0.7 = 4.3 V across the resistor."
+        - "R = V ÷ I = 4.3 ÷ 0.01."
+      correct: |
+        **Right: 4.3 V and 430 Ω.**
+
+        The base keeps about 0.7 V, so the resistor has 5 − 0.7 = 4.3 V across it. Then 4.3 V ÷ 0.01 A = 430 Ω.
+      recognized:
+        - when: { ohms: 500 }
+          misconception: divides-whole-control-voltage-by-current
+          feedback: |
+            **Not quite.** 500 Ω is 5 V ÷ 0.01 A. That gives the whole control voltage to the resistor and forgets the base's share.
+
+            The base keeps about 0.7 V. The resistor gets 5 − 0.7 = **4.3 V**, and 4.3 ÷ 0.01 = **430 Ω**.
+        - when: { ohms: 70 }
+          misconception: uses-base-voltage-for-resistor
+          feedback: |
+            **Not quite.** 70 Ω is 0.7 V ÷ 0.01 A. But 0.7 V is the voltage across the base, not across the resistor.
+
+            The resistor gets what is left: 5 − 0.7 = **4.3 V**. Then 4.3 ÷ 0.01 = **430 Ω**.
+        - when: { ohms: 0.43 }
+          misconception: milliamps-used-as-amps
+          feedback: |
+            **Nearly.** 0.43 is 4.3 ÷ 10. The current has to be in amps for the answer to come out in ohms.
+
+            10 mA is 0.01 A, and 4.3 ÷ 0.01 = **430 Ω**. The voltage across the resistor is **4.3 V**.
+      fallback: |
+        **Not quite.** Take it in two steps.
+
+        The base keeps about 0.7 V, so the resistor has 5 − 0.7 = **4.3 V** across it.
+
+        Then use Ohm's law on the resistor: 4.3 V ÷ 0.01 A = **430 Ω**.
+      simpler: |
+        5 − 0.7 = 4.3. Then 4.3 ÷ 0.01 = 430.
+      deeper: |
+        Check it backward. With 430 Ω fitted, the base current is 4.3 V ÷ 430 Ω = 0.01 A, which is 10 mA. That is the figure the second picture in this lesson showed with its slider at 430 Ω.
+    variants:
+      - kind: numeric
+        prompt: |
+          A small computer board gives a **3.3 V** control signal. You want it to push **2 mA** (0.002 A) into a transistor's base. The base keeps about 0.7 V.
+
+          **What base resistor does it need?**
+        template: "Voltage across the resistor = {volts}\nBase resistor = {ohms}"
+        blanks:
+          - { id: volts, answer: 2.6, tolerance: 0.01, unit: V }
+          - { id: ohms, answer: 1300, tolerance: 1, unit: Ω }
+        hints:
+          - "The base keeps 0.7 V of the 3.3 V. What is left for the resistor?"
+          - "3.3 − 0.7 = 2.6 V across the resistor."
+          - "R = V ÷ I = 2.6 ÷ 0.002."
+        correct: |
+          **Right: 2.6 V and 1,300 Ω.**
+
+          The base keeps about 0.7 V, so the resistor has 3.3 − 0.7 = 2.6 V across it. Then 2.6 V ÷ 0.002 A = 1,300 Ω, which is 1.3 kΩ.
+        recognized:
+          - when: { ohms: 1650 }
+            misconception: divides-whole-control-voltage-by-current
+            feedback: |
+              **Not quite.** 1,650 Ω is 3.3 V ÷ 0.002 A. That gives the whole control voltage to the resistor and forgets the base's share.
+
+              The base keeps about 0.7 V. The resistor gets 3.3 − 0.7 = **2.6 V**, and 2.6 ÷ 0.002 = **1,300 Ω**.
+          - when: { ohms: 1.3 }
+            misconception: answers-in-kilohms
+            feedback: |
+              **Right value, different unit.** 1.3 is the answer in kilohms. The blank asks for ohms.
+
+              1.3 kΩ = **1,300 Ω**. The voltage across the resistor is **2.6 V**.
+        fallback: |
+          **Not quite.** Take it in two steps.
+
+          The base keeps about 0.7 V, so the resistor has 3.3 − 0.7 = **2.6 V** across it.
+
+          Then use Ohm's law on the resistor: 2.6 V ÷ 0.002 A = **1,300 Ω**.
+        simpler: |
+          3.3 − 0.7 = 2.6. Then 2.6 ÷ 0.002 = 1,300.
+        deeper: |
+          On a low control voltage the 0.7 V matters more. Here it is over a fifth of the 3.3 V. Forgetting it would give 1,650 Ω, and a base current a fifth smaller than you planned.
+
+  - type: question
+    id: base-wired-straight-to-the-signal
+    question:
+      kind: choice
+      prompt: |
+        A friend builds a transistor switch for a small motor. To "make sure it turns on fully," they wire the base **straight to a 5 V control signal**, with no resistor.
+
+        **What is wrong with the circuit?**
+      hints:
+        - "What kind of part does the path from base to emitter behave like?"
+        - "A conducting diode keeps about 0.7 V. What limits the current when 5 V is put across it?"
+      options:
+        - id: a
+          text: "Nothing limits the base current. The base acts like a diode on 5 V with no resistor, and the transistor is destroyed."
+          correct: true
+          short: "The base is a diode. With no resistor, its current has no limit."
+          feedback: |
+            **Right.** The path from base to emitter behaves like a diode that keeps about 0.7 V. Put 5 V straight across it and nothing sets the current. It rises until the transistor fails, and it may harm whatever is supplying the 5 V too.
+        - id: b
+          text: "Nothing is wrong. A direct connection gives the strongest signal, so the switch works best."
+          misconception: direct-base-connection-is-best
+          short: "A fully-on transistor gains nothing from extra base current. It is only harmed."
+          feedback: |
+            **Not quite.** A transistor needs enough base current to be fully on. Beyond that, more does no good.
+
+            The base behaves like a diode. With 5 V straight across it and no resistor, **nothing limits the current,** and the transistor is destroyed.
+        - id: c
+          text: "The motor will run too fast, because the transistor is turned on too hard."
+          misconception: more-base-current-more-load-current
+          short: "Once fully on, the load sets its own current. The damage is in the base."
+          feedback: |
+            **Not quite.** Once the transistor is fully on, the motor has nearly the whole supply and takes the current it takes. Extra base current can't push it further.
+
+            The harm is at the base. With no resistor, **nothing limits the base current,** and the transistor is destroyed.
+        - id: d
+          text: "The transistor will not turn on at all. A base needs a resistor before any current can enter it."
+          misconception: resistor-needed-to-let-current-in
+          short: "A resistor never lets current in. It holds current back."
+          feedback: |
+            **Not quite.** A resistor never helps current flow. It only holds current back.
+
+            Without one, the base passes far too much. **Nothing limits the base current,** and the transistor is destroyed.
+      simpler: |
+        The base is like a diode. A diode straight across 5 V takes far too much current. The transistor burns out.
+      deeper: |
+        The part feeding the base is at risk too. A control pin on a small computer board can usually supply only a few tens of milliamps. Wired straight to a base, it is being asked for far more than that, and the pin can be damaged along with the transistor.
+    variants:
+      - kind: choice
+        prompt: |
+          A transistor's base is joined to a 5 V signal by a plain wire. The base keeps about 0.7 V.
+
+          That leaves 4.3 V with nowhere to go but the wire, which has almost no resistance.
+
+          **What does that mean for the base current?**
+        hints:
+          - "Ohm's law on the wire: 4.3 V divided by almost nothing."
+          - "Dividing by a very small resistance gives a very large current."
+        options:
+          - id: a
+            text: "It is 4.3 mA, because 4.3 V is left over."
+            misconception: volts-read-as-milliamps
+            short: "Volts are not milliamps. The current is voltage ÷ resistance."
+            feedback: |
+              **Not quite.** Leftover volts don't turn into the same number of milliamps. The current is the voltage divided by the resistance.
+
+              Here the resistance is almost nothing, so **the current is enormous**, far more than the base can stand.
+          - id: b
+            text: "It is enormous. 4.3 V across almost no resistance drives far more current than the base can stand."
+            correct: true
+            short: "A voltage across almost no resistance means a huge current."
+            feedback: |
+              **Right.** Ohm's law says current = voltage ÷ resistance. With 4.3 V and almost no resistance, the answer is huge. A base resistor gives that 4.3 V somewhere safe to go: 430 Ω would hold the current to 10 mA.
+          - id: c
+            text: "It is zero. With no resistor there is nothing for the current to flow through."
+            misconception: resistor-needed-to-let-current-in
+            short: "Current flows most easily through a plain wire."
+            feedback: |
+              **Not quite.** Current flows most easily of all through a plain wire.
+
+              With 4.3 V across almost no resistance, **the current is enormous**, far more than the base can stand.
+        simpler: |
+          A voltage with almost no resistance in the way makes a huge current. The base can't survive it.
+        deeper: |
+          In a real circuit the current is finally limited by small things: the resistance of the wire, the inside of the transistor, and how much the 5 V source can give. None of them is a limit you chose, and together they usually allow enough current to do damage.
+
+  - type: question
+    id: choose-the-base-current
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A transistor with a gain of about 100 has to switch a load that takes **200 mA**. The control signal is 5 V, so a base resistor has 4.3 V across it.
+
+        Three resistors are on the bench:
+
+        - **215 Ω**, which gives a base current of 20 mA
+        - **2.15 kΩ**, which gives 2 mA
+        - **21.5 kΩ**, which gives 0.2 mA
+
+        **Which one should go in, by the rule of thumb for a switch?**
+      hints:
+        - "The least base current that could work is load current ÷ gain: 200 mA ÷ 100."
+        - "The rule of thumb asks for about a tenth of the load current."
+        - "A tenth of 200 mA is 20 mA."
+      options:
+        - id: a
+          text: "215 Ω. Its 20 mA is a tenth of the load current, so the transistor is fully on with plenty to spare."
+          correct: true
+          short: "A tenth of the load current: fully on, whatever the transistor's exact gain."
+          feedback: |
+            **Right.** The bare minimum is 200 mA ÷ 100 = 2 mA. The rule of thumb asks for about a tenth of the load current, which is 20 mA. With ten times the minimum, the transistor stays fully on even if its gain is well below 100.
+        - id: b
+          text: "2.15 kΩ. Its 2 mA is exactly 200 mA ÷ 100, so nothing is wasted."
+          misconception: designs-for-exact-minimum-base-current
+          short: "Exactly the minimum leaves no margin, and gain is not a dependable number."
+          feedback: |
+            **Not quite.** 2 mA is the bare minimum, and it only works if the gain really is 100. Gain varies a lot from one transistor to the next. With a gain of 70, 2 mA would allow only 140 mA, and the transistor would be partly on.
+
+            The rule of thumb asks for a tenth of the load current: 20 mA, from the **215 Ω** resistor.
+        - id: c
+          text: "21.5 kΩ. The smallest base current is the gentlest on the transistor."
+          misconception: smallest-base-current-is-safest
+          short: "0.2 mA × 100 is only 20 mA. The transistor would be partly on."
+          feedback: |
+            **Not quite.** 0.2 mA is gentle on the base, but it starves the switch. 0.2 mA × 100 = 20 mA, a tenth of what the load needs. The transistor would be only partly on.
+
+            The rule of thumb asks for a tenth of the load current: 20 mA, from the **215 Ω** resistor.
+        - id: d
+          text: "None of them. A plain wire gives the most base current, and more is better."
+          misconception: direct-base-connection-is-best
+          short: "With no resistor the base current has no limit, and the transistor is destroyed."
+          feedback: |
+            **Not quite.** A plain wire puts no limit on the base current at all, and the transistor is destroyed.
+
+            Enough base current, with some to spare, is the aim. The rule of thumb says a tenth of the load current: 20 mA, from the **215 Ω** resistor.
+      simpler: |
+        The least that works is 2 mA. Ten times that is safe. 20 mA comes from the 215 Ω resistor.
+      deeper: |
+        20 mA is about as much as many control signals can supply. For a load much bigger than this, a tenth of the load current is more than the signal can give. That is one reason section 7.2's transistors, which need almost no steady control current, are so popular for heavy loads.
+    variants:
+      - kind: choice
+        prompt: |
+          A transistor switches a load that takes 50 mA. Its base resistor gives it **0.5 mA**, which is exactly 50 mA ÷ 100. On the bench, with a transistor whose gain is 100, it works.
+
+          The transistor is swapped for another of the same type. This one's gain happens to be **60**.
+
+          **What happens now?**
+        hints:
+          - "The base resistor hasn't changed, so the base current is still 0.5 mA."
+          - "The most the new transistor can pass is 60 × 0.5 mA."
+        options:
+          - id: a
+            text: "It works as before. Transistors of the same type behave the same."
+            misconception: gain-is-exact
+            short: "Gain differs a lot between transistors of one type."
+            feedback: |
+              **Not quite.** Transistors of one type can differ in gain by a factor of two or more.
+
+              The base current is still 0.5 mA. With a gain of 60, the transistor can pass only 60 × 0.5 = 30 mA. **It is partly on, and the load gets less than it needs.**
+          - id: b
+            text: "The transistor can pass only about 30 mA. It is partly on, and the load gets less than it needs."
+            correct: true
+            short: "60 × 0.5 mA = 30 mA. A design with no margin fails with a weaker transistor."
+            feedback: |
+              **Right.** The base current is still 0.5 mA, and 60 × 0.5 mA = 30 mA. The load wanted 50 mA. A base current of about 5 mA, a tenth of the load current, would have kept either transistor fully on.
+          - id: c
+            text: "The base current rises to make up for the lower gain."
+            misconception: base-current-adjusts-itself
+            short: "The resistor and the control voltage set the base current. Gain doesn't."
+            feedback: |
+              **Not quite.** The base current is set by the control voltage and the base resistor, and neither has changed. It is still 0.5 mA.
+
+              With a gain of 60, that allows only 30 mA. **The transistor is partly on, and the load gets less than it needs.**
+          - id: d
+            text: "The new transistor burns out, because its gain is too low for the load."
+            misconception: low-gain-burns-out
+            short: "Too little base current leaves a transistor partly on. It doesn't destroy the base."
+            feedback: |
+              **Not quite.** Low gain doesn't harm the base. It limits how much the transistor can pass.
+
+              Here that is 60 × 0.5 = 30 mA. **The transistor is partly on, and the load gets less than it needs.**
+        simpler: |
+          Same base current, weaker transistor. 60 × 0.5 = 30 mA. Not enough for a 50 mA load.
+        deeper: |
+          A partly-on transistor is also a warm one, because it has both voltage across it and current through it. Lesson 7.1.5 looks at that. A design with no margin can fail twice over: a weak load and a hot transistor.
+
+  # ------------------------------------------------------------ Held for review
+  - type: question
+    id: base-current-from-the-resistor
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A 5 V control signal drives a transistor's base through a **1 kΩ** (1,000 Ω) resistor. The base keeps about 0.7 V.
+
+        **What base current flows?**
+      template: "Base current = {ma}"
+      blanks:
+        - { id: ma, answer: 4.3, tolerance: 0.01, unit: mA }
+      hints:
+        - "First find the voltage across the resistor: 5 − 0.7."
+        - "I = V ÷ R = 4.3 ÷ 1,000, in amps."
+        - "0.0043 A is how many milliamps?"
+      correct: |
+        **Right: 4.3 mA.**
+
+        The resistor has 5 − 0.7 = 4.3 V across it. 4.3 V ÷ 1,000 Ω = 0.0043 A, which is 4.3 mA.
+      recognized:
+        - when: { ma: 5 }
+          misconception: divides-whole-control-voltage-by-resistance
+          feedback: |
+            **Not quite.** 5 mA is 5 V ÷ 1,000 Ω. That puts the whole control voltage across the resistor and forgets the base's 0.7 V.
+
+            The resistor has 5 − 0.7 = 4.3 V across it, and 4.3 ÷ 1,000 = 0.0043 A = **4.3 mA**.
+        - when: { ma: 0.0043 }
+          misconception: answers-in-amps
+          feedback: |
+            **Right value, different unit.** 0.0043 is the current in amps. The question asks for milliamps.
+
+            0.0043 A = **4.3 mA**.
+        - when: { ma: 0.7 }
+          misconception: uses-base-voltage-for-resistor
+          feedback: |
+            **Not quite.** 0.7 mA is 0.7 V ÷ 1,000 Ω. But 0.7 V is across the base, not the resistor.
+
+            The resistor has 5 − 0.7 = 4.3 V across it, and 4.3 ÷ 1,000 = 0.0043 A = **4.3 mA**.
+      fallback: |
+        **Not quite.** Work on the resistor, because Ohm's law applies to it.
+
+        The base keeps about 0.7 V, so the resistor has 5 − 0.7 = 4.3 V across it.
+
+        4.3 V ÷ 1,000 Ω = 0.0043 A, which is **4.3 mA**.
+      simpler: |
+        5 − 0.7 = 4.3. Then 4.3 ÷ 1,000 = 0.0043 A, which is 4.3 mA.
+      deeper: |
+        With a gain of 100, 4.3 mA could control up to 430 mA. By the tenth-of-the-load rule of thumb, this resistor suits loads up to about 43 mA.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 3.3 V control signal drives a transistor's base through a **2.6 kΩ** (2,600 Ω) resistor. The base keeps about 0.7 V.
+
+          **What base current flows?**
+        template: "Base current = {ma}"
+        blanks:
+          - { id: ma, answer: 1, tolerance: 0.01, unit: mA }
+        hints:
+          - "First find the voltage across the resistor: 3.3 − 0.7."
+          - "I = V ÷ R = 2.6 ÷ 2,600, in amps."
+          - "0.001 A is how many milliamps?"
+        correct: |
+          **Right: 1 mA.**
+
+          The resistor has 3.3 − 0.7 = 2.6 V across it. 2.6 V ÷ 2,600 Ω = 0.001 A, which is 1 mA.
+        recognized:
+          - when: { ma: 0.001 }
+            misconception: answers-in-amps
+            feedback: |
+              **Right value, different unit.** 0.001 is the current in amps. The question asks for milliamps.
+
+              0.001 A = **1 mA**.
+        fallback: |
+          **Not quite.** Work on the resistor, because Ohm's law applies to it.
+
+          The base keeps about 0.7 V, so the resistor has 3.3 − 0.7 = 2.6 V across it.
+
+          2.6 V ÷ 2,600 Ω = 0.001 A, which is **1 mA**.
+        simpler: |
+          3.3 − 0.7 = 2.6. Then 2.6 ÷ 2,600 = 0.001 A, which is 1 mA.
+        deeper: |
+          This is the design sum run backward. It is the one to do when a circuit is already built and you want to know how hard its transistor is being driven.
+
+  - type: question
+    id: what-the-base-resistor-changes
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A transistor's base is driven from 5 V through a 430 Ω resistor. The base current is 10 mA.
+
+        The resistor is swapped for an **860 Ω** one.
+
+        **What changes at the base?**
+      hints:
+        - "Which does the base set for itself, like a diode: its voltage or its current?"
+        - "The resistor still has about 4.3 V across it."
+      options:
+        - id: a
+          text: "The base current halves to 5 mA. The base still has about 0.7 V on it."
+          correct: true
+          short: "The resistor sets the current. The base keeps its own 0.7 V."
+          feedback: |
+            **Right.** The base still keeps about 0.7 V, so the resistor still has 4.3 V across it. Now 4.3 V ÷ 860 Ω = 0.005 A, which is 5 mA. The resistor changed the current and left the base's voltage alone.
+        - id: b
+          text: "The base voltage halves to about 0.35 V. The current stays at 10 mA."
+          misconception: resistor-lowers-base-voltage
+          short: "A conducting base keeps about 0.7 V. The resistor changes the current."
+          feedback: |
+            **Not quite.** A conducting base keeps about 0.7 V, as a diode does, whatever the resistor.
+
+            The resistor has 4.3 V across it, and 4.3 V ÷ 860 Ω = 0.005 A. **The current halves to 5 mA.**
+        - id: c
+          text: "Nothing changes. The base goes on drawing the 10 mA it needs."
+          misconception: base-takes-only-what-it-needs
+          short: "The base doesn't choose its current. The resistor does."
+          feedback: |
+            **Not quite.** The base doesn't draw a fixed current. It passes whatever the resistor allows.
+
+            The resistor has 4.3 V across it, and 4.3 V ÷ 860 Ω = 0.005 A. **The current halves to 5 mA.**
+      simpler: |
+        Twice the resistor, half the base current. The base keeps its 0.7 V.
+      deeper: |
+        Whether the load notices depends on the margin. If the load takes 50 mA and the gain is 100, even 5 mA is ten times the minimum, and the transistor stays fully on.
+    variants:
+      - kind: choice
+        prompt: |
+          A transistor's base is driven through a 430 Ω resistor. With a 5 V control signal, the base current is 10 mA.
+
+          The control signal is changed to **9.3 V**. The resistor stays the same.
+
+          **What happens at the base?**
+        hints:
+          - "The base still keeps about 0.7 V."
+          - "9.3 − 0.7 = 8.6 V across the resistor."
+        options:
+          - id: a
+            text: "The base voltage rises to about 5 V, and the current stays at 10 mA."
+            misconception: base-voltage-follows-control
+            short: "A conducting base stays at about 0.7 V. The extra voltage lands on the resistor."
+            feedback: |
+              **Not quite.** A conducting base stays at about 0.7 V. The extra voltage lands across the resistor.
+
+              The resistor now has 9.3 − 0.7 = 8.6 V, and 8.6 V ÷ 430 Ω = 0.02 A. **The current doubles to 20 mA.**
+          - id: b
+            text: "The base current doubles to 20 mA. The base still has about 0.7 V on it."
+            correct: true
+            short: "8.6 V ÷ 430 Ω = 20 mA. The base keeps its 0.7 V."
+            feedback: |
+              **Right.** The base still keeps about 0.7 V, so the resistor has 9.3 − 0.7 = 8.6 V across it. 8.6 V ÷ 430 Ω = 0.02 A, which is 20 mA. A base resistor has to be chosen for the control voltage it will really see.
+          - id: c
+            text: "Nothing changes. A base resistor fixes the base current at 10 mA."
+            misconception: resistor-fixes-current-regardless-of-voltage
+            short: "A resistor sets current for a given voltage. More voltage, more current."
+            feedback: |
+              **Not quite.** A resistor sets the current for the voltage across it. Raise the voltage and the current rises.
+
+              The resistor now has 9.3 − 0.7 = 8.6 V, and 8.6 V ÷ 430 Ω = 0.02 A. **The current doubles to 20 mA.**
+        simpler: |
+          More control voltage, more across the resistor, more base current. The base keeps its 0.7 V.
+        deeper: |
+          This is why a transistor switch copied from a 3.3 V design should have its base resistor checked before it is used on 12 V. The same resistor would pass several times the base current.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **The base behaves like a diode: it keeps about 0.7 V and does not limit its own current. A resistor sets the base current: R = (control voltage − 0.7 V) ÷ base current.**
+    points:
+      - "Never wire a base straight to a supply or a control signal. With nothing to limit the current, the transistor is destroyed."
+      - "The least base current that can work is load current ÷ gain. Gain varies, so don't design for the bare minimum."
+      - "Rule of thumb for a switch: aim for a base current of about a tenth of the load current."
+      - "Too big a base resistor starves the base. The transistor is only partly on, and the load gets less than it needs."
+    bench:
+      text: |
+        Build a transistor switch for an LED. Join the LED and a 470 Ω resistor in series from the + of a 9 V battery to the collector of a small NPN transistor, such as a 2N3904 or a BC547. Join the emitter to the battery's − side.
+
+        Touch a 10 kΩ resistor from the battery's + side to the base. The LED should light. Take the resistor away and it should go dark.
+
+        Now try a 1 MΩ resistor in its place. The LED should be much dimmer, because the base is being starved.
+
+        Check which leg is which for your transistor before you start. The order differs between types.
+
+        Never join the base straight to the battery to see what happens. That experiment belongs in the app.

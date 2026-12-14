@@ -1,0 +1,685 @@
+id: "7.2.2"
+title: "Threshold voltage and \"logic level\""
+minutes: 6
+goal: Choose a MOSFET that turns fully on from the control voltage available.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: mosswitch
+      config:
+        supply: 12
+        load: { kind: lamp, ohms: 6, label: lamp }
+        vth: 2
+        vFull: 4.5
+        ron: 0.1
+        startGate: 2
+        hide: true
+        expect: { at: 2, state: partly }
+      caption: "A MOSFET with exactly 2 V on its gate."
+    prompt: |
+      Every MOSFET's datasheet gives a **threshold voltage**. For this one it is **2 V**.
+
+      The gate has exactly 2 V on it.
+
+      **What is the lamp doing?**
+    options:
+      - { id: a, text: "It is fully lit. The threshold is the voltage that switches the MOSFET on." }
+      - { id: b, text: "It barely glows. The threshold is only where the MOSFET starts to let current through." }
+      - { id: c, text: "It is at about half brightness." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: mosswitch
+      config:
+        supply: 12
+        load: { kind: lamp, ohms: 6, label: lamp }
+        vth: 2
+        vFull: 4.5
+        ron: 0.1
+        gate: [0, 1, 2, 3, 4, 5]
+        maxWatts: 2
+        show: [gate, current, vds, power, state]
+        expect:
+          - { at: 1, state: "off", amps: 0 }
+          - { at: 2, state: partly, amps: 0.1132, hot: false }
+          - { at: 3, state: partly, amps: 0.975, vds: 6.15, watts: 6, hot: true }
+          - { at: 5, state: "on", amps: 1.967, vds: 0.197, watts: 0.387, hot: false }
+    intro: |
+      **Here is that MOSFET with its gate voltage on a slider.** Its threshold is 2 V.
+
+      Under the drawing are the lamp's current, the voltage left across the MOSFET, and a bar for the heat the MOSFET is making. It can stand about 2 W.
+
+      Work up through the gate voltages and watch all three.
+    tasks:
+      - id: threshold
+        text: Set the gate to 2 V, the threshold
+        event: gate-2
+        caption: "Only partly on. About 110 mA gets through, and the lamp barely glows. Fully lit, it takes nearly 2 A."
+      - id: middle
+        text: Set the gate to 3 V
+        event: gate-3
+        caption: "Still only partly on. About 1 A flows with about 6 V across the MOSFET. That is about 6 W of heat, and it is overheating."
+      - id: full
+        text: Set the gate to 5 V
+        event: gate-5
+        caption: "Fully on. Nearly 2 A flows, about 0.2 V is left across the MOSFET, and the heat is under half a watt."
+    responses:
+      b: |
+        **Your guess: it barely glows, because the threshold is only where the MOSFET starts to let current through. Correct.**
+
+        At 2 V the lamp got about 110 mA. Fully lit, it takes nearly 2 A.
+
+        At 3 V things were worse, not better. The MOSFET was half open, with a large current through it and a large voltage across it, and it overheated.
+
+        Only at 5 V was it fully on: nearly 2 A, and hardly any heat.
+
+        **At the threshold voltage a MOSFET is barely on. It needs a good deal more gate voltage to be fully on.**
+      a: |
+        **Your guess: fully lit, because the threshold is the voltage that switches it on.**
+
+        The name does suggest that. But at 2 V the lamp got only about 110 mA. Fully lit, it takes nearly 2 A.
+
+        At 3 V the MOSFET was half open, with a large current through it and a large voltage across it, and it overheated.
+
+        Only at 5 V was it fully on: nearly 2 A, and hardly any heat.
+
+        **At the threshold voltage a MOSFET is barely on. It needs a good deal more gate voltage to be fully on.**
+      c: |
+        **Your guess: about half brightness.**
+
+        It was much dimmer than that. At 2 V the lamp got only about 110 mA, against nearly 2 A when fully lit.
+
+        The half-way point came at 3 V, and it was the worst place to be: a large current through the MOSFET and a large voltage across it. It overheated.
+
+        Only at 5 V was it fully on: nearly 2 A, and hardly any heat.
+
+        **At the threshold voltage a MOSFET is barely on. It needs a good deal more gate voltage to be fully on.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "The threshold is where it starts"
+    figure:
+      scene: mosswitch
+      config:
+        supply: 12
+        load: { kind: lamp, ohms: 6, label: lamp }
+        vth: 2
+        vFull: 4.5
+        ron: 0.1
+        gate: [0, 1, 2, 3, 4, 5]
+        startGate: 5
+        show: [gate, current, ohms, state]
+        expect:
+          - { at: 5, state: "on", ohms: 0.1, amps: 1.967 }
+          - { at: 3, state: partly, ohms: 6.31 }
+          - { at: 2, state: partly, ohms: 100 }
+      caption: "The same MOSFET. This time the picture prints the resistance of its drain-to-source path."
+    body: |
+      **Think of a door on a stiff spring.** A nudge opens it a crack. A firm push opens it wide. The nudge that first moves it is nowhere near enough to walk through.
+
+      A MOSFET's gate voltage is the push.
+
+      - **Below the threshold**, the door is shut. No current.
+      - **At the threshold**, it has opened a crack. A little current squeezes through.
+      - **Well above the threshold**, it is wide open. This is **fully on**.
+
+      **Fully on, the path from drain to source behaves like a very small resistor.** Its value is the MOSFET's **on-resistance**. For this one it is 0.1 Ω.
+
+      Slide the gate down and watch that resistance. At 3 V it is about 6 Ω. At the 2 V threshold it is about 100 Ω. The lamp is only 6 Ω itself, so a 100 Ω MOSFET in its path leaves it almost nothing.
+
+      **Why does half open overheat?** Lesson 7.1.5 found the same thing with a bipolar transistor. Heat is voltage × current. Half open, the MOSFET has both: about 6 V across it and about 1 A through it.
+
+      Fully on, the heat is small. Lesson 4.1.3 gave the sum for a resistance carrying a current: **P = I² × R**.
+
+      2 A × 2 A × 0.1 Ω = **0.4 W**
+
+      **For a switch, the gate voltage must be high enough for "fully on", not merely above the threshold.**
+    breaks: |
+      A door is either moving or it isn't. A MOSFET has no sharp edge between "a crack" and "wide open": its resistance falls smoothly as the gate voltage rises. Makers pick one gate voltage and promise the on-resistance at that voltage. The figures this picture shows between 2 V and 5 V are a simple made-up curve, good for the shape and not for exact values.
+    simpler: |
+      Threshold: just starting to open. You want it wide open, and that takes more gate voltage.
+    deeper: |
+      The threshold on a datasheet is measured at a tiny test current, often a quarter of a milliamp. That is how the maker defines "starting to conduct". It also varies from one part to the next, sometimes by a volt or more, which is one more reason not to design close to it.
+
+      On-resistance is usually written R<sub>DS(on)</sub>: resistance, drain to source, when on.
+
+  - type: teach
+    title: "Logic-level MOSFETs"
+    figure:
+      scene: datasheet
+      config:
+        need:
+          - { label: Fully on at gate voltage, value: 5, unit: V, atLeast: false, text: fully on with 5 V on the gate }
+          - { label: Max drain current, value: 2, unit: A, text: 2 A through the load }
+        parts:
+          - id: p
+            name: "MQ-10"
+            rows:
+              - { label: Threshold voltage, value: 3, unit: V }
+              - { label: Fully on at gate voltage, value: 10, unit: V }
+              - { label: On-resistance, value: 0.05, unit: Ω }
+              - { label: Max drain current, value: 30, unit: A }
+          - id: q
+            name: "LQ-45"
+            rows:
+              - { label: Threshold voltage, value: 1.5, unit: V }
+              - { label: Fully on at gate voltage, value: 4.5, unit: V }
+              - { label: On-resistance, value: 0.08, unit: Ω }
+              - { label: Max drain current, value: 20, unit: A }
+          - id: r
+            name: "LS-45"
+            rows:
+              - { label: Threshold voltage, value: 1.5, unit: V }
+              - { label: Fully on at gate voltage, value: 4.5, unit: V }
+              - { label: On-resistance, value: 2, unit: Ω }
+              - { label: Max drain current, value: 0.5, unit: A }
+        tap: true
+        verdicts: true
+        expect: { suitable: [q] }
+      caption: "Three made-up MOSFETs. Tap each one to check it against the job."
+    body: |
+      **Control signals usually come from small chips, and those chips work at 5 V or 3.3 V.** Signals at these voltages are called **logic levels**.
+
+      Many MOSFETs were designed for a 10 V gate signal. Give one of those 5 V and it sits half open, running hot, like the 3 V setting in the experiment.
+
+      **A logic-level MOSFET is one built to be fully on from a logic-level signal.** Its datasheet promises its on-resistance at a gate voltage of 4.5 V or lower.
+
+      **The line to read is the gate voltage at which the on-resistance is given. It is not the threshold.**
+
+      The cards show three made-up MOSFETs. The job: a 5 V control signal must switch a 2 A load. Tap each card.
+
+      - **MQ-10** has a 3 V threshold, which is below 5 V. That looks fine, and it is the trap. It is only promised fully on at 10 V. On 5 V it would be half open. It fails.
+      - **LS-45** is fully on at 4.5 V. But it can carry only 0.5 A, and the load takes 2 A. It fails.
+      - **LQ-45** is fully on at 4.5 V and carries 20 A. It passes on both lines.
+
+      As lesson 6.1.5 said of diodes: **every line that matters must pass.**
+
+      **Choosing a MOSFET: its "fully on" gate voltage must be no more than your control voltage, and its current rating must be more than your load's.**
+    simpler: |
+      Find the gate voltage the datasheet says makes it fully on. Your control signal must be at least that big.
+    deeper: |
+      Real datasheets often give the on-resistance at two gate voltages, say 10 V and 4.5 V. If only a 10 V figure is listed, the part is not a logic-level one, whatever its threshold.
+
+      For 3.3 V signals, look for an on-resistance given at 2.5 V. Parts like that exist, and they usually have thresholds around 1 V.
+
+      There is a voltage rating to check too: the most the MOSFET can hold back between drain and source when it is off. It must be above the load's supply voltage.
+    another: |
+      Think of buying a car jack. The box says "starts to lift at 5 kg of push on the handle". That tells you nothing useful. What you need is the line that says "lifts one ton with 20 kg of push", and to know you can push that hard.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: what-the-threshold-means
+    question:
+      kind: choice
+      prompt: |
+        A MOSFET's datasheet says:
+
+        - Threshold voltage: **1.5 V**
+        - On-resistance: **0.05 Ω** with **4.5 V** on the gate
+
+        **What does the 1.5 V figure tell you?**
+      hints:
+        - "Think of the door on the stiff spring. Which push is the threshold?"
+      options:
+        - id: a
+          text: "The gate voltage at which it only just begins to conduct."
+          correct: true
+          short: "The threshold is where it starts. Fully on comes later, here at 4.5 V."
+          feedback: |
+            **Right.** At 1.5 V this MOSFET is barely on. The datasheet promises the low 0.05 Ω resistance only with 4.5 V on the gate.
+        - id: b
+          text: "The gate voltage at which it is fully on."
+          misconception: threshold-means-fully-on
+          short: "At the threshold it is barely on. Fully on is promised at 4.5 V."
+          feedback: |
+            **Not quite.** That is the common mistake. At the threshold a MOSFET has only just started to conduct.
+
+            This one is promised fully on at 4.5 V. The 1.5 V is **where it only just begins**.
+        - id: c
+          text: "The voltage left across the MOSFET when it is on."
+          misconception: threshold-is-voltage-drop
+          short: "The threshold is a gate voltage. The voltage across it depends on current and on-resistance."
+          feedback: |
+            **Not quite.** The threshold is about the **gate**. The voltage left across a fully-on MOSFET is its current × its on-resistance, usually a small fraction of a volt.
+
+            The 1.5 V is the gate voltage **where it only just begins to conduct**.
+        - id: d
+          text: "The most voltage the gate can stand."
+          misconception: threshold-is-a-maximum-rating
+          short: "That is a separate figure, usually about 20 V."
+          feedback: |
+            **Not quite.** The gate's limit is a separate line on the datasheet, usually around 20 V.
+
+            The threshold is the gate voltage **where the MOSFET only just begins to conduct**.
+      simpler: |
+        Threshold = just starting. Not "on".
+      deeper: |
+        A diode's forward voltage is a fair comparison for where things start, but not for what follows. Above 0.7 V a diode conducts freely. A MOSFET needs its gate taken well past the threshold before its resistance is low.
+    variants:
+      - kind: choice
+        prompt: |
+          A MOSFET with a **2 V** threshold is switching a motor. The motor turns weakly, and the MOSFET is too hot to touch.
+
+          A meter shows **2.3 V** on the gate.
+
+          **What is wrong?**
+        hints:
+          - "Is 2.3 V far enough above the threshold?"
+        options:
+          - id: a
+            text: "The gate voltage is only just above the threshold, so the MOSFET is partly on."
+            correct: true
+            short: "Barely above the threshold means half open: weak motor, hot MOSFET."
+            feedback: |
+              **Right.** Just above the threshold, the MOSFET is only partly on. It has a large resistance, so the motor gets little, and the MOSFET turns the rest into heat.
+          - id: b
+            text: "Nothing is wrong with the gate. 2.3 V is above the threshold, so it is fully on."
+            misconception: threshold-means-fully-on
+            short: "Above the threshold is not the same as fully on."
+            feedback: |
+              **Not quite.** Above the threshold only means it has started to conduct. Fully on takes a good deal more gate voltage.
+
+              At 2.3 V **the MOSFET is partly on**, which is why it is hot and the motor is weak.
+          - id: c
+            text: "The gate is taking too much current."
+            misconception: gate-needs-steady-current-like-a-base
+            short: "A gate takes almost no steady current. The trouble is too little voltage."
+            feedback: |
+              **Not quite.** Lesson 7.2.1 showed that a gate takes almost no steady current. Current isn't the problem.
+
+              The gate **voltage** is too low. The MOSFET is only partly on.
+        simpler: |
+          Weak load and hot MOSFET: the gate voltage is too low.
+        deeper: |
+          The cure is a higher gate voltage, or a MOSFET that is fully on at the voltage available. Lowering the load's supply would not fix it.
+
+  - type: question
+    id: pick-the-logic-level-part
+    question:
+      kind: choice
+      figure:
+        scene: datasheet
+        config:
+          need:
+            - { label: Fully on at gate voltage, value: 3.3, unit: V, atLeast: false, text: fully on with 3.3 V on the gate }
+            - { label: Max drain current, value: 3, unit: A, text: 3 A through the load }
+          parts:
+            - id: p
+              name: "TN-10"
+              rows:
+                - { label: Threshold voltage, value: 3, unit: V }
+                - { label: Fully on at gate voltage, value: 10, unit: V }
+                - { label: Max drain current, value: 40, unit: A }
+            - id: q
+              name: "TN-45"
+              rows:
+                - { label: Threshold voltage, value: 1.5, unit: V }
+                - { label: Fully on at gate voltage, value: 4.5, unit: V }
+                - { label: Max drain current, value: 25, unit: A }
+            - id: r
+              name: "TN-25"
+              rows:
+                - { label: Threshold voltage, value: 1, unit: V }
+                - { label: Fully on at gate voltage, value: 2.5, unit: V }
+                - { label: Max drain current, value: 6, unit: A }
+          hide: true
+          expect: { suitable: [r] }
+      prompt: |
+        A control chip gives a **3.3 V** signal. It must switch a pump that draws **3 A**.
+
+        **Which of these MOSFETs suits the job?**
+      hints:
+        - "Which line says when the MOSFET is fully on?"
+        - "The 'fully on' gate voltage must be no more than 3.3 V."
+      options:
+        - id: a
+          text: "TN-25"
+          correct: true
+          short: "Fully on at 2.5 V, which 3.3 V covers. 6 A covers the 3 A."
+          feedback: |
+            **Right.** TN-25 is fully on with 2.5 V on its gate, and the chip gives 3.3 V. Its 6 A rating covers the pump's 3 A.
+        - id: b
+          text: "TN-45. Its 1.5 V threshold is well below 3.3 V."
+          misconception: threshold-means-fully-on
+          short: "The threshold is where it starts. It is only fully on at 4.5 V."
+          feedback: |
+            **Not quite.** The threshold is only where it starts to conduct. TN-45 is promised fully on at 4.5 V, and the chip gives 3.3 V. It would sit partly on and run hot.
+
+            **TN-25** is fully on at 2.5 V.
+        - id: c
+          text: "TN-10. It has the biggest current rating."
+          misconception: checks-current-only
+          short: "It needs 10 V on the gate. On 3.3 V it would barely be on."
+          feedback: |
+            **Not quite.** Its 40 A rating only counts when it is fully on, and that takes 10 V on the gate. The chip gives 3.3 V, just above its 3 V threshold.
+
+            **TN-25** is fully on at 2.5 V and carries 6 A.
+        - id: d
+          text: "Any of them. 3.3 V is above all three thresholds."
+          misconception: threshold-means-fully-on
+          short: "Above the threshold is only partly on. Check the 'fully on' line."
+          feedback: |
+            **Not quite.** Being above the threshold only means the MOSFET has started to conduct. The line that matters is the gate voltage for fully on.
+
+            Only **TN-25** is fully on at 3.3 V or less.
+      simpler: |
+        Find the card whose "fully on" voltage is 3.3 V or lower.
+      deeper: |
+        TN-25's 6 A rating is twice the pump's 3 A. Lesson 6.1.5 suggested a margin of about two times for diodes, and it is a sensible rule here as well.
+    variants:
+      - kind: choice
+        figure:
+          scene: datasheet
+          config:
+            need:
+              - { label: Fully on at gate voltage, value: 5, unit: V, atLeast: false, text: fully on with 5 V on the gate }
+              - { label: Max drain current, value: 4, unit: A, text: 4 A through the load }
+            parts:
+              - id: p
+                name: "KD-10"
+                rows:
+                  - { label: Threshold voltage, value: 4, unit: V }
+                  - { label: Fully on at gate voltage, value: 10, unit: V }
+                  - { label: Max drain current, value: 50, unit: A }
+              - id: q
+                name: "KL-45"
+                rows:
+                  - { label: Threshold voltage, value: 2, unit: V }
+                  - { label: Fully on at gate voltage, value: 4.5, unit: V }
+                  - { label: Max drain current, value: 12, unit: A }
+              - id: r
+                name: "KS-45"
+                rows:
+                  - { label: Threshold voltage, value: 2, unit: V }
+                  - { label: Fully on at gate voltage, value: 4.5, unit: V }
+                  - { label: Max drain current, value: 1, unit: A }
+            hide: true
+            expect: { suitable: [q] }
+        prompt: |
+          A **5 V** signal has to switch a strip of lights that draws **4 A**.
+
+          **Which MOSFET should be used?**
+        hints:
+          - "Two checks: fully on at 5 V or less, and able to carry more than 4 A."
+        options:
+          - id: a
+            text: "KL-45"
+            correct: true
+            short: "Fully on at 4.5 V, and 12 A covers the 4 A."
+            feedback: |
+              **Right.** KL-45 is fully on with 4.5 V on its gate, which the 5 V signal covers. Its 12 A rating is well above the 4 A needed.
+          - id: b
+            text: "KD-10. Its threshold is 4 V, and the signal is 5 V."
+            misconception: threshold-means-fully-on
+            short: "It needs 10 V to be fully on. At 5 V it is only partly on."
+            feedback: |
+              **Not quite.** A 5 V signal clears its 4 V threshold, but only just. KD-10 is promised fully on at 10 V. On 5 V it would be partly on and hot.
+
+              **KL-45** is fully on at 4.5 V.
+          - id: c
+            text: "KS-45. It is fully on at 4.5 V."
+            misconception: checks-gate-voltage-only
+            short: "Its gate voltage is fine, but it carries only 1 A and the lights take 4 A."
+            feedback: |
+              **Not quite.** KS-45 passes on gate voltage. But it can carry only 1 A, and the lights draw 4 A.
+
+              **KL-45** passes on both lines.
+          - id: d
+            text: "KL-45 or KS-45. Both are fully on at 4.5 V, and that is the only check."
+            misconception: checks-gate-voltage-only
+            short: "There are two checks. KS-45 fails on current."
+            feedback: |
+              **Not quite.** The gate voltage is one check of two. KS-45 can carry only 1 A, and the lights draw 4 A.
+
+              Only **KL-45** passes on both lines.
+        simpler: |
+          Fully on at 5 V or less, and a current rating above 4 A.
+        deeper: |
+          A real datasheet would also list the most voltage the part can hold back when off. For a 12 V light strip, a 30 V part leaves a comfortable margin.
+
+  - type: question
+    id: heat-when-fully-on
+    question:
+      kind: numeric
+      prompt: |
+        A fully-on MOSFET has an on-resistance of **0.05 Ω**. It carries **4 A**.
+
+        **How much power does it turn into heat?**
+      template: "Power = {w}"
+      blanks:
+        - { id: w, answer: 0.8, tolerance: 0.01, unit: W }
+      hints:
+        - "Lesson 4.1.3: P = I² × R."
+        - "4 A × 4 A = 16. Now multiply by the on-resistance."
+      correct: |
+        **Right: 0.8 W.**
+
+        P = I² × R = 4 A × 4 A × 0.05 Ω = 16 × 0.05 = 0.8 W. That is a small price for switching 4 A.
+      recognized:
+        - when: { w: 0.2 }
+          misconception: forgets-to-square-the-current
+          feedback: |
+            **Not quite.** 0.2 is 4 × 0.05, which is the **voltage** left across the MOSFET: 0.2 V. For power, the current is used twice.
+
+            P = I² × R = 4 × 4 × 0.05 = **0.8 W**.
+        - when: { w: 80 }
+          misconception: divides-instead-of-multiplies
+          feedback: |
+            **Not quite.** 80 is 4 ÷ 0.05. The rule multiplies: P = I² × R.
+
+            4 × 4 × 0.05 = **0.8 W**.
+        - when: { w: 0.01 }
+          misconception: squares-the-resistance
+          feedback: |
+            **Not quite.** 0.01 is 4 × 0.05 × 0.05. It is the current that is squared, not the resistance.
+
+            P = I² × R = 4 × 4 × 0.05 = **0.8 W**.
+      fallback: |
+        **Not quite.** A fully-on MOSFET behaves like a small resistor, so use P = I² × R from lesson 4.1.3.
+
+        4 A × 4 A = 16, and 16 × 0.05 Ω = **0.8 W**.
+      simpler: |
+        Multiply the current by itself, then by the on-resistance.
+      deeper: |
+        Because the current is squared, doubling the load current makes four times the heat. A MOSFET that runs cool at 4 A can need a metal heat sink at 10 A.
+    variants:
+      - kind: numeric
+        prompt: |
+          A MOSFET switching a heater is fully on. Its on-resistance is **0.02 Ω**, and the heater draws **5 A**.
+
+          **How much heat does the MOSFET itself make?**
+        template: "Heat in the MOSFET = {w}"
+        blanks:
+          - { id: w, answer: 0.5, tolerance: 0.01, unit: W }
+        hints:
+          - "P = I² × R, using the MOSFET's own resistance."
+        correct: |
+          **Right: 0.5 W.**
+
+          P = I² × R = 5 A × 5 A × 0.02 Ω = 25 × 0.02 = 0.5 W.
+        recognized:
+          - when: { w: 0.1 }
+            misconception: forgets-to-square-the-current
+            feedback: |
+              **Not quite.** 0.1 is 5 × 0.02, the voltage left across the MOSFET: 0.1 V. For power, the current is used twice.
+
+              5 × 5 × 0.02 = **0.5 W**.
+          - when: { w: 250 }
+            misconception: divides-instead-of-multiplies
+            feedback: |
+              **Not quite.** 250 is 5 ÷ 0.02. The rule multiplies: P = I² × R.
+
+              5 × 5 × 0.02 = **0.5 W**.
+        fallback: |
+          **Not quite.** Use P = I² × R with the MOSFET's on-resistance.
+
+          5 A × 5 A = 25, and 25 × 0.02 Ω = **0.5 W**.
+        simpler: |
+          Current × current × on-resistance.
+        deeper: |
+          The heater itself is turning hundreds of times more power into heat, which is its job. The MOSFET's half watt is the cost of the switch.
+
+  - type: question
+    id: partly-on-heat
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A MOSFET is only partly on. It has **6 V** across it, from drain to source, and carries **1 A**.
+
+        **How much power is it turning into heat?**
+      template: "Power = {w}"
+      blanks:
+        - { id: w, answer: 6, tolerance: 0.05, unit: W }
+      hints:
+        - "Lesson 4.1.2: power = voltage × current, for any part."
+      correct: |
+        **Right: 6 W.**
+
+        Power = voltage × current = 6 V × 1 A = 6 W. That is far too much for a small MOSFET, and it is why a switch must not be left partly on.
+      recognized:
+        - when: { w: 7 }
+          misconception: adds-voltage-and-current
+          feedback: |
+            **Not quite.** 7 is 6 + 1. Power is voltage **times** current.
+
+            6 V × 1 A = **6 W**.
+        - when: { w: 36 }
+          misconception: squares-the-voltage
+          feedback: |
+            **Not quite.** 36 is 6 × 6. That sum would need a resistance to divide by. Here you have the voltage and the current, so multiply them.
+
+            6 V × 1 A = **6 W**.
+      fallback: |
+        **Not quite.** Lesson 4.1.2 gave the rule: power = voltage × current.
+
+        The MOSFET has 6 V across it and carries 1 A: 6 V × 1 A = **6 W**.
+      simpler: |
+        Multiply the voltage across it by the current through it.
+      deeper: |
+        Fully on, the same MOSFET might carry 2 A with 0.2 V across it: 0.4 W. Half the current made fifteen times the heat, because of the 6 V.
+    variants:
+      - kind: numeric
+        prompt: |
+          The same kind of MOSFET, **fully on**, carries **2 A** with only **0.2 V** left across it.
+
+          **How much power is it turning into heat now?**
+        template: "Power = {w}"
+        blanks:
+          - { id: w, answer: 0.4, tolerance: 0.005, unit: W }
+        hints:
+          - "Power = voltage × current."
+        correct: |
+          **Right: 0.4 W.**
+
+          Power = 0.2 V × 2 A = 0.4 W. Fully on, the MOSFET carries a big current but has almost no voltage across it, so it stays cool.
+        recognized:
+          - when: { w: 10 }
+            misconception: divides-instead-of-multiplies
+            feedback: |
+              **Not quite.** 10 is 2 ÷ 0.2. Power is voltage **times** current.
+
+              0.2 V × 2 A = **0.4 W**.
+          - when: { w: 2.2 }
+            misconception: adds-voltage-and-current
+            feedback: |
+              **Not quite.** 2.2 is 0.2 + 2. Power is voltage **times** current.
+
+              0.2 V × 2 A = **0.4 W**.
+        fallback: |
+          **Not quite.** Power = voltage × current.
+
+          0.2 V × 2 A = **0.4 W**.
+        simpler: |
+          Multiply the voltage across it by the current through it.
+        deeper: |
+          Off, the MOSFET has the whole supply across it but no current, so the heat is zero. Off and fully on are the two cool states. Everything between them is hot.
+
+  - type: question
+    id: past-fully-on
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A logic-level MOSFET is fully on with **4.5 V** on its gate. It is switching a lamp, with **5 V** on the gate.
+
+        The gate voltage is raised to **8 V**, which the gate can safely stand.
+
+        **What happens to the lamp?**
+      hints:
+        - "The door is already wide open."
+      options:
+        - id: a
+          text: "Nothing you would notice. It was already fully on."
+          correct: true
+          short: "Fully on is as open as it gets. More gate voltage has nothing left to open."
+          feedback: |
+            **Right.** At 5 V the MOSFET was already fully on, and the lamp was getting nearly the whole supply. More gate voltage can't open a door that is already wide open.
+        - id: b
+          text: "It gets much brighter. More gate voltage always means more current."
+          misconception: gate-voltage-always-adds-current
+          short: "Once fully on, the load and its supply set the current."
+          feedback: |
+            **Not quite.** That is true only on the way from the threshold up to fully on. Past that, the lamp and its supply set the current, and the MOSFET is hardly in the way.
+
+            **Nothing you would notice** changes.
+        - id: c
+          text: "It goes out. 8 V is past the voltage the MOSFET works at."
+          misconception: full-on-voltage-is-an-exact-setting
+          short: "4.5 V is the least it needs, not the only voltage it works at."
+          feedback: |
+            **Not quite.** The 4.5 V figure is the least gate voltage for fully on. Anything above it, up to the gate's limit, keeps the MOSFET fully on.
+
+            **Nothing you would notice** changes.
+      simpler: |
+        Fully on is fully on. Extra gate voltage adds nothing.
+      deeper: |
+        In a real part the on-resistance does creep down a little more as the gate voltage rises. Going from 0.05 Ω to 0.04 Ω makes no visible difference to a lamp. The gate's limit, usually about 20 V, must never be passed.
+    variants:
+      - kind: choice
+        prompt: |
+          A MOSFET's datasheet promises it is fully on with **4.5 V** on the gate.
+
+          **Which of these gate voltages will also hold it fully on?**
+        hints:
+          - "Is 4.5 V the only voltage that works, or the least that works?"
+        options:
+          - id: a
+            text: "5 V"
+            correct: true
+            short: "4.5 V is the least it needs. 5 V is above that."
+            feedback: |
+              **Right.** The 4.5 V figure is a minimum. A 5 V signal is above it, so the MOSFET is fully on.
+          - id: b
+            text: "3 V"
+            misconception: close-enough-gate-voltage
+            short: "3 V is below 4.5 V. It would be only partly on."
+            feedback: |
+              **Not quite.** 3 V is below the 4.5 V the maker promises. The MOSFET would be only partly on, and would run hot.
+
+              **5 V** is above 4.5 V, so it holds the MOSFET fully on.
+          - id: c
+            text: "Only 4.5 V exactly."
+            misconception: full-on-voltage-is-an-exact-setting
+            short: "It is a minimum. Higher gate voltages, within the gate's limit, work too."
+            feedback: |
+              **Not quite.** The figure is the least gate voltage needed, not an exact setting.
+
+              **5 V** is above it, so the MOSFET is fully on.
+        simpler: |
+          At least 4.5 V. More is fine, within the gate's limit.
+        deeper: |
+          This is why "fully on at 4.5 V" parts suit 5 V signals so well: a real 5 V supply can sag a few tenths of a volt and still be enough.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **At its threshold voltage a MOSFET is barely on. Choose one that is promised fully on at the control voltage you actually have.**
+    points:
+      - "Fully on, a MOSFET acts like a small resistor: its **on-resistance**. The heat it makes is I² × that resistance."
+      - "Partly on, it has a large voltage across it and a large current through it, and it overheats."
+      - "A **logic-level** MOSFET is fully on from a 5 V or 3.3 V signal. Read the gate voltage its on-resistance is given at."
+      - "Check the current rating as well. Every line that matters must pass."

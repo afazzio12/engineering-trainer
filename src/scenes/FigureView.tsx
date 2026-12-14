@@ -11,6 +11,9 @@ import { CapCodeFigure, CapFitFigure } from './capparts';
 import { CurvesFigure, RcFigure } from './capacitor';
 import { DiodePartsFigure, IvCurveFigure } from './diode';
 import { DatasheetFigure, StdValuesFigure, ValveFigure } from './ledparts';
+import { BjtSwitchFigure, TapFigure } from './bjt';
+import { MosSwitchFigure, TransPartsFigure } from './mosfet';
+import { FlybackFigure, PullFigure, RelayFigure } from './loads';
 import { ChainFigure, ChargesFigure, ColorsFigure, FamilyFigure, GraphFigure, HeightsFigure, LadderFigure, LanesFigure, MarblesFigure, OhmLabFigure, PumpFigure, ResistorFigure, SeatsFigure, SeriesFigure, StrawsFigure, SymbolsFigure, ToleranceFigure, WireFigure } from './figures';
 
 /** Draws whichever picture or simulation a lesson screen asks for. */
@@ -64,6 +67,13 @@ export function FigureView({ figure, interactive = false, onEvent }: { figure: F
       {figure.scene === 'valve' && <ValveFigure {...props} />}
       {figure.scene === 'datasheet' && <DatasheetFigure {...props} />}
       {figure.scene === 'stdvalues' && <StdValuesFigure {...props} />}
+      {figure.scene === 'bjtswitch' && <BjtSwitchFigure {...props} />}
+      {figure.scene === 'tap' && <TapFigure {...props} />}
+      {figure.scene === 'mosswitch' && <MosSwitchFigure {...props} />}
+      {figure.scene === 'transparts' && <TransPartsFigure {...props} />}
+      {figure.scene === 'flyback' && <FlybackFigure {...props} />}
+      {figure.scene === 'relay' && <RelayFigure {...props} />}
+      {figure.scene === 'pull' && <PullFigure {...props} />}
       {figure.caption && <figcaption className="mt-1 mb-3 text-center text-sm text-ink-soft">{figure.caption}</figcaption>}
     </figure>
   );

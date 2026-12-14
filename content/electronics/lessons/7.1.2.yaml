@@ -1,0 +1,657 @@
+id: "7.1.2"
+title: "Meet the NPN transistor"
+minutes: 5
+goal: Name a transistor's three terminals and find each one on the symbol.
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: tap
+      config:
+        levels: [0, 50, 100]
+        start: 50
+        names: true
+        still: true
+        expect: partway
+      caption: "A tap in a pipe has three parts: an inlet, an outlet, and a handle."
+    prompt: |
+      Lesson 7.1.1 showed a transistor switching a motor's current. A transistor has **three** legs, where a resistor or a diode has two.
+
+      A tap in a water pipe has three parts too.
+
+      **If a transistor is a kind of tap for current, what are its three legs for?**
+    options:
+      - { id: a, text: "Two carry the main current in and out. The third controls it." }
+      - { id: b, text: "All three are alike. Any leg can do any job." }
+      - { id: c, text: "One brings current in, and the other two share it on the way out." }
+      - { id: d, text: "One for +, one for −, and one spare." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: transparts
+      config:
+        items:
+          - { id: t, kind: npn }
+        pins: true
+      caption: "The symbol for an NPN transistor. Tap the end of each of its three lines."
+    intro: |
+      **This is the symbol for the most common kind of transistor, called an NPN.**
+
+      It has three terminals: one on the left, one at the top and one at the bottom. Tap each of them to find out its name and its job.
+    tasks:
+      - id: base
+        text: Tap the terminal on the left
+        event: pin-base
+        caption: "The base: the control terminal. A small current in here switches the transistor on."
+      - id: collector
+        text: Tap the terminal at the top
+        event: pin-collector
+        caption: "The collector: the main current comes in here."
+      - id: emitter
+        text: Tap the terminal at the bottom, the one with the arrow
+        event: pin-emitter
+        caption: "The emitter: the main current leaves here. It is the only terminal with an arrow."
+    responses:
+      a: |
+        **Your guess: two for the main current, one to control it. Correct.**
+
+        The main current comes in at the **collector** and leaves at the **emitter**. The third terminal, the **base**, is the control.
+
+        **Three terminals, three different jobs: collector in, emitter out, base in charge.**
+      b: |
+        **Your guess: all three alike.**
+
+        A resistor's two ends are alike, so it is a fair guess. But each terminal you tapped had its own name and its own job. One is where the main current comes in, one is where it leaves, and one is the control.
+
+        **Three terminals, three different jobs: collector in, emitter out, base in charge.**
+      c: |
+        **Your guess: one in, two out.**
+
+        That would be a junction, splitting a current two ways. A transistor does something different. The main current has one way in, the collector, and one way out, the emitter. The third terminal, the base, controls it.
+
+        **Three terminals, three different jobs: collector in, emitter out, base in charge.**
+      d: |
+        **Your guess: +, − and a spare.**
+
+        None of the three is a spare. The main current comes in at the collector and leaves at the emitter, so those two do sit toward + and −. The third, the base, is the one that does the controlling.
+
+        **Three terminals, three different jobs: collector in, emitter out, base in charge.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Collector, base, emitter"
+    figure:
+      scene: transparts
+      config:
+        items:
+          - { id: t, kind: npn }
+        names: true
+        arrow: true
+      caption: "An NPN transistor's symbol, with its three terminals named."
+    body: |
+      Each terminal of a transistor has a name that hints at its job.
+
+      - The **collector** is where the main current comes in. It collects the current from the load.
+      - The **emitter** is where the main current leaves. It emits the current on toward the − side of the supply.
+      - The **base** is the control. A small current into the base switches the main path on.
+
+      So there are two paths through the part, a big one and a small one:
+
+      - **The main path: in at the collector, out at the emitter.** This is the current being switched: the motor's, the lamp's.
+      - **The control path: in at the base, out at the emitter.** This is the small current that does the switching.
+
+      Both currents leave by the emitter. That makes the emitter the shared way out, and its current is the other two added together. If 100 mA comes in at the collector and 1 mA at the base, 101 mA leaves at the emitter.
+
+      "NPN" names the type of transistor. It is the most common one, and until lesson 7.1.6 it is the only one in this course.
+    simpler: |
+      Collector: main current in. Emitter: main current out. Base: the control.
+    deeper: |
+      The letters N and P are two kinds of treated silicon. An NPN transistor is a sandwich: a thin slice of P-type between two pieces of N-type. The base is joined to the thin slice in the middle, and that is where its name comes from: in the very first transistors, that slice was the base the other parts were built on.
+
+      A diode is the same idea with one layer fewer: one piece of P and one of N. Lesson 7.1.4 makes use of that. The path from base to emitter behaves like a diode.
+    another: |
+      Think of a turnstile at a stadium with an attendant. The crowd comes in one side (the collector) and goes out the other (the emitter). The attendant's hand on the release (the base) decides whether anybody gets through.
+
+  - type: teach
+    title: "A tap for current"
+    figure:
+      scene: tap
+      config:
+        levels: [0, 25, 50, 75, 100]
+        start: 0
+        names: true
+        terminals: true
+        expect: shut
+      caption: "Slide the handle. A tap's three parts match a transistor's three terminals."
+    body: |
+      A tap in a pipe is a good picture of a transistor, because its three parts do the same three jobs.
+
+      - The **inlet** is the collector. Water arrives here from the supply.
+      - The **outlet** is the emitter. The water that got through leaves here.
+      - The **handle** is the base. A small effort here controls the whole flow.
+
+      With the handle shut, nothing flows, however much pressure is waiting at the inlet. Open the handle and the water runs.
+
+      Notice what the handle doesn't do. **It doesn't supply the water.** The water comes from the mains, by way of the inlet. This is lesson 7.1.1 again: the small current into the base doesn't power the load. It opens the path, and the supply does the rest.
+    breaks: |
+      A tap's handle is turned by hand, and no water goes in through it. A transistor's base is worked by a small current, and that current really does flow: in at the base and out at the emitter, joining the main current on its way out.
+
+      A tap also stays where you leave it. A transistor doesn't. Take the base current away and it shuts at once.
+    simpler: |
+      Inlet, outlet, handle. Collector, emitter, base. The handle controls the flow, but the water comes from the mains.
+    deeper: |
+      In a tap, the flow follows the handle smoothly: a quarter turn gives some water, a full turn gives all of it. A transistor's main current follows its base current in a similar way, and lesson 7.1.3 puts a number on it.
+
+  - type: teach
+    title: "Finding the emitter, and why legs aren't interchangeable"
+    figure:
+      scene: transparts
+      config:
+        items:
+          - { id: t, kind: npn }
+        package: true
+        names: true
+        arrow: true
+      caption: "The symbol, and under it a real transistor: a small black plastic part with one flat face and three legs."
+    body: |
+      **On the symbol, the arrow marks the emitter.** Find the arrow and you have found the emitter. The terminal that meets the flat bar on its own, at a right angle, is the base. The one that is left is the collector.
+
+      The arrow does a second job. Like the triangle of a diode in lesson 6.1.2, **it points the way conventional current flows.** On an NPN it points outward, away from the base, because that is the way the current leaves.
+
+      **On the real part, there is no arrow.** A common small transistor is a black plastic bead with one flat face and three legs in a row. The legs look identical. They aren't.
+
+      - Each leg is joined to one terminal: one is the collector, one the base, one the emitter.
+      - **The order of the legs differs from one part number to another.** Two transistors that look the same can have their legs in a different order.
+      - The part's **datasheet** has a small drawing that says which leg is which. Always look.
+
+      A transistor plugged in with its legs in the wrong places won't work as a switch, and it may be damaged.
+    simpler: |
+      The arrow is on the emitter. The lone line onto the flat bar is the base. The other one is the collector.
+
+      On a real transistor, look up which leg is which. Don't guess.
+    deeper: |
+      Datasheets draw the part as seen from a stated side, usually facing the flat face with the legs pointing down, and number or letter the legs: E, B, C. Check which way round the drawing is before you count.
+
+      Many multimeters can help when there is no datasheet. On the diode setting, the base shows a diode-like reading of about 0.6 to 0.7 V to each of the other two legs, which is how you find the base.
+    another: |
+      Think of a three-pin plug for a wall socket. The three pins look much alike, but each one has its own job, and the plug is made so that it only fits one way round. A transistor has no such protection. You have to do the checking.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: find-the-emitter
+    question:
+      kind: choice
+      figure:
+        scene: transparts
+        config:
+          items:
+            - { id: t, kind: npn }
+          hide: true
+        caption: "An NPN transistor's symbol, with nothing named."
+      prompt: |
+        Here is the symbol for an NPN transistor.
+
+        **Which terminal is the emitter?**
+      options:
+        - id: arrow
+          text: "The one at the bottom, with the arrow on it."
+          correct: true
+          feedback: |
+            **Right.** The arrow marks the emitter. On an NPN it points outward, the way the current leaves.
+          short: "Correct: the arrow is always on the emitter."
+        - id: left
+          text: "The one on the left, which meets the flat bar by itself."
+          misconception: base-mistaken-for-emitter
+          feedback: |
+            **Not quite.** The lone line onto the flat bar is the **base**, the control terminal.
+
+            The emitter is the one with the **arrow**.
+          short: "The lone line onto the bar is the base."
+        - id: top
+          text: "The one at the top, a slanted line with no arrow."
+          misconception: collector-mistaken-for-emitter
+          feedback: |
+            **Not quite.** The slanted line with no arrow is the **collector**, where the main current comes in.
+
+            The emitter is the one with the **arrow**, where the current leaves.
+          short: "The slanted line with no arrow is the collector."
+        - id: any
+          text: "Any of them. The symbol can be read whichever way suits the circuit."
+          misconception: legs-are-interchangeable
+          feedback: |
+            **Not quite.** The three terminals have three different jobs, and the symbol shows which is which.
+
+            The emitter is the one with the **arrow**.
+          short: "Each terminal has its own job, and the symbol tells them apart."
+      simpler: |
+        Look for the arrow. That terminal is the emitter.
+      deeper: |
+        Symbols get turned and flipped to suit a drawing, so "at the bottom" isn't a safe rule. The arrow is. However the symbol is drawn, the terminal with the arrow is the emitter and the one meeting the bar squarely is the base.
+    variants:
+      - kind: choice
+        prompt: |
+          You are reading a schematic, and an NPN transistor has been drawn lying on its side.
+
+          **What tells you which of its terminals is the emitter?**
+        options:
+          - id: lowest
+            text: "It is whichever terminal ends up lowest on the page."
+            misconception: position-marks-the-emitter
+            feedback: |
+              **Not quite.** Turn the symbol and a different terminal ends up lowest. Position on the page tells you nothing.
+
+              The emitter is the terminal with the **arrow**.
+            short: "Position changes when the symbol is turned. The arrow doesn't."
+          - id: arrow
+            text: "It carries the arrow, which on an NPN points away from the base."
+            correct: true
+            feedback: |
+              **Right.** The arrow goes wherever the emitter goes, however the symbol is turned. On an NPN it points outward, the way conventional current leaves.
+            short: "Correct: the arrow marks the emitter, whichever way the symbol is turned."
+          - id: bar
+            text: "It is the one that meets the flat bar squarely, on its own."
+            misconception: base-mistaken-for-emitter
+            feedback: |
+              **Not quite.** That describes the **base**.
+
+              The emitter is one of the two slanted lines: the one with the **arrow**.
+            short: "The line that meets the bar squarely is the base."
+          - id: longest
+            text: "It is drawn with the longest line."
+            misconception: line-length-carries-meaning
+            feedback: |
+              **Not quite.** The length of a line in a schematic means nothing. Lines are as long as the drawing needs.
+
+              The emitter is the terminal with the **arrow**.
+            short: "Line length means nothing in a schematic."
+        simpler: |
+          Find the arrow. Whichever way the symbol lies, the arrow is on the emitter.
+        deeper: |
+          The direction of the arrow carries information too. Pointing out, away from the base, means NPN. Lesson 7.1.6 meets the other type, whose arrow points in.
+
+  - type: question
+    id: tap-parts-and-terminals
+    question:
+      kind: choice
+      figure:
+        scene: tap
+        config:
+          levels: [0, 50, 100]
+          start: 50
+          hide: true
+        caption: "A tap in a pipe: an inlet at the top, an outlet at the bottom, and a handle at the side."
+      prompt: |
+        In the tap picture of a transistor, the handle is the part you work to control the flow.
+
+        **Which terminal of a transistor does the job of the handle?**
+      options:
+        - id: base
+          text: "The base."
+          correct: true
+          feedback: |
+            **Right.** The base is the control terminal. A small current into it switches the main path on, as a small effort at the handle lets the water through.
+          short: "Correct: the base is the control, like the handle."
+        - id: collector
+          text: "The collector."
+          misconception: collector-is-the-control
+          feedback: |
+            **Not quite.** The collector is where the main current comes in. In the tap, that is the **inlet**.
+
+            The handle is the **base**, the control terminal.
+          short: "The collector is the inlet: the main current comes in there."
+        - id: emitter
+          text: "The emitter."
+          misconception: emitter-is-the-control
+          feedback: |
+            **Not quite.** The emitter is where the current leaves. In the tap, that is the **outlet**.
+
+            The handle is the **base**, the control terminal.
+          short: "The emitter is the outlet: the current leaves there."
+        - id: all
+          text: "All three take turns, depending on how the part is wired."
+          misconception: legs-are-interchangeable
+          feedback: |
+            **Not quite.** A tap's handle is always its handle, and a transistor's control terminal is always the same one too.
+
+            It is the **base**.
+          short: "The control terminal is always the base."
+      simpler: |
+        Handle and base: both are the small control that decides whether the big flow gets through.
+      deeper: |
+        There is one way the base is unlike a handle. A handle passes no water. The base does pass a small current, which leaves by the emitter along with the main current.
+    variants:
+      - kind: choice
+        prompt: |
+          A transistor is switching a lamp. The lamp's current arrives at the transistor from the lamp, passes through, and goes on to the − side of the supply.
+
+          **In the tap picture, which part matches the terminal where the lamp's current arrives?**
+        options:
+          - id: outlet
+            text: "The outlet, where water leaves the tap."
+            misconception: collector-mistaken-for-emitter
+            feedback: |
+              **Not quite.** The outlet is where the flow leaves, which matches the emitter.
+
+              The lamp's current *arrives* at the collector, and the collector matches the **inlet**.
+            short: "The outlet matches the emitter, where the current leaves."
+          - id: handle
+            text: "The handle, which controls the flow."
+            misconception: collector-is-the-control
+            feedback: |
+              **Not quite.** The handle matches the base, the control terminal. The lamp's current doesn't go in there.
+
+              It arrives at the collector, which matches the **inlet**.
+            short: "The handle matches the base, the control."
+          - id: inlet
+            text: "The inlet, where water arrives from the supply."
+            correct: true
+            feedback: |
+              **Right.** The lamp's current comes in at the collector, as water comes in at the inlet. It leaves at the emitter, the outlet.
+            short: "Correct: collector and inlet are both the way in."
+          - id: pipe
+            text: "The pipe as a whole. No one part matches."
+            misconception: terminals-have-no-fixed-roles
+            feedback: |
+              **Not quite.** Each terminal matches one part of the tap. The lamp's current arrives at the collector, and the collector matches the **inlet**.
+            short: "Each terminal matches one part: collector and inlet, emitter and outlet, base and handle."
+        simpler: |
+          Current comes in at the collector. Water comes in at the inlet.
+        deeper: |
+          This is why, in an NPN switch, the load is joined to the collector. The current passes through the load first and comes into the transistor there. Lesson 7.3.1 builds the whole circuit.
+
+  - type: question
+    id: legs-swapped
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: transparts
+        config:
+          items:
+            - { id: t, kind: npn }
+          symbol: false
+          package: true
+          hide: true
+        caption: "A real transistor: one flat face, three legs that look the same."
+      prompt: |
+        A friend is building a transistor switch. They push the transistor into the breadboard without checking anything, and say: "It's got three legs that look the same. It'll work whichever way round it goes."
+
+        **Are they right?**
+      options:
+        - id: no
+          text: "No. Each leg is a different terminal, so each has to go to the right place."
+          correct: true
+          feedback: |
+            **Right.** One leg is the collector, one the base and one the emitter. The load has to reach the collector, the control signal has to reach the base, and the emitter has to go toward −.
+
+            Put in at random, the part most likely won't switch, and it may be damaged.
+          short: "Correct: three legs, three different terminals."
+        - id: yes
+          text: "Yes. Like a resistor, a transistor works either way round."
+          misconception: legs-are-interchangeable
+          feedback: |
+            **Not quite.** A resistor's two ends really are alike. A transistor's three legs aren't. One is the collector, one the base and one the emitter, and each has to go to the right place.
+
+            They need to check the datasheet.
+          short: "A resistor's ends are alike. A transistor's legs are not."
+        - id: middle
+          text: "Yes, as long as the middle leg goes to the control signal."
+          misconception: middle-leg-is-always-base
+          feedback: |
+            **Not quite.** The middle leg is the base on some transistors and not on others. The order differs from one part number to another.
+
+            And the two outer legs aren't alike either: one is the collector and one the emitter. They need to check the datasheet.
+          short: "The middle leg isn't always the base, and the outer two differ as well."
+        - id: flat
+          text: "Yes, as long as the flat face points toward the battery."
+          misconception: flat-face-sets-wiring
+          feedback: |
+            **Not quite.** The flat face is only there so you can tell which way round you are holding the part. Where it points makes no difference to the circuit.
+
+            What matters is which leg goes to which wire, and the datasheet says which leg is which.
+          short: "The flat face helps you count the legs. It doesn't wire the part."
+      simpler: |
+        Three legs, three jobs. Look up which is which before plugging it in.
+      deeper: |
+        Even one family of transistors can vary. Some part numbers are sold in two versions with the outer legs the other way round, told apart only by a letter at the end of the name. Experienced builders still look it up.
+    variants:
+      - kind: choice
+        prompt: |
+          You have two small transistors with **different part numbers**. They are the same size and shape: black plastic, one flat face, three legs.
+
+          For the first one, the datasheet gives the legs as emitter, base, collector, reading left to right.
+
+          **Can you wire the second one the same way?**
+        options:
+          - id: same
+            text: "Yes. The same case means the same leg order."
+            misconception: same-case-same-legs
+            feedback: |
+              **Not quite.** The case is only the packaging. What is joined to each leg inside is up to the maker, and it differs between part numbers.
+
+              **Look up the second part's own datasheet.**
+            short: "The same case can hold a different leg order."
+          - id: check
+            text: "Not safely. Leg order differs between part numbers, so check its own datasheet."
+            correct: true
+            feedback: |
+              **Right.** Two transistors can look identical and still have their legs in a different order. The only sure guide is each part's own datasheet.
+            short: "Correct: every part number has its own leg order."
+          - id: mirror
+            text: "Yes, but turned round, with the flat face the other way."
+            misconception: guessing-leg-order
+            feedback: |
+              **Not quite.** That is a guess, and a different guess is no safer than the first. The leg order could be the same, reversed, or something else again.
+
+              **Look up the second part's own datasheet.**
+            short: "Any rule of thumb here is a guess. The datasheet is the answer."
+          - id: no-matter
+            text: "It doesn't matter. A transistor works with its legs in any order."
+            misconception: legs-are-interchangeable
+            feedback: |
+              **Not quite.** Each leg is a different terminal with a different job. In the wrong order the part won't switch, and may be damaged.
+
+              **Look up the second part's own datasheet.**
+            short: "The order matters: each leg is a different terminal."
+        simpler: |
+          Looking the same doesn't mean wired the same. Check each part's datasheet.
+        deeper: |
+          This catches people out when they swap one transistor for a "similar" one from another maker or another country's parts range. The swap often works electrically, once the legs have been bent round to the right holes.
+
+  - type: question
+    id: path-of-the-main-current
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: transparts
+        config:
+          items:
+            - { id: t, kind: npn }
+          names: true
+        caption: "An NPN transistor's symbol with its terminals named."
+      prompt: |
+        An NPN transistor is switched on, and it is carrying a lamp's current.
+
+        **Which way does the lamp's current pass through the transistor?** (Think in conventional current, from + round to −.)
+      options:
+        - id: c-to-e
+          text: "In at the collector, out at the emitter."
+          correct: true
+          feedback: |
+            **Right.** The main current comes in at the collector and leaves at the emitter. The arrow on the emitter points the way it goes.
+          short: "Correct: collector in, emitter out."
+        - id: e-to-c
+          text: "In at the emitter, out at the collector."
+          misconception: main-current-runs-backward
+          feedback: |
+            **Not quite.** That is backward for an NPN. The arrow on the emitter points outward, and conventional current follows the arrow.
+
+            The main current goes **in at the collector, out at the emitter**.
+          short: "The emitter's arrow points out: the current leaves there."
+        - id: b-to-c
+          text: "In at the base, out at the collector."
+          misconception: main-current-through-base
+          feedback: |
+            **Not quite.** The base carries only the small control current. The lamp's current doesn't pass through it.
+
+            The main current goes **in at the collector, out at the emitter**.
+          short: "The base carries only the small control current."
+        - id: split
+          text: "In at the collector, then out half through the base and half through the emitter."
+          misconception: transistor-splits-current
+          feedback: |
+            **Not quite.** Nothing leaves by the base of an NPN. Current goes *into* the base.
+
+            The main current goes **in at the collector, out at the emitter**.
+          short: "Current goes into an NPN's base. None comes out of it."
+      simpler: |
+        Collector in, emitter out. The arrow shows the way.
+      deeper: |
+        Lesson 1.2.3 settled the convention: on diagrams, current goes from + round to −. The electrons themselves drift the other way, from emitter to collector. The transistor's names were chosen with the electrons in mind: the emitter emits them, and the collector collects them.
+    variants:
+      - kind: choice
+        prompt: |
+          In an NPN transistor switch, one terminal is joined toward the **− side** of the supply, so that the main current can leave the transistor and get back to the battery.
+
+          **Which terminal is it?**
+        options:
+          - id: collector
+            text: "The collector."
+            misconception: collector-mistaken-for-emitter
+            feedback: |
+              **Not quite.** The collector is where the main current comes in, so it faces the load and the + side.
+
+              The current leaves at the **emitter**, which is the one joined toward −.
+            short: "The collector is the way in. It faces the load."
+          - id: emitter
+            text: "The emitter."
+            correct: true
+            feedback: |
+              **Right.** The main current leaves at the emitter, so the emitter is joined toward the − side of the supply. Its arrow points that way.
+            short: "Correct: the current leaves at the emitter, toward −."
+          - id: base
+            text: "The base."
+            misconception: main-current-through-base
+            feedback: |
+              **Not quite.** The base is the control terminal. It goes to the control signal, by way of a resistor.
+
+              The main current leaves at the **emitter**, which is joined toward −.
+            short: "The base goes to the control signal."
+          - id: either
+            text: "Either the collector or the emitter. They can be swapped."
+            misconception: legs-are-interchangeable
+            feedback: |
+              **Not quite.** The collector and emitter aren't alike, and the transistor doesn't work properly with them swapped.
+
+              The main current leaves at the **emitter**, which is joined toward −.
+            short: "Collector and emitter can't be swapped."
+        simpler: |
+          The current leaves at the emitter, so the emitter goes toward −.
+        deeper: |
+          In most NPN switch circuits the emitter is joined straight to the − side, which Chapter 1 called ground (lesson 1.3.4). The circuits in the rest of this section are all drawn that way.
+
+  - type: question
+    id: current-leaving-the-emitter
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A small control current goes **into the base** of an NPN transistor and switches it on.
+
+        **Where does that base current leave the transistor?**
+      options:
+        - id: emitter
+          text: "At the emitter, along with the main current."
+          correct: true
+          feedback: |
+            **Right.** The control path runs in at the base and out at the emitter. The emitter is the shared way out for both currents.
+          short: "Correct: both currents leave by the emitter."
+        - id: collector
+          text: "At the collector, on its way to the load."
+          misconception: base-current-feeds-load
+          feedback: |
+            **Not quite.** Nothing leaves an NPN by the collector. The main current comes *in* there.
+
+            The base current leaves at the **emitter**, along with the main current.
+          short: "The collector is a way in, not a way out."
+        - id: nowhere
+          text: "Nowhere. It is used up inside the transistor."
+          misconception: current-is-used-up
+          feedback: |
+            **Not quite.** Current is never used up. Whatever flows into a part flows out again, as Chapter 1 showed for every loop.
+
+            The base current leaves at the **emitter**.
+          short: "Current is never used up. What goes in comes out."
+        - id: back
+          text: "Back out of the base, the way it came."
+          misconception: current-reverses-out-of-terminal
+          feedback: |
+            **Not quite.** A current can't go in and come back out of the same wire. It has to go round a loop.
+
+            The base current goes in at the base and leaves at the **emitter**.
+          short: "Current goes round a loop. It can't return by the wire it came in on."
+      simpler: |
+        Two ways in, one way out. The base current and the main current both leave by the emitter.
+      deeper: |
+        That is why both loops in a transistor switch share the emitter's wire. The control loop and the load's loop are separate everywhere else, and they meet at the emitter on their way back to their batteries.
+    variants:
+      - kind: numeric
+        prompt: |
+          An NPN transistor is switched on. **200 mA** comes in at its collector, and **4 mA** goes in at its base.
+
+          **How much current leaves at the emitter?**
+        template: "Emitter current = {e}"
+        blanks:
+          - { id: e, answer: 204, tolerance: 0.5, unit: mA }
+        hints:
+          - "Both currents leave by the emitter."
+          - "200 mA + 4 mA"
+        correct: |
+          **Right: 204 mA.**
+
+          Both currents leave by the emitter, so it carries the two added together: 200 mA + 4 mA.
+        recognized:
+          - when: { e: 200 }
+            misconception: forgets-base-current
+            feedback: |
+              **Not quite.** 200 mA is the collector's current alone. The base current leaves by the emitter as well.
+
+              200 mA + 4 mA = **204 mA**.
+          - when: { e: 196 }
+            misconception: subtracts-base-current
+            feedback: |
+              **Not quite.** The base current doesn't come off the main current. Both go into the transistor, so both have to come out.
+
+              200 mA + 4 mA = **204 mA**.
+          - when: { e: 4 }
+            misconception: emitter-carries-only-base-current
+            feedback: |
+              **Not quite.** 4 mA is the base current alone. The collector's 200 mA leaves by the emitter as well.
+
+              200 mA + 4 mA = **204 mA**.
+        fallback: |
+          **Not quite.** The emitter is the way out for both currents, so add them.
+
+          200 mA + 4 mA = **204 mA**.
+        simpler: |
+          What goes in has to come out. 200 in and 4 in makes 204 out.
+        deeper: |
+          This is the junction rule from lesson 3.2.2, applied to a single part: the currents going in equal the currents coming out. Because the base current is so small, people often treat the emitter and collector currents as equal. Here that would be off by 2%.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: "An NPN transistor has three terminals with three jobs: the main current comes in at the collector and leaves at the emitter, and the base controls it."
+    points:
+      - "On the symbol, the **arrow marks the emitter**. On an NPN it points outward, the way conventional current leaves."
+      - "The terminal that meets the flat bar squarely is the **base**. The remaining one is the **collector**."
+      - "A tap has the same three parts: inlet (collector), outlet (emitter) and handle (base). The handle controls the water but doesn't supply it."
+      - "The three legs of a real transistor are **not interchangeable**, and their order differs between part numbers. Check the datasheet."
+    bench:
+      text: |
+        **Find the legs of a real transistor.** If your kit has a small transistor, read the part number printed on its flat face. Common ones are 2N3904 and BC547, and both are NPN.
+
+        Search for that part number's datasheet, and find the small drawing that names the legs. Hold your transistor the way the drawing shows, and say out loud which leg is the emitter, which the base and which the collector.
+
+        If you have one of each of those two part numbers, compare them. They look almost the same, and their legs are in the opposite order.

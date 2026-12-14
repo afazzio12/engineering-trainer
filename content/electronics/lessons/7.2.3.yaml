@@ -1,0 +1,596 @@
+id: "7.2.3"
+title: "Floating gates and pull-down resistors"
+minutes: 6
+goal: Explain why a MOSFET gate left unconnected misbehaves, and fix it with a pull-down resistor.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: mosswitch
+      config:
+        supply: 12
+        load: { kind: lamp, ohms: 6, label: lamp }
+        floating: true
+        hide: true
+      caption: "A MOSFET whose gate is joined to nothing at all. The lamp is drawn unlit so as not to give the answer away."
+    prompt: |
+      This MOSFET's gate wire has been left hanging. **It is joined to nothing at all.**
+
+      Nobody is pressing a button, and no control signal is connected.
+
+      **What can you say about the lamp?**
+    options:
+      - { id: a, text: "It is off. With nothing connected to the gate, there is no voltage to turn it on." }
+      - { id: b, text: "You can't be sure. It might be off, half on or fully on, and it can change when something comes near." }
+      - { id: c, text: "It is fully on. A gate with nothing on it lets the current straight through." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: mosswitch
+      config:
+        supply: 12
+        load: { kind: lamp, ohms: 6, label: lamp }
+        floating: true
+        finger: true
+        pulldown: add
+        show: [gate, state]
+    intro: |
+      **Here is the same circuit, with the gate wire still joined to nothing.** The line under the drawing shows the gate voltage.
+
+      The first button brings a finger near the gate wire, without touching it. The second fits a **pull-down resistor**: a 10 kΩ resistor from the gate to the battery's − end.
+
+      **The order matters here.** Try the finger first, then the resistor.
+    tasks:
+      - id: near
+        text: Bring a finger near the gate
+        event: flicker
+        caption: "The gate voltage jumps about, and the lamp flickers between off, dim and bright. Nothing touched the gate."
+      - id: away
+        text: Take the finger away
+        event: finger-away
+        caption: "The jumping stops. Without a pull-down, the gate keeps whatever voltage it was last left at, so the lamp can be stuck on, half on or off."
+      - id: fit
+        text: Add the pull-down resistor
+        event: pulldown-added
+        caption: "The resistor drains the gate down to 0 V. The MOSFET turns off and the lamp goes dark."
+      - id: again
+        text: With the resistor fitted, bring the finger near again
+        event: steady
+        caption: "Now the finger does nothing. The gate stays at 0 V and the lamp stays off."
+    responses:
+      b: |
+        **Your guess: you can't be sure, and it can change when something comes near. Correct.**
+
+        A finger that never touched the gate made the lamp flicker. When the finger left, the gate kept whatever voltage it had been left at.
+
+        The pull-down resistor fixed it. With the resistor fitted, the gate sat at 0 V and the finger made no difference.
+
+        **A gate joined to nothing is not off. It is undecided. A pull-down resistor gives it a definite "off".**
+      a: |
+        **Your guess: it is off, because nothing connected means no voltage.**
+
+        It sounds right, but a finger that never touched the gate made the lamp flicker on and off. When the finger left, the gate kept whatever voltage it had been left at.
+
+        Only after the pull-down resistor was fitted did the gate sit at 0 V, whatever the finger did.
+
+        **A gate joined to nothing is not off. It is undecided. A pull-down resistor gives it a definite "off".**
+      c: |
+        **Your guess: it is fully on, because an empty gate lets current through.**
+
+        It can be fully on. It can also be off, or half on. With a finger nearby, the lamp flickered through all three, and when the finger left it stayed in whichever state it had reached.
+
+        The pull-down resistor fixed it. With the resistor fitted, the gate sat at 0 V and the lamp stayed off.
+
+        **A gate joined to nothing is not off. It is undecided. A pull-down resistor gives it a definite "off".**
+
+  # ------------------------------------------------------------ Teach
+  - type: teach
+    title: A gate holds on to stray charge
+    figure:
+      scene: mosswitch
+      config:
+        supply: 12
+        load: { kind: lamp, ohms: 6, label: lamp }
+        floating: true
+        startGate: 3
+        maxWatts: 2
+        show: [gate, current, power, state]
+        expect: { at: 3, state: partly, amps: 0.975, watts: 6, hot: true }
+      caption: "A floating gate left at 3 V by whatever last came near it. The MOSFET is stuck partly on, and overheating."
+    body: |
+      Lesson 7.2.1 said that a MOSFET's gate sits on a very thin insulating layer, and that the two together make **a tiny capacitor**.
+
+      Lesson 5.1.1 showed what a capacitor does when its wires are left loose: **it keeps its charge.** The charge has no path to leave by.
+
+      Put those together. A gate joined to nothing holds whatever charge it last picked up. Nothing drains it away.
+
+      **And a gate picks up charge very easily.** It is so small, and so well insulated, that a hand nearby, a wire alongside it, or a little static from your sleeve can leave it charged. A tiny amount of charge on a tiny capacitor makes a sizable voltage.
+
+      So "nothing connected" doesn't mean 0 V. **It means the gate voltage is whatever chance left it at.**
+
+      This picture shows one unlucky result. The gate was left at 3 V. The MOSFET is **partly on**: about 1 A through the lamp and about 6 W of heat in the MOSFET. Lesson 7.2.2 showed why that is bad: partly on, it overheats.
+
+      Engineers call a wire joined to nothing **floating**.
+    simpler: |
+      A gate joined to nothing keeps whatever charge drifts onto it. That can leave the MOSFET on, off or halfway, and halfway overheats.
+    deeper: |
+      Static can do worse than switch the MOSFET on. The insulating layer under the gate is so thin that a few tens of volts can punch through it. A spark from your finger, of the kind you feel on a dry day, is thousands of volts. That is why MOSFETs are shipped in anti-static bags, and why a gate should never be left floating even on the bench.
+    another: |
+      Think of a door left ajar with no latch. It doesn't stay put. Every draft swings it a little open or a little shut, and wherever the last draft left it, that is where it stays.
+
+  - type: teach
+    title: A weak spring that holds it shut
+    figure:
+      scene: mosswitch
+      config:
+        supply: 12
+        load: { kind: lamp, ohms: 6, label: lamp }
+        control: 5
+        pulldown: add
+        show: [gate, state]
+        expect:
+          - { at: 5, state: "on" }
+          - { at: 0, state: "off" }
+      caption: "A button joins the gate to 5 V. Press and let go, then try again with the pull-down resistor fitted."
+    body: |
+      **Press the button in this picture, then let go.** The lamp stays lit after you let go.
+
+      Pressing the button put 5 V on the gate. Letting go left the gate joined to nothing again, still holding its 5 V of charge. Nothing pulls it back down.
+
+      **Now add the pull-down resistor and do it again.** This time the lamp goes out the moment you let go.
+
+      A **pull-down resistor** runs from the gate to the battery's − end, which is 0 V. It does two jobs at once:
+
+      - **When nothing drives the gate,** the resistor drains its charge away and holds it at 0 V. The MOSFET is definitely off.
+      - **When the control drives the gate,** the resistor hardly gets in the way. It takes only a small current: with 5 V across 10 kΩ, that is 5 ÷ 10,000 = 0.0005 A, or **0.5 mA**.
+
+      Think of a door with a light return spring. Nobody pushing: the spring holds it shut. Someone pushes: it opens easily, because the spring is weak.
+
+      **That is why the value is large.** 10 kΩ is a common choice. It is weak enough not to load the control signal, and strong enough to overpower stray charge.
+    breaks: |
+      A spring pulls the door shut the instant you let go. A pull-down drains the gate quickly but not instantly: the resistor and the gate's tiny capacitance make a time constant, as in lesson 5.1.4. With 10 kΩ and a typical gate, it is well under a thousandth of a second, so for a switch it might as well be instant.
+    simpler: |
+      Without a pull-down, the gate keeps its charge after you let go. With one, it drains to 0 V and the MOSFET turns off.
+    deeper: |
+      The same idea in the other direction is a **pull-up** resistor, from a wire to the + supply. It gives a wire a definite "high" when nothing else is driving it. Lesson 7.3.4 uses both kinds to give a push-button a definite reading.
+
+      A PNP or P-channel switch needs the mirror image: a resistor that holds its control terminal up at the + supply, so that it rests off.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: unconnected-gate
+    question:
+      kind: choice
+      figure:
+        scene: mosswitch
+        config:
+          supply: 12
+          load: { kind: motor, ohms: 6, label: motor }
+          floating: true
+          hide: true
+        caption: "A MOSFET switching a motor. Its gate wire has come loose."
+      prompt: |
+        The wire to this MOSFET's gate has come loose and is touching nothing. Right now the motor is **not** running.
+
+        Someone says: "Good. With the gate disconnected, the motor can't start."
+
+        **Are they right?**
+      hints:
+        - "What does the gate hold on to when it is joined to nothing?"
+        - "Can its voltage change with nothing driving it?"
+      options:
+        - id: a
+          text: "No. A floating gate can pick up stray charge at any time, and the motor could start on its own."
+          correct: true
+          short: "A floating gate is undecided, not off."
+          feedback: |
+            **Right.** The gate keeps whatever charge it gathers, and it gathers charge from hands, nearby wires and static. Any of those could push it past the threshold and start the motor. A pull-down resistor from gate to − would make the motor's "off" certain.
+        - id: b
+          text: "Yes. A gate with nothing connected has no voltage on it."
+          misconception: nothing-connected-means-off
+          short: "Nothing connected means undecided, not 0 V."
+          feedback: |
+            **Not quite.** A gate joined to nothing isn't held at 0 V. It keeps whatever charge drifts onto it, and its voltage can change at any time.
+
+            **The motor could start on its own. A pull-down resistor would make "off" certain.**
+        - id: c
+          text: "Yes. A MOSFET needs a steady current into its gate to turn on, and a loose wire can't give one."
+          misconception: gate-needs-steady-current
+          short: "A gate is worked by voltage. Stray charge is enough."
+          feedback: |
+            **Not quite.** Lesson 7.2.1 showed that a gate takes almost no steady current. Voltage alone turns it on, and stray charge can provide that voltage.
+
+            **The motor could start on its own. A pull-down resistor would make "off" certain.**
+      simpler: |
+        Loose gate, undecided motor. It might start by itself.
+      deeper: |
+        Machines are designed so that a broken control wire leaves them safe. A pull-down resistor fitted right at the MOSFET does that: if the wire from the controller breaks, the gate drops to 0 V and the motor stops.
+    variants:
+      - kind: choice
+        prompt: |
+          A MOSFET switches a heater. Its gate is wired only to a control board's output, with nothing else on the gate.
+
+          The board is unplugged for repair, so the gate wire now ends in mid-air.
+
+          **What is the heater doing?**
+        hints:
+          - "With the board unplugged, what is holding the gate at any particular voltage?"
+        options:
+          - id: a
+            text: "It is off. Unplugging the board removes the control signal."
+            misconception: nothing-connected-means-off
+            short: "Removing the signal leaves the gate floating, not at 0 V."
+            feedback: |
+              **Not quite.** Unplugging the board removes what was driving the gate, but nothing pulls the gate to 0 V. It keeps whatever charge it had, or picks up more.
+
+              **The heater could be off, partly on or fully on, and nobody can say which.**
+          - id: b
+            text: "It is at half power, because a floating gate always settles at half the control voltage."
+            misconception: floating-settles-halfway
+            short: "A floating gate settles nowhere in particular."
+            feedback: |
+              **Not quite.** A floating gate doesn't settle at any set voltage. It keeps whatever charge it was left with.
+
+              **The heater could be off, partly on or fully on, and nobody can say which.**
+          - id: c
+            text: "There's no telling. It could be off, partly on or fully on, depending on the charge the gate was left with."
+            correct: true
+            short: "A floating gate is undecided."
+            feedback: |
+              **Right.** If the board had the heater on when it was unplugged, the gate may still be holding that charge, and the heater stays on. Partly on would be worse still, because the MOSFET overheats. A 10 kΩ pull-down from gate to − would have turned it safely off.
+        simpler: |
+          No board, no pull-down: the gate is floating, and the heater could be doing anything.
+        deeper: |
+          A heater stuck on with nobody watching is a real fire risk. That is why "what happens if this wire comes off?" is a standard question when checking a design.
+
+  - type: question
+    id: where-the-pull-down-goes
+    question:
+      kind: choice
+      prompt: |
+        A MOSFET switches a lamp. Its gate is driven by a control signal that is either 0 V or 5 V, and it must turn off safely if the control wire comes loose.
+
+        **Where should the 10 kΩ resistor go?**
+      hints:
+        - "Which voltage should the gate rest at when nothing drives it?"
+        - "A pull-down pulls toward 0 V."
+      options:
+        - id: a
+          text: "From the gate to the battery's − end (0 V)."
+          correct: true
+          short: "Gate to 0 V: the gate rests off."
+          feedback: |
+            **Right.** With the resistor from gate to 0 V, a gate with nothing driving it drains to 0 V and the MOSFET is off. When the control signal puts 5 V on the gate, the resistor takes only 0.5 mA and the MOSFET turns fully on.
+        - id: b
+          text: "From the gate to the battery's + end."
+          misconception: pull-toward-supply-for-off
+          short: "That holds the gate up, so the MOSFET rests on."
+          feedback: |
+            **Not quite.** A resistor to the + end pulls the gate up. If the control wire came loose, the gate would rise and the MOSFET would turn **on**.
+
+            **For a safe "off", the resistor goes from the gate to the battery's − end.**
+        - id: c
+          text: "In the control wire, between the control signal and the gate."
+          misconception: series-resistor-sets-rest-state
+          short: "A resistor in the wire doesn't hold the gate anywhere when the wire is loose."
+          feedback: |
+            **Not quite.** A resistor in the control wire comes off with the wire. The gate would be left floating, exactly as before.
+
+            **The resistor goes from the gate to the battery's − end, so it holds the gate at 0 V on its own.**
+        - id: d
+          text: "Across the lamp."
+          misconception: resistor-across-load-fixes-gate
+          short: "The lamp's side of the circuit doesn't decide the gate's voltage."
+          feedback: |
+            **Not quite.** A resistor across the lamp only shares the lamp's current. It does nothing to the gate, which would still float.
+
+            **The resistor goes from the gate to the battery's − end.**
+      simpler: |
+        A pull-down goes from the gate down to 0 V.
+      deeper: |
+        Fit it as close to the MOSFET as you can. Then a break anywhere along the control wire still leaves the gate with its resistor.
+    variants:
+      - kind: choice
+        prompt: |
+          A friend adds a 10 kΩ resistor to a MOSFET switch "to keep it safe". They fit it from the gate to the **+ end** of the battery.
+
+          The control wire is then unplugged.
+
+          **What does the load do?**
+        hints:
+          - "Which way does a resistor to the + end pull the gate?"
+        options:
+          - id: a
+            text: "It turns off. Any resistor on the gate makes it safe."
+            misconception: any-resistor-on-gate-is-pull-down
+            short: "Which end the resistor goes to decides which way it pulls."
+            feedback: |
+              **Not quite.** A resistor pulls the gate toward whatever its other end is joined to. Here that is the + end.
+
+              **The gate rises and the load turns on. For a safe "off", the resistor belongs from gate to −.**
+          - id: b
+            text: "It turns on. The resistor pulls the gate up toward the supply, and the MOSFET switches on."
+            correct: true
+            short: "Gate pulled up: the MOSFET rests on."
+            feedback: |
+              **Right.** That resistor is a pull-**up**. With the control wire gone, it pulls the gate up and holds the MOSFET on. The fix is to move its far end to the battery's − end.
+          - id: c
+            text: "It flickers, because the gate is floating."
+            misconception: nothing-connected-means-off
+            short: "The gate isn't floating: the resistor holds it up."
+            feedback: |
+              **Not quite.** The gate isn't floating any more. The resistor joins it to the + end and holds it there.
+
+              **The load turns on, and stays on.**
+        simpler: |
+          A resistor to + pulls the gate up. Up means on.
+        deeper: |
+          Gates have a voltage limit, often about 20 V. On a supply higher than that, a pull-up straight to the supply could also damage the MOSFET.
+
+  - type: question
+    id: current-in-the-pull-down
+    question:
+      kind: numeric
+      prompt: |
+        A MOSFET has a **10 kΩ** (10,000 Ω) pull-down from its gate to 0 V. The control signal holds the gate at **5 V**.
+
+        **How much current flows through the pull-down resistor?**
+      template: "Current = {ma}"
+      blanks:
+        - { id: ma, answer: 0.5, tolerance: 0.01, unit: mA }
+      hints:
+        - "The resistor has the whole 5 V across it: from the gate to 0 V."
+        - "I = V ÷ R = 5 ÷ 10,000, in amps."
+        - "0.0005 A is how many milliamps?"
+      correct: |
+        **Right: 0.5 mA.**
+
+        The resistor has 5 V across it. 5 V ÷ 10,000 Ω = 0.0005 A, which is 0.5 mA. That is all the pull-down asks of the control signal, and the gate itself takes almost nothing.
+      recognized:
+        - when: { ma: 0.0005 }
+          misconception: answers-in-amps
+          feedback: |
+            **Right value, different unit.** 0.0005 is the current in amps. The question asks for milliamps.
+
+            0.0005 A = **0.5 mA**.
+        - when: { ma: 2000 }
+          misconception: divides-resistance-by-voltage
+          feedback: |
+            **Not quite.** 2,000 is 10,000 ÷ 5: the sum turned upside down.
+
+            Current = voltage ÷ resistance = 5 ÷ 10,000 = 0.0005 A = **0.5 mA**.
+        - when: { ma: 500 }
+          misconception: milliamps-place-error
+          feedback: |
+            **Not quite.** 500 mA would be half an amp. 0.0005 A is half a **milli**amp.
+
+            5 ÷ 10,000 = 0.0005 A = **0.5 mA**.
+      fallback: |
+        **Not quite.** The resistor runs from the gate at 5 V to 0 V, so it has 5 V across it.
+
+        Ohm's law: 5 V ÷ 10,000 Ω = 0.0005 A, which is **0.5 mA**.
+      simpler: |
+        5 ÷ 10,000 = 0.0005 A. That is 0.5 mA.
+      deeper: |
+        Compare lesson 7.1.4, where a bipolar transistor's base needed 10 mA from the same 5 V signal. Even with its pull-down, the MOSFET asks twenty times less of the control signal.
+    variants:
+      - kind: numeric
+        prompt: |
+          A small computer board drives a MOSFET's gate at **3.3 V**. The gate has a **10 kΩ** (10,000 Ω) pull-down to 0 V.
+
+          **How much current does the pull-down take from the board while the gate is high?**
+        template: "Current = {ma}"
+        blanks:
+          - { id: ma, answer: 0.33, tolerance: 0.005, unit: mA }
+        hints:
+          - "The resistor has the whole 3.3 V across it."
+          - "I = V ÷ R = 3.3 ÷ 10,000, in amps."
+        correct: |
+          **Right: 0.33 mA.**
+
+          3.3 V ÷ 10,000 Ω = 0.00033 A, which is 0.33 mA. A board pin can spare that easily.
+        recognized:
+          - when: { ma: 0.00033 }
+            misconception: answers-in-amps
+            feedback: |
+              **Right value, different unit.** 0.00033 is the current in amps. The question asks for milliamps.
+
+              0.00033 A = **0.33 mA**.
+          - when: { ma: 3030 }
+            misconception: divides-resistance-by-voltage
+            feedback: |
+              **Not quite.** That is 10,000 ÷ 3.3: the sum turned upside down.
+
+              Current = voltage ÷ resistance = 3.3 ÷ 10,000 = 0.00033 A = **0.33 mA**.
+        fallback: |
+          **Not quite.** The resistor has the whole 3.3 V across it.
+
+          3.3 V ÷ 10,000 Ω = 0.00033 A, which is **0.33 mA**.
+        simpler: |
+          3.3 ÷ 10,000 = 0.00033 A. That is 0.33 mA.
+        deeper: |
+          Only while the gate is high. While it is low, both ends of the resistor are at 0 V and no current flows through it at all.
+
+  # ------------------------------------------------------------ Held for review
+  - type: question
+    id: stuck-on-after-release
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: mosswitch
+        config:
+          supply: 12
+          load: { kind: motor, ohms: 6, label: motor }
+          control: 5
+          hide: true
+        caption: "A push-button joins the gate to 5 V. There is no pull-down resistor."
+      prompt: |
+        In this circuit a push-button joins the MOSFET's gate to 5 V. There is **no pull-down resistor**.
+
+        You press the button, and the motor starts. Then you let go.
+
+        **What does the motor do?**
+      hints:
+        - "After you let go, what is the gate joined to?"
+        - "Where can the gate's charge go?"
+      options:
+        - id: a
+          text: "It keeps running. The gate is left holding its charge, with nothing to drain it."
+          correct: true
+          short: "Without a pull-down, the gate keeps its 5 V after release."
+          feedback: |
+            **Right.** Letting go leaves the gate joined to nothing, still charged to about 5 V. The charge has no path out, so the MOSFET stays on. A 10 kΩ pull-down from gate to − would drain it, and the motor would stop when you let go.
+        - id: b
+          text: "It stops. Letting go of the button takes the 5 V away from the gate."
+          misconception: release-means-zero-volts
+          short: "Letting go disconnects the 5 V, but nothing pulls the gate down."
+          feedback: |
+            **Not quite.** Letting go disconnects the gate from the 5 V, but nothing pulls it down to 0 V. It keeps its charge.
+
+            **The motor keeps running. A pull-down resistor would stop it.**
+        - id: c
+          text: "It slows down gradually as the gate current runs out."
+          misconception: gate-needs-steady-current
+          short: "The gate doesn't use up current. Its charge just stays."
+          feedback: |
+            **Not quite.** A gate takes almost no steady current, so there is nothing to run out. Its charge simply stays put.
+
+            **The motor keeps running at full speed. A pull-down resistor would stop it.**
+      simpler: |
+        No pull-down: the gate keeps its charge, so the motor keeps going.
+      deeper: |
+        In a real circuit the charge does leak away eventually, through the insulation and the air, but it can take seconds or hours. A circuit that turns off "eventually, maybe" is not one you can rely on.
+    variants:
+      - kind: choice
+        prompt: |
+          A MOSFET's gate is driven by a push-button from 5 V. Pressing it turns a lamp on, but **letting go doesn't turn the lamp off**.
+
+          **What is the simplest fix?**
+        hints:
+          - "After the button is released, what should pull the gate to 0 V?"
+        options:
+          - id: a
+            text: "Fit a 10 kΩ resistor from the gate to the battery's − end."
+            correct: true
+            short: "A pull-down drains the gate when the button is released."
+            feedback: |
+              **Right.** A pull-down drains the gate's charge as soon as the button lets go, and holds it at 0 V. While the button is pressed it takes only 0.5 mA.
+          - id: b
+            text: "Use a bigger button, so it presses more firmly."
+            misconception: button-quality-causes-stuck-on
+            short: "The button works fine. The problem is after it lets go."
+            feedback: |
+              **Not quite.** The button connects and disconnects perfectly well. The trouble is that once it lets go, nothing pulls the gate down.
+
+              **Fit a 10 kΩ resistor from the gate to the − end.**
+          - id: c
+            text: "Fit a 10 kΩ resistor in the wire between the button and the gate."
+            misconception: series-resistor-sets-rest-state
+            short: "A resistor in the wire is cut off with the wire. The gate still floats."
+            feedback: |
+              **Not quite.** When the button lets go, that resistor is disconnected along with it, and the gate floats as before.
+
+              **The resistor must go from the gate to the − end, so it is always there to drain it.**
+        simpler: |
+          Add a pull-down: 10 kΩ from the gate to −.
+        deeper: |
+          A switch that stays on until something else turns it off can be useful. But then it should be designed in on purpose, not left to stray charge.
+
+  - type: question
+    id: too-small-a-pull-down
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A friend decides that if a 10 kΩ pull-down is good, a **10 Ω** one must be better: it pulls the gate down a thousand times harder.
+
+        The gate is driven by a 5 V pin on a small computer board.
+
+        **What goes wrong?**
+      hints:
+        - "Work out the current through 10 Ω with 5 V across it."
+        - "Lesson 7.1.4 said how much current a small board's pin can usually supply."
+      options:
+        - id: a
+          text: "The pull-down takes 500 mA from the pin, far more than a small board's pin can supply."
+          correct: true
+          short: "5 V ÷ 10 Ω = 0.5 A. The pin can't give that."
+          feedback: |
+            **Right.** 5 V ÷ 10 Ω = 0.5 A, which is 500 mA. Lesson 7.1.4 said a small board's pin can usually give only a few tens of milliamps. The pin can't hold the gate up against that, and it may be damaged trying. A pull-down only needs to beat stray charge, and 10 kΩ does that.
+        - id: b
+          text: "Nothing. A stronger pull-down is always safer."
+          misconception: stronger-pull-down-always-better
+          short: "Too strong a pull-down fights the control signal."
+          feedback: |
+            **Not quite.** A pull-down has to be weak enough for the control signal to overpower it. 10 Ω would take 5 ÷ 10 = 0.5 A from the pin.
+
+            **That is far more than a small board's pin can supply.**
+        - id: c
+          text: "The MOSFET can never turn off, because 10 Ω holds the gate up."
+          misconception: pull-down-holds-gate-up
+          short: "A pull-down pulls toward 0 V, so it can only help turn the MOSFET off."
+          feedback: |
+            **Not quite.** A pull-down pulls toward 0 V, so it always helps turn the MOSFET off. The trouble is turning it **on**: 10 Ω takes 5 ÷ 10 = 0.5 A from the pin.
+
+            **That is far more than a small board's pin can supply.**
+      simpler: |
+        10 Ω on 5 V is half an amp. A board pin can't give that.
+      deeper: |
+        Pull-downs from about 10 kΩ to 100 kΩ are common. Much larger and the gate drains slowly, and a strong burst of stray charge can still win. Much smaller and the control signal has to work hard all the time it is high.
+    variants:
+      - kind: choice
+        prompt: |
+          Three pull-downs are on offer for a MOSFET whose gate is driven at 5 V by a small board's pin: **10 Ω**, **10 kΩ** and **nothing at all**.
+
+          **Which is the sensible choice?**
+        hints:
+          - "What does each one do when the pin is unplugged? And when the pin is high?"
+        options:
+          - id: a
+            text: "10 kΩ. It holds the gate at 0 V when nothing drives it, and takes only 0.5 mA from the pin."
+            correct: true
+            short: "Strong enough to beat stray charge, weak enough for the pin."
+            feedback: |
+              **Right.** With 10 kΩ the gate rests firmly off, and the pin only has to supply 5 ÷ 10,000 = 0.5 mA to turn the MOSFET on.
+          - id: b
+            text: "10 Ω. It holds the gate down most firmly."
+            misconception: stronger-pull-down-always-better
+            short: "10 Ω would take 500 mA from the pin."
+            feedback: |
+              **Not quite.** It holds the gate down so firmly that the pin can't raise it: 5 ÷ 10 = 500 mA, far more than a small pin can supply.
+
+              **10 kΩ is the sensible choice.**
+          - id: c
+            text: "Nothing. The MOSFET's gate takes no current, so it needs no resistor."
+            misconception: nothing-connected-means-off
+            short: "No pull-down means a floating gate whenever the pin isn't driving it."
+            feedback: |
+              **Not quite.** The gate taking no current is exactly why it needs one. Without a pull-down, nothing drains its charge, and it floats whenever the pin isn't driving it.
+
+              **10 kΩ is the sensible choice.**
+        simpler: |
+          10 kΩ: firm enough, and cheap for the pin to overcome.
+        deeper: |
+          Some board pins can switch on a weak pull-down of their own inside the chip. It is handy, but it only works while the board is plugged in and running. A resistor fitted at the MOSFET works always.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A gate joined to nothing is not off. It floats, holding whatever charge it picked up. A pull-down resistor from the gate to 0 V gives it a definite "off".**
+    points:
+      - "A gate and its insulating layer form a tiny capacitor, so stray charge from a hand, a wire or static stays on it."
+      - "A floating gate can leave a MOSFET off, fully on, or partly on and overheating, and it can change without warning."
+      - "Without a pull-down, a button that drove the gate high leaves it high after you let go."
+      - "Use a large value such as 10 kΩ: strong enough to beat stray charge, weak enough that the control signal hardly notices."
+    bench:
+      text: |
+        **See a floating gate for yourself.** You need a logic-level N-channel MOSFET (lesson 7.2.2), an LED, a 470 Ω resistor and a 9 V battery. Check your MOSFET's datasheet for which leg is which.
+
+        Join the LED's long leg to the battery's +, its short leg through the 470 Ω resistor to the drain, and the source to the battery's −. Leave a short wire on the gate, joined to nothing.
+
+        Touch the gate wire's free end to the battery's +, then let go: the LED stays on. Touch it to −: it goes off. Now wave your hand near the loose wire, or touch the wire with a finger, and watch the LED misbehave.
+
+        Finally, fit a 10 kΩ resistor from the gate to the battery's −. The LED now stays off whenever the gate wire is loose.

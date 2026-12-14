@@ -1,0 +1,615 @@
+id: "7.1.3"
+title: "Small current in, big current through"
+minutes: 6
+goal: Estimate a transistor's collector current from its base current and its gain.
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: lamp, ohms: 100, label: lamp }
+        drive: current
+        baseMicroamps: 100
+        show: [base, collector]
+        still: true
+        expect: { base: 0.1, collector: 10, state: active }
+      caption: "The box on the left feeds a small current into the base. The number by the lamp is the lamp's current."
+    prompt: |
+      Lesson 7.1.2 compared a transistor to a tap: the base is the handle, and the main current runs from the collector to the emitter.
+
+      In this circuit, the box on the left feeds **100 µA** into the base. That is 0.1 mA, a tenth of a milliamp. The lamp carries **10 mA**.
+
+      You double the base current, to 200 µA.
+
+      **What happens to the lamp's current?**
+    options:
+      - { id: a, text: "It doubles too, to about 20 mA." }
+      - { id: b, text: "It goes up by the extra 100 µA, to about 10.1 mA." }
+      - { id: c, text: "It stays at 10 mA. The transistor is already on." }
+      - { id: d, text: "It jumps straight to the most the lamp can take." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: lamp, ohms: 100, label: lamp }
+        drive: current
+        baseCurrents: [0, 100, 200, 400, 1000, 2000]
+        baseMicroamps: 100
+        show: [base, collector, state]
+        expect:
+          - { baseMicroamps: 0, base: 0, collector: 0, state: "off" }
+          - { baseMicroamps: 100, base: 0.1, collector: 10, state: active }
+          - { baseMicroamps: 200, base: 0.2, collector: 20, state: active }
+          - { baseMicroamps: 400, base: 0.4, collector: 40, vce: 5, state: active }
+          - { baseMicroamps: 1000, base: 1, collector: 88, state: saturated }
+          - { baseMicroamps: 2000, base: 2, collector: 88, state: saturated }
+      caption: "The slider sets the base current. The number by the lamp is the lamp's current."
+    intro: |
+      **Slide the base current up and down, and compare the two numbers.**
+
+      The control box sets the base current directly. (Lesson 7.1.4 shows how a real circuit does this with a resistor.)
+
+      The base current starts at 100 µA. A µA, a microamp, is a thousandth of a milliamp.
+    tasks:
+      - id: two-hundred
+        text: Set the base current to 200 µA
+        event: ib-200
+        caption: "200 µA into the base, 20 mA through the lamp. The lamp's current is 100 times the base current."
+      - id: four-hundred
+        text: Set it to 400 µA
+        event: ib-400
+        caption: "400 µA in, 40 mA through. Still 100 times as much."
+      - id: one-milliamp
+        text: Set it to 1,000 µA (1 mA)
+        event: ib-1000
+        caption: "1 mA in, but only 88 mA through, not 100 mA. The lamp's loop can't pass any more. The transistor is fully on."
+      - id: two-milliamps
+        text: Set it to 2,000 µA (2 mA)
+        event: ib-2000
+        caption: "2 mA in, and still 88 mA through. Once the lamp has all it can take, more base current changes nothing."
+    responses:
+      a: |
+        **Your guess: the lamp's current doubles too. Correct.**
+
+        Every time you doubled the base current, the lamp's current doubled: 10, 20, 40 mA. The lamp carried **100 times** the base current, until it reached 88 mA and could take no more.
+
+        **The main current follows the base current, many times over, up to what the load allows.**
+      b: |
+        **Your guess: it goes up by the extra 100 µA.**
+
+        That is what would happen if the base current simply joined the lamp's current. But the lamp's current went from 10 mA to 20 mA. It rose by 10 mA, which is 100 times the extra base current.
+
+        **The main current follows the base current, many times over, up to what the load allows.**
+      c: |
+        **Your guess: it stays the same, because the transistor is already on.**
+
+        At 100 µA the transistor was only partly on. Doubling the base current doubled the lamp's current, from 10 mA to 20 mA. Only at about 1 mA did the lamp's current stop rising, at 88 mA.
+
+        **The main current follows the base current, many times over, up to what the load allows.**
+      d: |
+        **Your guess: it jumps straight to the most the lamp can take.**
+
+        It took a good deal more base current than that. At 200 µA the lamp got 20 mA. Only at about 1 mA did it reach its most, 88 mA.
+
+        **The main current follows the base current, many times over, up to what the load allows.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Gain: the transistor's multiplier"
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: lamp, ohms: 100, label: lamp }
+        drive: current
+        baseMicroamps: 200
+        names: true
+        show: [base, collector]
+        still: true
+        expect: { base: 0.2, collector: 20, state: active }
+      caption: "0.2 mA into the base lets 20 mA through the lamp: 100 times as much."
+    body: |
+      The number that links the two currents is the transistor's **gain**.
+
+      **Collector current = gain × base current**
+
+      This transistor has a gain of 100. So:
+
+      - 0.1 mA at the base lets 100 × 0.1 = **10 mA** through the collector.
+      - 0.2 mA lets **20 mA** through.
+      - 0.4 mA lets **40 mA** through.
+
+      Turn it round and it tells you how much base current a load needs:
+
+      **Base current needed = load current ÷ gain**
+
+      A lamp that needs 50 mA, with a gain of 100, needs 50 ÷ 100 = **0.5 mA** at the base.
+
+      **The base current is not stretched into the collector current.** The two are separate currents. The lamp's 20 mA comes from the 9 V battery, as in lesson 7.1.1. The 0.2 mA from the control box goes in at the base and out at the emitter, where it joins the lamp's current. As lesson 7.1.2 said, the emitter carries both: 20.2 mA.
+
+      The base current only sets **how wide the path is**.
+    simpler: |
+      The collector lets through about 100 times the base current. That number, 100 here, is called the gain.
+    deeper: |
+      Gain is often written **hFE** on data sheets, and **β** (the Greek letter beta) in textbooks. Small transistors have gains anywhere from about 50 to several hundred.
+
+      The figure is rough. Two transistors of the same type can differ by a factor of two or more, and the gain shifts with temperature and current. That is why nobody designs a switch that relies on the exact gain. Lesson 7.1.4 shows how to leave plenty of margin.
+    another: |
+      Think of a crowd waiting behind a turnstile. An attendant lets one person through a side gate for every hundred people the turnstile lets through. The side gate's traffic doesn't become the crowd. It only sets the pace.
+
+  - type: teach
+    title: "Up to what the load allows"
+    figure:
+      scene: tap
+      config:
+        levels: [0, 25, 50, 75, 100]
+        start: 50
+        names: true
+        terminals: true
+        expect: partway
+      caption: "Slide the handle. Wide open, the flow is set by the pipe and the pressure, not by the handle."
+    body: |
+      The gain rule has a ceiling. In the experiment, 1 mA should have let 100 × 1 = 100 mA through. The lamp got only **88 mA**.
+
+      The transistor was willing. The **lamp's loop** wasn't able. A 100 Ω lamp on 9 V can carry about 9 ÷ 100 = 90 mA, and no more, even through a perfect switch. (The picture shows 88 mA because a fully-on transistor keeps about 0.2 V for itself.)
+
+      So the collector current is **the smaller of two limits**:
+
+      - **gain × base current**: how much the transistor will allow;
+      - **what the load allows**: about supply ÷ load resistance.
+
+      When the second limit is the smaller one, the transistor is **fully on**. It is a closed switch, and more base current makes no difference. That is the state a switch should be in, and lesson 7.1.4 shows how to be sure of reaching it.
+
+      The tap behaves the same way. Opening the handle further lets more water through, until it is wide open. After that, the flow depends on the pipe and the water pressure, and the handle has nothing more to give.
+    simpler: |
+      The transistor lets through gain × base current, but never more than the load can take.
+    deeper: |
+      In between the two limits the transistor is only partly on. It is passing some current, but it still has a good share of the supply's voltage across it. Lesson 7.1.5 looks at why that is a poor place for a switch to sit.
+    breaks: |
+      A tap's handle is turned by hand, and no water goes in through it. A transistor's base current is a real current that flows out through the emitter. The tap gives the shape of the idea, not the bookkeeping.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: collector-from-gain
+    question:
+      kind: numeric
+      prompt: |
+        A transistor has a gain of **100**. Its base gets **0.3 mA**. The load could take up to 500 mA, so the load is not the limit.
+
+        **How much current flows through the collector?**
+      template: "Collector current = {ic}"
+      blanks:
+        - { id: ic, answer: 30, tolerance: 0.1, unit: mA }
+      hints:
+        - "Collector current = gain × base current."
+        - "100 × 0.3 mA."
+      correct: |
+        **Right: 30 mA.**
+
+        Collector current = gain × base current = 100 × 0.3 mA = 30 mA. That is well under the 500 mA the load could take, so the gain sets it.
+      recognized:
+        - when: { ic: 0.3 }
+          misconception: base-current-becomes-collector-current
+          feedback: |
+            **Not quite.** 0.3 mA is the base current. The collector carries gain × base current, which is far more.
+
+            100 × 0.3 mA = **30 mA**.
+        - when: { ic: 500 }
+          misconception: load-limit-always-reached
+          feedback: |
+            **Not quite.** 500 mA is the most the load could take. The transistor only lets through gain × base current, and that is less.
+
+            100 × 0.3 mA = **30 mA**.
+        - when: { ic: 0.003 }
+          misconception: divides-by-gain
+          feedback: |
+            **Not quite.** That divides the base current by the gain. The collector current is the larger one, so multiply.
+
+            100 × 0.3 mA = **30 mA**.
+      fallback: |
+        **Not quite.** The collector current is the gain times the base current, as long as the load can take it.
+
+        100 × 0.3 mA = **30 mA**.
+      simpler: |
+        Multiply the base current by 100.
+      deeper: |
+        The emitter carries both currents: 30 mA from the collector and 0.3 mA from the base, so 30.3 mA. The base's share is small enough that people often ignore it.
+    variants:
+      - kind: numeric
+        prompt: |
+          This time the transistor's gain is **200**, and the base gets **50 µA**, which is 0.05 mA. The load could take up to 200 mA.
+
+          **What is the collector current, in milliamps?**
+        template: "Collector current = {ic}"
+        blanks:
+          - { id: ic, answer: 10, tolerance: 0.05, unit: mA }
+        hints:
+          - "Change 50 µA to milliamps first: 0.05 mA."
+          - "Collector current = gain × base current = 200 × 0.05 mA."
+        correct: |
+          **Right: 10 mA.**
+
+          50 µA is 0.05 mA, and 200 × 0.05 mA = 10 mA. The load could take 200 mA, so the gain is the limit here.
+        recognized:
+          - when: { ic: 10000 }
+            misconception: microamps-used-as-milliamps
+            feedback: |
+              **Not quite.** That treats 50 µA as 50 mA. A microamp is a thousandth of a milliamp, so 50 µA is 0.05 mA.
+
+              200 × 0.05 mA = **10 mA**.
+          - when: { ic: 0.05 }
+            misconception: base-current-becomes-collector-current
+            feedback: |
+              **Not quite.** 0.05 mA is the base current itself. The collector carries 200 times as much.
+
+              200 × 0.05 mA = **10 mA**.
+          - when: { ic: 200 }
+            misconception: load-limit-always-reached
+            feedback: |
+              **Not quite.** 200 mA is what the load could take. The transistor only lets through gain × base current.
+
+              200 × 0.05 mA = **10 mA**.
+        fallback: |
+          **Not quite.** Change the base current to milliamps, then multiply by the gain.
+
+          50 µA = 0.05 mA, and 200 × 0.05 mA = **10 mA**.
+        simpler: |
+          50 µA is 0.05 mA. Times 200 is 10.
+        deeper: |
+          Microamps are the usual unit for small base currents. A sensor that can only supply a few microamps can still switch tens of milliamps through a transistor with a high gain.
+
+  - type: question
+    id: where-the-base-current-goes
+    question:
+      kind: choice
+      figure:
+        scene: bjtswitch
+        config:
+          supply: 9
+          load: { kind: lamp, ohms: 100, label: lamp }
+          drive: current
+          baseMicroamps: 400
+          show: [base, collector]
+          still: true
+          expect: { base: 0.4, collector: 40, state: active }
+        caption: "0.4 mA into the base, and 40 mA through the lamp."
+      prompt: |
+        Here 0.4 mA goes into the base, and 40 mA goes through the lamp.
+
+        **Which description of the two currents is right?**
+      options:
+        - id: separate
+          text: "The 40 mA comes from the 9 V battery. The 0.4 mA goes in at the base and leaves by the emitter."
+          correct: true
+          feedback: |
+            **Right.** They are two currents in two loops. The lamp's 40 mA flows from the 9 V battery, in at the collector and out at the emitter. The 0.4 mA flows in at the base and also leaves by the emitter, so the emitter carries 40.4 mA.
+
+            The base current sets how much the lamp's loop may pass. It doesn't become that current.
+          short: "Correct: two separate currents, both leaving by the emitter."
+        - id: stretched
+          text: "The 0.4 mA is multiplied up inside the transistor and comes out of the collector as 40 mA."
+          misconception: base-current-becomes-collector-current
+          feedback: |
+            **Not quite.** It can look like that, because 40 is 100 times 0.4. But the 40 mA comes from the 9 V battery, as lesson 7.1.1 showed. The 0.4 mA only controls it.
+
+            The base current goes in at the base and out at the emitter.
+          short: "The 40 mA comes from the 9 V battery. The base current only controls it."
+        - id: used-up
+          text: "The 0.4 mA is used up inside the transistor to open the path."
+          misconception: current-used-up
+          feedback: |
+            **Not quite.** Current is never used up. The 0.4 mA flows in at the base and out at the emitter, where it joins the lamp's 40 mA.
+
+            The lamp's current comes from the 9 V battery.
+          short: "Current isn't used up. The base current leaves by the emitter."
+        - id: backward
+          text: "The 40 mA flows out through the base, and the 0.4 mA through the lamp."
+          misconception: mixes-up-the-two-paths
+          feedback: |
+            **Not quite.** That swaps the two paths. The big current is the lamp's, from collector to emitter. The small one is the base's, from base to emitter.
+          short: "That swaps the two paths."
+      simpler: |
+        Big current: battery, lamp, collector, emitter. Small current: base, emitter. They meet at the emitter.
+      deeper: |
+        Because the base current also leaves by the emitter, the emitter current is always the largest of the three. With a gain of 100 the difference is only 1 percent, so collector and emitter currents are often treated as equal.
+    variants:
+      - kind: choice
+        prompt: |
+          A transistor has **2 mA** going into its base and **250 mA** going in at its collector.
+
+          **How much current comes out of its emitter?**
+        options:
+          - id: sum
+            text: "252 mA: both currents leave by the emitter."
+            correct: true
+            feedback: |
+              **Right.** Everything that goes into the transistor has to come out. The 250 mA from the collector and the 2 mA from the base both leave by the emitter: 252 mA.
+            short: "Correct: both currents leave by the emitter."
+          - id: collector-only
+            text: "250 mA. The base current is used up switching the transistor on."
+            misconception: current-used-up
+            feedback: |
+              **Not quite.** Current is never used up. The 2 mA from the base leaves by the emitter too.
+
+              250 + 2 = **252 mA**.
+            short: "The base current isn't used up. It leaves by the emitter."
+          - id: base-only
+            text: "2 mA. The base current is what comes out."
+            misconception: mixes-up-the-two-paths
+            feedback: |
+              **Not quite.** The big current from the collector has to go somewhere, and the emitter is its way out.
+
+              250 + 2 = **252 mA**.
+            short: "The collector's 250 mA leaves by the emitter too."
+          - id: product
+            text: "500 mA: the base current multiplies what goes in at the collector."
+            misconception: base-current-becomes-collector-current
+            feedback: |
+              **Not quite.** Nothing is multiplied on the way through. What comes out of the emitter is simply what went in at the other two terminals.
+
+              250 + 2 = **252 mA**.
+            short: "Nothing is multiplied on the way through."
+        simpler: |
+          In at the collector, plus in at the base, equals out at the emitter.
+        deeper: |
+          This is the junction rule from Chapter 3 again. Treat the transistor as one junction, and the currents in must equal the current out.
+
+  - type: question
+    id: more-base-current-at-the-ceiling
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A lamp on a **12 V** supply has a resistance of **60 Ω**, so it can carry at most about 200 mA. A transistor with a gain of **100** switches it.
+
+        The base gets **5 mA**.
+
+        **About how much current does the lamp carry?**
+      options:
+        - id: ceiling
+          text: "About 200 mA: the most the lamp's loop can pass."
+          correct: true
+          feedback: |
+            **Right.** Gain × base current is 100 × 5 mA = 500 mA. But the lamp's loop can only pass about 12 ÷ 60 = 0.2 A, which is 200 mA. The collector current is the smaller of the two.
+
+            The transistor is fully on, with plenty of base current to spare.
+          short: "Correct: the load's limit, 200 mA, is the smaller one."
+        - id: gain
+          text: "500 mA: gain × base current."
+          misconception: gain-rule-has-no-ceiling
+          feedback: |
+            **Not quite.** 500 mA is how much the transistor would allow. The lamp's loop can't pass that much: 12 V ÷ 60 Ω is only about 200 mA.
+
+            The current is the smaller of the two: **about 200 mA**.
+          short: "The lamp's loop can't pass 500 mA. The smaller limit wins."
+        - id: base
+          text: "5 mA: the base current."
+          misconception: base-current-becomes-collector-current
+          feedback: |
+            **Not quite.** The lamp's current isn't the base current. It is gain × base current, as long as the lamp can take it.
+
+            Here that would be 500 mA, more than the lamp's loop can pass, so it gets **about 200 mA**.
+          short: "The lamp's current is far more than the base current."
+        - id: shuts
+          text: "None. Asking for more than the lamp can take makes the transistor switch off."
+          misconception: overdriven-transistor-switches-off
+          feedback: |
+            **Not quite.** Extra base current doesn't switch a transistor off. It stays fully on, and the lamp gets all its loop can pass: **about 200 mA**.
+          short: "Extra base current leaves it fully on, not off."
+      simpler: |
+        Work out both limits: gain × base current, and supply ÷ lamp. The lamp gets the smaller one.
+      deeper: |
+        The picture's figure would be a little under 200 mA, because a fully-on transistor keeps about 0.2 V. That leaves 11.8 V for the lamp, and 11.8 ÷ 60 is about 197 mA.
+    variants:
+      - kind: choice
+        prompt: |
+          A motor runs from a **6 V** supply and has a resistance of **30 Ω**. On its own, its loop could pass at most about 200 mA.
+
+          The transistor switching it has a gain of **100**, and its base gets **1 mA**.
+
+          **About how much current does the motor get?**
+        options:
+          - id: gain
+            text: "About 100 mA, because gain × base current is the smaller limit."
+            correct: true
+            feedback: |
+              **Right.** Gain × base current is 100 × 1 mA = 100 mA. The motor's loop could pass about 6 ÷ 30 = 200 mA. The smaller limit is the transistor's, so the motor gets about 100 mA.
+
+              The transistor is only partly on. It needs more base current to switch the motor fully.
+            short: "Correct: 100 mA is the smaller of the two limits."
+          - id: ceiling
+            text: "About 200 mA, because the motor always gets all its loop can pass."
+            misconception: load-limit-always-reached
+            feedback: |
+              **Not quite.** The motor only gets that much if the transistor allows it. With 1 mA at the base and a gain of 100, the transistor allows only 100 mA.
+
+              The smaller limit wins: **about 100 mA**.
+            short: "The transistor only allows 100 mA here."
+          - id: base
+            text: "1 mA, the same as the base current."
+            misconception: base-current-becomes-collector-current
+            feedback: |
+              **Not quite.** The collector carries gain × base current, 100 × 1 mA = **100 mA**. That is less than the motor's loop could pass, so it is the answer.
+            short: "Multiply by the gain: 100 mA."
+          - id: sum
+            text: "About 300 mA, the two limits added together."
+            misconception: adds-the-limits
+            feedback: |
+              **Not quite.** The two limits aren't added. Each one is a ceiling, and the current stops at the lower one: **about 100 mA**.
+            short: "The limits are ceilings. The current stops at the lower one."
+        simpler: |
+          100 × 1 mA is 100 mA. That is under the motor's 200 mA, so 100 mA it is.
+        deeper: |
+          A switch stuck at the transistor's limit, like this one, is partly on. It runs the motor slowly and warms up while it does. Lesson 7.1.4 shows how much base current to give so the load's limit is always the smaller one.
+
+  - type: question
+    id: base-current-needed
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A lamp needs **50 mA**. The transistor switching it has a gain of **100**.
+
+        **What is the least base current that could let the lamp have its 50 mA?**
+      template: "Base current = {ib}"
+      blanks:
+        - { id: ib, answer: 0.5, tolerance: 0.01, unit: mA }
+      hints:
+        - "Turn the gain rule round: base current = load current ÷ gain."
+        - "50 mA ÷ 100."
+      correct: |
+        **Right: 0.5 mA.**
+
+        Base current needed = load current ÷ gain = 50 mA ÷ 100 = 0.5 mA. Check: 100 × 0.5 mA = 50 mA.
+      recognized:
+        - when: { ib: 5000 }
+          misconception: multiplies-instead-of-divides
+          feedback: |
+            **Not quite.** That multiplies by the gain. The base current is the small one, so divide.
+
+            50 mA ÷ 100 = **0.5 mA**.
+        - when: { ib: 50 }
+          misconception: base-current-becomes-collector-current
+          feedback: |
+            **Not quite.** That is the lamp's own current. The base only needs a hundredth of it.
+
+            50 mA ÷ 100 = **0.5 mA**.
+        - when: { ib: 5 }
+          misconception: divides-by-ten
+          feedback: |
+            **Not quite.** That divides by 10. The gain is 100.
+
+            50 mA ÷ 100 = **0.5 mA**.
+      fallback: |
+        **Not quite.** Divide the load current by the gain.
+
+        50 mA ÷ 100 = **0.5 mA**.
+      simpler: |
+        The base needs a hundredth of the lamp's current.
+      deeper: |
+        This is the bare minimum, and only if the gain really is 100. Lesson 7.1.4 explains why a real switch is given several times this much.
+    variants:
+      - kind: numeric
+        prompt: |
+          A motor needs **300 mA**. The transistor switching it has a gain of **200**.
+
+          **What is the smallest base current that would do?**
+        template: "Base current = {ib}"
+        blanks:
+          - { id: ib, answer: 1.5, tolerance: 0.01, unit: mA }
+        hints:
+          - "Base current = load current ÷ gain."
+          - "300 mA ÷ 200."
+        correct: |
+          **Right: 1.5 mA.**
+
+          300 mA ÷ 200 = 1.5 mA. Check: 200 × 1.5 mA = 300 mA.
+        recognized:
+          - when: { ib: 60000 }
+            misconception: multiplies-instead-of-divides
+            feedback: |
+              **Not quite.** That multiplies by the gain. Divide instead.
+
+              300 mA ÷ 200 = **1.5 mA**.
+          - when: { ib: 300 }
+            misconception: base-current-becomes-collector-current
+            feedback: |
+              **Not quite.** That is the motor's current. The base only needs a two-hundredth of it.
+
+              300 mA ÷ 200 = **1.5 mA**.
+        fallback: |
+          **Not quite.** Divide the load current by the gain.
+
+          300 mA ÷ 200 = **1.5 mA**.
+        simpler: |
+          300 shared out 200 ways is 1.5.
+        deeper: |
+          A higher gain means less base current for the same load. That matters when the control signal comes from a chip that can only supply a few milliamps.
+
+  - type: question
+    id: more-base-current-changes-nothing
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        You double the base current of a transistor that is switching a lamp. The lamp's current **doesn't change at all**.
+
+        **What is the most likely reason?**
+      options:
+        - id: fully-on
+          text: "The transistor was already fully on. The lamp was getting all its loop can pass."
+          correct: true
+          feedback: |
+            **Right.** Once the load's limit is the smaller one, the transistor is a closed switch. More base current can't make the lamp's loop pass more.
+          short: "Correct: the load's limit had already been reached."
+        - id: broken
+          text: "The transistor must be broken."
+          misconception: no-change-means-faulty
+          feedback: |
+            **Not quite.** A working transistor does exactly this once it is fully on. The lamp already had all its loop could pass, so extra base current changed nothing.
+          short: "A working, fully-on transistor does exactly this."
+        - id: gain-zero
+          text: "The gain has dropped to zero."
+          misconception: gain-rule-has-no-ceiling
+          feedback: |
+            **Not quite.** With a gain of zero, the lamp would go out. Its current stayed the same because the transistor was already fully on, and the lamp's loop could pass no more.
+          short: "A zero gain would switch the lamp off."
+        - id: base-too-small
+          text: "The base current is still too small to make any difference."
+          misconception: more-base-always-helps
+          feedback: |
+            **Not quite.** Too little base current would show as a lamp current that rises when you add more. Here nothing changed, because the transistor was already fully on.
+          short: "Too little base current would show as a rising lamp current."
+      simpler: |
+        No change means the lamp already had all it could take.
+      deeper: |
+        You can confirm it with a voltmeter across the transistor, as in lesson 2.2.4. A fully-on transistor reads about 0.2 V. A partly-on one reads several volts.
+    variants:
+      - kind: choice
+        prompt: |
+          A transistor switches a motor. You raise the base current from 3 mA to 6 mA, and the motor runs at exactly the same speed as before.
+
+          **What does that tell you?**
+        options:
+          - id: fully-on
+            text: "At 3 mA the transistor was already fully on."
+            correct: true
+            feedback: |
+              **Right.** The motor was already getting all its loop could pass. Extra base current can't add to that.
+            short: "Correct: it was already a closed switch."
+          - id: motor-stuck
+            text: "The motor is jammed and can't go faster."
+            misconception: no-change-means-faulty
+            feedback: |
+              **Not quite.** Nothing suggests a fault. The transistor was already fully on, so the motor was already getting all its loop could pass.
+            short: "Nothing is wrong. The switch was already fully on."
+          - id: wasted
+            text: "The extra 3 mA has been used up inside the transistor."
+            misconception: current-used-up
+            feedback: |
+              **Not quite.** Current isn't used up. The extra 3 mA leaves by the emitter. It just couldn't open a path that was already fully open.
+            short: "Current isn't used up. The path was already fully open."
+          - id: gain-limit
+            text: "The gain only works up to 3 mA of base current."
+            misconception: gain-has-a-base-limit
+            feedback: |
+              **Not quite.** The limit isn't on the base side. It is on the load side: the motor's loop can only pass so much, and it was already passing it.
+            short: "The limit is the load's, not the base's."
+        simpler: |
+          Same speed means the motor already had all the current its loop allows.
+        deeper: |
+          A designer gives a switch more base current than it strictly needs for exactly this reason. Lesson 7.1.4 turns that into a rule of thumb.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: "A transistor lets through about gain × base current, up to what the load allows."
+    points:
+      - "Collector current = gain × base current. With a gain of 100, 0.2 mA at the base lets 20 mA through."
+      - "Turned round: base current needed = load current ÷ gain."
+      - "The base current doesn't become the load's current. It leaves by the emitter, and the load's current comes from the supply."
+      - "Once the load gets all its loop can pass, the transistor is fully on, and more base current changes nothing."

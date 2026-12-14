@@ -1,0 +1,530 @@
+id: "7.3.1"
+title: "Driving a motor: the low-side switch"
+minutes: 6
+goal: Wire a transistor so that a small control signal switches a motor, with the motor between the supply and the transistor.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: motor, ohms: 30, label: motor }
+        drive: button
+        control: 5
+        baseResistor: 430
+        hide: true
+    prompt: |
+      A small motor needs about **300 mA** to run. That is far more than a sensor or a little control chip can give out. Many of them manage only a few milliamps.
+
+      So the motor is wired as in the picture. It has its own **9 V** supply on the right. A transistor sits underneath it. A **5 V** control signal on the left reaches the transistor's base through a resistor and a push button.
+
+      **When the button is pressed and the motor runs, where does the motor's 300 mA come from?**
+    options:
+      - { id: a, text: "From the 5 V control signal. It passes through the transistor and on into the motor." }
+      - { id: b, text: "From the 9 V supply. The control signal only opens the path." }
+      - { id: c, text: "About half from each. The two sources share the work." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: motor, ohms: 30, label: motor }
+        drive: button
+        control: 5
+        baseResistor: 430
+        show: [base, collector, state]
+        expect:
+          - { pressed: false, base: 0, collector: 0, state: "off" }
+          - { pressed: true, base: 10, collector: 293.33, state: saturated }
+    intro: |
+      **Here is the circuit with its readings showing.** One number is the current going into the transistor's base. The other is the current through the motor.
+
+      The button under the drawing presses and lets go of the push button.
+    tasks:
+      - id: press
+        text: Press the button
+        event: press
+        caption: "The motor spins. About 293 mA runs through it. Only 10 mA goes into the base."
+      - id: release
+        text: Let go of the button
+        event: release
+        caption: "Both currents drop to 0. With no base current the transistor is off, and the motor's path is broken."
+    responses:
+      b: |
+        **Your guess: from the 9 V supply, with the control signal only opening the path. Correct.**
+
+        Pressed, the control side gave just 10 mA. The motor carried about 293 mA, and all of that came round the right-hand loop from the 9 V supply.
+
+        **The control signal steers. The supply does the work.**
+      a: |
+        **Your guess: from the 5 V control signal, through the transistor and into the motor.**
+
+        Look at the two readings again. The control side gave only 10 mA. The motor carried about 293 mA. That much could not have come from the left.
+
+        The motor's current came round the right-hand loop, from the 9 V supply. **The control signal steers. The supply does the work.**
+      c: |
+        **Your guess: about half from each.**
+
+        The readings were nowhere near equal. The control side gave only 10 mA. The motor carried about 293 mA, and all of that came round the right-hand loop from the 9 V supply.
+
+        **The control signal steers. The supply does the work.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Load on top, transistor underneath
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: motor, ohms: 30, label: motor }
+        drive: button
+        control: 5
+        baseResistor: 430
+        names: true
+        show: [base, collector]
+        expect:
+          - { pressed: true, base: 10, collector: 293.33 }
+      caption: "Two loops. The small one on the left controls. The big one on the right carries the motor's current."
+    body: |
+      This layout has a name: the **low-side switch**. It is the standard way to switch a motor, a lamp or a string of LEDs from a small signal.
+
+      **Follow the big loop first.** Start at the + end of the 9 V supply.
+
+      1. Down through the **motor**.
+      2. Into the transistor's **collector**.
+      3. Out of its **emitter**.
+      4. Back to the supply's − end. That wire is called **ground**.
+
+      **The load sits between the supply and the transistor. The transistor connects it to ground.** It is on the low-voltage side of the load, which is where the name comes from.
+
+      **Now the small loop.** From the 5 V signal, through the button and the base resistor, into the **base**, out of the emitter, and back along the same ground wire.
+
+      The two loops share only two things: the transistor and the ground wire. The 5 V signal never reaches the motor. It sends a small current into the base, as lesson 7.1.1 described, and that lets the big current flow.
+
+      **Think of a valve at the drain end of a pipe.** The tank at the top provides the pressure. The water wheel in the middle does the work. The valve at the bottom decides whether anything flows at all. A light touch on the valve handle controls the whole stream.
+
+      **One thing is still missing here.** A motor is a coil of wire, and a coil needs a diode fitted across it before a real transistor switches it off. Lesson 7.3.2 explains why.
+    breaks: |
+      A valve at the bottom of a pipe works on its own. A transistor does not. Its control loop and its load loop must both come back to the **same ground wire**. If the 5 V signal comes from one battery and the motor runs from another, their − ends have to be joined, or the base current has no way round and nothing happens.
+    simpler: |
+      Supply, then motor, then transistor, then ground. The signal goes to the base through a resistor. The transistor is the last gate before ground.
+    deeper: |
+      **Why put the transistor at the bottom?** Because of what the base needs. An NPN transistor turns on when its base is about 0.7 V above its emitter.
+
+      With the emitter tied to ground, the emitter is always at 0 V. So the base only ever needs about 0.7 V, whatever the supply is. The same 5 V signal can switch a 9 V motor, a 12 V fan or a 24 V lamp.
+
+      A MOSFET is wired in the same place: load between the supply and the drain, source to ground. Its gate then only has to rise above ground by its turn-on voltage.
+
+  - type: teach
+    title: "The tempting mistake: load under the emitter"
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        layout: emitter-load
+        load: { kind: motor, ohms: 30, label: motor }
+        control: 5
+        baseResistor: 430
+        show: [collector, state]
+        expect:
+          - { loadVolts: 3.77, state: active }
+      caption: "The same parts, with the motor moved below the transistor. It gets under 4 V."
+    body: |
+      It looks as if the order should not matter. Motor above the transistor, motor below: it is one loop either way.
+
+      **It matters a great deal.** In the picture the motor has been moved underneath, between the emitter and ground. The supply is still 9 V and the signal is still 5 V. The motor now gets **less than 4 V**.
+
+      **Here is why.** The transistor conducts only while its base is about 0.7 V above its emitter.
+
+      - With the motor on top, the emitter is tied to ground. It stays at 0 V. The 5 V signal clears the 0.7 V easily.
+      - With the motor underneath, the emitter sits on top of the motor. As the motor's voltage rises, **the emitter rises with it**.
+
+      Once the emitter gets near 4.3 V, the base is barely 0.7 V above it. The transistor can't open any further.
+
+      **So the load can never get more than the signal voltage minus about 0.7 V.** With a 5 V signal that is 4.3 V at the very most, however big the supply is.
+
+      There is a second cost. The rest of the supply's voltage has to go somewhere, and it sits across the transistor. The transistor ends up **partly on** with a large current through it. Lesson 7.1.5 is about why a switch should stay out of that state.
+
+      **The rule: load between the supply and the collector. Emitter to ground.**
+    simpler: |
+      Put the motor under the transistor and it only gets about what the signal has, minus 0.7 V. Put it on top and it gets nearly the whole supply.
+    deeper: |
+      This layout is not useless. It is called an **emitter follower**, because the emitter's voltage follows the base's, about 0.7 V behind. It is a good way to copy a voltage while supplying more current, and you will meet it in amplifiers.
+
+      It is only wrong for this job. A switch should hand the load the whole supply, and a follower hands it a copy of the signal.
+
+      In the picture the motor gets 3.77 V, a little under the 4.3 V limit. The base resistor uses up some of the signal's voltage as well.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: where-the-load-goes
+    question:
+      kind: choice
+      prompt: |
+        You want a **5 V** signal to switch a **12 V** fan, using an NPN transistor.
+
+        **Where does the fan go?**
+      hints:
+        - "The fan should get nearly the whole 12 V when it is on."
+        - "Where must the emitter be, so the base only needs about 0.7 V?"
+      options:
+        - id: a
+          text: "Between the 12 V supply and the collector. The emitter goes to ground."
+          correct: true
+          short: "This is the low-side switch. The fan gets nearly all of the 12 V."
+          feedback: |
+            **Right.** This is the low-side switch. With the emitter on ground, the 5 V signal turns the transistor fully on, and the fan gets nearly the whole 12 V.
+        - id: b
+          text: "Between the emitter and ground. The collector goes to the 12 V supply."
+          misconception: load-position-does-not-matter
+          short: "Under the emitter, the fan can never get more than the signal minus 0.7 V: about 4.3 V."
+          feedback: |
+            **Not quite.** It is one loop either way, so this looks the same. It isn't. The emitter would sit on top of the fan and rise with it. The base has to stay 0.7 V above the emitter, so the fan could never get more than 5 − 0.7 = 4.3 V.
+
+            **The fan goes between the supply and the collector, and the emitter goes to ground.**
+        - id: c
+          text: "Between the 5 V signal and the base. The signal runs the fan through the transistor."
+          misconception: control-signal-powers-load
+          short: "The signal only feeds the base. It can't supply a fan's current."
+          feedback: |
+            **Not quite.** The signal's job is to push a small current into the base. It is not strong enough to run a fan, and nothing that flows into the base comes out as fan current.
+
+            **The fan goes between the supply and the collector, and the emitter goes to ground.**
+        - id: d
+          text: "Anywhere in the 12 V loop. Parts in series can go in any order."
+          misconception: load-position-does-not-matter
+          short: "True for resistors in a row. Not for a transistor, whose base is measured against its emitter."
+          feedback: |
+            **Not quite.** For plain resistors in series the order doesn't matter. A transistor is different, because its base has to be 0.7 V above its **emitter**. Put the fan under the emitter and the emitter climbs, so the transistor can't turn fully on.
+
+            **The fan goes between the supply and the collector, and the emitter goes to ground.**
+      simpler: |
+        Supply, fan, transistor, ground, in that order.
+      deeper: |
+        The 12 V supply's − end and the signal's − end must be joined too. Both loops finish at the emitter, so they need the same ground.
+    variants:
+      - kind: choice
+        prompt: |
+          A **24 V** lamp is to be turned on by a **3.3 V** signal from a small controller board, through an NPN transistor.
+
+          **Which wiring lets the lamp have nearly all of the 24 V?**
+        hints:
+          - "The base needs to be about 0.7 V above the emitter. Where should the emitter be held?"
+        options:
+          - id: a
+            text: "Lamp from the emitter down to ground, with the collector on the 24 V supply."
+            misconception: load-position-does-not-matter
+            short: "The lamp would get at most 3.3 − 0.7 = 2.6 V."
+            feedback: |
+              **Not quite.** With the lamp under the emitter, the emitter rises as the lamp's voltage rises. The base must stay 0.7 V above it, so the lamp tops out at 3.3 − 0.7 = 2.6 V. It would barely glow.
+
+              **Lamp from the supply to the collector, emitter to ground.**
+          - id: b
+            text: "Lamp from the 24 V supply down to the collector, with the emitter on ground."
+            correct: true
+            short: "The emitter stays at 0 V, so 3.3 V is plenty to turn the transistor fully on."
+            feedback: |
+              **Right.** The emitter is held at 0 V, so the base only needs about 0.7 V. The 3.3 V signal gives that easily. The transistor turns fully on and the lamp gets nearly all of the 24 V.
+          - id: c
+            text: "Neither. A 3.3 V signal is too small to switch 24 V."
+            misconception: signal-must-match-supply
+            short: "The signal only has to beat 0.7 V at the base. The supply can be much bigger."
+            feedback: |
+              **Not quite.** The signal never has to match the supply. It only has to lift the base about 0.7 V above the emitter. With the emitter on ground, 3.3 V does that with room to spare.
+
+              **Lamp from the supply to the collector, emitter to ground.**
+        simpler: |
+          Lamp on top, transistor below, emitter to ground.
+        deeper: |
+          The transistor does have to be rated for the job: it must stand 24 V when it is off, and carry the lamp's current when it is on. Those limits are on its datasheet.
+
+  - type: question
+    id: who-supplies-the-current
+    question:
+      kind: choice
+      prompt: |
+        A control chip's output pin can give **20 mA** at most. A motor needs **300 mA**.
+
+        The motor is wired as a low-side switch, with its own supply. The pin drives the base through a resistor, and the base takes **10 mA**.
+
+        **Can this work?**
+      hints:
+        - "Which current does the pin have to supply: the motor's, or the base's?"
+      options:
+        - id: a
+          text: "Yes. The pin only supplies the 10 mA base current. The 300 mA comes from the motor's supply."
+          correct: true
+          short: "The pin feeds the base. The supply feeds the motor."
+          feedback: |
+            **Right.** The pin's only job is the base current, and 10 mA is within its 20 mA limit. The motor's 300 mA runs round a different loop, from the motor's own supply.
+        - id: b
+          text: "No. The motor needs 300 mA and the pin can only give 20 mA."
+          misconception: control-signal-powers-load
+          short: "The motor's current doesn't come from the pin at all."
+          feedback: |
+            **Not quite.** That would be true if the pin had to run the motor directly. It doesn't. The motor's current comes from the motor's supply, through the transistor. The pin only supplies the base current.
+
+            **10 mA is within the pin's limit, so it works.**
+        - id: c
+          text: "Yes. The transistor turns the pin's 10 mA into 300 mA of its own."
+          misconception: transistor-creates-power
+          short: "A transistor makes nothing. It lets the supply's current through."
+          feedback: |
+            **Not quite.** The circuit does work, but not for that reason. A transistor can't make current or power. The 300 mA is the supply's current. The 10 mA at the base only decides whether it is allowed to flow.
+
+            **The pin feeds the base. The supply feeds the motor.**
+        - id: d
+          text: "No. The pin's 10 mA and the motor's 300 mA must be equal in one circuit."
+          misconception: base-current-equals-load-current
+          short: "They are in two different loops, so they need not match."
+          feedback: |
+            **Not quite.** Parts in one series loop carry the same current. These two currents are in different loops that only meet at the transistor.
+
+            **The pin feeds the base. The supply feeds the motor.**
+      simpler: |
+        The pin presses the button, so to speak. The supply runs the motor.
+      deeper: |
+        The 10 mA does have to be enough. Lesson 7.1.3 gave the rule: the collector current can be at most the gain times the base current. With a gain of 100, 10 mA at the base allows up to 1 A, which covers 300 mA with plenty to spare.
+    variants:
+      - kind: choice
+        prompt: |
+          A light sensor's output can supply only **2 mA**. It has to switch a string of lights that draws **150 mA** from a 12 V supply.
+
+          A transistor is added as a low-side switch. Its base takes **1.5 mA** from the sensor.
+
+          **Where does the 150 mA for the lights come from?**
+        hints:
+          - "Follow the lights' loop. Which source is in it?"
+        options:
+          - id: a
+            text: "From the sensor, boosted on its way through the transistor."
+            misconception: transistor-creates-power
+            short: "Nothing is boosted. The sensor's current stays in the base loop."
+            feedback: |
+              **Not quite.** A transistor doesn't boost a current that passes through it. The sensor's 1.5 mA goes into the base and back to ground. It never reaches the lights.
+
+              **The lights' 150 mA comes from the 12 V supply.**
+          - id: b
+            text: "From the 12 V supply. The sensor's 1.5 mA only switches the transistor on."
+            correct: true
+            short: "The lights' loop runs from the 12 V supply, through the lights and the transistor, to ground."
+            feedback: |
+              **Right.** The lights' loop goes from the 12 V supply, through the lights, through the transistor, to ground. The sensor is not in that loop. Its small current only turns the transistor on.
+          - id: c
+            text: "It can't. A 2 mA sensor can never control 150 mA."
+            misconception: control-signal-powers-load
+            short: "It can, because it only has to supply the base current."
+            feedback: |
+              **Not quite.** The sensor doesn't have to supply 150 mA. It only supplies the base current, 1.5 mA, which it can manage.
+
+              **The lights' 150 mA comes from the 12 V supply.**
+        simpler: |
+          Sensor to the base. Supply to the lights.
+        deeper: |
+          With a gain of 100, the 1.5 mA at the base allows exactly 150 mA at most. That is cutting it fine. A designer would pick a transistor with more gain, or use a MOSFET, whose gate takes almost no current at all.
+
+  - type: question
+    id: load-under-the-emitter
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: bjtswitch
+        config:
+          supply: 12
+          layout: emitter-load
+          load: { kind: lamp, ohms: 60, label: lamp }
+          control: 5
+          baseResistor: 430
+          hide: true
+        caption: "The lamp is drawn unlit so as not to give the answer away."
+      prompt: |
+        Someone has built this. The lamp is **under** the transistor, between the emitter and ground. The supply is **12 V** and the control signal is **5 V**.
+
+        **What is the most voltage the lamp can get?**
+      hints:
+        - "The base has to stay about 0.7 V above the emitter."
+        - "The emitter is the top of the lamp. How high can it go before the base is no longer 0.7 V above it?"
+      options:
+        - id: a
+          text: "About 4.3 V. The emitter can't rise closer than 0.7 V to the 5 V signal."
+          correct: true
+          short: "The lamp's voltage is the emitter's voltage, and that stops 0.7 V below the signal."
+          feedback: |
+            **Right.** The top of the lamp is the emitter. The base must stay about 0.7 V above it, and the base can't be higher than the 5 V signal. So the lamp stops at about 5 − 0.7 = 4.3 V, even with 12 V available.
+        - id: b
+          text: "Nearly 12 V. A transistor that is on passes the whole supply."
+          misconception: load-position-does-not-matter
+          short: "That is true with the lamp above the transistor. Here the rising emitter holds the transistor back."
+          feedback: |
+            **Not quite.** That is what happens with the lamp **above** the transistor and the emitter on ground. Here the emitter sits on top of the lamp. As the lamp's voltage climbs, the emitter climbs too, and the transistor can't stay fully on.
+
+            **The lamp gets about 5 − 0.7 = 4.3 V at most.**
+        - id: c
+          text: "About 5.7 V. The signal's 5 V plus the 0.7 V at the base."
+          misconception: adds-base-emitter-voltage
+          short: "The emitter is 0.7 V below the base, not above it."
+          feedback: |
+            **Not quite.** The 0.7 V comes off, not on. The emitter sits about 0.7 V **below** the base.
+
+            **The lamp gets about 5 − 0.7 = 4.3 V at most.**
+        - id: d
+          text: "About 7 V. The 12 V supply minus the 5 V signal."
+          misconception: subtracts-signal-from-supply
+          short: "That 7 V or so is what is left across the transistor, not the lamp."
+          feedback: |
+            **Not quite.** Roughly that much is left over, but it ends up across the **transistor**, which is bad news for the transistor. The lamp's share is set by the signal.
+
+            **The lamp gets about 5 − 0.7 = 4.3 V at most.**
+      simpler: |
+        Under the emitter, the load gets the signal's voltage minus 0.7 V. The supply's size doesn't help.
+      deeper: |
+        The fix needs no new parts. Move the lamp to sit between the 12 V supply and the collector, and wire the emitter to ground. The same 5 V signal then gives the lamp nearly 12 V.
+    variants:
+      - kind: choice
+        prompt: |
+          A 9 V buzzer is wired between a transistor's **emitter** and ground. The collector goes straight to the 9 V supply. The control signal is **3.3 V**.
+
+          The buzzer is very quiet. **Why?**
+        hints:
+          - "How far above the emitter must the base be?"
+        options:
+          - id: a
+            text: "The buzzer only gets about 2.6 V. The emitter can't rise within 0.7 V of the signal."
+            correct: true
+            short: "3.3 − 0.7 = 2.6 V is the most a load under the emitter can have."
+            feedback: |
+              **Right.** The buzzer's voltage is the emitter's voltage. That stops about 0.7 V below the 3.3 V signal, at 2.6 V. A 9 V buzzer on 2.6 V hardly sounds.
+          - id: b
+            text: "A 3.3 V signal is too weak to switch 9 V in any layout."
+            misconception: signal-must-match-supply
+            short: "With the emitter on ground, 3.3 V switches 9 V with no trouble."
+            feedback: |
+              **Not quite.** The signal is fine. With the buzzer above the transistor and the emitter on ground, 3.3 V would turn the transistor fully on. The layout is what is holding it back.
+
+              **Under the emitter, the buzzer gets only about 3.3 − 0.7 = 2.6 V.**
+          - id: c
+            text: "The transistor is using up most of the current, so little is left for the buzzer."
+            misconception: current-used-up
+            short: "The same current runs through the transistor and the buzzer. The trouble is voltage."
+            feedback: |
+              **Not quite.** Current isn't used up along the way. The collector, the emitter and the buzzer are in one path and carry nearly the same current. The trouble is how the **voltage** is shared: the transistor keeps most of it.
+
+              **Under the emitter, the buzzer gets only about 3.3 − 0.7 = 2.6 V.**
+        simpler: |
+          Signal minus 0.7 V is all the buzzer gets. Move it above the transistor.
+        deeper: |
+          The other 6.4 V or so sits across the transistor while the buzzer's current flows through it. That warms the transistor for nothing.
+
+  - type: question
+    id: shared-ground
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A motor has its own **9 V** battery. It is wired as a low-side switch: battery +, motor, collector, and the emitter back to the 9 V battery's − end.
+
+        The control signal comes from a separate **5 V** battery pack, through a button and a base resistor to the base. The 5 V pack's − end is connected to nothing.
+
+        Pressing the button does nothing. **What is missing?**
+      hints:
+        - "Trace the base current's loop. It leaves the 5 V pack's + end. How does it get back?"
+      options:
+        - id: a
+          text: "A wire joining the 5 V pack's − end to the 9 V battery's − end."
+          correct: true
+          short: "Without a shared ground, the base current has no way back to its own battery."
+          feedback: |
+            **Right.** Current only flows in a complete loop. The base current leaves the 5 V pack, goes into the base and out of the emitter. From there it has to get back to the 5 V pack's − end. Joining the two − ends gives it that path.
+        - id: b
+          text: "A wire joining the 5 V pack's + end to the 9 V battery's + end."
+          misconception: joins-positive-rails
+          short: "That would tie two different voltages together. The shared wire is ground."
+          feedback: |
+            **Not quite.** Joining the two + ends would connect 5 V straight to 9 V, and the batteries would fight. The two circuits share their **return** wire, not their supply.
+
+            **Join the two − ends, so the base current has a way back.**
+        - id: c
+          text: "Nothing. The 5 V pack is too weak to switch 9 V."
+          misconception: signal-must-match-supply
+          short: "5 V is plenty for a base that needs 0.7 V. The loop is just incomplete."
+          feedback: |
+            **Not quite.** The base only needs about 0.7 V above the emitter, and 5 V is far more than that. The trouble is that the base current's loop isn't complete.
+
+            **Join the two − ends, so the base current has a way back.**
+        - id: d
+          text: "A bigger base resistor, so that more current reaches the base."
+          misconception: bigger-resistor-more-current
+          short: "A bigger resistor passes less current, and no resistor fixes a broken loop."
+          feedback: |
+            **Not quite.** A bigger resistor lets less current through, not more. And at the moment no current flows at all, because the loop is open.
+
+            **Join the two − ends, so the base current has a way back.**
+      simpler: |
+        Both circuits need the same ground. Join the two − ends.
+      deeper: |
+        This is the most common reason a transistor switch "does nothing" on the bench. Two boards, two supplies, and no wire between their grounds. Voltages only mean something measured against a shared point.
+    variants:
+      - kind: choice
+        prompt: |
+          A controller board runs from a USB lead. It switches a 12 V lamp through a transistor. The lamp has its own 12 V power pack.
+
+          The builder has wired the board's output pin to the base resistor, and nothing else between the board and the lamp circuit.
+
+          **Which one extra wire does the circuit need?**
+        hints:
+          - "The base current has to make a full loop back to the board."
+        options:
+          - id: a
+            text: "From the board's 5 V pin to the lamp supply's + end."
+            misconception: joins-positive-rails
+            short: "That joins 5 V to 12 V. The shared wire is ground."
+            feedback: |
+              **Not quite.** That would connect the board's 5 V straight to 12 V and could damage the board. The two circuits share ground, not their + sides.
+
+              **Board ground to the lamp supply's − end.**
+          - id: b
+            text: "From the board's ground pin to the lamp supply's − end."
+            correct: true
+            short: "That completes the base current's loop back to the board."
+            feedback: |
+              **Right.** The base current leaves the pin, goes through the resistor and the base, and comes out at the emitter on the lamp supply's − wire. The ground link carries it home to the board.
+          - id: c
+            text: "None. One wire to the base is enough to carry the signal."
+            misconception: one-wire-is-a-circuit
+            short: "One wire is never a loop. The current needs a way back."
+            feedback: |
+              **Not quite.** A signal is a current, and a current needs a complete loop. One wire out with no wire back carries nothing.
+
+              **Board ground to the lamp supply's − end.**
+        simpler: |
+          Grounds together. Always.
+        deeper: |
+          When the two circuits must not share a ground, for safety or to keep electrical noise apart, a relay does the switching with no connection at all between them. Lesson 7.3.3 covers it.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **In a low-side switch the load goes between the supply and the transistor, and the transistor connects it to ground. The control signal only steers. The supply provides the current.**
+    points:
+      - "The order is: supply, load, collector, emitter, ground."
+      - The signal reaches the base through a resistor and supplies only the small base current.
+      - A load under the emitter gets no more than the signal voltage minus about 0.7 V.
+      - The control circuit and the load's supply must share one ground wire.
+    bench:
+      text: |
+        **Switch an LED with a transistor and a button.** In the app or with real parts. You need a 9 V battery with a clip, a small NPN transistor such as a 2N3904 or BC547, an LED, a 470 Ω resistor, a 10 kΩ resistor, a push button and a breadboard.
+
+        Check which leg is which on your transistor's datasheet first. The order differs from part to part.
+
+        The load loop: battery +, the 470 Ω resistor, the LED with its long leg toward the resistor, then the collector. The emitter goes to battery −.
+
+        The control loop: battery +, the button, the 10 kΩ resistor, then the base.
+
+        Press the button and the LED lights. Less than 1 mA flows through the button. Around 15 mA flows through the LED.
+
+        Now touch the two ends of the button's wires with a damp fingertip instead of pressing it. The LED may glow faintly: the tiny current through your skin is enough to start turning the transistor on.

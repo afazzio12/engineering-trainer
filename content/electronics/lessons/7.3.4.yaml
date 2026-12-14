@@ -1,0 +1,595 @@
+id: "7.3.4"
+title: "Buttons, pull-ups and pull-downs"
+minutes: 6
+goal: Wire a button so that its input always reads a definite high or low voltage.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: pull
+      config:
+        supply: 5
+        resistor: none
+        button: to-ground
+        hide: true
+        still: true
+      caption: "A button between an input and 0 V. Nothing else is connected to the input."
+    prompt: |
+      A control chip has an **input**: a pin that reads a voltage and decides whether it is **high** (near the 5 V supply) or **low** (near 0 V).
+
+      A push button is wired from that input to **0 V**. Press it, and the input is joined to 0 V. Nothing else is connected to the input.
+
+      **With the button not pressed, what does the input read?**
+    options:
+      - { id: a, text: "0 V. Nothing is connected to it, so there is no voltage." }
+      - { id: b, text: "5 V. It reads the opposite of pressed." }
+      - { id: c, text: "No definite voltage. It wanders, and each reading can differ." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: pull
+      config:
+        supply: 5
+        resistor: choose
+        startResistor: none
+        button: to-ground
+        current: true
+        words: true
+        expect: { pressed: 0, released: floating }
+    intro: |
+      **Here is the input, with a meter reading its voltage.** The button under the drawing presses and releases the push button.
+
+      Three more buttons fit a resistor: none, a **pull-up** to 5 V, or a **pull-down** to 0 V. While the input has no definite voltage, a **Read again** button takes a fresh reading.
+    tasks:
+      - id: float
+        text: With no resistor and the button released, tap Read again
+        event: read-again
+        caption: "A different reading each time. Nothing sets the input's voltage, so it drifts. The input is floating."
+      - id: up
+        text: Fit the pull-up resistor
+        event: chose-up
+        caption: "Released, the input reads 5 V: a definite high. The resistor ties it to the supply while nobody presses."
+      - id: press
+        text: Press the button
+        event: press
+        caption: "Pressed, the button joins the input straight to 0 V, so it reads 0 V: low. With the pull-up fitted, 0.5 mA flows through the resistor while you hold it."
+      - id: down
+        text: Try the pull-down resistor
+        event: chose-down
+        caption: "Pressed or released, the input reads 0 V. A pull-down pulls the same way as this button, so pressing changes nothing."
+    responses:
+      c: |
+        **Your guess: no definite voltage. Correct.**
+
+        With no resistor, each reading came out different. Nothing connects the released input to anything, so it drifts. That is a **floating** input.
+
+        Fitting the pull-up gave it a definite 5 V at rest, and pressing took it to 0 V. **A resistor gives the input a resting state.**
+      a: |
+        **Your guess: 0 V, because nothing is connected.**
+
+        The readings wandered: a different value each time. **Nothing connected is not the same as 0 V.** With no path to 0 V, nothing pulls the input there. It is **floating**.
+
+        Fitting the pull-up gave it a definite 5 V at rest, and pressing took it to 0 V. **A resistor gives the input a resting state.**
+      b: |
+        **Your guess: 5 V, the opposite of pressed.**
+
+        The readings wandered: a different value each time. Nothing connects the released input to 5 V, so nothing holds it there. It is **floating**.
+
+        Fitting the pull-up made your guess come true: a definite 5 V at rest, and 0 V when pressed. **A resistor gives the input a resting state.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The pull-up resistor
+    figure:
+      scene: pull
+      config:
+        supply: 5
+        resistor: up
+        button: to-ground
+        current: true
+        words: true
+        expect: { pressed: 0, released: 5, milliamps: 0.5 }
+      caption: "A 10 kΩ pull-up to 5 V, and a button to 0 V. Press and release to see both readings."
+    body: |
+      An input pin takes almost no current. Lesson 7.2.3 met the same thing in a MOSFET's gate: with nothing connected, it drifts. **A released button connects the input to nothing**, so the input floats.
+
+      **The fix is a resistor to one side.** A **pull-up resistor** joins the input to the supply.
+
+      - **Released:** the input takes no current, so no current flows in the resistor. A resistor with no current has no voltage across it (Ohm's law, lesson 1.5.2). So the input sits at the full **5 V**. **High.**
+      - **Pressed:** the button joins the input straight to 0 V. The input reads **0 V**. **Low.** The resistor now has 5 V across it, and a small current flows through it to ground.
+
+      **Think of a door on a return spring.** Nobody pushing, and the spring holds it in a definite position. Push, and it moves. Let go, and the spring brings it back. The resistor is the spring. The button is the push.
+
+      **Why a resistor and not a plain wire?** Because of what happens when you press. A wire from 5 V, plus a button to 0 V, would join the supply straight to ground: a short circuit. The resistor limits that current to something tiny: 5 V ÷ 10,000 Ω = **0.5 mA**.
+    breaks: |
+      A real door spring pushes harder the farther the door moves. A pull-up resistor is not like that. It passes no current at all while the button is released, and a small steady current while it is pressed.
+    simpler: |
+      A resistor from the input to 5 V. Released: the input reads 5 V. Pressed: the button wins, and the input reads 0 V.
+    deeper: |
+      **Choosing the value.** 10 kΩ is the usual choice for a 5 V or 3.3 V circuit.
+
+      - **Much smaller,** and pressing wastes more current. 100 Ω would pass 50 mA, which drains a battery for no reason.
+      - **Much larger,** and the pull is weak. Stray charge from nearby wires can start to win again, and readings can glitch.
+
+      Many control chips have pull-up resistors built in, which a program switches on. That is why so many buttons are wired from the input to 0 V.
+
+      With a pull-up, **pressed reads low**. Engineers call this "active low". It feels backward at first, and it is everywhere.
+
+  - type: teach
+    title: The pull-down resistor
+    figure:
+      scene: pull
+      config:
+        supply: 5
+        resistor: down
+        button: to-supply
+        current: true
+        words: true
+        expect: { pressed: 5, released: 0, milliamps: 0.5 }
+      caption: "The mirror image: a 10 kΩ pull-down to 0 V, and a button to 5 V."
+    body: |
+      Flip everything over and you get a **pull-down resistor**. The resistor joins the input to **0 V**, and the button joins it to **5 V**.
+
+      - **Released:** the resistor holds the input at **0 V**. **Low.**
+      - **Pressed:** the button joins the input to **5 V**. **High.** Again a small current, 0.5 mA, flows through the resistor.
+
+      This is the arrangement lesson 7.2.3 used on a MOSFET's gate, to give it a definite off.
+
+      **The one rule: the resistor and the button must pull opposite ways.**
+
+      - **Pull-up** to 5 V, button to 0 V: released reads **high**, pressed reads **low**.
+      - **Pull-down** to 0 V, button to 5 V: released reads **low**, pressed reads **high**.
+
+      A pull-down with a button to 0 V, as you found in the experiment, reads 0 V whatever you do. The button and the resistor both pull the same way, so pressing changes nothing.
+    simpler: |
+      Pull-down: resistor to 0 V, button to 5 V. Released reads low, pressed reads high.
+    deeper: |
+      Pull-up or pull-down? Either works. Pull-ups are more common, partly because chips build them in, and partly because a button to 0 V means no wire carrying the supply has to run out to the button.
+
+      When an input reads the middle of the range, neither clearly high nor clearly low, a chip may read it either way. A definite pull keeps the input out of that middle zone.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: pull-up-readings
+    question:
+      kind: choice
+      figure:
+        scene: pull
+        config:
+          supply: 5
+          resistor: up
+          button: to-ground
+          hide: true
+          still: true
+          expect: { pressed: 0, released: 5 }
+        caption: "A 10 kΩ pull-up to 5 V, and a button to 0 V. Readings hidden."
+      prompt: |
+        An input has a **10 kΩ** resistor to **5 V**. A push button joins the input to **0 V**.
+
+        **What does the input read released, and what does it read pressed?**
+      hints:
+        - "Released, nothing but the resistor is connected to the input."
+        - "Pressed, the button joins the input straight to 0 V."
+      options:
+        - id: a
+          text: "Released 5 V, pressed 0 V."
+          correct: true
+          short: "The pull-up holds it high. The button pulls it low."
+          feedback: |
+            **Right.** Released, the resistor carries no current, so the input sits at the full 5 V. Pressed, the button joins the input to 0 V.
+        - id: b
+          text: "Released 0 V, pressed 5 V."
+          misconception: pressed-means-high
+          short: "That is a pull-down's behavior. A pull-up holds the input high at rest."
+          feedback: |
+            **Not quite.** Pressing doesn't always mean high. Here the button goes to 0 V, so pressing makes the input low. The resistor to 5 V makes it high at rest.
+
+            **Released 5 V, pressed 0 V.**
+        - id: c
+          text: "Released 5 V, pressed 2.5 V. The resistor and button share the voltage."
+          misconception: pull-up-forms-a-divider
+          short: "The button is a plain wire to 0 V. The input sits right on it."
+          feedback: |
+            **Not quite.** A closed button is a plain connection, with no resistance to share with. The input is joined directly to 0 V, and the resistor takes the whole 5 V.
+
+            **Released 5 V, pressed 0 V.**
+        - id: d
+          text: "Released, it floats. Pressed, 0 V."
+          misconception: resistor-does-not-set-rest
+          short: "The resistor is exactly what stops it floating."
+          feedback: |
+            **Not quite.** Floating is what happens with **no** resistor. The pull-up joins the input to 5 V, which gives it a definite resting voltage.
+
+            **Released 5 V, pressed 0 V.**
+      simpler: |
+        Pull-up: high at rest, low when pressed.
+      deeper: |
+        If a program reads this input, it sees "high" when the button is up and "low" when it is pressed. The program simply treats low as "pressed".
+    variants:
+      - kind: choice
+        figure:
+          scene: pull
+          config:
+            supply: 3.3
+            resistor: down
+            button: to-supply
+            hide: true
+            still: true
+            expect: { pressed: 3.3, released: 0 }
+          caption: "A 10 kΩ resistor to 0 V, and a button to 3.3 V. Readings hidden."
+        prompt: |
+          A 3.3 V circuit has an input with a **10 kΩ** resistor to **0 V**. A push button joins the input to **3.3 V**.
+
+          **Which pair of readings will you see?**
+        hints:
+          - "Which way does the resistor pull, and which way does the button pull?"
+        options:
+          - id: a
+            text: "Released 3.3 V, pressed 0 V."
+            misconception: released-means-high
+            short: "That is a pull-up's behavior. This resistor goes to 0 V."
+            feedback: |
+              **Not quite.** The resistor here goes to 0 V, so it holds the input low at rest. The button goes to 3.3 V, so pressing makes it high.
+
+              **Released 0 V, pressed 3.3 V.**
+          - id: b
+            text: "Released 0 V, pressed 3.3 V."
+            correct: true
+            short: "A pull-down holds it low. The button pulls it high."
+            feedback: |
+              **Right.** This is a pull-down. At rest, the resistor holds the input at 0 V. Pressing joins it to the 3.3 V supply.
+          - id: c
+            text: "Released, no definite voltage. Pressed 3.3 V."
+            misconception: resistor-does-not-set-rest
+            short: "The pull-down gives the released input a definite 0 V."
+            feedback: |
+              **Not quite.** It would float with no resistor. The 10 kΩ to 0 V holds it there.
+
+              **Released 0 V, pressed 3.3 V.**
+        simpler: |
+          Pull-down: low at rest, high when pressed.
+        deeper: |
+          The supply voltage changes nothing about the idea. A 3.3 V circuit uses the same 10 kΩ resistors, and the pressed current is 3.3 ÷ 10,000 = 0.33 mA.
+
+  - type: question
+    id: current-in-the-pull-up
+    question:
+      kind: numeric
+      prompt: |
+        A **5 V** circuit uses a **10 kΩ** pull-up resistor and a button to 0 V.
+
+        **While the button is held down, how much current flows through the resistor?**
+      template: "Current = {i}"
+      blanks:
+        - { id: i, answer: 0.5, tolerance: 0.01, unit: mA }
+      hints:
+        - "Pressed, the resistor has the whole 5 V across it."
+        - "I = V ÷ R, then turn amps into milliamps."
+      correct: |
+        **Right: 0.5 mA.**
+
+        Pressed, one end of the resistor is at 5 V and the other at 0 V. I = 5 ÷ 10,000 = 0.0005 A, which is 0.5 mA. Small enough to waste almost nothing.
+      recognized:
+        - when: { i: 0.0005 }
+          misconception: answers-in-amps
+          feedback: |
+            **Not quite: right number, wrong unit.** 0.0005 A in milliamps is **0.5 mA**.
+        - when: { i: 2000 }
+          misconception: divides-the-wrong-way
+          feedback: |
+            **Not quite.** That is 10,000 ÷ 5, the wrong way up. Current is voltage divided by resistance.
+
+            5 ÷ 10,000 = 0.0005 A = **0.5 mA**.
+        - when: { i: 0 }
+          misconception: pull-up-carries-no-current
+          feedback: |
+            **Not quite.** That is true while the button is **released**. Pressed, the resistor joins 5 V to 0 V, and a small current flows.
+
+            5 ÷ 10,000 = 0.0005 A = **0.5 mA**.
+      fallback: |
+        **Not quite.** Pressed, the resistor has 5 V across it.
+
+        5 ÷ 10,000 = 0.0005 A = **0.5 mA**.
+      simpler: |
+        5 volts across 10,000 ohms.
+      deeper: |
+        The power wasted is 5 V × 0.0005 A = 0.0025 W, two and a half thousandths of a watt (lesson 4.1.2), and only while the button is held.
+    variants:
+      - kind: numeric
+        prompt: |
+          A **3.3 V** circuit has a **4.7 kΩ** pull-down resistor and a button to 3.3 V.
+
+          **What current flows through the resistor while the button is pressed?** Give it to two decimal places.
+        template: "Current = {i}"
+        blanks:
+          - { id: i, answer: 0.70, tolerance: 0.01, unit: mA }
+        hints:
+          - "4.7 kΩ is 4,700 Ω."
+        correct: |
+          **Right: about 0.70 mA.**
+
+          3.3 ÷ 4,700 = 0.0007 A, about 0.70 mA.
+        recognized:
+          - when: { i: 0.0007 }
+            misconception: answers-in-amps
+            feedback: |
+              **Not quite: right number, wrong unit.** 0.0007 A in milliamps is about **0.70 mA**.
+          - when: { i: 0 }
+            misconception: pull-up-carries-no-current
+            feedback: |
+              **Not quite.** No current flows while the button is released. Pressed, the resistor has the whole 3.3 V across it.
+
+              3.3 ÷ 4,700 ≈ **0.70 mA**.
+        fallback: |
+          **Not quite.** 3.3 ÷ 4,700 ≈ 0.0007 A, about **0.70 mA**.
+        simpler: |
+          Volts across the resistor, divided by its ohms.
+        deeper: |
+          4.7 kΩ is another common choice. It pulls a little harder than 10 kΩ and wastes a little more current when pressed.
+
+  - type: question
+    id: why-not-a-plain-wire
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        Someone builds a button input and asks: **"Why use a 10 kΩ pull-up? Why not a plain wire from the input to 5 V?"**
+
+        The button still joins the input to 0 V.
+
+        **What goes wrong with a plain wire?**
+      hints:
+        - "Think about the moment the button is pressed."
+      options:
+        - id: a
+          text: "Pressing the button joins 5 V straight to 0 V through the wire. That is a short circuit."
+          correct: true
+          short: "The resistor is what limits the current when the button is pressed."
+          feedback: |
+            **Right.** With a wire, pressing makes a zero-resistance path from 5 V to 0 V. The supply is shorted and the input never goes low anyway. The resistor allows the input to be pulled low while keeping the current tiny.
+        - id: b
+          text: "Nothing goes wrong. The resistor is only there to save a little power."
+          misconception: pull-up-is-optional
+          short: "Without the resistor, pressing shorts the supply."
+          feedback: |
+            **Not quite.** It is not a small saving. With a wire, pressing the button joins the supply straight to ground.
+
+            **That is a short circuit. The resistor limits the current.**
+        - id: c
+          text: "Released, the input would float."
+          misconception: resistor-does-not-set-rest
+          short: "A wire to 5 V holds it firmly at 5 V. The trouble comes when pressed."
+          feedback: |
+            **Not quite.** A wire to 5 V holds the released input firmly at 5 V. Released is fine.
+
+            **Pressed, it joins 5 V straight to 0 V: a short circuit.**
+        - id: d
+          text: "The input would read too high, more than 5 V."
+          misconception: wire-raises-voltage
+          short: "A wire can't raise the voltage above its supply."
+          feedback: |
+            **Not quite.** A wire to a 5 V supply can only ever give 5 V. The problem appears when the button is pressed.
+
+            **Pressing joins 5 V straight to 0 V: a short circuit.**
+      simpler: |
+        The resistor stops the button from shorting the supply.
+      deeper: |
+        The same reasoning explains why a pull resistor can't be too small. At 10 Ω, pressing would pass 5 ÷ 10 = 0.5 A. That is not a dead short, but it is a hundred times more than an LED needs, wasted every time the button is held.
+    variants:
+      - kind: choice
+        prompt: |
+          A 5 V button input uses a **10 Ω** pull-up resistor in place of the usual 10 kΩ. The button goes to 0 V.
+
+          **What is wrong with it?**
+        hints:
+          - "Work out the current when the button is pressed."
+        options:
+          - id: a
+            text: "Pressing passes half an amp through the resistor, which wastes power and heats it."
+            correct: true
+            short: "5 ÷ 10 = 0.5 A, a thousand times what 10 kΩ would pass."
+            feedback: |
+              **Right.** Pressed, the resistor has 5 V across it. 5 ÷ 10 = 0.5 A. It would turn 2.5 W into heat, far beyond a small resistor's rating (lesson 4.1.5).
+          - id: b
+            text: "Released, the input reads less than 5 V."
+            misconception: pull-up-forms-a-divider
+            short: "Released, no current flows, so the input sits at the full 5 V."
+            feedback: |
+              **Not quite.** The input takes almost no current, so with the button released nothing flows in the resistor and the input reads the full 5 V, whatever the value.
+
+              **The problem is the 0.5 A that flows when pressed.**
+          - id: c
+            text: "Nothing. A smaller resistor just pulls more firmly."
+            misconception: pull-up-is-optional
+            short: "It pulls firmly, at the cost of half an amp when pressed."
+            feedback: |
+              **Not quite.** It does pull firmly, but pressing would pass 5 ÷ 10 = 0.5 A. That wastes power and can overheat the resistor.
+
+              **Pick a value around 10 kΩ.**
+        simpler: |
+          Too small a resistor passes far too much current when pressed.
+        deeper: |
+          A sensible pull resistor is somewhere from a few kΩ to a few tens of kΩ. Anywhere in that range, the input reads clearly and the wasted current is tiny.
+
+  - type: question
+    id: pull-and-button-same-way
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: pull
+        config:
+          supply: 5
+          resistor: down
+          button: to-ground
+          allowUseless: true
+          hide: true
+          still: true
+          expect: { pressed: 0, released: 0 }
+        caption: "A 10 kΩ resistor to 0 V, and a button that also goes to 0 V. Readings hidden."
+      prompt: |
+        An input has a **10 kΩ** resistor to **0 V**. Its push button also joins the input to **0 V**.
+
+        **What happens when the button is pressed?**
+      hints:
+        - "Which way does each part pull?"
+      options:
+        - id: a
+          text: "Nothing changes. The input reads 0 V pressed or not."
+          correct: true
+          short: "Resistor and button both pull to 0 V. Pressing can't change the reading."
+          feedback: |
+            **Right.** Released, the pull-down holds the input at 0 V. Pressed, the button joins it to 0 V. The button needed to go to 5 V for this resistor.
+        - id: b
+          text: "It goes from 0 V to 5 V."
+          misconception: pressed-means-high
+          short: "Nothing here connects the input to 5 V."
+          feedback: |
+            **Not quite.** For the input to reach 5 V, something must join it to 5 V. Here both the resistor and the button go to 0 V.
+
+            **It reads 0 V pressed or not.**
+        - id: c
+          text: "It shorts the supply."
+          misconception: button-always-shorts
+          short: "There is no path to 5 V at all, so nothing is shorted."
+          feedback: |
+            **Not quite.** A short needs a low-resistance path from 5 V to 0 V. Nothing here touches 5 V.
+
+            **It reads 0 V pressed or not.**
+      simpler: |
+        Both pull down. The button has nothing to change.
+      deeper: |
+        This mistake does no harm, which is why it can go unnoticed. The button simply never seems to work. Check that the resistor and button go to opposite rails.
+    variants:
+      - kind: choice
+        prompt: |
+          A 5 V input has a pull-up resistor to 5 V. Its button is also wired to **5 V**.
+
+          **Why does the button seem to do nothing?**
+        hints:
+          - "Where does each part try to hold the input?"
+        options:
+          - id: a
+            text: "Both the resistor and the button pull the input to 5 V, so it reads 5 V either way."
+            correct: true
+            short: "The button must go the opposite way to the resistor: to 0 V here."
+            feedback: |
+              **Right.** Released, the pull-up holds the input at 5 V. Pressed, the button joins it to 5 V as well. Rewire the button to 0 V.
+          - id: b
+            text: "The resistor is too big, so it blocks the button."
+            misconception: resistor-blocks-button
+            short: "The resistor's value isn't the problem. Its direction is."
+            feedback: |
+              **Not quite.** The value is fine. The button and the resistor both go to 5 V, so pressing can't change anything.
+
+              **Wire the button to 0 V.**
+          - id: c
+            text: "The input is floating, so its readings are random."
+            misconception: resistor-does-not-set-rest
+            short: "The pull-up stops it floating. It reads a steady 5 V."
+            feedback: |
+              **Not quite.** With the pull-up fitted, the input never floats. It reads a steady 5 V, pressed or not.
+
+              **The button and the resistor pull the same way.**
+        simpler: |
+          Same direction, no change. Wire them opposite.
+        deeper: |
+          A quick check with a multimeter finds this at once: the input reads the same with the button up and down.
+
+  - type: question
+    id: unpressed-reading-means-nothing
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        An input has a button to **5 V** and **no resistor**.
+
+        With the button released, a meter reading of the input shows **0.3 V**.
+
+        **What should you conclude?**
+      hints:
+        - "What holds the released input at any particular voltage?"
+      options:
+        - id: a
+          text: "The input is low. 0.3 V is close to 0 V."
+          misconception: unpressed-reads-zero
+          short: "Nothing holds it at 0.3 V. The next reading may be quite different."
+          feedback: |
+            **Not quite.** Nothing connects the released input to 0 V. It is floating, so this one reading means nothing. The next may be 3 V.
+
+            **Fit a pull-down resistor so it reads a definite 0 V.**
+        - id: b
+          text: "The input is floating. The reading means nothing. Fit a pull-down resistor."
+          correct: true
+          short: "No resistor, no resting state. A pull-down makes it a definite 0 V."
+          feedback: |
+            **Right.** With no resistor, nothing sets the released input's voltage. It drifts, and any single reading is luck. A pull-down to 0 V, opposite the button's 5 V, fixes it.
+        - id: c
+          text: "The button is faulty and leaks a little voltage."
+          misconception: blames-the-button
+          short: "A released button connects nothing. The input is simply floating."
+          feedback: |
+            **Not quite.** A released button is open. Nothing leaks through it. The input has nothing to hold it, so it drifts.
+
+            **Fit a pull-down resistor.**
+      simpler: |
+        No resistor means floating. A floating reading means nothing.
+      deeper: |
+        A real multimeter often hides this problem. Its own input acts like a very weak resistor to 0 V, so it may show about 0 V on a floating input and make it look fine. The chip's input has no such help.
+    variants:
+      - kind: choice
+        prompt: |
+          A button input with no pull resistor works perfectly on the bench. Mounted in its box beside a motor, it sometimes registers presses nobody made.
+
+          **What is the most likely cause?**
+        hints:
+          - "What is the released input connected to?"
+        options:
+          - id: a
+            text: "The input floats when released, and stray charge from nearby wiring pushes it about."
+            correct: true
+            short: "A floating input picks up whatever is nearby. A pull resistor stops it."
+            feedback: |
+              **Right.** The released input is connected to nothing. Near a noisy motor, stray charge pushes it high and low, and the chip sees false presses. A pull-up or pull-down fixes it.
+          - id: b
+            text: "The motor's current flows through the button."
+            misconception: relay-circuits-are-joined
+            short: "No wire joins them. The trouble is the input with nothing holding it."
+            feedback: |
+              **Not quite.** The motor and the button are not wired together. The problem is that the released input is held by nothing, so it is easily pushed about.
+
+              **Fit a pull resistor.**
+          - id: c
+            text: "The button wears out quickly near a motor."
+            misconception: blames-the-button
+            short: "The button is fine. The input is floating."
+            feedback: |
+              **Not quite.** It worked perfectly on the bench, and buttons don't wear out from sitting near a motor. The released input is floating.
+
+              **Fit a pull resistor.**
+        simpler: |
+          Floating inputs pick up noise. Give it a pull resistor.
+        deeper: |
+          This is the button version of the floating gate in lesson 7.2.3, where a finger near the gate was enough to switch a load.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **An input with nothing connected floats: it has no definite voltage. A pull-up or pull-down resistor gives it a resting state, and the button pulls it the other way.**
+    points:
+      - "Pull-up to the supply, button to 0 V: high when released, low when pressed."
+      - "Pull-down to 0 V, button to the supply: low when released, high when pressed."
+      - "About 10 kΩ is usual. It passes only a fraction of a milliamp when pressed, and a plain wire would short the supply."
+      - "That ends Chapter 7. Transistors, MOSFETs and relays let small signals switch real loads. Chapter 8, AC and signals, is next."
+    bench:
+      text: |
+        **Switch an LED with a transistor and a button.** You need a 9 V battery, an NPN transistor such as a 2N3904 or BC547, an LED, a 470 Ω resistor, two 10 kΩ resistors, a push button and a breadboard. Check the transistor's datasheet for which leg is which.
+
+        1. Wire battery + through the 470 Ω resistor to the LED's long leg. Wire the LED's short leg to the collector.
+        2. Wire the emitter to battery −.
+        3. Wire one 10 kΩ resistor from the base to battery −. That is a pull-down: it holds the transistor firmly off while the button is up.
+        4. Wire the button from battery + to one end of the other 10 kΩ resistor, and that resistor's other end to the base. That is the base resistor from lesson 7.1.4. **Never wire the button straight to the base.**
+
+        Press the button and the LED lights. Let go and it goes out, every time.

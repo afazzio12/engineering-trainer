@@ -77,4 +77,16 @@ chapters:
       - id: "6.3"
         title: Diodes at work
         lessons: ["6.3.1", "6.3.2"]
-comingNext: Chapter 7 (Transistors as Switches) is next, followed by the rest of the course.
+  - id: 7
+    title: Transistors as Switches
+    sections:
+      - id: "7.1"
+        title: The bipolar transistor
+        lessons: ["7.1.1", "7.1.2", "7.1.3", "7.1.4", "7.1.5", "7.1.6"]
+      - id: "7.2"
+        title: MOSFETs
+        lessons: ["7.2.1", "7.2.2", "7.2.3"]
+      - id: "7.3"
+        title: Switching real loads
+        lessons: ["7.3.1", "7.3.2", "7.3.3", "7.3.4"]
+comingNext: Chapter 8 (AC and Signals) is next, followed by the rest of the course.

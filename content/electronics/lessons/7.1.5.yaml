@@ -1,0 +1,647 @@
+id: "7.1.5"
+title: "Off, fully on and in between"
+minutes: 6
+goal: Tell a transistor's three states apart, and say why a switch should stay out of the middle one.
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: lamp, ohms: 100, label: lamp }
+        drive: current
+        baseMicroamps: 450
+        hide: true
+      caption: "A transistor switching a 100 Ω lamp from 9 V, with the base current set from the box on the left."
+    prompt: |
+      A transistor can be **off**, **fully on**, or **partly on**, somewhere between the two. Lesson 7.1.3 met all three on the way up the base-current slider.
+
+      Transistors turn some of their power into heat, just as resistors do.
+
+      **In which state does the transistor in this circuit run hottest?**
+    options:
+      - { id: a, text: "Fully on. That is when the most current flows through it." }
+      - { id: b, text: "Partly on, about halfway." }
+      - { id: c, text: "Off. It has the whole 9 V across it." }
+      - { id: d, text: "All three the same. The lamp takes all the heat." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: lamp, ohms: 100, label: lamp }
+        drive: current
+        baseCurrents: [0, 200, 450, 700, 2000]
+        baseMicroamps: 200
+        show: [collector, vce, power, state]
+        hotMilliwatts: 150
+        expect:
+          - { baseMicroamps: 0, collector: 0, vce: 9, power: 0, state: "off", hot: false }
+          - { baseMicroamps: 200, collector: 20, vce: 7, power: 140, state: active, hot: false }
+          - { baseMicroamps: 450, collector: 45, vce: 4.5, power: 202.5, state: active, hot: true }
+          - { baseMicroamps: 700, collector: 70, vce: 2, power: 140, state: active, hot: false }
+          - { baseMicroamps: 2000, collector: 88, vce: 0.2, power: 17.6, state: saturated, hot: false }
+      caption: "The bar shows the heat in the transistor. This transistor can safely get rid of 150 mW."
+    intro: |
+      **Slide the base current and watch the heat bar.**
+
+      The bar shows how much power the transistor itself is turning into heat. This small transistor can safely get rid of about **150 mW**. Above that, it runs hot and a warning appears.
+
+      The base current starts at 200 µA, with the transistor partly on.
+    tasks:
+      - id: off
+        text: Slide the base current down to 0
+        event: ib-0
+        caption: "Off: the whole 9 V is across the transistor, but no current flows through it. 9 V × 0 = no heat."
+      - id: hot
+        text: Find the setting that makes the transistor run hot
+        event: hot
+        caption: "450 µA: partly on, about halfway. About 4.5 V across it and 45 mA through it: about 200 mW, more than its 150 mW."
+      - id: full
+        text: Slide the base current right up to 2,000 µA
+        event: ib-2000
+        caption: "Fully on: the most current, 88 mA, but only about 0.2 V across the transistor. Just 18 mW or so of heat."
+    responses:
+      b: |
+        **Your guess: partly on, about halfway. Correct.**
+
+        Off, the transistor had no heat at all. Fully on, it had only about 18 mW. About halfway, at 450 µA, it had about 200 mW, enough to set off the warning.
+
+        **The middle is the hot place to be. Off and fully on both run cool.**
+      a: |
+        **Your guess: fully on, because the most current flows.**
+
+        The most current does flow then, 88 mA. But the transistor has only about 0.2 V across it, so the heat is small: 0.2 V × 88 mA is about 18 mW. About halfway on, it made about 200 mW.
+
+        **The middle is the hot place to be. Off and fully on both run cool.**
+      c: |
+        **Your guess: off, because it has the whole 9 V across it.**
+
+        It does have 9 V across it. But no current flows, and heat needs both. 9 V × 0 mA is nothing at all. The hottest setting was about halfway on: about 200 mW.
+
+        **The middle is the hot place to be. Off and fully on both run cool.**
+      d: |
+        **Your guess: all three the same, because the lamp takes the heat.**
+
+        The lamp takes most of it when the transistor is fully on. But the bar showed the transistor's own heat changing a lot: none when off, about 18 mW fully on, about 200 mW about halfway.
+
+        **The middle is the hot place to be. Off and fully on both run cool.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Three states, three names"
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: lamp, ohms: 100, label: lamp }
+        drive: current
+        baseMicroamps: 450
+        show: [collector, vce, power, state]
+        hotMilliwatts: 150
+        still: true
+        expect: { collector: 45, vce: 4.5, power: 202.5, state: active, hot: true }
+      caption: "Partly on: half the supply's voltage across the transistor, and half the most current through it."
+    body: |
+      A transistor is always in one of three states.
+
+      **Off.** No base current, so no collector current. The transistor is an open switch, and the whole supply voltage sits across it. Its proper name is **cutoff**.
+
+      **Fully on.** Enough base current that the load gets all its loop can pass, as lesson 7.1.3 found. The transistor is a closed switch, keeping only about 0.2 V for itself. Its proper name is **saturation**: the transistor is "saturated" with base current.
+
+      **Partly on.** Some base current, but not enough for that. The current is gain × base current, and the rest of the supply's voltage sits across the transistor. Its proper name is the **active region**.
+
+      You can tell them apart with a voltmeter across the transistor:
+
+      - about the **whole supply**: off;
+      - about **0.2 V**: fully on;
+      - **anything in between**: partly on.
+
+      A switch should be off or fully on. Partly on is where a transistor can end up by accident, for example with a base resistor that is too big, as lesson 7.1.4 showed.
+    simpler: |
+      Off: no current, whole voltage across it. Fully on: lots of current, almost no voltage across it. Partly on: some of each.
+    deeper: |
+      "Active region" sounds like the busy, useful state, and for an amplifier it is. An amplifier holds its transistor partly on on purpose, so that small changes at the base make bigger copies at the collector. That is a different job from switching, and the heat it makes is one of the costs designers plan for.
+    another: |
+      Think of a tap. Shut, the water presses on it but nothing flows. Wide open, water rushes through but the tap holds nothing back. Half open, it does both, and you can hear it hiss.
+
+  - type: teach
+    title: "Why the middle runs hot"
+    figure:
+      scene: tap
+      config:
+        levels: [0, 25, 50, 75, 100]
+        start: 50
+        heat: true
+        expect: partway
+      caption: "Slide the handle. A tap wastes the most when it is half open."
+    body: |
+      Lesson 4.1.2 gave the rule: **power = voltage × current.** The heat in the transistor is the voltage across it times the current through it.
+
+      Put the three states from the experiment through it:
+
+      - **Off:** 9 V × 0 mA = **0**
+      - **Fully on:** 0.2 V × 88 mA = about **18 mW**
+      - **Partly on:** 4.5 V × 45 mA = about **200 mW**
+
+      Off, there is voltage but no current. Fully on, there is current but almost no voltage. **Only in the middle does the transistor have plenty of both**, and that is when it runs hot.
+
+      The tap shows the same thing. Shut, it holds back the pressure but nothing moves. Wide open, water moves but the tap holds back nothing. Half open, it holds back pressure **while** water rushes through. That struggle is what you hear as a hiss.
+
+      **So a switch should be off or fully on, and spend as little time as it can in between.**
+    simpler: |
+      Heat = voltage × current. Off has no current. Fully on has almost no voltage. Only the middle has lots of both.
+    deeper: |
+      For this lamp, the heat in the transistor peaks at exactly half the supply's voltage, 4.5 V, which happens to be half the most current too. Move either way from there and one of the two numbers shrinks faster than the other grows.
+
+      Big transistors that do run partly on are bolted to a **heat sink**, a block of finned metal that carries the heat away into the air.
+    breaks: |
+      A tap's hiss is noise and a little wear. A transistor's heat is the real danger. A small transistor that is partly on with a big load can get hot enough to fail within seconds.
+
+  - type: teach
+    title: "Half on is not half power"
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: lamp, ohms: 100, label: lamp }
+        drive: current
+        baseCurrents: [450, 2000]
+        baseMicroamps: 450
+        show: [power, loadPower, state]
+        hotMilliwatts: 150
+        expect:
+          - { baseMicroamps: 450, power: 202.5, loadPower: 202.5, state: active }
+          - { baseMicroamps: 2000, power: 17.6, loadPower: 774.4, state: saturated }
+      caption: "Compare the two bars at each setting: heat in the transistor, and power in the lamp."
+    body: |
+      It is tempting to use the middle state on purpose. Want the lamp at half brightness? Hold the transistor half on.
+
+      Look at where the power goes.
+
+      **Partly on (450 µA):**
+
+      - lamp: about **200 mW**
+      - transistor: about **200 mW**, as heat
+
+      Half of everything the battery supplies is wasted in the transistor, and the transistor is over its limit.
+
+      **Fully on (2,000 µA):**
+
+      - lamp: about **770 mW**
+      - transistor: about **18 mW**
+
+      Almost all of the battery's power reaches the lamp.
+
+      **Running a big load half on wastes power as heat in the transistor, and can cook it.** A switch is at its best when it is off or fully on.
+    simpler: |
+      Half on, the transistor burns as much power as the lamp gets. Fully on, the lamp gets nearly all of it.
+    deeper: |
+      Real dimmers and motor speed controls don't hold the transistor half on. They switch it fully on and fully off, very quickly, hundreds or thousands of times a second. Spending more of each moment on and less off gives more average power, and the transistor spends almost no time in the hot middle. You will meet this trick later in the course.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: name-the-state
+    question:
+      kind: choice
+      prompt: |
+        A transistor switches a motor from a 12 V supply. A voltmeter across the transistor reads **0.2 V**, and **300 mA** flows through it.
+
+        **Which state is the transistor in?**
+      options:
+        - id: full
+          text: "Fully on (saturation): almost no voltage across it, and a large current."
+          correct: true
+          feedback: |
+            **Right.** About 0.2 V across it means it is a closed switch. The motor has almost all of the 12 V, and gets all the current its loop can pass.
+          short: "Correct: about 0.2 V across it means fully on."
+        - id: partly
+          text: "Partly on (active region): there is still some voltage across it."
+          misconception: any-voltage-means-partly-on
+          feedback: |
+            **Not quite.** A fully-on transistor always keeps about 0.2 V for itself. Partly on would show several volts, a good share of the 12 V.
+
+            This one is **fully on**.
+          short: "About 0.2 V is what a fully-on transistor keeps."
+        - id: off
+          text: "Off (cutoff): 0.2 V is too little to do anything."
+          misconception: low-voltage-means-off
+          feedback: |
+            **Not quite.** Off would mean no current, with the whole 12 V across the transistor. Here 300 mA is flowing, and almost none of the voltage is across the transistor.
+
+            It is **fully on**.
+          short: "Off means no current and the whole supply across it."
+        - id: broken
+          text: "Burned out: a working transistor would have more voltage across it."
+          misconception: low-voltage-means-faulty
+          feedback: |
+            **Not quite.** Low voltage across a transistor carrying current is exactly what a good switch should show. It is **fully on**.
+          short: "0.2 V with current flowing is a healthy switch, fully on."
+      simpler: |
+        About 0.2 V across it with current flowing: fully on.
+      deeper: |
+        This is the quickest health check on a transistor switch. With the load supposed to be on, measure across the transistor. About 0.2 V is good. Several volts means it isn't getting enough base current.
+    variants:
+      - kind: choice
+        prompt: |
+          A transistor is switching a lamp from a 9 V supply. A voltmeter across the transistor reads **4 V**, and **60 mA** is flowing.
+
+          **What does that tell you?**
+        options:
+          - id: partly
+            text: "It is only partly on, in the active region."
+            correct: true
+            feedback: |
+              **Right.** 4 V is neither the whole 9 V (off) nor about 0.2 V (fully on). The transistor is partly on, and running warm: 4 V × 60 mA = 240 mW.
+            short: "Correct: neither the whole supply nor about 0.2 V."
+          - id: full
+            text: "It is fully on. Current is flowing, so the switch is closed."
+            misconception: any-current-means-fully-on
+            feedback: |
+              **Not quite.** A fully-on transistor would have only about 0.2 V across it. With 4 V across it, it is **partly on**.
+            short: "Fully on would show about 0.2 V, not 4 V."
+          - id: off
+            text: "It is off. Most of the supply's voltage is across it."
+            misconception: voltage-means-off
+            feedback: |
+              **Not quite.** Off would mean no current at all. 60 mA is flowing, so it is **partly on**.
+            short: "Off means no current. 60 mA is flowing."
+          - id: fine
+            text: "It is working as a switch should."
+            misconception: half-on-is-fine
+            feedback: |
+              **Not quite.** A switch should be off or fully on. With 4 V across it and 60 mA through it, this one is **partly on**, and wasting 240 mW as heat.
+            short: "A switch shouldn't sit partly on."
+        simpler: |
+          Not the whole supply, not 0.2 V: partly on.
+        deeper: |
+          The likely cause is too little base current, from a base resistor that is too big. Lesson 7.1.4 showed how to work out the right one.
+
+  - type: question
+    id: heat-in-the-transistor
+    question:
+      kind: numeric
+      prompt: |
+        A transistor switches a heater from a **12 V** supply.
+
+        - **Partly on**, it has **6 V** across it and **0.5 A** through it.
+        - **Fully on**, it has **0.2 V** across it and **1 A** through it.
+
+        **How much heat does the transistor make in each state?**
+      template: "Partly on: {h}. Fully on: {f}."
+      blanks:
+        - { id: h, answer: 3, tolerance: 0.05, unit: W }
+        - { id: f, answer: 0.2, tolerance: 0.005, unit: W }
+      hints:
+        - "Heat in the transistor = voltage across it × current through it."
+        - "Use the voltage across the transistor, not the supply's 12 V."
+        - "Partly on: 6 × 0.5. Fully on: 0.2 × 1."
+      correct: |
+        **Right: 3 W and 0.2 W.**
+
+        - Partly on: 6 V × 0.5 A = 3 W
+        - Fully on: 0.2 V × 1 A = 0.2 W
+
+        Fully on, the transistor carries twice the current, yet makes fifteen times less heat.
+      recognized:
+        - when: { h: 6 }
+          misconception: uses-supply-voltage
+          feedback: |
+            **Not quite.** That uses the supply's 12 V. The transistor's heat depends on the voltage across the transistor itself, which is 6 V.
+
+            Partly on: 6 × 0.5 = **3 W**. Fully on: 0.2 × 1 = **0.2 W**.
+        - when: { f: 12 }
+          misconception: uses-supply-voltage
+          feedback: |
+            **Not quite.** 12 W is the supply's voltage times the current. Fully on, the transistor has only 0.2 V across it. The rest is across the heater.
+
+            Fully on: 0.2 × 1 = **0.2 W**. Partly on: 6 × 0.5 = **3 W**.
+        - when: { f: 0 }
+          misconception: fully-on-makes-no-heat
+          feedback: |
+            **Close.** A fully-on transistor makes very little heat, but not none. It keeps about 0.2 V.
+
+            Fully on: 0.2 × 1 = **0.2 W**. Partly on: 6 × 0.5 = **3 W**.
+      fallback: |
+        **Not quite.** Multiply the voltage across the transistor by the current through it, for each state.
+
+        - Partly on: 6 V × 0.5 A = **3 W**
+        - Fully on: 0.2 V × 1 A = **0.2 W**
+      simpler: |
+        Voltage across it times current through it. 6 × 0.5, then 0.2 × 1.
+      deeper: |
+        3 W is far more than a small transistor can get rid of on its own. A small plastic transistor manages well under 1 W. Running this heater half on would need a much bigger transistor on a heat sink. Fully on, a modest one copes.
+    variants:
+      - kind: numeric
+        prompt: |
+          A transistor switches a lamp from a **9 V** supply.
+
+          - Partly on, it has **4 V** across it and **0.25 A** through it.
+          - Fully on, it has **0.2 V** across it and **0.5 A** through it.
+
+          **Work out the transistor's heat in each case.**
+        template: "Partly on: {h}. Fully on: {f}."
+        blanks:
+          - { id: h, answer: 1, tolerance: 0.02, unit: W }
+          - { id: f, answer: 0.1, tolerance: 0.005, unit: W }
+        hints:
+          - "Voltage across the transistor × current through it."
+          - "Partly on: 4 × 0.25. Fully on: 0.2 × 0.5."
+        correct: |
+          **Right: 1 W and 0.1 W.**
+
+          - Partly on: 4 V × 0.25 A = 1 W
+          - Fully on: 0.2 V × 0.5 A = 0.1 W
+        recognized:
+          - when: { h: 2.25 }
+            misconception: uses-supply-voltage
+            feedback: |
+              **Not quite.** That uses the supply's 9 V. Use the 4 V across the transistor.
+
+              Partly on: 4 × 0.25 = **1 W**. Fully on: 0.2 × 0.5 = **0.1 W**.
+          - when: { f: 4.5 }
+            misconception: uses-supply-voltage
+            feedback: |
+              **Not quite.** That uses the supply's 9 V. Fully on, only 0.2 V is across the transistor.
+
+              Fully on: 0.2 × 0.5 = **0.1 W**. Partly on: 4 × 0.25 = **1 W**.
+        fallback: |
+          **Not quite.** For each state, multiply the voltage across the transistor by the current through it.
+
+          - Partly on: 4 V × 0.25 A = **1 W**
+          - Fully on: 0.2 V × 0.5 A = **0.1 W**
+        simpler: |
+          4 × 0.25 is 1. 0.2 × 0.5 is 0.1.
+        deeper: |
+          The lamp is brighter when the transistor is fully on, and the transistor is ten times cooler. A good switch gets both at once.
+
+  - type: question
+    id: half-speed-fan
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A fan draws about **1 A** from a 12 V supply when its transistor is fully on. You want it at roughly half speed.
+
+        A friend suggests: "Give the transistor less base current, so it is only half on."
+
+        **What is the catch?**
+      options:
+        - id: heat
+          text: "Half on, the transistor turns about as much power into heat as the fan gets. It may overheat."
+          correct: true
+          feedback: |
+            **Right.** Half on, the transistor has about half the 12 V across it and about half the current through it: roughly 6 V × 0.5 A = 3 W of heat. The fan gets about the same. Half the battery's power is wasted, and a small transistor can't shed 3 W.
+          short: "Correct: about 3 W of heat in the transistor, as much as the fan gets."
+        - id: none
+          text: "None. Half on gives half the power, neatly and cheaply."
+          misconception: half-on-is-fine
+          feedback: |
+            **Not quite.** The fan does slow down, but the power it no longer gets doesn't disappear. It turns into heat in the transistor: about 6 V × 0.5 A = 3 W, as much as the fan uses.
+          short: "The fan's missing power becomes heat in the transistor."
+        - id: no-control
+          text: "A transistor can only be fully on or off, so it can't be half on."
+          misconception: transistor-only-on-or-off
+          feedback: |
+            **Not quite.** A transistor can sit partly on, as the experiment showed. It is a poor idea for a switch because of the heat: about 3 W here, as much as the fan uses.
+          short: "It can be half on. It just runs hot there."
+        - id: battery
+          text: "The fan would draw more from the battery than when fully on."
+          misconception: half-on-draws-more
+          feedback: |
+            **Not quite.** Half on, less current flows, so the battery supplies less. The catch is where that power goes: about half to the fan and half into the transistor as heat.
+          short: "Less current flows. The trouble is where the power goes."
+      simpler: |
+        Half on, the transistor takes as much power as the fan, and turns it into heat.
+      deeper: |
+        The neat way is to switch the transistor fully on and fully off many times a second. The fan's weight smooths out the pulses, and the transistor stays cool because it spends almost no time in the middle.
+    variants:
+      - kind: choice
+        prompt: |
+          A transistor drives a lamp. You can set its base current anywhere from zero to plenty.
+
+          **With the lamp lit, which setting keeps the transistor coolest?**
+        options:
+          - id: full
+            text: "Fully on: plenty of base current."
+            correct: true
+            feedback: |
+              **Right.** Fully on, the transistor keeps only about 0.2 V. Even with the lamp's full current, that makes very little heat.
+            short: "Correct: about 0.2 V across it means little heat."
+          - id: half
+            text: "Half on: less current, so less heat."
+            misconception: less-current-means-cooler
+            feedback: |
+              **Not quite.** Half on, the current is smaller, but the voltage across the transistor is far bigger. Together they make the most heat.
+
+              **Fully on** keeps it coolest.
+            short: "Half on has the worst mix of voltage and current."
+          - id: barely
+            text: "Barely on: the lamp glows faintly and hardly any current flows."
+            misconception: less-current-means-cooler
+            feedback: |
+              **Not quite.** Barely on is cooler than half on, but the transistor still has nearly the whole supply across it. **Fully on**, with about 0.2 V across it, is cooler still while lighting the lamp properly.
+            short: "Fully on is cooler and lights the lamp properly."
+          - id: same
+            text: "It makes no difference. The lamp takes all the heat."
+            misconception: load-takes-all-the-heat
+            feedback: |
+              **Not quite.** The transistor's own heat changes a lot with its state. It is smallest when **fully on**.
+            short: "The transistor's heat depends on its state."
+        simpler: |
+          Fully on: almost no voltage across the transistor, so almost no heat.
+        deeper: |
+          This is why a base resistor is chosen with plenty of margin. It keeps the switch fully on, and so cool, even with a transistor whose gain is on the low side.
+
+  - type: question
+    id: rank-the-heat
+    held: true
+    question:
+      kind: order
+      prompt: |
+        One transistor, one lamp, three states:
+
+        - **Off:** 9 V across it, 0 mA through it.
+        - **Fully on:** 0.2 V across it, 88 mA through it.
+        - **Partly on:** 4.5 V across it, 45 mA through it.
+
+        **Put them in order of the heat made in the transistor.**
+      hints:
+        - "Heat = voltage across it × current through it."
+        - "Off has no current at all."
+      items:
+        - { id: full, text: "Fully on" }
+        - { id: off, text: "Off" }
+        - { id: partly, text: "Partly on" }
+      answer: [partly, full, off]
+      topLabel: Most heat
+      bottomLabel: Least heat
+      correct: |
+        **Right.**
+
+        - Partly on: 4.5 V × 45 mA = about 200 mW
+        - Fully on: 0.2 V × 88 mA = about 18 mW
+        - Off: 9 V × 0 mA = 0
+      recognized:
+        - order: [full, partly, off]
+          misconception: most-current-means-most-heat
+          feedback: |
+            **Not quite.** Fully on has the most current, but only 0.2 V: about 18 mW. Partly on has much more voltage and still a good current: about 200 mW.
+
+            Partly on, then fully on, then off.
+        - order: [off, partly, full]
+          misconception: most-voltage-means-most-heat
+          feedback: |
+            **Not quite.** Off has the most voltage, but no current, so no heat at all.
+
+            Partly on (about 200 mW), then fully on (about 18 mW), then off (0).
+        - order: [off, full, partly]
+          misconception: order-reversed
+          feedback: |
+            **Close.** That is the right order, upside down. The most heat goes at the top.
+
+            Partly on, then fully on, then off.
+      fallback: |
+        **Not quite.** Work out voltage × current for each:
+
+        - Partly on: 4.5 V × 45 mA = about 200 mW
+        - Fully on: 0.2 V × 88 mA = about 18 mW
+        - Off: 9 V × 0 mA = 0
+      simpler: |
+        Multiply each pair. The biggest goes at the top.
+      deeper: |
+        Fully on and off are both cool, for opposite reasons. Off has voltage with no current. Fully on has current with almost no voltage.
+    variants:
+      - kind: order
+        prompt: |
+          A transistor switches a motor from 12 V. Here it is in three states:
+
+          - **Off:** 12 V across it, 0 mA through it.
+          - **Partly on:** 6 V across it, 50 mA through it.
+          - **Fully on:** 0.2 V across it, 100 mA through it.
+
+          **Rank them by the heat in the transistor.**
+        hints:
+          - "Voltage across it × current through it, for each."
+        items:
+          - { id: off, text: "Off" }
+          - { id: partly, text: "Partly on" }
+          - { id: full, text: "Fully on" }
+        answer: [partly, full, off]
+        topLabel: Most heat
+        bottomLabel: Least heat
+        correct: |
+          **Right.**
+
+          - Partly on: 6 V × 50 mA = 300 mW
+          - Fully on: 0.2 V × 100 mA = 20 mW
+          - Off: 12 V × 0 mA = 0
+        recognized:
+          - order: [full, partly, off]
+            misconception: most-current-means-most-heat
+            feedback: |
+              **Not quite.** Fully on has the most current, but only 0.2 V: 20 mW. Partly on makes 300 mW.
+
+              Partly on, then fully on, then off.
+          - order: [off, partly, full]
+            misconception: most-voltage-means-most-heat
+            feedback: |
+              **Not quite.** Off has the most voltage, but no current, so no heat.
+
+              Partly on (300 mW), then fully on (20 mW), then off (0).
+        fallback: |
+          **Not quite.** Voltage × current for each:
+
+          - Partly on: 6 V × 50 mA = 300 mW
+          - Fully on: 0.2 V × 100 mA = 20 mW
+          - Off: 12 V × 0 mA = 0
+        simpler: |
+          300, 20 and 0 milliwatts. Biggest at the top.
+        deeper: |
+          The same order holds for any load. Only the numbers change.
+
+  - type: question
+    id: why-fully-on-runs-cool
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Fully on, a transistor carries the biggest current it ever will. Yet it runs far cooler than when it is partly on.
+
+        **Why?**
+      options:
+        - id: voltage
+          text: "Fully on, it has only about 0.2 V across it, so voltage × current is small."
+          correct: true
+          feedback: |
+            **Right.** Heat is voltage × current. Fully on, the current is big but the voltage across the transistor is tiny. Nearly all the supply's voltage is across the load instead.
+          short: "Correct: tiny voltage across it means little heat, even with a big current."
+        - id: current-no-heat
+          text: "Current alone never makes heat. Only voltage does."
+          misconception: current-makes-no-heat
+          feedback: |
+            **Not quite.** Heat needs both voltage and current. Fully on, the voltage across the transistor is only about 0.2 V, so the product is small.
+          short: "Heat needs both. Fully on, the voltage is tiny."
+        - id: base-cools
+          text: "The extra base current cools the transistor down."
+          misconception: base-current-cools
+          feedback: |
+            **Not quite.** Base current doesn't cool anything. Fully on, the transistor has only about 0.2 V across it, and voltage × current is small.
+          short: "Base current cools nothing. The low voltage across it does the trick."
+        - id: load-takes-it
+          text: "The load soaks up the transistor's heat for it."
+          misconception: load-takes-all-the-heat
+          feedback: |
+            **Not quite.** Heat doesn't move from part to part like that. The transistor makes little heat of its own because it has only about 0.2 V across it.
+          short: "Each part makes its own heat. The transistor's is small at 0.2 V."
+      simpler: |
+        Big current, but almost no voltage across it. Small product, small heat.
+      deeper: |
+        The same idea explains why a closed switch on a wall doesn't get warm, even with a heater running. It has almost no voltage across it.
+    variants:
+      - kind: choice
+        prompt: |
+          A transistor switching a motor gets warm. Measured across it, there are **5 V**, with the motor running slowly. A friend says: "More base current will make more current flow, so it'll get even hotter."
+
+          **What will more base current actually do?**
+        options:
+          - id: cooler
+            text: "Turn it fully on, so the voltage across it drops to about 0.2 V and it runs cooler."
+            correct: true
+            feedback: |
+              **Right.** The transistor is partly on, which is the hot state. More base current takes it to fully on. The current rises, but the voltage across it falls so far that the heat drops.
+            short: "Correct: fully on drops the voltage across it, so the heat falls."
+          - id: hotter
+            text: "Make it hotter, just as the friend says."
+            misconception: most-current-means-most-heat
+            feedback: |
+              **Not quite.** The current does rise, but the voltage across the transistor falls to about 0.2 V. Voltage × current ends up much smaller, so it runs **cooler**.
+            short: "The voltage across it falls further than the current rises."
+          - id: burn
+            text: "Burn out its base."
+            misconception: more-base-current-always-harms
+            feedback: |
+              **Not quite.** Extra base current through a sensible base resistor is safe. It takes the transistor fully on, with about 0.2 V across it, and it runs **cooler**.
+            short: "Through a proper resistor, more base current is safe and cools it."
+          - id: nothing
+            text: "Nothing. The motor sets the current, not the base."
+            misconception: load-limit-always-reached
+            feedback: |
+              **Not quite.** With 5 V across it, the transistor is only partly on, and the base current is what limits the motor. More base current takes it fully on, and it runs **cooler**.
+            short: "Partly on, the base current is the limit."
+        simpler: |
+          Partly on is hot. Fully on is cool. More base current moves it from one to the other.
+        deeper: |
+          A transistor that runs warm with its load half working is a classic sign of too little base current. The fix is a smaller base resistor, worked out as in lesson 7.1.4.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: "A switch should be off or fully on. Partly on, the transistor has both voltage and current, and runs hot."
+    points:
+      - "Off (cutoff): no current, the whole supply across it. Fully on (saturation): about 0.2 V across it. Partly on (active region): anything in between."
+      - "Heat in the transistor = voltage across it × current through it."
+      - "Off and fully on both run cool. Partly on, with plenty of both, runs hottest."
+      - "Holding a big load half on wastes power as heat and can cook the transistor."

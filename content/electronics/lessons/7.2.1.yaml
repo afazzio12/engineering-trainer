@@ -1,0 +1,591 @@
+id: "7.2.1"
+title: "MOSFETs: switched by voltage"
+minutes: 6
+goal: Explain how a MOSFET differs from a bipolar transistor, and name its three terminals.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: mosswitch
+      config:
+        supply: 12
+        load: { kind: lamp, ohms: 6, label: lamp }
+        control: 5
+        hide: true
+      caption: "A different kind of transistor, switching a lamp. Its control terminal is on the left."
+    prompt: |
+      This is a second kind of transistor, called a **MOSFET**. It does the same job as the transistors in section 7.1: a small control signal switches a big load.
+
+      Lesson 7.1.4 showed that a bipolar transistor's base takes a steady current for as long as it is on.
+
+      Suppose the button is pressed and held, and the lamp is lit.
+
+      **How much current flows into the MOSFET's control terminal while the lamp stays lit?**
+    options:
+      - { id: a, text: "A few milliamps, the same as a base. Every transistor needs feeding." }
+      - { id: b, text: "Almost none. The voltage alone holds it on." }
+      - { id: c, text: "The lamp's whole current. It passes through the control terminal first." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: mosswitch
+      config:
+        supply: 12
+        load: { kind: lamp, ohms: 6, label: lamp }
+        gate: [0, 1, 5]
+        names: true
+        show: [gate, gateCurrent, current, state]
+        compare: { baseOhms: 430 }
+        expect:
+          - { at: 0, state: "off", amps: 0 }
+          - { at: 1, state: "off", amps: 0 }
+          - { at: 5, state: "on", amps: 1.967, baseMilliamps: 10 }
+    intro: |
+      **Here the control voltage is on a slider.** It sets the voltage on the MOSFET's control terminal, which is called the **gate**.
+
+      Under the drawing are two currents: the current through the lamp, and the current into the gate.
+
+      The box below them shows what a bipolar transistor's base would take from the same control voltage, through a 430 Ω base resistor.
+    tasks:
+      - id: on
+        text: Slide the gate voltage up to 5 V
+        event: gate-5
+        caption: "The lamp is lit, with nearly 2 A through it. The current into the gate is about 0. A bipolar base would be taking 10 mA."
+      - id: low
+        text: Set the gate voltage to 1 V
+        event: gate-1
+        caption: "1 V isn't enough. The MOSFET is off and the lamp is dark."
+      - id: zero
+        text: Set the gate voltage to 0 V
+        event: gate-0
+        caption: "No voltage on the gate: the MOSFET is off, and no current flows through the lamp."
+    responses:
+      b: |
+        **Your guess: almost none, and the voltage alone holds it on. Correct.**
+
+        With 5 V on the gate, nearly 2 A flowed through the lamp. The current into the gate read "about 0" the whole time.
+
+        A bipolar transistor in the same spot would have been drawing 10 mA into its base for as long as the lamp was lit.
+
+        **A MOSFET is switched by the voltage on its gate. The gate takes almost no steady current.**
+      a: |
+        **Your guess: a few milliamps, the same as a base.**
+
+        That is true of a bipolar transistor. The box under the drawing showed it: 10 mA into the base for as long as the lamp is lit.
+
+        The MOSFET is different. With 5 V on its gate, nearly 2 A flowed through the lamp, and the current into the gate read "about 0".
+
+        **A MOSFET is switched by the voltage on its gate. The gate takes almost no steady current.**
+      c: |
+        **Your guess: the lamp's whole current passes through the control terminal.**
+
+        The lamp's current never goes near the gate. Nearly 2 A flowed from the battery, through the lamp, and down through the MOSFET's other two terminals. The current into the gate read "about 0".
+
+        The gate only decides whether that path is open.
+
+        **A MOSFET is switched by the voltage on its gate. The gate takes almost no steady current.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Gate, drain and source"
+    figure:
+      scene: transparts
+      config:
+        items:
+          - { id: n, kind: npn }
+          - { id: m, kind: nmos }
+        names: true
+      caption: "A bipolar transistor beside a MOSFET. Three terminals each, doing matching jobs under different names."
+    body: |
+      **A MOSFET has three terminals, like the transistor from lesson 7.1.2.** They do matching jobs, but they have their own names.
+
+      - The **gate** is the control. It does the job of the base.
+      - The **drain** is where the load's current comes in. It does the job of the collector.
+      - The **source** is where that current leaves. It does the job of the emitter.
+
+      The kind drawn here is an **N-channel** MOSFET, the common one for switching. The load's current runs from drain to source, and only when the gate says so.
+
+      **Look closely at the symbol.** The gate is a short line that stops just short of the rest. It doesn't touch. That gap is drawn on purpose.
+
+      Inside a real MOSFET, the gate is a small metal plate with a very thin layer of glass-like insulator under it. **Nothing can flow from the gate into the rest of the part.** The gate works from the other side of that layer.
+
+      **The gate controls the path from drain to source without being joined to it.**
+    simpler: |
+      Gate is the control. Drain is the way in. Source is the way out. The gate isn't joined to the other two inside.
+    deeper: |
+      The name is a description of how the first ones were built: **M**etal, **O**xide, **S**emiconductor, **F**ield-**E**ffect **T**ransistor. The metal is the gate, the oxide is the insulating layer, and the "field effect" is the gate's voltage reaching through that layer to open a path underneath.
+
+      There are P-channel MOSFETs as well. They are the mirror image, in the way a PNP mirrors an NPN in lesson 7.1.6.
+
+  - type: teach
+    title: "Worked by voltage, not by current"
+    figure:
+      scene: mosswitch
+      config:
+        supply: 12
+        load: { kind: lamp, ohms: 6, label: lamp }
+        control: 5
+        show: [gate, gateCurrent, current, state]
+        compare: { baseOhms: 430 }
+        expect:
+          - { at: 5, state: "on", amps: 1.967, baseMilliamps: 10 }
+      caption: "Press the button to put 5 V on the gate. Watch the two currents."
+    body: |
+      **Picture a water valve that is opened by pressure instead of a handle.** Inside is a rubber sheet, a diaphragm. A thin control pipe leads to one side of it.
+
+      Put pressure in the control pipe and the diaphragm bulges, lifting the valve open. The main flow rushes through.
+
+      **No water flows along the control pipe to keep it open.** The pipe is a dead end, sealed by the rubber. Pressure is enough.
+
+      A MOSFET's gate is that sealed control pipe.
+
+      - **Voltage on the gate** is the pressure. Enough of it opens the path from drain to source.
+      - **The insulating layer** is the rubber sheet. Nothing passes through it.
+      - **So the gate takes almost no steady current**, however long the load stays on.
+
+      Compare the bipolar transistor from section 7.1. Its base is a handle that must be **fed a current** the whole time: 10 mA in the box under the drawing.
+
+      **Why does this matter?** Control signals often come from small chips that can supply only a few milliamps. A MOSFET lets one of those switch amps of load, because the gate asks for almost nothing.
+
+      **A bipolar transistor is controlled by a current into its base. A MOSFET is controlled by a voltage on its gate.**
+    breaks: |
+      A diaphragm valve opens the moment the pressure arrives. A gate needs a tiny gulp of charge first. Lesson 5.1.1 met two plates with an insulator between them: a capacitor. The gate and the layer under it make a very small one. Charge flows onto it for an instant as the voltage rises, then stops. That brief gulp is why this lesson says "almost no **steady** current" and not "no current ever".
+    simpler: |
+      A base has to be fed current all the time. A gate only needs a voltage sitting on it.
+    deeper: |
+      The size of that gulp matters when a MOSFET is switched on and off thousands of times a second. Each switch-on needs the gate charged again, so the average current into the gate grows with the switching speed. For a lamp or a motor turned on now and then, it is far too small to notice.
+
+      A MOSFET's gate also has a limit: usually about 20 V. More than that punches through the thin insulating layer and ruins the part.
+    another: |
+      Think of a light worked by a wall switch against one worked by a hand crank. The crank has to be turned the whole time the light is on. The switch only has to be put in position and left there. A base is the crank. A gate is the switch.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: which-terminal-is-the-control
+    question:
+      kind: choice
+      figure:
+        scene: transparts
+        config:
+          items:
+            - { id: m, kind: nmos }
+          hide: true
+        caption: "An N-channel MOSFET's symbol, with its names left off."
+      prompt: |
+        On a bipolar transistor, the **base** is the control terminal.
+
+        **Which terminal does that job on a MOSFET?**
+      hints:
+        - "It is the one drawn with a gap, joined to nothing inside."
+      options:
+        - id: a
+          text: "The gate"
+          correct: true
+          short: "The gate is the control. It matches the base."
+          feedback: |
+            **Right.** The gate is the control terminal. Drain and source carry the load's current, as collector and emitter do.
+        - id: b
+          text: "The drain"
+          misconception: confuses-drain-with-gate
+          short: "The drain is where the load's current comes in. It matches the collector."
+          feedback: |
+            **Not quite.** The drain is where the load's current comes in. It does the collector's job.
+
+            The control terminal is the **gate**.
+        - id: c
+          text: "The source"
+          misconception: confuses-source-with-gate
+          short: "The source is where the load's current leaves. It matches the emitter."
+          feedback: |
+            **Not quite.** "Source" sounds like where a signal might start, but it is where the load's current **leaves** the MOSFET. It does the emitter's job.
+
+            The control terminal is the **gate**.
+        - id: d
+          text: "The base. All transistors use the same three names."
+          misconception: mosfet-terminals-named-like-bipolar
+          short: "A MOSFET's terminals are gate, drain and source."
+          feedback: |
+            **Not quite.** The jobs match, but the names don't. A MOSFET has a gate, a drain and a source.
+
+            The **gate** does the base's job.
+      simpler: |
+        Gate = control. Drain = in. Source = out.
+      deeper: |
+        The different names are a useful warning. A base and a gate do the same job in the circuit, but they are driven in different ways, and treating one like the other causes trouble.
+    variants:
+      - kind: choice
+        prompt: |
+          An N-channel MOSFET is switching a motor.
+
+          **Through which two terminals does the motor's current pass?**
+        hints:
+          - "One terminal is only the control. The other two carry the load's current."
+        options:
+          - id: a
+            text: "In at the drain, out at the source."
+            correct: true
+            short: "Drain and source carry the load's current. The gate carries none of it."
+            feedback: |
+              **Right.** The motor's current comes in at the drain and leaves at the source. The gate only decides whether that path is open.
+          - id: b
+            text: "In at the gate, out at the source."
+            misconception: load-current-through-the-gate
+            short: "The gate is insulated from the rest. No load current passes through it."
+            feedback: |
+              **Not quite.** The gate is cut off from the rest of the part by an insulating layer. None of the motor's current goes through it.
+
+              The current comes **in at the drain and out at the source**.
+          - id: c
+            text: "In at the gate, out at the drain."
+            misconception: load-current-through-the-gate
+            short: "The gate carries no load current. The path is drain to source."
+            feedback: |
+              **Not quite.** The gate is the control, and it is insulated from the other two terminals.
+
+              The motor's current comes **in at the drain and out at the source**.
+          - id: d
+            text: "Through all three. The current splits between them."
+            misconception: load-current-through-the-gate
+            short: "Only two terminals carry it. The gate is sealed off."
+            feedback: |
+              **Not quite.** Only two of the three terminals carry the load's current. The gate is sealed off by its insulating layer.
+
+              The current comes **in at the drain and out at the source**.
+        simpler: |
+          The gate is only the control. The load's current goes drain to source.
+        deeper: |
+          In a low-side switch the source goes to the battery's − end and the drain goes to the load. Lesson 7.3.1 builds one.
+
+  - type: question
+    id: steady-gate-current
+    question:
+      kind: choice
+      prompt: |
+        A MOSFET holds a heater on for a whole hour. Its gate sits at 5 V the entire time, and the heater draws 3 A.
+
+        **How much current flows into the gate during that hour?**
+      hints:
+        - "What is between the gate and the rest of the MOSFET?"
+      options:
+        - id: a
+          text: "Almost none."
+          correct: true
+          short: "The gate is insulated. A steady voltage on it is enough."
+          feedback: |
+            **Right.** The gate is sealed off by an insulating layer. Once 5 V is sitting on it, nothing more has to flow. The heater's 3 A goes from drain to source.
+        - id: b
+          text: "3 A, the same as the heater."
+          misconception: load-current-through-the-gate
+          short: "The heater's current goes drain to source, not through the gate."
+          feedback: |
+            **Not quite.** The heater's 3 A comes in at the drain and leaves at the source. None of it goes through the gate.
+
+            The gate is insulated, so **almost no current** flows into it.
+        - id: c
+          text: "A few milliamps, as a base would take."
+          misconception: gate-needs-steady-current-like-a-base
+          short: "A base needs feeding. A gate only needs a voltage."
+          feedback: |
+            **Not quite.** That is how a bipolar transistor behaves: its base takes a steady current the whole time.
+
+            A MOSFET's gate is insulated. A voltage on it is enough, and **almost no current** flows in.
+        - id: d
+          text: "More and more as the hour goes on, as the gate fills up."
+          misconception: gate-keeps-filling
+          short: "The gate takes a tiny gulp of charge at switch-on, then nothing."
+          feedback: |
+            **Not quite.** The gate takes a tiny gulp of charge in the first instant, as its voltage rises to 5 V. After that it is full, and nothing more flows.
+
+            For the rest of the hour, **almost no current** goes into the gate.
+      simpler: |
+        A gate needs a voltage, not a current.
+      deeper: |
+        Real gates leak a little, but the figure is tiny: typically well under a millionth of an amp. Next to a load current of amps, it is nothing.
+    variants:
+      - kind: choice
+        prompt: |
+          A small control chip can supply **5 V**, but only **1 mA** of current. It has to keep a 2 A lamp lit through an N-channel MOSFET.
+
+          **Can it hold the MOSFET on?**
+        hints:
+          - "Does a gate need a steady current, or a steady voltage?"
+        options:
+          - id: a
+            text: "Yes. The gate needs the voltage and almost no current."
+            correct: true
+            short: "5 V on the gate is what matters. 1 mA is far more current than the gate takes."
+            feedback: |
+              **Right.** The gate needs a voltage sitting on it and almost no steady current. The chip's 1 mA is far more than enough. The lamp's 2 A comes from the lamp's own supply.
+          - id: b
+            text: "No. 1 mA can't switch 2 A."
+            misconception: gate-needs-steady-current-like-a-base
+            short: "A gate isn't fed with current. The voltage does the work."
+            feedback: |
+              **Not quite.** That worry belongs to a bipolar transistor, where the base current sets how much the transistor can pass.
+
+              A gate is worked by voltage. **Yes, it can**: 5 V on the gate holds the MOSFET on with almost no current.
+          - id: c
+            text: "No. The chip would have to supply the lamp's 2 A itself."
+            misconception: control-signal-powers-the-load
+            short: "The lamp's current comes from the lamp's supply, through drain and source."
+            feedback: |
+              **Not quite.** The lamp's 2 A comes from the lamp's own supply, and runs from drain to source. The chip only sets the gate's voltage.
+
+              **Yes, it can.** The gate takes almost no current.
+        simpler: |
+          The chip only has to hold 5 V on the gate. That costs it almost nothing.
+        deeper: |
+          This is the main reason MOSFETs are so common beside microcontrollers. A pin that can barely light an LED can switch a motor through one.
+
+  - type: question
+    id: weak-signal-big-load
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A sensor's output can supply **5 V** but no more than **1 mA**. It must switch a lamp that draws **2 A**.
+
+        Two parts are on the bench:
+
+        - a **bipolar transistor** with a gain of 100
+        - an **N-channel MOSFET** that is fully on with 5 V on its gate
+
+        **Which one can the sensor drive on its own?**
+      hints:
+        - "Lesson 7.1.3: collector current is at most gain × base current."
+        - "1 mA × 100 is how much? Compare it with 2 A."
+      options:
+        - id: a
+          text: "Only the MOSFET."
+          correct: true
+          short: "1 mA × 100 = 0.1 A, far short of 2 A. The gate needs almost no current at all."
+          feedback: |
+            **Right.** The bipolar transistor can pass at most gain × base current: 100 × 1 mA = 100 mA. That is far short of the 2 A the lamp needs.
+
+            The MOSFET needs 5 V on its gate and almost no current. The sensor can give it that.
+        - id: b
+          text: "Only the bipolar transistor."
+          misconception: gate-needs-steady-current-like-a-base
+          short: "With 1 mA into the base it passes at most 0.1 A. The lamp needs 2 A."
+          feedback: |
+            **Not quite.** With 1 mA into its base and a gain of 100, the bipolar transistor passes at most 100 mA. The lamp needs 2 A, twenty times more.
+
+            **Only the MOSFET** can do it. Its gate needs the 5 V and almost no current.
+        - id: c
+          text: "Either. Both are switches, and 5 V is enough for both."
+          misconception: ignores-base-current-limit
+          short: "The bipolar one needs current, not only voltage: 20 mA here, and the sensor has 1 mA."
+          feedback: |
+            **Not quite.** A bipolar transistor needs enough **current** into its base. For 2 A with a gain of 100, that is 2 A ÷ 100 = 20 mA. The sensor can give 1 mA.
+
+            **Only the MOSFET** can do it. Its gate needs voltage, not current.
+        - id: d
+          text: "Neither. 1 mA is too little to switch 2 A with any transistor."
+          misconception: gate-needs-steady-current-like-a-base
+          short: "A MOSFET's gate takes almost no current, so 1 mA is plenty."
+          feedback: |
+            **Not quite.** That is true of the bipolar transistor: 1 mA × 100 = 100 mA, not 2 A.
+
+            But a MOSFET's gate takes almost no current. **The MOSFET** can do it.
+      simpler: |
+        A base needs current, and the sensor has very little. A gate needs voltage, and the sensor has enough.
+      deeper: |
+        Designers sometimes get round a weak signal with two bipolar transistors, the first feeding the base of the second. A single MOSFET is usually the simpler answer.
+    variants:
+      - kind: choice
+        prompt: |
+          A bipolar transistor with a gain of 50 is switching a **1 A** motor. Its base has to be fed about **20 mA** the whole time the motor runs.
+
+          The designer swaps it for an N-channel MOSFET.
+
+          **What happens to the current the control signal has to supply?**
+        hints:
+          - "What does a gate need from its control signal?"
+        options:
+          - id: a
+            text: "It drops to almost nothing."
+            correct: true
+            short: "A gate is worked by voltage and takes almost no steady current."
+            feedback: |
+              **Right.** The base needed 20 mA for as long as the motor ran. The gate needs a voltage and almost no steady current.
+          - id: b
+            text: "It stays at about 20 mA. The motor hasn't changed."
+            misconception: gate-needs-steady-current-like-a-base
+            short: "The 20 mA was what the base needed. A gate doesn't need it."
+            feedback: |
+              **Not quite.** The 20 mA came from the bipolar transistor's rule: base current = collector current ÷ gain. A MOSFET has no such rule.
+
+              The control current **drops to almost nothing**.
+          - id: c
+            text: "It rises to 1 A. A MOSFET passes the control current straight to the load."
+            misconception: control-signal-powers-the-load
+            short: "The motor's current comes from its supply, not from the control signal."
+            feedback: |
+              **Not quite.** The motor's 1 A comes from the motor's supply, through drain and source. The control signal only sets the gate's voltage.
+
+              The control current **drops to almost nothing**.
+        simpler: |
+          Base: needs current all the time. Gate: needs almost none.
+        deeper: |
+          The saving adds up in battery gear. 20 mA of base current for hours on end can drain a small battery. A gate holding its voltage costs nothing.
+
+  - type: question
+    id: what-turns-a-mosfet-on
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        **What decides whether an N-channel MOSFET is on?**
+      hints:
+        - "Think of the valve worked by pressure in a sealed pipe."
+      options:
+        - id: a
+          text: "The voltage on its gate."
+          correct: true
+          short: "Enough voltage on the gate opens the path from drain to source."
+          feedback: |
+            **Right.** Enough voltage on the gate opens the path from drain to source. Take the voltage away and the path closes.
+        - id: b
+          text: "The current flowing into its gate."
+          misconception: gate-needs-steady-current-like-a-base
+          short: "That is a bipolar transistor's base. A gate takes almost no current."
+          feedback: |
+            **Not quite.** Current into the control terminal is what works a bipolar transistor. A MOSFET's gate is insulated and takes almost no steady current.
+
+            **The voltage on the gate** decides.
+        - id: c
+          text: "The size of the load's supply voltage."
+          misconception: supply-voltage-turns-mosfet-on
+          short: "The supply is what gets switched. The gate does the switching."
+          feedback: |
+            **Not quite.** The load's supply is what the MOSFET switches. With 0 V on the gate the MOSFET stays off, whatever the supply.
+
+            **The voltage on the gate** decides.
+      simpler: |
+        Gate voltage up: on. Gate voltage at zero: off.
+      deeper: |
+        Strictly, it is the gate's voltage measured from the source. In a low-side switch the source sits at the battery's − end, so the two are the same thing.
+    variants:
+      - kind: choice
+        prompt: |
+          A MOSFET is switching a 12 V lamp. The lamp is off.
+
+          **Which change will turn the lamp on?**
+        hints:
+          - "A MOSFET is controlled by voltage on one terminal."
+        options:
+          - id: a
+            text: "Raising the gate from 0 V to 5 V."
+            correct: true
+            short: "Voltage on the gate opens the drain-to-source path."
+            feedback: |
+              **Right.** Putting 5 V on the gate opens the path from drain to source, and the lamp's current can flow.
+          - id: b
+            text: "Raising the lamp's supply from 12 V to 24 V."
+            misconception: supply-voltage-turns-mosfet-on
+            short: "With 0 V on the gate the MOSFET stays off, whatever the supply."
+            feedback: |
+              **Not quite.** With 0 V on its gate, the MOSFET stays off. A bigger supply only gives it more voltage to hold back.
+
+              **Raising the gate to 5 V** turns the lamp on.
+          - id: c
+            text: "Fitting a smaller resistor in the gate wire, so more current can flow in."
+            misconception: gate-needs-steady-current-like-a-base
+            short: "The gate doesn't need current. It needs voltage."
+            feedback: |
+              **Not quite.** That is how you would get more out of a bipolar transistor. A gate takes almost no steady current, so a resistor in its wire changes nothing while the gate sits at 0 V.
+
+              **Raising the gate to 5 V** turns the lamp on.
+        simpler: |
+          Put voltage on the gate.
+        deeper: |
+          A small resistor in the gate wire is common in real circuits, but for a different reason: it softens the brief gulp of charge at switch-on.
+
+  - type: question
+    id: bipolar-or-mosfet
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Two statements about transistors used as switches:
+
+        1. "Its control terminal must be fed a steady current while it is on."
+        2. "Its control terminal needs a voltage, and takes almost no steady current."
+
+        **Which statement goes with which transistor?**
+      hints:
+        - "Which one has a base, and which has a gate?"
+      options:
+        - id: a
+          text: "1 is the bipolar transistor. 2 is the MOSFET."
+          correct: true
+          short: "A base is fed current. A gate holds a voltage."
+          feedback: |
+            **Right.** A bipolar transistor's base takes a steady current. A MOSFET's gate needs a voltage and almost no current.
+        - id: b
+          text: "1 is the MOSFET. 2 is the bipolar transistor."
+          misconception: swaps-base-and-gate-behavior
+          short: "The other way round. The base is the one that needs feeding."
+          feedback: |
+            **Not quite.** It is the other way round. The base is the one that must be fed a current. The gate is insulated and only needs a voltage.
+
+            **1 is the bipolar transistor, 2 is the MOSFET.**
+        - id: c
+          text: "Both statements describe both. All transistors work the same way."
+          misconception: all-transistors-controlled-alike
+          short: "They do the same job, but they are controlled differently."
+          feedback: |
+            **Not quite.** They do the same job in a circuit, but they are controlled in different ways.
+
+            **1 is the bipolar transistor, 2 is the MOSFET.**
+      simpler: |
+        Base: current. Gate: voltage.
+      deeper: |
+        This is why a base always has a resistor to set its current, and a gate usually has none in that role.
+    variants:
+      - kind: choice
+        prompt: |
+          A circuit drawing shows a transistor with a resistor in its control wire. A note beside it reads: "Sets the control current to 5 mA."
+
+          **Which kind of transistor is it most likely to be?**
+        hints:
+          - "Which kind has a control terminal that takes a steady current?"
+        options:
+          - id: a
+            text: "A bipolar transistor. Its base takes a steady current."
+            correct: true
+            short: "Only a base needs a current set for it."
+            feedback: |
+              **Right.** A base takes a steady current, and a resistor sets how much. A MOSFET's gate takes almost none, so there would be no 5 mA to set.
+          - id: b
+            text: "A MOSFET. Its gate takes a steady current."
+            misconception: gate-needs-steady-current-like-a-base
+            short: "A gate takes almost no steady current, so there is nothing to set."
+            feedback: |
+              **Not quite.** A MOSFET's gate is insulated and takes almost no steady current. Nobody would set it to 5 mA.
+
+              It is **a bipolar transistor**. Its base takes a steady current.
+          - id: c
+            text: "It could be either. Every control terminal takes a few milliamps."
+            misconception: all-transistors-controlled-alike
+            short: "Only the bipolar transistor's control terminal takes a steady current."
+            feedback: |
+              **Not quite.** Only one of the two has a control terminal that takes a steady current.
+
+              It is **a bipolar transistor**.
+        simpler: |
+          A control current of 5 mA means a base, not a gate.
+        deeper: |
+          On a drawing you can also tell by the symbol: an arrow on one leg for a bipolar transistor, a gate line with a gap for a MOSFET.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A MOSFET is switched by the voltage on its gate. The gate is insulated, so it takes almost no steady current.**
+    points:
+      - "A MOSFET's terminals are **gate** (the control), **drain** (the load's current in) and **source** (the current out)."
+      - "They match base, collector and emitter in the jobs they do."
+      - "A bipolar base must be fed current the whole time. A gate only needs a voltage sitting on it."
+      - "That lets a weak control signal switch a large load."

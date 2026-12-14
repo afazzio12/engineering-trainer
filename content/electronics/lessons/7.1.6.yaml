@@ -1,0 +1,623 @@
+id: "7.1.6"
+title: "PNP: the mirror image"
+minutes: 6
+goal: Recognize a PNP transistor, and say how it is wired and switched differently from an NPN.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 5
+        pair: true
+        load: { kind: led, ohms: 150, color: red, label: LED }
+        controls: [0, 5]
+        control: 0
+        baseResistor: 4300
+        hide: true
+        expect:
+          - { type: npn, control: 0, collector: 0, state: "off" }
+          - { type: pnp, control: 0, collector: 18.67, state: saturated }
+      caption: "Two transistor switches fed the same control signal. The LEDs are drawn unlit so as not to give the answer away."
+    prompt: |
+      The top switch is built with the NPN transistor you have used so far. The bottom one uses the other kind, a **PNP**.
+
+      Both get **the same control signal**, through the same 4.3 kΩ resistor. Right now the signal is at **0 V**.
+
+      **Which LED is lit?**
+    options:
+      - { id: a, text: "Neither. A 0 V signal turns any transistor off." }
+      - { id: b, text: "Only the PNP's. It turns on when its base is pulled low." }
+      - { id: c, text: "Both. The two transistors are wired and switched the same way." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 5
+        pair: true
+        load: { kind: led, ohms: 150, color: red, label: LED }
+        controls: [0, 5]
+        control: 0
+        baseResistor: 4300
+        show: [base, collector, state]
+        expect:
+          - { type: npn, control: 5, base: 1, collector: 18.67, state: saturated }
+          - { type: pnp, control: 5, collector: 0, state: "off" }
+          - { type: npn, control: 0, collector: 0, state: "off" }
+          - { type: pnp, control: 0, base: 1, collector: 18.67, state: saturated }
+    intro: |
+      **Here are the two switches again, with their readings showing.** The NPN is at the top and the PNP below it.
+
+      The two buttons set the shared control signal **low** (0 V) or **high** (5 V).
+
+      Notice where each transistor sits. The NPN is **under** its LED. The PNP is **above** its LED, between the battery's + end and the LED.
+    tasks:
+      - id: high
+        text: Set the signal high (5 V)
+        event: npn-on
+        caption: "Signal high: the NPN is fully on and its LED is lit. The PNP is off, and its LED is dark."
+      - id: low
+        text: Set the signal low (0 V)
+        event: pnp-on
+        caption: "Signal low: the PNP is fully on, with about 1 mA flowing out of its base. The NPN is off."
+    responses:
+      b: |
+        **Your guess: only the PNP's LED is lit, because it turns on when its base is pulled low. Correct.**
+
+        At 0 V the PNP was fully on and the NPN was off. At 5 V they swapped.
+
+        **The same signal does opposite things to the two kinds. An NPN turns on when its base is pushed up. A PNP turns on when its base is pulled down.**
+      a: |
+        **Your guess: neither, because 0 V turns any transistor off.**
+
+        That is true of the NPN. At 0 V it was off.
+
+        The PNP did the opposite. At 0 V it was fully on and its LED was lit. At 5 V it switched off.
+
+        **An NPN turns on when its base is pushed up. A PNP turns on when its base is pulled down.**
+      c: |
+        **Your guess: both, because the two are wired and switched the same way.**
+
+        They are not. At 0 V only the PNP's LED was lit. At 5 V only the NPN's was.
+
+        The two are wired differently too: the PNP sits above its LED, the NPN below.
+
+        **An NPN turns on when its base is pushed up. A PNP turns on when its base is pulled down.**
+
+  # ------------------------------------------------------------ Teach
+  - type: teach
+    title: The arrow points in
+    figure:
+      scene: transparts
+      config:
+        items:
+          - { id: n, kind: npn }
+          - { id: p, kind: pnp }
+        names: true
+        arrow: true
+      caption: "An NPN and a PNP. Same three terminals, with the arrow pointing the other way."
+    body: |
+      A **PNP** transistor has the same three terminals as an NPN: base, collector and emitter. Lesson 7.1.2 showed how to find them. **The arrow still marks the emitter.**
+
+      What changes is the direction of the arrow.
+
+      - On an NPN the arrow points **out**. Current leaves by the emitter.
+      - On a PNP the arrow points **in**. Current **enters** by the emitter.
+
+      Everything else flips to match. In a PNP the main current comes in at the emitter and leaves at the collector. The small base current flows **out of** the base, not into it.
+
+      That is why the PNP is drawn the other way up, with its emitter at the top. The emitter is the terminal joined to the battery's + end.
+
+      **A memory trick: an NPN's arrow is "Not Pointing iN".**
+    simpler: |
+      Find the arrow. Pointing out: NPN. Pointing in: PNP. The arrow is always on the emitter.
+    deeper: |
+      The letters describe the layers of material inside. An NPN is a thin P-type layer sandwiched between two N-type layers. A PNP is the reverse sandwich. A diode is a single join between the two types. A transistor has two joins back to back, and in a PNP both face the other way.
+
+      That is why a meter's diode test, used on a PNP, finds the 0.7 V drops with its leads the other way round from an NPN.
+
+  - type: teach
+    title: Push to open, pull to open
+    figure:
+      scene: bjtswitch
+      config:
+        type: pnp
+        supply: 9
+        load: { kind: led, ohms: 330, color: red, label: LED }
+        drive: button
+        baseResistor: 4300
+        names: true
+        show: [base, collector, state]
+        expect:
+          - { pressed: false, collector: 0, state: "off" }
+          - { pressed: true, base: 1.93, collector: 20.6, state: saturated }
+      caption: "A PNP switch. Pressing the button joins the end of the base resistor to the battery's − end."
+    body: |
+      **Think of two doors.** One opens when you push it. The other opens when you pull it. Both are doors, and both let people through. You just have to work each the right way.
+
+      An NPN is the push door. Its emitter is joined to the battery's − end, and the transistor turns on when the base is **pushed up** about 0.7 V above it.
+
+      A PNP is the pull door. Its emitter is joined to the battery's **+** end. It turns on when the base is **pulled down** about 0.7 V below its emitter.
+
+      In this picture the button pulls the base resistor's far end down to 0 V. Press it and try. Current flows out of the base, through the resistor, to the − end, and the PNP turns fully on.
+
+      **The base resistor sum is the mirror of lesson 7.1.4's.** The resistor has the gap between the emitter and the far end, less the base's 0.7 V:
+
+      9 − 0.7 − 0 = 8.3 V, and 8.3 V ÷ 4,300 Ω = about **1.93 mA**.
+
+      **Where the PNP goes is different too.** An NPN switch sits below its load and connects it to the − end. A PNP switch sits **above** its load and connects it to the + end. Each one keeps its emitter on the battery terminal it needs.
+    breaks: |
+      A pulled door stays shut until you pull it. A PNP is not that patient: it turns on whenever its base sits more than about 0.7 V below its emitter, for whatever reason. Its base has to be held up near the + voltage to keep it off, not merely left alone.
+    simpler: |
+      NPN: emitter to −, push the base up to turn it on. PNP: emitter to +, pull the base down to turn it on.
+    deeper: |
+      Why would anyone want the switch above the load? Sometimes the load's bottom end has to stay joined to the − end the whole time. A sensor or a small circuit board, for example, shares that wire with everything else it is connected to. Switching its + side cuts its power cleanly without breaking that shared wire.
+
+      Switches above the load are called **high-side** switches, and switches below it are **low-side** switches. Lesson 7.3.1 looks at the low-side switch in more detail.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: which-symbol-is-pnp
+    question:
+      kind: choice
+      figure:
+        scene: transparts
+        config:
+          items:
+            - { id: x, kind: npn, label: left }
+            - { id: y, kind: pnp, label: right }
+          hide: true
+        caption: "Two transistor symbols, with their types hidden."
+      prompt: |
+        One of these symbols is an NPN and the other is a PNP.
+
+        **Which one is the PNP, and how can you tell?**
+      hints:
+        - "Both symbols have an arrow. It is always on the emitter."
+        - "Which way does each arrow point: away from the base, or toward it?"
+      options:
+        - id: a
+          text: "The right one. Its arrow points in, toward the base."
+          correct: true
+          short: "Arrow pointing in means PNP."
+          feedback: |
+            **Right.** The arrow marks the emitter on both. On the right-hand symbol it points in, toward the base: that is a PNP. On the left it points out, away from the base: that is an NPN.
+        - id: b
+          text: "The left one. Its arrow is at the bottom."
+          misconception: arrow-position-tells-type
+          short: "Where the arrow sits is a matter of drawing. Which way it points tells the type."
+          feedback: |
+            **Not quite.** Either kind can be drawn either way up. What tells them apart is which way the arrow points.
+
+            On the left it points out, away from the base: an NPN. **On the right it points in: a PNP.**
+        - id: c
+          text: "You can't tell. The two symbols are the same apart from being upside down."
+          misconception: pnp-same-as-npn
+          short: "The arrows point opposite ways relative to the base."
+          feedback: |
+            **Not quite.** Turn the left symbol over and its arrow still points away from the base. The right one's points toward the base. That is a real difference.
+
+            **The right-hand symbol, with its arrow pointing in, is the PNP.**
+      simpler: |
+        Look at the arrow. Out is NPN. In is PNP.
+      deeper: |
+        The same rule applies to the MOSFET's mirror image, the P-channel MOSFET, though its symbol puts the arrow in a different place. Section 7.2 sticks to the N-channel kind.
+    variants:
+      - kind: choice
+        figure:
+          scene: transparts
+          config:
+            items:
+              - { id: x, kind: pnp, label: first }
+              - { id: y, kind: npn, label: second }
+            hide: true
+          caption: "Two transistor symbols, with their types hidden."
+        prompt: |
+          A friend is sorting two transistor symbols in a schematic. They say: "The first one is the same as the second, just drawn upside down."
+
+          **Are they right?**
+        hints:
+          - "Check which way each arrow points compared with the base."
+        options:
+          - id: a
+            text: "Yes. Flip the first one over and it matches the second."
+            misconception: pnp-same-as-npn
+            short: "Flipped over, the first arrow still points toward the base."
+            feedback: |
+              **Not quite.** Flip the first symbol over and its arrow still points in, toward the base. The second one's points out.
+
+              **They are different kinds: the first is a PNP and the second is an NPN.**
+          - id: b
+            text: "No. The first one's arrow points in, so it is a PNP. The second one's points out, so it is an NPN."
+            correct: true
+            short: "Arrow in: PNP. Arrow out: NPN."
+            feedback: |
+              **Right.** The arrow is on the emitter in both. Pointing in, toward the base, marks a PNP. Pointing out marks an NPN. A PNP is usually drawn emitter-up, which is why it looks upside down.
+          - id: c
+            text: "No. The first one has its arrow at the top, and an arrow at the top means an NPN."
+            misconception: arrow-position-tells-type
+            short: "The arrow's direction tells the type, not where it sits."
+            feedback: |
+              **Not quite.** Either kind can be drawn either way up. It is the arrow's direction that counts.
+
+              **The first arrow points in, so the first is a PNP. The second points out: an NPN.**
+        simpler: |
+          Arrow in: PNP. Arrow out: NPN. Being upside down doesn't change the type.
+        deeper: |
+          Schematics usually put the higher voltage at the top. A PNP's emitter goes to the higher voltage, so it is normally drawn arrow-at-the-top. That habit is why the two look like flipped copies at first glance.
+
+  - type: question
+    id: how-to-turn-a-pnp-on
+    question:
+      kind: choice
+      figure:
+        scene: bjtswitch
+        config:
+          type: pnp
+          supply: 9
+          load: { kind: lamp, ohms: 100, label: lamp }
+          drive: button
+          baseResistor: 4300
+          hide: true
+        caption: "A PNP switching a lamp. The lamp is drawn unlit so as not to give the answer away."
+      prompt: |
+        This PNP's emitter is joined to the **+ end** of a 9 V battery. The lamp hangs below its collector.
+
+        The far end of the base resistor can be joined to either end of the battery.
+
+        **Which joins turn the lamp on?**
+      hints:
+        - "A PNP turns on when its base is pulled below its emitter."
+        - "The emitter is at 9 V. Which battery end is below that?"
+      options:
+        - id: a
+          text: "Joining it to the − end (0 V). That pulls the base below the emitter, and the PNP turns on."
+          correct: true
+          short: "A PNP turns on when its base is pulled down."
+          feedback: |
+            **Right.** The emitter sits at 9 V. Joining the resistor to 0 V pulls the base down, and about 8.3 V ÷ 4,300 Ω, nearly 2 mA, flows out of the base. The PNP turns fully on and the lamp lights.
+        - id: b
+          text: "Joining it to the + end (9 V), the way an NPN's base is driven high."
+          misconception: pnp-wired-like-npn
+          short: "That holds the base level with the emitter. The PNP stays off."
+          feedback: |
+            **Not quite.** That works for an NPN, whose emitter sits at 0 V. This PNP's emitter is at 9 V, so joining the base to 9 V leaves no difference between them. It stays off.
+
+            **Pull the base down to 0 V and the PNP turns on.**
+        - id: c
+          text: "Either one. A transistor turns on whenever its base is connected to something."
+          misconception: any-base-connection-turns-on
+          short: "Only a base pulled below the emitter turns a PNP on."
+          feedback: |
+            **Not quite.** What matters is the voltage the base is taken to, compared with the emitter.
+
+            Joined to 9 V, the base is level with the emitter and the PNP is off. **Joined to 0 V, the base is pulled below the emitter, and the PNP turns on.**
+      simpler: |
+        PNP: pull the base down to turn it on. Here, down means the − end.
+      deeper: |
+        To turn it off again, the base has to be brought back up to within about 0.7 V of the emitter. In this picture, letting go of the button leaves the resistor's end joined to nothing, so no current can flow out of the base. Many designs also fit a resistor from base to emitter, so the base is held up firmly whenever nothing is pulling it down.
+    variants:
+      - kind: choice
+        prompt: |
+          A PNP switch's emitter is joined to the **+ end** of a 12 V battery. Its base resistor's far end is joined to the − end (0 V), and the load is running.
+
+          **What turns the PNP off?**
+        hints:
+          - "A PNP is on while its base is pulled below its emitter."
+          - "What would stop the base being pulled down?"
+        options:
+          - id: a
+            text: "Moving the resistor's far end from 0 V up to 12 V."
+            correct: true
+            short: "Base level with the emitter: the PNP is off."
+            feedback: |
+              **Right.** With the resistor's far end at 12 V, the base sits level with the emitter. No current flows out of the base, and the PNP turns off.
+          - id: b
+            text: "Moving the resistor's far end down below 0 V."
+            misconception: pnp-wired-like-npn
+            short: "Lower pulls the base down harder. That keeps a PNP on."
+            feedback: |
+              **Not quite.** That would be how to turn an NPN off harder. A PNP turns on when its base is pulled down, so pulling lower keeps it on.
+
+              **Bring the resistor's far end up to 12 V and the PNP turns off.**
+          - id: c
+            text: "Swapping the base resistor for a bigger one, such as twice the size."
+            misconception: bigger-base-resistor-turns-off
+            short: "A bigger resistor only shrinks the base current. It may still be fully on."
+            feedback: |
+              **Not quite.** A bigger resistor reduces the base current, but it still flows. The PNP may stay fully on, or drop to partly on and get hot.
+
+              **To turn it off, bring the resistor's far end up to 12 V.**
+        simpler: |
+          A PNP is off when its base is up near its emitter's voltage.
+        deeper: |
+          Lesson 7.1.5 explained why a switch should go straight from off to fully on. A PNP whose base is only halfway up is partly on, which is the hot middle state.
+
+  - type: question
+    id: five-volt-signal-on-a-twelve-volt-pnp
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: bjtswitch
+        config:
+          type: pnp
+          supply: 12
+          load: { kind: lamp, ohms: 100, label: lamp }
+          controls: [0, 5]
+          control: 5
+          baseResistor: 4300
+          hide: true
+          expect:
+            - { control: 0, state: saturated }
+            - { control: 5, base: 1.465, state: saturated }
+        caption: "A PNP on a 12 V supply, driven by a control signal that is either 0 V or 5 V."
+      prompt: |
+        This PNP's emitter is on the + end of a **12 V** supply. A small computer board drives its base resistor. The board's signal is either **0 V** (low) or **5 V** (high).
+
+        At 0 V the lamp is lit, as you would expect. The signal is now **high, at 5 V**.
+
+        **What does the lamp do?**
+      hints:
+        - "Compare the base with the emitter, not with 0 V."
+        - "The emitter is at 12 V. Is 5 V more than 0.7 V below it?"
+      options:
+        - id: a
+          text: "It stays lit. 5 V is still 7 V below the emitter, so the PNP stays on."
+          correct: true
+          short: "A PNP only switches off when its base is within about 0.7 V of its emitter."
+          feedback: |
+            **Right.** A PNP is on whenever its base is pulled more than about 0.7 V below its emitter. 5 V is 7 V below 12 V, so about 12 − 0.7 − 5 = 6.3 V still drives current out of the base. The PNP stays fully on and the board can never switch the lamp off.
+
+            To turn this PNP off, its base has to come up to nearly 12 V. A 5 V board can't do that on its own.
+        - id: b
+          text: "It goes out. A high signal turns a PNP off."
+          misconception: high-means-off-regardless-of-supply
+          short: "High only means off if it reaches up near the emitter's voltage."
+          feedback: |
+            **Not quite.** "High turns it off" holds only when high is close to the emitter's voltage. Here the emitter is at 12 V and high is just 5 V.
+
+            The base is still 7 V below the emitter, so **the PNP stays on and the lamp stays lit.**
+        - id: c
+          text: "It dims to about half, because 5 V is about halfway to 12 V."
+          misconception: brightness-follows-signal-fraction
+          short: "With this much base current the PNP is still fully on."
+          feedback: |
+            **Not quite.** The base current is about 6.3 V ÷ 4,300 Ω, roughly 1.5 mA. With a gain of 100 that allows far more than the lamp needs, so the PNP stays fully on.
+
+            **The lamp stays lit, as bright as before.**
+      simpler: |
+        A PNP looks at the gap between its base and its emitter. 5 V is still far below 12 V, so it stays on.
+      deeper: |
+        Designers get round this with a second, small NPN transistor. The 5 V board switches the NPN, and the NPN pulls the PNP's base down to 0 V. When the NPN is off, a resistor from the PNP's base to 12 V pulls it up and switches it off. It is a common pattern wherever a low-voltage chip has to switch a higher supply on its + side.
+    variants:
+      - kind: choice
+        prompt: |
+          A PNP switches a lamp on a **9 V** supply. Its emitter is on the 9 V. A control signal reaches its base through a resistor.
+
+          The signal can be set to **0 V**, **3 V** or **9 V**.
+
+          **At which settings is the lamp lit?**
+        hints:
+          - "A PNP is on when its base is pulled more than about 0.7 V below its emitter."
+          - "The emitter is at 9 V. Check each setting against 9 − 0.7 = 8.3 V."
+        options:
+          - id: a
+            text: "At 0 V only. Any higher signal turns a PNP off."
+            misconception: high-means-off-regardless-of-supply
+            short: "3 V is still far below the 9 V emitter."
+            feedback: |
+              **Not quite.** 3 V is still 6 V below the emitter, well past the 0.7 V a PNP needs. It stays on.
+
+              **The lamp is lit at 0 V and at 3 V. Only 9 V turns it off.**
+          - id: b
+            text: "At 0 V and at 3 V. Only 9 V brings the base close enough to the emitter to turn it off."
+            correct: true
+            short: "Off only when the base is within about 0.7 V of the emitter."
+            feedback: |
+              **Right.** At 0 V and at 3 V the base is far more than 0.7 V below the 9 V emitter, so the PNP is on. At 9 V the base is level with the emitter, and it is off.
+          - id: c
+            text: "At 3 V and at 9 V. A transistor turns on when its signal is high."
+            misconception: pnp-wired-like-npn
+            short: "That is how an NPN behaves. A PNP turns on when its base is pulled low."
+            feedback: |
+              **Not quite.** That is the NPN rule. A PNP turns on when its base is pulled below its emitter.
+
+              **The lamp is lit at 0 V and at 3 V, and off at 9 V.**
+        simpler: |
+          Measure from the emitter at 9 V. 0 V and 3 V are both far below it: on. 9 V is level with it: off.
+        deeper: |
+          A rough rule for a PNP switch: to turn it off, the control signal must reach the PNP's own supply voltage. That is easy when the signal and the supply are the same voltage, as in this lesson's first picture.
+
+  # ------------------------------------------------------------ Held for review
+  - type: question
+    id: pnp-base-resistor
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A PNP's emitter is joined to the + end of a **12 V** supply. To turn it on, its base resistor's far end is joined to **0 V**. You want **5 mA** (0.005 A) to flow out of the base. The base keeps about 0.7 V below the emitter.
+
+        **What base resistor does it need?**
+      template: "Voltage across the resistor = {volts}\nBase resistor = {ohms}"
+      blanks:
+        - { id: volts, answer: 11.3, tolerance: 0.01, unit: V }
+        - { id: ohms, answer: 2260, tolerance: 1, unit: Ω }
+      hints:
+        - "The base sits about 0.7 V below the 12 V emitter. The resistor's far end is at 0 V."
+        - "12 − 0.7 − 0 = 11.3 V across the resistor."
+        - "R = V ÷ I = 11.3 ÷ 0.005."
+      correct: |
+        **Right: 11.3 V and 2,260 Ω.**
+
+        The base sits at about 12 − 0.7 = 11.3 V. The resistor's far end is at 0 V, so it has 11.3 V across it. Then 11.3 V ÷ 0.005 A = 2,260 Ω.
+      recognized:
+        - when: { ohms: 2400 }
+          misconception: forgets-base-drop
+          feedback: |
+            **Not quite.** 2,400 Ω is 12 V ÷ 0.005 A. That forgets the base's 0.7 V.
+
+            The resistor has 12 − 0.7 = **11.3 V** across it, and 11.3 ÷ 0.005 = **2,260 Ω**.
+        - when: { ohms: 140 }
+          misconception: uses-base-voltage-for-resistor
+          feedback: |
+            **Not quite.** 140 Ω is 0.7 V ÷ 0.005 A. But 0.7 V is across the base, not the resistor.
+
+            The resistor has 12 − 0.7 = **11.3 V** across it, and 11.3 ÷ 0.005 = **2,260 Ω**.
+      fallback: |
+        **Not quite.** It is lesson 7.1.4's sum, measured down from the emitter.
+
+        The base sits about 0.7 V below the 12 V emitter, at 11.3 V. The resistor runs from there to 0 V, so it has **11.3 V** across it.
+
+        11.3 V ÷ 0.005 A = **2,260 Ω**.
+      simpler: |
+        12 − 0.7 = 11.3. Then 11.3 ÷ 0.005 = 2,260.
+      deeper: |
+        2,260 Ω isn't a value you can buy. The nearest standard value below it is 2.2 kΩ, which gives slightly more base current: a safe direction for a switch.
+    variants:
+      - kind: numeric
+        prompt: |
+          A PNP's emitter is joined to the + end of a **9 V** supply. Its base resistor's far end is pulled to **0 V** to turn it on. You want **2 mA** (0.002 A) out of the base. The base keeps about 0.7 V below the emitter.
+
+          **What base resistor does it need?**
+        template: "Voltage across the resistor = {volts}\nBase resistor = {ohms}"
+        blanks:
+          - { id: volts, answer: 8.3, tolerance: 0.01, unit: V }
+          - { id: ohms, answer: 4150, tolerance: 1, unit: Ω }
+        hints:
+          - "The base sits about 0.7 V below the 9 V emitter."
+          - "9 − 0.7 − 0 = 8.3 V across the resistor."
+          - "R = V ÷ I = 8.3 ÷ 0.002."
+        correct: |
+          **Right: 8.3 V and 4,150 Ω.**
+
+          The resistor runs from the base, at about 9 − 0.7 = 8.3 V, down to 0 V. So it has 8.3 V across it, and 8.3 V ÷ 0.002 A = 4,150 Ω.
+        recognized:
+          - when: { ohms: 4500 }
+            misconception: forgets-base-drop
+            feedback: |
+              **Not quite.** 4,500 Ω is 9 V ÷ 0.002 A. That forgets the base's 0.7 V.
+
+              The resistor has 9 − 0.7 = **8.3 V** across it, and 8.3 ÷ 0.002 = **4,150 Ω**.
+        fallback: |
+          **Not quite.** Measure down from the emitter.
+
+          The base sits about 0.7 V below 9 V, at 8.3 V. The resistor runs from there to 0 V, so it has **8.3 V** across it.
+
+          8.3 V ÷ 0.002 A = **4,150 Ω**.
+        simpler: |
+          9 − 0.7 = 8.3. Then 8.3 ÷ 0.002 = 4,150.
+        deeper: |
+          The second picture in this lesson used 4.3 kΩ on 9 V, which works out at about 1.93 mA: close to this design.
+
+  - type: question
+    id: same-signal-two-transistors
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: bjtswitch
+        config:
+          supply: 5
+          pair: true
+          load: { kind: led, ohms: 150, color: red, label: LED }
+          controls: [0, 5]
+          control: 5
+          baseResistor: 4300
+          hide: true
+          expect:
+            - { type: npn, control: 5, state: saturated }
+            - { type: pnp, control: 5, state: "off" }
+        caption: "An NPN switch and a PNP switch fed the same signal. The LEDs are drawn unlit."
+      prompt: |
+        An NPN switch and a PNP switch share one control signal and one 5 V supply. The signal is **high, at 5 V**.
+
+        **Which LED is lit?**
+      hints:
+        - "An NPN turns on when its base is pushed up."
+        - "A PNP's emitter is at 5 V. Is its base pulled below that?"
+      options:
+        - id: a
+          text: "Only the NPN's. The high signal pushes its base up, and leaves the PNP's base level with its emitter."
+          correct: true
+          short: "High: NPN on, PNP off."
+          feedback: |
+            **Right.** The NPN's emitter is at 0 V, so a 5 V signal pushes its base up and it turns on. The PNP's emitter is at 5 V, so a 5 V signal leaves no gap, and it stays off.
+        - id: b
+          text: "Both. The same signal reaches both bases."
+          misconception: pnp-wired-like-npn
+          short: "The same signal does opposite things to the two kinds."
+          feedback: |
+            **Not quite.** The same signal reaches both, but they respond in opposite ways. A PNP needs its base pulled below its emitter, and at 5 V it isn't.
+
+            **Only the NPN's LED is lit.**
+        - id: c
+          text: "Only the PNP's. A PNP is the one that turns on with a high signal."
+          misconception: pnp-on-when-high
+          short: "A PNP turns on when its base is pulled low."
+          feedback: |
+            **Not quite.** It is the other way round. A PNP turns on when its base is pulled low.
+
+            **At 5 V the NPN is on and the PNP is off: only the NPN's LED is lit.**
+      simpler: |
+        High signal: the NPN turns on. A PNP needs a low signal.
+      deeper: |
+        A pair like this, one of each kind fed the same signal, is the starting point of many circuits that drive a load both ways. One transistor connects the load to +, and the other connects it to −. Only one is on at a time.
+    variants:
+      - kind: choice
+        prompt: |
+          An NPN switch and a PNP switch share one control signal and one 5 V supply. The signal is **low, at 0 V**.
+
+          **What is each transistor doing?**
+        hints:
+          - "An NPN needs its base pushed up above its emitter at 0 V."
+          - "A PNP needs its base pulled down below its emitter at 5 V."
+        options:
+          - id: a
+            text: "Both are off. A 0 V signal is no signal at all."
+            misconception: zero-volts-turns-everything-off
+            short: "0 V is a real signal: it pulls a PNP's base down."
+            feedback: |
+              **Not quite.** 0 V leaves the NPN off, but it pulls the PNP's base 5 V below its emitter.
+
+              **The NPN is off and the PNP is on.**
+          - id: b
+            text: "The NPN is off and the PNP is on."
+            correct: true
+            short: "Low: NPN off, PNP on."
+            feedback: |
+              **Right.** The NPN's base is level with its emitter at 0 V, so it is off. The PNP's base is pulled 5 V below its emitter, so about 1 mA flows out of its base and it turns fully on.
+          - id: c
+            text: "The NPN is on and the PNP is off."
+            misconception: pnp-on-when-high
+            short: "That is what a high signal does."
+            feedback: |
+              **Not quite.** That happens with a high signal. A low one does the reverse.
+
+              **At 0 V the NPN is off and the PNP is on.**
+        simpler: |
+          Low signal: the PNP turns on, the NPN stays off.
+        deeper: |
+          This lesson's experiment showed both states. Each time the signal switched, one transistor turned on as the other turned off.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A PNP is the mirror image of an NPN. Its emitter goes to +, it sits above its load, and it turns on when its base is pulled about 0.7 V below its emitter.**
+    points:
+      - "On the symbol, a PNP's arrow points **in**. An NPN's points **out**. The arrow is on the emitter in both."
+      - "In a PNP, current enters at the emitter and leaves at the collector. The base current flows out of the base."
+      - "Base resistor = (emitter voltage − 0.7 V − the voltage the resistor is pulled to) ÷ base current."
+      - "To turn a PNP off, its base must come up to within about 0.7 V of its emitter. A 5 V signal can't turn off a PNP on 12 V."
+    bench:
+      text: |
+        **Build a PNP switch for an LED.** Common small PNP transistors are the 2N3906 and the BC557. Check which leg is which on your part's datasheet first.
+
+        Join the emitter to the + of a 9 V battery. Join the collector to an LED's long leg, and the LED's short leg through a 470 Ω resistor to the battery's − side.
+
+        Fit a 10 kΩ resistor to the base. Touch its free end to the battery's − side: the LED lights. Touch it to the + side instead: the LED goes dark.
+
+        That is the push door and the pull door. On an NPN switch, the same two touches would do the opposite.

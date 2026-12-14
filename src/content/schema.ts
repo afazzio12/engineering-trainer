@@ -108,7 +108,7 @@ export const loopConfigSchema = z
 
 export const figureSchema = z
   .object({
-    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights', 'wire', 'straws', 'symbols', 'colors', 'tolerance', 'series', 'ohmlab', 'graph', 'family', 'schematic', 'legend', 'breadboard', 'multimeter', 'ohms', 'sort', 'pot', 'cells', 'energy', 'power', 'ratings', 'runtime', 'packs', 'heat', 'split', 'bucket', 'capsum', 'ripple', 'capcode', 'capfit', 'rc', 'curves', 'ivcurve', 'diodeparts', 'valve', 'datasheet', 'stdvalues']),
+    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights', 'wire', 'straws', 'symbols', 'colors', 'tolerance', 'series', 'ohmlab', 'graph', 'family', 'schematic', 'legend', 'breadboard', 'multimeter', 'ohms', 'sort', 'pot', 'cells', 'energy', 'power', 'ratings', 'runtime', 'packs', 'heat', 'split', 'bucket', 'capsum', 'ripple', 'capcode', 'capfit', 'rc', 'curves', 'ivcurve', 'diodeparts', 'valve', 'datasheet', 'stdvalues', 'bjtswitch', 'tap', 'mosswitch', 'transparts', 'flyback', 'relay', 'pull']),
     config: z.record(z.string(), z.unknown()).optional(),
     caption: z.string().optional(),
   })

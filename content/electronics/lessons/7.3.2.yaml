@@ -1,0 +1,543 @@
+id: "7.3.2"
+title: "Inductive kick and the flyback diode"
+minutes: 6
+goal: Explain why switching off a motor or relay coil makes a voltage spike, and fit a diode the right way round to prevent it.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: flyback
+      config:
+        supply: 12
+        load: motor
+        diode: none
+        start: "on"
+        still: true
+      caption: "A motor on a 12 V supply, switched on. The graph shows the voltage at the point marked \"measured here\"."
+    prompt: |
+      A motor runs from **12 V**. A transistor switch underneath connects it to ground, as in lesson 7.3.1.
+
+      Watch the point between the motor and the switch.
+
+      - **While the switch is on**, that point is joined to ground. It sits near **0 V**.
+      - **Long after the switch goes off**, no current flows. The motor has no voltage across it, so the point sits at **12 V**.
+
+      **What does that point do at the instant the switch goes off?**
+    options:
+      - { id: a, text: "It steps up from 0 V to 12 V and stays there. Nothing else happens." }
+      - { id: b, text: "It leaps far above 12 V for an instant, then settles at 12 V." }
+      - { id: c, text: "It creeps up slowly, taking a second or so to reach 12 V." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: flyback
+      config:
+        supply: 12
+        spike: 120
+        spikeText: over 100 V
+        load: motor
+        diode: choose
+        damage: true
+        rating: 40
+        expect:
+          peak: { none: 120, correct: 12.7, backward: 12 }
+    intro: |
+      **Here is the motor and its switch. In this app nothing can really break, so try everything.**
+
+      The transistor in this circuit can stand **40 V** at most. The buttons under the graph switch the motor and fit a diode across it, either way round.
+
+      **Don't try the no-diode version with real parts.** It can ruin a transistor.
+    tasks:
+      - id: spike
+        text: With no diode, switch the motor on and then off
+        event: spike
+        caption: "Switching off with no diode sends the voltage at the switch to over 100 V, from a 12 V supply. That is far beyond the 40 V the transistor can stand."
+      - id: replace
+        text: Fit a new transistor
+        event: replaced
+        caption: "A fresh transistor. The motor is the same as before, so with no diode it would ruin this one too."
+      - id: clamp
+        text: Fit the diode with its stripe toward +, then switch on and off
+        event: clamped
+        caption: "With the diode this way round, the voltage rises only to about 12.7 V at switch-off. The transistor doesn't notice."
+      - id: backward
+        text: Fit the diode with its stripe toward the switch, and switch on
+        event: short
+        caption: "A backward diode conducts whenever the switch is on. Current pours round the motor through the diode, and the motor gets nothing."
+    responses:
+      b: |
+        **Your guess: it leaps far above 12 V for an instant, then settles. Correct.**
+
+        With no diode, the voltage at the switch shot to over 100 V. Nothing in the circuit is rated above 12 V except by luck, and the transistor's 40 V limit was passed easily.
+
+        With a diode across the motor, stripe toward +, the same switch-off reached only about 12.7 V. **The motor makes the spike, and the diode tames it.**
+      a: |
+        **Your guess: it steps up to 12 V and nothing else happens.**
+
+        That is what a lamp or a resistor would do. A motor is different. With no diode, the voltage at the switch shot to over 100 V before it settled at 12 V.
+
+        With a diode across the motor, stripe toward +, the same switch-off reached only about 12.7 V. **The motor makes the spike, and the diode tames it.**
+      c: |
+        **Your guess: it creeps up slowly to 12 V.**
+
+        It was the opposite of slow. With no diode, the voltage at the switch shot to over 100 V in an instant, then fell back to 12 V.
+
+        With a diode across the motor, stripe toward +, the same switch-off reached only about 12.7 V. **The motor makes the spike, and the diode tames it.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A coil will not stop suddenly
+    figure:
+      scene: flyback
+      config:
+        supply: 12
+        spike: 120
+        spikeText: over 100 V
+        load: motor
+        diode: none
+        start: switched-off
+        still: true
+        expect:
+          peak: { none: 120 }
+      caption: "No diode. At switch-off the voltage at the switch leaps off the top of the graph."
+    body: |
+      Inside a motor is a long **coil** of wire. A relay has one too, and so does a solenoid valve or a buzzer with a magnet in it. The coil is what makes them move.
+
+      **A coil has one stubborn habit: the current through it can't stop in an instant.**
+
+      Plumbers know the same effect in pipes. They call it **water hammer**. Water running fast down a long pipe has momentum. Slam a valve shut and the water can't stop dead. It piles up against the valve, and the pressure there leaps for a moment. The pipe bangs.
+
+      Current in a coil behaves like that moving water.
+
+      - **While the switch is on**, current flows steadily through the coil.
+      - **The switch opens.** The path is gone, but the coil's current is still trying to flow.
+      - With nowhere to go, the coil **drives the voltage up**, as high as it takes to keep the current moving.
+
+      That is the spike you saw: **over 100 V, from a 12 V supply**. It is called **inductive kick**.
+
+      It lasts a tiny fraction of a second. That is long enough. A transistor has a voltage limit, and a spike above it can destroy the transistor at once or weaken it a little every time.
+
+      **Switching off a coil is never "just stopping the current".**
+    breaks: |
+      Water has real momentum because it has mass. Electrons in a coil weigh almost nothing. What keeps the current going is the coil's **magnetic field**, which stores energy while current flows and has to give it back when the current stops. The behavior matches water hammer closely, but the cause is magnetism, not weight.
+    simpler: |
+      Current in a coil is like water rushing down a pipe. Block it suddenly and it slams into the blockage. The slam is a voltage spike.
+    deeper: |
+      A coil and a capacitor are opposites here. Chapter 5 showed a capacitor's voltage taking time to change. With a coil, it is the **current** that takes time to change.
+
+      The faster the current is forced to stop, the higher the voltage goes. A clean, fast switch makes a worse spike than a slow one.
+
+      The effect is sometimes used on purpose. A gasoline engine's ignition coil is switched off sharply to make the thousands of volts that jump the spark plug's gap. The spark you sometimes see inside a mechanical switch as it opens is the same kick.
+
+  - type: teach
+    title: "The flyback diode: a way round"
+    figure:
+      scene: flyback
+      config:
+        supply: 12
+        load: motor
+        diode: correct
+        start: switched-off
+        still: true
+        expect:
+          peak: { correct: 12.7 }
+      caption: "A diode across the motor, stripe toward +. At switch-off the voltage reaches only about 12.7 V."
+    body: |
+      The cure for water hammer is to give the moving water somewhere to go. The cure here is the same: **give the coil's current a path**.
+
+      **Fit a diode across the coil, with its stripe toward the + supply.** It is called a **flyback diode**.
+
+      **While the motor runs,** the diode does nothing. Its stripe end is on +12 V and its plain end is on the lower side of the motor. That is backward for a diode, so it blocks, as lesson 6.1.1 showed. No current goes through it and it wastes nothing.
+
+      **At switch-off,** the coil pushes the voltage at the switch upward. As soon as that point is about 0.7 V above the supply, the diode is facing forward. It conducts.
+
+      Now the coil's current has a loop: out of the bottom of the coil, up through the diode, and back into the top of the coil. It **coasts round that loop** and dies away in a few thousandths of a second.
+
+      The voltage at the switch never gets past the supply plus the diode's forward voltage: **about 12.7 V** here, in place of over 100 V.
+
+      **Which way round?** Lesson 6.1.2 said the stripe marks the cathode, the end current comes out of. The stripe goes toward **+**.
+
+      **Get it backward and it is worse than no diode.** A diode with its stripe toward the switch faces forward whenever the switch is on. Current runs straight through it, round the motor. The motor gets nothing, and the diode and the transistor carry a near short circuit.
+    simpler: |
+      Put a diode across the coil, stripe toward +. It sits idle while the motor runs. At switch-off it gives the coil's current a loop to run round until it fades.
+    deeper: |
+      **Choosing the diode.** Lesson 6.1.5 gave two limits to check.
+
+      - Its maximum reverse voltage must be above the supply, because it blocks the supply all the time the motor runs.
+      - Its maximum forward current must be at least the coil's running current, because for a moment it carries all of it.
+
+      A common 1 A rectifier diode does the job for small motors and relays.
+
+      **The same rule covers every coil**: relay coils, solenoids, small pumps. It applies whether a bipolar transistor or a MOSFET does the switching.
+
+      The diode has one side effect. Because the current coasts for a few milliseconds, a relay with a flyback diode lets go slightly later than one without. That almost never matters.
+    another: |
+      Think of a cyclist who stops pedaling. With a freewheel, the bike coasts gently to a stop. With the pedals locked to the wheel, stopping your legs suddenly would throw you. The flyback diode is the coil's freewheel. Engineers do call it a **freewheeling diode** as well.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: where-the-spike-comes-from
+    question:
+      kind: choice
+      prompt: |
+        A relay coil runs from **12 V**. A transistor switches it off, and there is no diode.
+
+        A fast meter shows the voltage at the transistor jumping to **over 100 V** for an instant.
+
+        **Where does that voltage come from?**
+      hints:
+        - "Which part has a current that can't stop at once?"
+      options:
+        - id: a
+          text: "From the coil. Its current can't stop at once, so it drives the voltage up to keep flowing."
+          correct: true
+          short: "A coil's current resists a sudden stop. With its path cut, the coil raises the voltage."
+          feedback: |
+            **Right.** The current in a coil can't stop in an instant. When the transistor cuts its path, the coil pushes the voltage as high as it takes to keep the current going. That is inductive kick.
+        - id: b
+          text: "From the 12 V supply, which surges when its load is removed."
+          misconception: supply-makes-the-spike
+          short: "The supply stays at 12 V. It is the coil that goes above it."
+          feedback: |
+            **Not quite.** The supply stays at 12 V all along. A lamp on the same supply could be switched off with no spike at all. The difference is the coil.
+
+            **The coil's current can't stop at once, and the coil drives the voltage up.**
+        - id: c
+          text: "From the transistor, which releases stored charge as it turns off."
+          misconception: switch-makes-the-spike
+          short: "The transistor is the victim. Any kind of switch would see the same spike."
+          feedback: |
+            **Not quite.** The transistor only opens the path. Swap it for a mechanical switch and the spike is still there, often as a visible spark.
+
+            **The coil's current can't stop at once, and the coil drives the voltage up.**
+        - id: d
+          text: "From nowhere. A 12 V circuit can't hold 100 V, so the meter is wrong."
+          misconception: switch-off-just-stops
+          short: "The reading is real. A coil can briefly make far more than its supply."
+          feedback: |
+            **Not quite.** It seems impossible, and it is real. A coil stores energy while current flows. When the current is cut, that energy comes back out as a short, tall voltage spike, well above the supply.
+
+            **The coil's current can't stop at once, and the coil drives the voltage up.**
+      simpler: |
+        The coil makes the spike, because its current won't stop dead.
+      deeper: |
+        The energy in the spike was put into the coil's magnetic field while the relay was on. Switching off does not create energy. It only gives back what was stored, all in a rush.
+    variants:
+      - kind: choice
+        prompt: |
+          A water valve is opened by a **24 V** solenoid, which is a coil that pulls a metal plunger. A transistor switches it.
+
+          After a few weeks the transistor fails. The supply was never above 24 V, and the transistor is rated for 60 V.
+
+          **What is the most likely cause?**
+        hints:
+          - "What does a coil do when its current is cut off sharply?"
+        options:
+          - id: a
+            text: "The solenoid drew too much current while it was on."
+            misconception: blames-running-current
+            short: "Possible in general, but the classic coil failure happens at switch-off."
+            feedback: |
+              **Not quite.** Too much running current would show up as a hot transistor from the first day. A failure that arrives after weeks of switching points at something that happens each time the coil is turned **off**.
+
+              **Each switch-off made a voltage spike above the transistor's rating.**
+          - id: b
+            text: "Every switch-off made a voltage spike far above 24 V, and no diode was fitted."
+            correct: true
+            short: "A coil with no flyback diode kicks at every switch-off."
+            feedback: |
+              **Right.** The solenoid is a coil. Each time the transistor cut its current, the coil kicked the voltage far above the supply, past the transistor's 60 V limit. A flyback diode across the solenoid would have prevented it.
+          - id: c
+            text: "The 24 V supply wore the transistor out. It should have been rated for more."
+            misconception: supply-makes-the-spike
+            short: "60 V is plenty for a 24 V supply. The spike was far higher than the supply."
+            feedback: |
+              **Not quite.** A 60 V transistor has plenty of margin over a 24 V supply. The trouble is that the voltage did not stay at 24 V.
+
+              **Each switch-off made a voltage spike above the transistor's rating.**
+        simpler: |
+          A coil with no diode kicks at every switch-off. Sooner or later that kills the transistor.
+        deeper: |
+          This kind of damage is often slow. Each spike does a little harm, and the part fails weeks later for no reason anyone can see. It is one of the reasons the diode is fitted as a habit, without waiting for a failure.
+
+  - type: question
+    id: which-way-the-diode-goes
+    question:
+      kind: choice
+      prompt: |
+        A 12 V motor is switched by a transistor underneath it. You are adding a flyback diode.
+
+        **Where does it go, and which way round?**
+      hints:
+        - "The coil's current needs a loop that includes only the coil and the diode."
+        - "While the motor runs, the diode must block."
+      options:
+        - id: a
+          text: "Across the motor, with its stripe toward the + supply."
+          correct: true
+          short: "It blocks while the motor runs, and gives the coil's current a loop at switch-off."
+          feedback: |
+            **Right.** Across the motor, the diode and the coil make a loop of their own. With the stripe toward +, the diode faces against the supply, so it blocks while the motor runs. At switch-off it conducts and lets the coil's current coast.
+        - id: b
+          text: "Across the motor, with its stripe toward the transistor."
+          misconception: flyback-diode-faces-forward
+          short: "That way it conducts whenever the switch is on, and shorts out the motor."
+          feedback: |
+            **Not quite.** The place is right and the direction is wrong. With the stripe toward the transistor, the diode faces forward whenever the switch is on. Current runs through it, round the motor.
+
+            **Across the motor, stripe toward +.**
+        - id: c
+          text: "In series with the motor, with its stripe toward the transistor."
+          misconception: flyback-diode-in-series
+          short: "In series it gives the coil's current no loop, so the spike is as tall as ever."
+          feedback: |
+            **Not quite.** A series diode is the backward-battery protection from lesson 6.3.1. It does nothing for a coil. When the switch opens, the coil's current still has nowhere to go.
+
+            **Across the motor, stripe toward +.**
+        - id: d
+          text: "In series with the base resistor, to keep the spike out of the control signal."
+          misconception: spike-is-on-the-control-side
+          short: "The spike is at the collector, on the motor's side."
+          feedback: |
+            **Not quite.** The spike appears where the motor meets the transistor, not on the control side. The diode has to give the coil's current a loop, and for that it must be connected across the coil.
+
+            **Across the motor, stripe toward +.**
+      simpler: |
+        Across the coil. Stripe to plus.
+      deeper: |
+        Fit the diode as close to the coil as you can. Long wires between the coil and its diode leave a stretch that still sees part of the spike.
+    variants:
+      - kind: choice
+        prompt: |
+          A relay coil has two pins. One goes to the **+5 V** supply. The other goes down to a transistor, which connects it to ground.
+
+          A flyback diode is soldered across the two coil pins.
+
+          **Which coil pin does the diode's cathode, its striped end, go to?**
+        hints:
+          - "While the relay is on, the diode must not conduct."
+        options:
+          - id: a
+            text: "The pin on the transistor's side, so current can flow through the diode to ground."
+            misconception: flyback-diode-faces-forward
+            short: "That diode would conduct all the time the relay is on."
+            feedback: |
+              **Not quite.** With its stripe toward the transistor, the diode would face forward whenever the transistor is on. Current would take the diode in place of the coil, and the relay would not pull in.
+
+              **The striped end goes to the +5 V pin.**
+          - id: b
+            text: "The pin on the +5 V side."
+            correct: true
+            short: "Stripe toward +: the diode blocks while the relay is on and conducts only at switch-off."
+            feedback: |
+              **Right.** With the stripe on the +5 V pin, the diode faces against the supply and blocks while the relay is on. At switch-off the other pin rises above 5 V, the diode conducts, and the coil's current coasts round.
+          - id: c
+            text: "Either pin. A diode across a coil works both ways round."
+            misconception: diode-direction-does-not-matter
+            short: "One way it protects. The other way it shorts out the coil."
+            feedback: |
+              **Not quite.** A diode is a one-way part, so its direction always matters. One way round it protects the transistor. The other way it shorts out the coil whenever the transistor turns on.
+
+              **The striped end goes to the +5 V pin.**
+        simpler: |
+          Stripe toward the + supply.
+        deeper: |
+          Some relay modules come with the diode already built in. Those have their coil pins marked + and −, because connecting them backward would make the built-in diode conduct.
+
+  - type: question
+    id: which-load-needs-a-diode
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        One transistor switch is used, at different times, for four different 12 V loads.
+
+        **Which load needs a flyback diode?**
+      hints:
+        - "The kick comes from one kind of part. Which load contains it?"
+      options:
+        - id: a
+          text: "A small water pump driven by a motor."
+          correct: true
+          short: "A motor is a coil. Its current can't stop at once."
+          feedback: |
+            **Right.** A pump's motor is a coil of wire, so it kicks when its current is cut. The other three loads have no coil worth the name, and they simply go off.
+        - id: b
+          text: "A strip of LEDs with their resistors."
+          misconception: every-load-kicks
+          short: "LEDs and resistors store almost nothing. They just go dark."
+          feedback: |
+            **Not quite.** LEDs and resistors have nothing in them to keep the current going. Switch them off and the current stops without fuss.
+
+            **The pump's motor is the coil, so it needs the diode.**
+        - id: c
+          text: "A heater made of resistance wire laid out flat."
+          misconception: big-current-means-big-kick
+          short: "A big current alone doesn't make a kick. It takes a coil."
+          feedback: |
+            **Not quite.** A heater can draw a lot of current, but the kick does not come from the size of the current. It comes from a coil's stored magnetic energy, and a flat heater stores almost none.
+
+            **The pump's motor is the coil, so it needs the diode.**
+        - id: d
+          text: "All four. Every load kicks when it is switched off."
+          misconception: every-load-kicks
+          short: "Only loads with a coil kick."
+          feedback: |
+            **Not quite.** Only a coil resists a sudden stop in its current. A lamp, an LED strip or a flat heater switches off quietly.
+
+            **The pump's motor is the coil, so it needs the diode.**
+      simpler: |
+        Coils kick. Motors, relays and solenoids are coils.
+      deeper: |
+        Long wires and wire-wound parts have a little of the same effect, which is why careful designers sometimes add protection even for loads that look harmless. For a beginner's circuits the rule is simple: if it has a coil that makes something move, give it a diode.
+    variants:
+      - kind: choice
+        prompt: |
+          A hobbyist's transistor switch has worked for months turning a **lamp** on and off. They swap the lamp for a **relay**, change nothing else, and within days the transistor is dead.
+
+          **What did the lamp circuit not need that the relay circuit does?**
+        hints:
+          - "What is inside a relay that is not inside a lamp?"
+        options:
+          - id: a
+            text: "A bigger base resistor, because a relay needs less current than a lamp."
+            misconception: blames-running-current
+            short: "The base resistor is not what protects against a coil's kick."
+            feedback: |
+              **Not quite.** The base resistor sets how hard the transistor is turned on. It has no effect on what the load does at switch-off.
+
+              **The relay is a coil, so it needs a flyback diode across it.**
+          - id: b
+            text: "A flyback diode across the load, because a relay has a coil and a lamp does not."
+            correct: true
+            short: "The relay's coil kicks at switch-off. The lamp never did."
+            feedback: |
+              **Right.** A lamp just goes dark. A relay's coil kicks the voltage far above the supply each time it is switched off. A diode across the coil, stripe toward +, would have saved the transistor.
+          - id: c
+            text: "Nothing. The transistor was simply worn out after months of use."
+            misconception: switch-off-just-stops
+            short: "Transistors don't wear out from ordinary switching. The coil's spikes killed it."
+            feedback: |
+              **Not quite.** A transistor used within its limits lasts for many years. This one died days after a coil was connected, and that is the clue.
+
+              **The relay is a coil, so it needs a flyback diode across it.**
+        simpler: |
+          Lamp: no coil, no kick. Relay: coil, kick, diode needed.
+        deeper: |
+          Lesson 7.3.3 looks inside a relay. Its coil is the part the transistor drives, and it is every bit as much a coil as a motor is.
+
+  - type: question
+    id: peak-with-the-diode
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A solenoid runs from a **24 V** supply. A silicon flyback diode is fitted across it, the right way round.
+
+        **About how high does the voltage at the transistor rise at switch-off?**
+      template: "Peak = {v}"
+      blanks:
+        - { id: v, answer: 24.7, tolerance: 0.11, unit: V }
+      hints:
+        - "The diode starts to conduct once that point is one forward voltage above the supply."
+        - "A silicon diode's forward voltage is about 0.7 V."
+      correct: |
+        **Right: about 24.7 V.**
+
+        The diode conducts as soon as the point is 0.7 V above the supply, and holds it there. 24 + 0.7 = 24.7 V.
+      recognized:
+        - when: { v: 24 }
+          misconception: ignores-forward-voltage
+          feedback: |
+            **Not quite, though close.** The diode only starts to conduct once the point is about 0.7 V **above** the supply.
+
+            24 + 0.7 = **24.7 V**.
+        - when: { v: 23.3 }
+          misconception: subtracts-forward-voltage
+          feedback: |
+            **Not quite.** Here the 0.7 V goes on top. The coil pushes the point above the supply until the diode faces forward.
+
+            24 + 0.7 = **24.7 V**.
+        - when: { v: 0.7 }
+          misconception: confuses-diode-share-with-peak
+          feedback: |
+            **Not quite.** 0.7 V is what the diode has across it. The question asks for the voltage at the transistor, measured from ground. That is the supply plus the diode's share.
+
+            24 + 0.7 = **24.7 V**.
+        - when: { v: ">100" }
+          misconception: forgets-the-diode
+          feedback: |
+            **Not quite.** That is what happens with no diode. With the diode fitted, the coil's current has a loop, and the voltage is held just above the supply.
+
+            24 + 0.7 = **24.7 V**.
+      fallback: |
+        **Not quite.** With a flyback diode, the voltage rises only to the supply plus the diode's forward voltage.
+
+        24 + 0.7 = **24.7 V**.
+      simpler: |
+        Supply plus 0.7 V.
+      deeper: |
+        So with the diode fitted, a transistor rated for 40 V has plenty of margin on a 24 V supply. Without it, no ordinary rating would be enough.
+    variants:
+      - kind: numeric
+        prompt: |
+          A small relay's coil runs from **5 V**. It has a silicon flyback diode across it, stripe toward +.
+
+          **When the relay is switched off, what is the highest voltage the transistor sees, roughly?**
+        template: "Highest voltage = {v}"
+        blanks:
+          - { id: v, answer: 5.7, tolerance: 0.11, unit: V }
+        hints:
+          - "Supply, plus one diode forward voltage."
+        correct: |
+          **Right: about 5.7 V.**
+
+          5 + 0.7 = 5.7 V. The diode holds the voltage one forward voltage above the supply.
+        recognized:
+          - when: { v: 5 }
+            misconception: ignores-forward-voltage
+            feedback: |
+              **Not quite, though close.** The diode conducts once the point is about 0.7 V above the supply.
+
+              5 + 0.7 = **5.7 V**.
+          - when: { v: 4.3 }
+            misconception: subtracts-forward-voltage
+            feedback: |
+              **Not quite.** The 0.7 V adds here. The coil lifts the point above the supply until the diode conducts.
+
+              5 + 0.7 = **5.7 V**.
+        fallback: |
+          **Not quite.** The supply plus the diode's forward voltage.
+
+          5 + 0.7 = **5.7 V**.
+        simpler: |
+          5 V plus 0.7 V.
+        deeper: |
+          A faster kind of diode, the Schottky diode, has a smaller forward voltage, so the peak would be lower still. For protecting a transistor, either kind is far more than good enough.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **The current in a coil can't stop in an instant, so switching a motor or relay off makes a voltage spike far above the supply. A diode across the coil, stripe toward +, gives that current a loop and removes the spike.**
+    points:
+      - Motors, relays and solenoids are coils. Lamps, LEDs and heaters are not.
+      - With no diode, the spike can pass 100 V from a 12 V supply and ruin the transistor.
+      - "With the diode, the voltage rises only to about the supply plus 0.7 V."
+      - A backward flyback diode conducts whenever the switch is on. It shorts out the coil.
+    bench:
+      text: |
+        **Drive a small motor with a MOSFET and a flyback diode.** You need a small 3 V to 6 V hobby motor, a battery pack to suit it, a logic-level N-channel MOSFET, a 1 A rectifier diode such as a 1N4001, a 10 kΩ resistor, a push button and a breadboard.
+
+        Check your MOSFET's datasheet for which leg is gate, drain and source.
+
+        Wire battery + to one motor wire. Wire the other motor wire to the drain. Wire the source to battery −.
+
+        **Fit the diode across the two motor wires, with its stripe on the wire that goes to battery +.** Do this before you connect the battery.
+
+        Wire the 10 kΩ resistor from the gate to battery −, as lesson 7.2.3 taught. Wire the button from battery + to the gate.
+
+        Press the button and the motor runs. Let go and it stops.
+
+        **Leave the diode in.** Seeing the spike with the diode taken out is for the app only: use the picture in this lesson. With real parts it can destroy the MOSFET, and you would need an oscilloscope to see it anyway.

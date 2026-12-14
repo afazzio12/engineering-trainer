@@ -1,0 +1,567 @@
+id: "7.3.3"
+title: "Relays: a switch worked by an electromagnet"
+minutes: 6
+goal: Explain how a relay lets one circuit switch another with no electrical connection between them.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: relay
+      config:
+        control: 5
+        supply: 12
+        loads:
+          no: { id: lamp, label: lamp }
+        still: true
+      caption: "A relay with its case drawn open. A 5 V circuit with a button on the left, a 12 V circuit with a lamp on the right."
+    prompt: |
+      This part is a **relay**. The picture shows it with its case drawn open.
+
+      On the left is a small **5 V** circuit: a battery, a push button and a coil of wire inside the relay. On the right is a separate **12 V** circuit: its own battery, a lamp, and a metal arm inside the relay.
+
+      Press the button and the lamp lights.
+
+      **How does pressing the button in the 5 V circuit light the lamp in the 12 V circuit?**
+    options:
+      - { id: a, text: "Current from the 5 V battery flows through the relay and into the lamp, adding to the 12 V." }
+      - { id: b, text: "The coil becomes a magnet and pulls the metal arm across. No current crosses from one circuit to the other." }
+      - { id: c, text: "The relay joins the two batteries together, so the lamp gets 17 V while the button is held." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: relay
+      config:
+        control: 5
+        supply: 12
+        names: true
+        trace: true
+        loads:
+          no: { id: lamp, label: lamp }
+          nc: { id: fan, label: fan, kind: motor }
+        expect: { off: [fan], on: [lamp] }
+    intro: |
+      **Here is the relay with its parts named.** This one has two loads: a lamp and a small fan.
+
+      The buttons under the drawing press and release the push button. Two more buttons light up each circuit in turn, so you can follow every wire. You can also tap either half of the drawing.
+    tasks:
+      - id: press
+        text: Press the button
+        event: energized
+        caption: "Click. The coil pulls the arm across to the other contact. The lamp lights, and the fan stops."
+      - id: release
+        text: Release the button
+        event: released
+        caption: "A spring pulls the arm back to where it rests. The fan runs again, and the lamp goes out."
+      - id: control
+        text: Light up the control circuit
+        event: trace-control
+        caption: "The control circuit: the 5 V battery, the button and the coil. It ends at the coil."
+      - id: load
+        text: Light up the switched circuit
+        event: trace-load
+        caption: "The switched circuit: the 12 V battery, the arm, the contacts and the loads. No wire joins it to the control circuit."
+    responses:
+      b: |
+        **Your guess: the coil becomes a magnet and pulls the arm across. Correct.**
+
+        Lighting up each circuit showed it. The 5 V circuit runs through the button and the coil, and stops there. The 12 V circuit runs through the arm and the lamp. **No wire joins them.**
+
+        The only link is the coil's magnetism, pulling on the metal arm across a small gap.
+      a: |
+        **Your guess: current from the 5 V battery flows into the lamp.**
+
+        Lighting up each circuit showed otherwise. The 5 V circuit runs through the button and the coil, and stops there. It never reaches the lamp. **No wire joins the two circuits.**
+
+        The coil becomes a magnet and pulls the metal arm across a small gap. That closes the 12 V circuit, and the 12 V battery lights the lamp on its own.
+      c: |
+        **Your guess: the relay joins the two batteries together.**
+
+        Lighting up each circuit showed otherwise. The 5 V circuit runs through the button and the coil, and stops there. **No wire joins the two circuits**, so the batteries never meet.
+
+        The coil becomes a magnet and pulls the metal arm across a small gap. That closes the 12 V circuit, and the lamp gets its own 12 V, no more.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Two circuits and a magnet between them
+    figure:
+      scene: relay
+      config:
+        control: 5
+        supply: 12
+        names: true
+        start: "on"
+        still: true
+        loads:
+          no: { id: lamp, label: lamp }
+        expect: { off: [], on: [lamp] }
+      caption: "The coil is energized. Its pull has drawn the arm across, and the lamp's circuit is closed."
+    body: |
+      A relay is **a switch worked by an electromagnet**.
+
+      **The coil.** Current through a coil of wire turns it into a magnet. Lesson 7.3.2 met coils inside motors. Here the coil's job is simply to pull.
+
+      **The arm.** Close to the coil is a springy metal arm. With no current in the coil, a spring holds the arm against one contact. With current in the coil, the magnet pulls the arm across to the other contact. You can hear it: a relay **clicks**.
+
+      **The two circuits never touch.** The coil belongs to the control circuit. The arm and contacts belong to the switched circuit. Between them there is only a small air gap and a magnetic pull.
+
+      Lesson 2.1.4 called a switch a drawbridge. **A relay is a drawbridge worked by remote control.** The operator in the control room presses a button, a motor raises or lowers the bridge, and the operator's cable never touches the road.
+
+      Engineers call this **isolation**. It is the relay's great strength. A 5 V circuit can switch a 12 V lamp, or a mains-powered heater, with no wire between them.
+    breaks: |
+      A drawbridge operator can see the road and feel what is happening on it. The relay's coil has no idea what its contacts are switching. A coil works the same whether the contacts carry a tiny signal or a heavy load, and whether they are wired correctly or not.
+    simpler: |
+      The coil is a magnet you can switch on. It pulls a metal arm, and the arm is the switch for a different circuit. No wire joins the two.
+    deeper: |
+      **Contacts have ratings, like everything else.** A relay's datasheet gives the most current and the most voltage its contacts can switch, and these are separate from the coil's voltage. A small relay with a 5 V coil may have contacts rated for 10 A at 250 V.
+
+      **Relays are slow and they wear.** The arm takes a few thousandths of a second to move, and the contacts spark a little and wear each time. For switching thousands of times a second, a transistor is the right tool. For switching a heavy load a few times a day, with full isolation, a relay is hard to beat.
+
+      Because the contacts are just metal touching metal, a relay can switch the alternating current from a wall socket just as easily as a battery's current. Chapter 8 introduces alternating current.
+
+  - type: teach
+    title: Normally open and normally closed
+    figure:
+      scene: relay
+      config:
+        control: 5
+        supply: 12
+        names: true
+        still: true
+        loads:
+          no: { id: lamp, label: lamp }
+          nc: { id: fan, label: fan, kind: motor }
+        expect: { off: [fan], on: [lamp] }
+      caption: "At rest. The arm sits on the normally-closed contact, so the fan runs."
+    body: |
+      Look at the three contacts in the switched circuit.
+
+      - **Common** is the arm itself, the part that moves. The switched circuit always runs through it.
+      - **Normally closed (NC)** is the contact the arm touches **when the coil is off**.
+      - **Normally open (NO)** is the contact the arm touches **only when the coil is on**.
+
+      "Normally" here means **at rest**: no current in the coil. Lesson 2.1.4 used the same words for push-buttons.
+
+      So the choice of contact decides what the load does:
+
+      - A load on **NO** is off until the coil is energized. The lamp works like this.
+      - A load on **NC** is on until the coil is energized, and **stops** when it is. The fan works like this.
+
+      **Energizing the coil swaps them over.** One relay can turn one thing on and another off at the same moment.
+
+      **Working the coil.** A relay's coil needs tens of milliamps, often more than a control chip's pin can give. So the coil is usually switched by a transistor, wired as the low-side switch from lesson 7.3.1. And because the coil is a coil, it needs a **flyback diode** across it, stripe toward +, exactly as lesson 7.3.2 showed.
+    simpler: |
+      NC: connected while the coil is off. NO: connected while the coil is on. Energizing the coil swaps one for the other.
+    deeper: |
+      Why use NC at all? For things that should **stay on if the control fails**. A pump that keeps a fish tank alive can sit on NC: if the control circuit loses power, the coil drops out, and the pump keeps running.
+
+      The reverse is used for safety cut-outs. A machine on NO stops the moment its control circuit dies, because the coil lets go.
+
+      Relay pins are often marked COM, NO and NC, and the coil's two pins are marked separately.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: which-load-runs-when-pressed
+    question:
+      kind: choice
+      figure:
+        scene: relay
+        config:
+          control: 5
+          supply: 12
+          hide: true
+          loads:
+            no: { id: fan, label: fan, kind: motor }
+            nc: { id: lamp, label: lamp }
+          expect: { off: [lamp], on: [fan] }
+        caption: "Drawn at rest, with both loads shown switched off so as not to give the answer away."
+      prompt: |
+        In this relay the **lamp** is wired to the **normally-closed** contact. The **fan** is wired to the **normally-open** contact.
+
+        The button has not been pressed yet.
+
+        **You press the button and hold it. What happens?**
+      hints:
+        - "Which contact does the arm touch when the coil is energized?"
+      options:
+        - id: a
+          text: "The lamp goes out and the fan starts."
+          correct: true
+          short: "The coil pulls the arm from the NC contact to the NO contact."
+          feedback: |
+            **Right.** At rest the arm is on the normally-closed contact, so the lamp is lit. Energizing the coil pulls the arm across to the normally-open contact. The lamp's circuit opens and the fan's circuit closes.
+        - id: b
+          text: "The fan starts, and the lamp stays lit."
+          misconception: energizing-adds-a-load
+          short: "The arm can touch only one contact at a time."
+          feedback: |
+            **Not quite.** The arm is one piece of metal. It leaves the normally-closed contact as it moves to the normally-open one, so the lamp loses its path.
+
+            **The lamp goes out and the fan starts.**
+        - id: c
+          text: "The lamp lights. It was off until now, because nothing was pressed."
+          misconception: normally-closed-means-off
+          short: "Normally closed means connected at rest. The lamp was already lit."
+          feedback: |
+            **Not quite.** "Normally closed" means the contact is closed, and current flows, while the coil is off. The lamp was lit before you pressed anything. Pressing takes the arm away from it.
+
+            **The lamp goes out and the fan starts.**
+        - id: d
+          text: "Nothing changes. The button is in a different circuit from the lamp and the fan."
+          misconception: isolated-means-no-effect
+          short: "Separate wiring, but the coil's magnet still moves the arm."
+          feedback: |
+            **Not quite.** It is true that no wire joins the button to the loads. The coil's magnetism still reaches across the gap and moves the arm, and that is the whole point of a relay.
+
+            **The lamp goes out and the fan starts.**
+      simpler: |
+        Pressing moves the arm from NC to NO. Whatever was on NC stops. Whatever is on NO starts.
+      deeper: |
+        Let go of the button and the spring returns the arm. The lamp lights again and the fan stops.
+    variants:
+      - kind: choice
+        prompt: |
+          A greenhouse controller uses a relay. A **watering pump** is wired to the relay's **normally-open** contact. A **"dry soil" warning light** is wired to its **normally-closed** contact.
+
+          Right now the controller is sending current through the relay's coil.
+
+          **Which of the two is running?**
+        hints:
+          - "Normally open contacts close when the coil is on."
+        options:
+          - id: a
+            text: "The warning light, because that one is wired to the normally-closed contact."
+            misconception: normally-closed-means-on
+            short: "NC is connected only while the coil is off."
+            feedback: |
+              **Not quite.** The normally-closed contact is connected while the coil is **off**. With current in the coil, the arm has left it.
+
+              **The pump runs.**
+          - id: b
+            text: "The pump, because the coil has pulled the arm onto the normally-open contact."
+            correct: true
+            short: "Coil on: the arm moves to NO, so the pump runs and the light goes out."
+            feedback: |
+              **Right.** With current in the coil, the arm moves to the normally-open contact. The pump's circuit is closed, and the warning light's circuit is open.
+          - id: c
+            text: "Both. The coil supplies one and the relay's own supply runs the other."
+            misconception: energizing-adds-a-load
+            short: "The arm touches one contact at a time, and the coil supplies neither."
+            feedback: |
+              **Not quite.** The arm can rest on only one contact at a time, and the coil's current never reaches either load.
+
+              **The pump runs.**
+        simpler: |
+          Coil on means the NO contact is connected. The pump is on NO.
+        deeper: |
+          When the controller stops the current, the arm springs back. The pump stops and the warning light comes on. One relay gives you "either this or that".
+
+  - type: question
+    id: control-current-in-the-lamp
+    question:
+      kind: choice
+      prompt: |
+        A relay's coil is part of a **5 V** control circuit. Its contacts switch a **12 V** lamp.
+
+        While the coil is energized, 40 mA flows in the control circuit.
+
+        **How much of that 40 mA flows through the lamp?**
+      hints:
+        - "Is there any wire from the coil to the contacts?"
+      options:
+        - id: a
+          text: "None of it. The coil's current goes round the control circuit only."
+          correct: true
+          short: "The two circuits are isolated. The lamp's current comes from the 12 V supply."
+          feedback: |
+            **Right.** The coil's current goes from the 5 V battery, through the coil and back. It never reaches the contacts. The lamp's current comes entirely from the 12 V supply, through the arm.
+        - id: b
+          text: "All 40 mA. It flows on through the relay into the lamp."
+          misconception: relay-circuits-are-joined
+          short: "No wire joins the coil to the contacts. Only the magnet links them."
+          feedback: |
+            **Not quite.** Inside the relay there is no wire from the coil to the arm. The coil's current goes back to its own battery.
+
+            **None of it reaches the lamp.**
+        - id: c
+          text: "Some of it. The rest stays in the coil to keep it magnetized."
+          misconception: relay-circuits-are-joined
+          short: "The two circuits share no wire, so no current can split between them."
+          feedback: |
+            **Not quite.** For current to share between two paths, the paths have to be joined. The coil and the contacts are not joined by any wire.
+
+            **None of it reaches the lamp.**
+      simpler: |
+        Two separate loops, two separate currents. The magnet is the only link.
+      deeper: |
+        This is why relays are trusted for switching dangerous voltages from small circuits. Even if something goes wrong on the high-voltage side, there is no wire to carry it back into the control circuit.
+    variants:
+      - kind: choice
+        prompt: |
+          A small battery-powered control box switches a heater that plugs into a wall socket. A relay sits between them.
+
+          **What makes this safer than letting the control box's wires reach the heater?**
+        hints:
+          - "What links the coil to the contacts?"
+        options:
+          - id: a
+            text: "The relay lowers the wall socket's voltage before it reaches the control box."
+            misconception: relay-steps-voltage-down
+            short: "A relay changes no voltages. It only opens and closes a contact."
+            feedback: |
+              **Not quite.** A relay doesn't change voltages at all. Its contacts are either touching or apart.
+
+              **No wire joins the two sides. Only the coil's magnetism crosses the gap.**
+          - id: b
+            text: "No wire joins the control side to the heater side. Only the coil's magnetism crosses the gap."
+            correct: true
+            short: "Isolation: the dangerous voltage has no wire into the control box."
+            feedback: |
+              **Right.** The coil and the contacts are separated by an air gap and insulation. The heater's voltage has no path back into the control box.
+          - id: c
+            text: "The relay makes the control box's small current big enough to run the heater."
+            misconception: relay-amplifies-current
+            short: "The heater's current comes from the wall socket, not from the control box."
+            feedback: |
+              **Not quite.** The heater's current comes from the wall socket, through the relay's contacts. None of it starts in the control box.
+
+              **No wire joins the two sides. Only the coil's magnetism crosses the gap.**
+        simpler: |
+          The relay keeps the two sides apart. The magnet does the linking.
+        deeper: |
+          Wiring anything to a wall socket is dangerous and is a job for someone trained. Ready-made relay boxes exist for exactly this, with the high-voltage side sealed away.
+
+  - type: question
+    id: driving-a-relay-from-a-chip
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A small control chip can give out about **20 mA** from one of its pins. A relay's coil needs about **70 mA** at 5 V.
+
+        Someone wires the coil straight from the pin to ground. The relay buzzes and won't pull in properly.
+
+        **What is the usual fix?**
+      hints:
+        - "Lesson 7.3.1 switched a load that needed more current than the control signal could give."
+        - "What does every coil need, according to lesson 7.3.2?"
+      options:
+        - id: a
+          text: "Let the pin switch a transistor, wired under the coil to ground, and fit a flyback diode across the coil."
+          correct: true
+          short: "The transistor carries the 70 mA from the supply. The diode handles the kick."
+          feedback: |
+            **Right.** The pin only has to give the transistor's small control current. The 70 mA comes from the 5 V supply through the coil and the transistor. And the coil kicks at switch-off, so it needs the diode across it, stripe toward +.
+        - id: b
+          text: "Add a resistor between the pin and the coil, to protect the pin."
+          misconception: resistor-gives-more-current
+          short: "A resistor reduces the current. The coil already has too little."
+          feedback: |
+            **Not quite.** A resistor would protect the pin, but it lowers the current further. The coil already gets less than it needs.
+
+            **Let the pin switch a transistor, and fit a flyback diode across the coil.**
+        - id: c
+          text: "Fit a flyback diode across the coil. That gives it the extra current it needs."
+          misconception: flyback-diode-boosts-current
+          short: "The diode only acts at switch-off. It adds no current while the relay is on."
+          feedback: |
+            **Not quite.** The diode is needed, but it does nothing while the coil is on. It blocks the whole time. It only acts at the moment of switch-off.
+
+            **Let the pin switch a transistor, and fit a flyback diode across the coil.**
+        - id: d
+          text: "Use a relay with bigger contacts."
+          misconception: contacts-set-coil-current
+          short: "The contacts' rating has nothing to do with what the coil needs."
+          feedback: |
+            **Not quite.** The contacts are on the switched side. The trouble is on the coil side: the pin can't give the coil enough current.
+
+            **Let the pin switch a transistor, and fit a flyback diode across the coil.**
+      simpler: |
+        Transistor to carry the coil's current. Diode to catch the kick.
+      deeper: |
+        Ready-made "relay modules" for hobby projects have this built in: the relay, a transistor, a flyback diode and often a small LED to show when the coil is on. They are driven straight from a control pin.
+    variants:
+      - kind: choice
+        prompt: |
+          You are designing a circuit in which a control chip's pin switches a relay. The coil needs more current than the pin can give.
+
+          **Which two extra parts does the coil usually need?**
+        hints:
+          - "One to carry the coil's current. One for the moment it switches off."
+        options:
+          - id: a
+            text: "A transistor to switch the coil, and a flyback diode across the coil."
+            correct: true
+            short: "Exactly the low-side switch of lesson 7.3.1, with the diode of lesson 7.3.2."
+            feedback: |
+              **Right.** The transistor lets the pin's small current control the coil's bigger one, taken from the supply. The diode gives the coil's current a path at switch-off.
+          - id: b
+            text: "A capacitor to store current, and a fuse."
+            misconception: capacitor-boosts-current
+            short: "A capacitor can't keep supplying a steady coil current."
+            feedback: |
+              **Not quite.** A capacitor empties within moments, and the coil needs current for as long as the relay is on. A fuse protects against faults but gives no extra current.
+
+              **A transistor to switch the coil, and a flyback diode across it.**
+          - id: c
+            text: "A second relay to switch the first one, and a resistor."
+            misconception: relay-amplifies-current
+            short: "The second relay's coil would have the same problem."
+            feedback: |
+              **Not quite.** A second relay would need its own coil current from the same weak pin, so nothing is solved.
+
+              **A transistor to switch the coil, and a flyback diode across it.**
+        simpler: |
+          Transistor and diode.
+        deeper: |
+          A MOSFET works here just as well as a bipolar transistor, wired in the same place, as lesson 7.3.1 noted.
+
+  - type: question
+    id: coil-current
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A relay's coil is rated for **5 V**. Its resistance measures **125 Ω**.
+
+        **How much current does the coil draw when energized?**
+      template: "Current = {i}"
+      blanks:
+        - { id: i, answer: 40, tolerance: 0.5, unit: mA }
+      hints:
+        - "Ohm's law from lesson 1.5.2: I = V ÷ R."
+        - "Give the answer in milliamps."
+      correct: |
+        **Right: 40 mA.**
+
+        I = V ÷ R = 5 ÷ 125 = 0.04 A, which is 40 mA. That is more than many control chips can give from a pin, which is why a transistor usually drives the coil.
+      recognized:
+        - when: { i: 0.04 }
+          misconception: answers-in-amps
+          feedback: |
+            **Not quite: right number, wrong unit.** 0.04 A is the current in amps. The box asks for milliamps.
+
+            0.04 A = **40 mA**.
+        - when: { i: 25 }
+          misconception: divides-the-wrong-way
+          feedback: |
+            **Not quite.** That is 125 ÷ 5, the wrong way up. Current is voltage divided by resistance.
+
+            5 ÷ 125 = 0.04 A = **40 mA**.
+      fallback: |
+        **Not quite.** Use I = V ÷ R.
+
+        5 ÷ 125 = 0.04 A = **40 mA**.
+      simpler: |
+        A coil is a wire with resistance, so Ohm's law gives its current.
+      deeper: |
+        While the coil is on, it turns 5 V × 0.04 A = 0.2 W into heat (lesson 4.1.2). That is why a relay feels slightly warm after being held on for a long time.
+    variants:
+      - kind: numeric
+        prompt: |
+          A **12 V** relay coil has a resistance of **400 Ω**.
+
+          **What current flows through it when it is switched on?**
+        template: "Current = {i}"
+        blanks:
+          - { id: i, answer: 30, tolerance: 0.5, unit: mA }
+        hints:
+          - "I = V ÷ R, then turn amps into milliamps."
+        correct: |
+          **Right: 30 mA.**
+
+          12 ÷ 400 = 0.03 A, which is 30 mA.
+        recognized:
+          - when: { i: 0.03 }
+            misconception: answers-in-amps
+            feedback: |
+              **Not quite: right number, wrong unit.** 0.03 A in milliamps is **30 mA**.
+        fallback: |
+          **Not quite.** 12 ÷ 400 = 0.03 A = **30 mA**.
+        simpler: |
+          Volts divided by ohms.
+        deeper: |
+          A 12 V coil with a higher resistance draws less current than a 5 V one doing the same job. The magnet's pull depends on the current and the number of turns of wire, so it is designed in to suit.
+
+  - type: question
+    id: what-normally-closed-means
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A relay's pins are marked COM, NO and NC.
+
+        **When is the NC contact connected to COM?**
+      hints:
+        - "\"Normally\" describes the relay at rest."
+      options:
+        - id: a
+          text: "While no current flows in the coil."
+          correct: true
+          short: "Normally closed: closed at rest, with the coil off."
+          feedback: |
+            **Right.** "Normally" means at rest. With the coil off, the spring holds the arm against the normally-closed contact.
+        - id: b
+          text: "While current flows in the coil."
+          misconception: normally-closed-means-on
+          short: "That is the normally-open contact."
+          feedback: |
+            **Not quite.** With current in the coil, the arm is pulled to the normally-**open** contact. The NC contact is connected while the coil is off.
+        - id: c
+          text: "Always. NC is the contact that is used in normal working."
+          misconception: normally-means-usually
+          short: "\"Normally\" means at rest, not \"most often\"."
+          feedback: |
+            **Not quite.** "Normally" here doesn't mean "usually" or "in normal use". It means at rest, with no current in the coil.
+
+            **NC is connected while the coil is off.**
+      simpler: |
+        NC: closed when the coil is off.
+      deeper: |
+        Some relays have only COM and NO. Others have several sets of COM, NO and NC, all moved by the same coil, so one coil can switch several circuits at once.
+    variants:
+      - kind: choice
+        prompt: |
+          A relay sits on the bench, not connected to anything.
+
+          **Which of its contacts is the arm touching?**
+        hints:
+          - "Nothing is connected, so there is no current in the coil."
+        options:
+          - id: a
+            text: "The normally-open contact."
+            misconception: normally-closed-means-on
+            short: "NO is touched only when the coil is energized."
+            feedback: |
+              **Not quite.** The arm reaches the normally-open contact only when the coil pulls it there. With nothing connected, the coil is off.
+
+              **The arm rests on the normally-closed contact.**
+          - id: b
+            text: "The normally-closed contact."
+            correct: true
+            short: "With the coil off, the spring holds the arm on NC."
+            feedback: |
+              **Right.** No current, no magnet. The spring holds the arm on the normally-closed contact.
+          - id: c
+            text: "Neither. The arm floats between them until the relay is powered."
+            misconception: arm-floats-at-rest
+            short: "A spring holds the arm firmly on NC whenever the coil is off."
+            feedback: |
+              **Not quite.** The arm doesn't float. A spring holds it firmly against one contact.
+
+              **The arm rests on the normally-closed contact.**
+        simpler: |
+          At rest means NC.
+        deeper: |
+          You can check this with a multimeter on its continuity setting: COM to NC beeps with the relay unpowered, and COM to NO doesn't.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A relay is a switch worked by an electromagnet. Current in its coil pulls a metal arm from one contact to another, and no wire joins the coil's circuit to the switched circuit.**
+    points:
+      - "The coil and the contacts are in separate circuits. Only magnetism crosses the gap. This is called isolation."
+      - "The normally-closed contact is connected at rest. The normally-open contact is connected while the coil is energized."
+      - Energizing the coil swaps the arm over, so a load on NO starts and a load on NC stops.
+      - A relay's coil is usually switched by a transistor, and it needs a flyback diode across it like any coil.

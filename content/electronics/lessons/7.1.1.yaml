@@ -1,0 +1,655 @@
+id: "7.1.1"
+title: "A switch flipped by electricity"
+minutes: 6
+goal: Explain why you would want one circuit to switch another, and say where the power comes from.
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: motor, ohms: 30, label: motor }
+        drive: button
+        control: 3
+        baseResistor: 460
+        hide: true
+      caption: "Two circuits that meet at one part, the transistor. Left: a 3 V battery and a button. Right: a 9 V battery and a motor."
+    prompt: |
+      Chapter 6 was about diodes, parts that let current through one way only. This chapter is about a part that lets one circuit **switch** another: the transistor, the round symbol in the middle.
+
+      When the button is pressed, the little 3 V circuit on the left passes about **5 mA**. The motor on the right then runs, and it draws nearly **300 mA**.
+
+      **Where does the motor's 300 mA come from?**
+    options:
+      - { id: a, text: "From the 3 V battery. The transistor multiplies its 5 mA up to 300 mA." }
+      - { id: b, text: "From the 9 V battery. The 5 mA only tells the transistor to let it through." }
+      - { id: c, text: "From the transistor itself. It makes the extra current." }
+      - { id: d, text: "It can't. The motor only ever gets the 5 mA." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: motor, ohms: 30, label: motor }
+        drive: button
+        control: 3
+        baseResistor: 460
+        show: [base, collector]
+        expect:
+          - { pressed: false, base: 0, collector: 0, state: "off" }
+          - { pressed: true, base: 5, collector: 293.3, state: saturated }
+      caption: "The number by the resistor on the left is the control current. The number by the motor is the motor's current."
+    intro: |
+      **Press the button and watch both currents.**
+
+      The left-hand loop is the control circuit: a 3 V battery, a button and a resistor. The right-hand loop is the motor's circuit, with its own 9 V battery.
+
+      The button is in the left loop only. It stays down until you tap it again.
+    tasks:
+      - id: press
+        text: Press the button
+        event: press
+        caption: "Button down: 5 mA in the control loop, and 293 mA through the motor. The motor runs."
+      - id: release
+        text: Let go of the button
+        event: release
+        caption: "Button up: 0 in the control loop, and 0 mA through the motor. It has stopped."
+    responses:
+      a: |
+        **Your guess: the 3 V battery, multiplied up.**
+
+        It does look that way, because the 5 mA and the 293 mA start and stop together. But follow the motor's loop with your finger. It runs from the 9 V battery, through the motor, through the transistor and back. The 3 V battery isn't in it.
+
+        **The motor's current comes from the 9 V battery. The small current only switches it on.**
+      b: |
+        **Your guess: the 9 V battery, with the 5 mA giving the order. Correct.**
+
+        The motor's loop runs from the 9 V battery, through the motor and the transistor, and back. The 5 mA never goes near the motor.
+
+        **The motor's current comes from the 9 V battery. The small current only switches it on.**
+      c: |
+        **Your guess: the transistor makes it.**
+
+        No part makes current out of nothing. The transistor has no energy of its own. What it has is a path through it, and the small current opens that path. The 293 mA then flows from the 9 V battery.
+
+        **The motor's current comes from the 9 V battery. The small current only switches it on.**
+      d: |
+        **Your guess: the motor only gets the 5 mA.**
+
+        That would be true if the button and the motor were in the same loop. They aren't. The motor has its own loop and its own battery, and its meter showed 293 mA.
+
+        **The motor's current comes from the 9 V battery. The small current only switches it on.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "A switch you don't have to touch"
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: motor, ohms: 30, label: motor }
+        drive: button
+        control: 3
+        baseResistor: 460
+        pressed: true
+        show: [base, collector]
+        expect: { base: 5, collector: 293.3, state: saturated }
+      caption: "The transistor sits in the motor's loop, where a switch would go. Press and let go to work it."
+    body: |
+      Lesson 2.1.4 met the ordinary switch. A closed switch completes the path, and an open one breaks it. Somebody's finger does the work.
+
+      **A transistor is a switch that is worked by a small current instead of a finger.**
+
+      Look at where it sits. It is in the motor's loop, just where a switch would be. With no control current, it is an open switch, and the motor is off. With a small control current, it is a closed switch, and the motor runs.
+
+      Why would you want that? Because many things that should be in charge of a circuit are far too feeble to run it:
+
+      - A **sensor** that notices darkness or heat gives out a tiny current.
+      - A **computer chip** can supply a few milliamps from each of its pins, and no more.
+      - A **small button** on a long thin wire shouldn't carry a motor's current.
+
+      Each of them can easily manage a few milliamps. With a transistor, that is all they have to do. **The weak circuit gives the order, and the strong circuit does the work.**
+    simpler: |
+      A transistor is a switch. A small current turns it on, and no current turns it off.
+
+      That lets a weak circuit switch a strong one.
+    deeper: |
+      This chapter uses the transistor as a switch: fully off or fully on. That is the job it does in nearly all digital electronics. A computer chip is billions of tiny transistor switches, each one worked by others.
+
+      A transistor can also be held part-way on, which is how amplifiers use it. Lesson 7.1.5 looks at the part-way state and why a switch should stay out of it.
+    another: |
+      Think of a foreman and a crane. The foreman lifts nothing. He waves a hand, and the crane lifts a ton. The hand signal is the small current. The crane's engine is the 9 V battery.
+
+  - type: teach
+    title: "The muscle comes from the supply"
+    figure:
+      scene: bjtswitch
+      config:
+        supply: 9
+        load: { kind: motor, ohms: 30, label: motor }
+        drive: button
+        control: 3
+        baseResistor: 460
+        pressed: true
+        show: [base, collector, loadPower]
+        expect: { base: 5, collector: 293.3, loadVolts: 8.8, loadPower: 2581, vce: 0.2 }
+      caption: "With the button down: 5 mA on the control side, and about 2.6 W arriving at the motor."
+    body: |
+      Power steering in a car works the same way. You turn the wheel with two fingers, and the front wheels of a heavy car swing round. Your fingers didn't supply that force. **The engine did.** Your fingers only said how much.
+
+      Put numbers on the circuit above, using power = voltage × current from lesson 4.1.2.
+
+      **The control side:**
+
+      - 3 V × 5 mA = **15 mW**
+
+      **The motor:**
+
+      - It has 8.8 V across it and carries about 293 mA.
+      - 8.8 V × 0.293 A = about **2.6 W**
+
+      So 15 mW is in charge of 2.6 W, which is more than a hundred times as much. It can look as if the transistor has made power. It hasn't.
+
+      **Every bit of the motor's power comes from the 9 V battery.** The 3 V battery supplies only the 15 mW on its own side.
+
+      Take the 9 V battery away and the button does nothing at all, however hard you press it.
+    simpler: |
+      A small current gives the order. The big battery does the work.
+
+      A transistor doesn't make power. It controls power that a supply provides.
+    deeper: |
+      The books balance. The 9 V battery supplies 9 V × 0.293 A = about 2.64 W. The motor gets about 2.58 W of it. The missing 0.06 W is turned into heat in the transistor, which keeps about 0.2 V for itself while it is switched on.
+
+      So a transistor doesn't add power. It takes a small cut, much as the conducting diode in lesson 6.1.3 kept its 0.7 V.
+
+      When people say a transistor "amplifies", this is what they mean: a small signal controls a larger flow of power from a supply. The output is a bigger copy of the input, paid for by the supply.
+    breaks: |
+      Power steering gives you a little help or a lot, depending on how far you turn the wheel. In this chapter the transistor is used more simply: all the way off or all the way on, like a light switch.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: which-battery-lights-the-lamp
+    question:
+      kind: choice
+      figure:
+        scene: bjtswitch
+        config:
+          supply: 12
+          load: { kind: lamp, ohms: 60, label: lamp }
+          drive: button
+          control: 3
+          baseResistor: 460
+          hide: true
+        caption: "A 3 V battery and a button on the left. A 12 V battery and a lamp on the right. The lamp is drawn unlit so as not to give anything away."
+      prompt: |
+        In this circuit, pressing the button lights the lamp.
+
+        **Which battery supplies the energy that comes out of the lamp as light?**
+      options:
+        - id: supply
+          text: "The 12 V battery. The lamp is in its loop."
+          correct: true
+          feedback: |
+            **Right.** The lamp's loop runs from the 12 V battery, through the lamp and the transistor, and back. All of the lamp's energy comes from that battery.
+
+            The 3 V battery only supplies the small current that switches the transistor on.
+          short: "Correct: the lamp is in the 12 V battery's loop."
+        - id: control
+          text: "The 3 V battery. The transistor boosts what it sends."
+          misconception: transistor-multiplies-control-power
+          feedback: |
+            **Not quite.** The 3 V battery isn't in the lamp's loop, so none of its energy reaches the lamp. Its few milliamps only switch the transistor on.
+
+            The lamp's energy comes from the **12 V battery**.
+          short: "The 3 V battery only gives the order. It isn't in the lamp's loop."
+        - id: both
+          text: "Both batteries, in equal shares."
+          misconception: control-and-supply-share-load
+          feedback: |
+            **Not quite.** The two loops are separate jobs. The 3 V loop switches the transistor. The 12 V loop lights the lamp.
+
+            The lamp's energy comes from the **12 V battery** alone.
+          short: "The loops have different jobs. Only the 12 V loop contains the lamp."
+        - id: transistor
+          text: "Neither. The transistor produces it."
+          misconception: transistor-creates-power
+          feedback: |
+            **Not quite.** A transistor has no energy of its own to give. It is a switch, and a switch produces nothing.
+
+            The lamp's energy comes from the **12 V battery**, through the switched-on transistor.
+          short: "A transistor is a switch. It has no energy of its own."
+      simpler: |
+        Trace the lamp's loop with your finger. The battery you pass through is the one that powers the lamp.
+      deeper: |
+        You can check this on a bench by watching which battery runs down. Leave the lamp on for an hour and the 12 V battery is noticeably used up. The 3 V battery has barely been touched.
+    variants:
+      - kind: choice
+        prompt: |
+          A thermostat chip switches a heater on and off through a transistor. The chip's output can supply **20 mA**. The heater draws **2 A** from a 12 V power supply.
+
+          **Where do the heater's 2 A come from?**
+        options:
+          - id: chip
+            text: "From the chip. The transistor turns its 20 mA into 2 A."
+            misconception: transistor-multiplies-control-power
+            feedback: |
+              **Not quite.** The chip's 20 mA never reaches the heater. It only switches the transistor on.
+
+              The 2 A flow from the **12 V power supply**, through the heater and the transistor.
+            short: "The chip's 20 mA only switches the transistor on."
+          - id: supply
+            text: "From the 12 V power supply. The chip only switches the transistor on."
+            correct: true
+            feedback: |
+              **Right.** The heater is in the power supply's loop, so the supply provides all 2 A. The chip's small current just opens the path.
+            short: "Correct: the heater is in the supply's loop."
+          - id: made
+            text: "From the transistor, which generates the difference."
+            misconception: transistor-creates-power
+            feedback: |
+              **Not quite.** A transistor can't generate current. It is a switch.
+
+              The 2 A flow from the **12 V power supply**. The chip's 20 mA switches them on.
+            short: "A transistor generates nothing. It switches."
+          - id: none
+            text: "They can't. The heater is limited to the chip's 20 mA."
+            misconception: load-limited-to-control-current
+            feedback: |
+              **Not quite.** That would be so if the heater were in the chip's own loop. It is in the power supply's loop, and the supply can provide 2 A.
+
+              The chip's 20 mA only switches the transistor on.
+            short: "The heater has its own loop and its own supply."
+        simpler: |
+          The chip gives the order. The power supply does the heating.
+        deeper: |
+          This is the usual arrangement inside appliances. A small, cool, low-voltage chip decides what should happen, and transistors do the heavy switching for it.
+
+  - type: question
+    id: power-on-each-side
+    question:
+      kind: numeric
+      prompt: |
+        A transistor switches a lamp.
+
+        - The **control signal** is 5 V, and it supplies 4 mA.
+        - The **lamp** has 12 V across it and carries 0.5 A.
+
+        **How much power is on each side?**
+      template: "Control: {c}. Lamp: {l}."
+      blanks:
+        - { id: c, answer: 20, tolerance: 0.5, unit: mW }
+        - { id: l, answer: 6, tolerance: 0.1, unit: W }
+      hints:
+        - "Power = voltage × current, for each side separately."
+        - "Control: 5 V × 4 mA. Volts times milliamps gives milliwatts."
+        - "Lamp: 12 V × 0.5 A. Volts times amps gives watts."
+      correct: |
+        **Right: 20 mW and 6 W.**
+
+        - Control: 5 V × 4 mA = 20 mW
+        - Lamp: 12 V × 0.5 A = 6 W
+
+        The lamp's 6 W is 300 times the control's 20 mW. All of it comes from the lamp's own supply.
+      recognized:
+        - when: { c: 0.02 }
+          misconception: answers-in-watts
+          feedback: |
+            **Not quite.** 0.02 is the control power in watts. The blank asks for milliwatts.
+
+            5 V × 4 mA = **20 mW**. The lamp: 12 V × 0.5 A = **6 W**.
+        - when: { l: 6000 }
+          misconception: answers-in-milliwatts
+          feedback: |
+            **Not quite.** 6,000 is the lamp's power in milliwatts. The blank asks for watts.
+
+            12 V × 0.5 A = **6 W**. The control: 5 V × 4 mA = **20 mW**.
+        - when: { c: 2.5 }
+          misconception: mixes-the-two-sides
+          feedback: |
+            **Not quite.** That multiplies the control voltage by the lamp's current. Each side keeps its own voltage and its own current.
+
+            - Control: 5 V × 4 mA = **20 mW**
+            - Lamp: 12 V × 0.5 A = **6 W**
+      fallback: |
+        **Not quite.** Use power = voltage × current on each side, with that side's own numbers.
+
+        - Control: 5 V × 4 mA = **20 mW**
+        - Lamp: 12 V × 0.5 A = **6 W**
+      simpler: |
+        Multiply volts by current, once for each side. Milliamps give milliwatts, and amps give watts.
+      deeper: |
+        The ratio between the two is the point of the whole arrangement. A signal too weak to make a lamp flicker is switching 6 W. With a bigger transistor and a bigger supply, the same 20 mW could switch hundreds of watts.
+    variants:
+      - kind: numeric
+        prompt: |
+          A small sensor switches a fan through a transistor.
+
+          - The **sensor** puts out 3 V, and supplies 2 mA.
+          - The **fan** has 6 V across it and carries 0.25 A.
+
+          **Work out the power of the sensor's signal, and the power the fan uses.**
+        template: "Sensor: {c}. Fan: {l}."
+        blanks:
+          - { id: c, answer: 6, tolerance: 0.2, unit: mW }
+          - { id: l, answer: 1.5, tolerance: 0.05, unit: W }
+        hints:
+          - "Power = voltage × current, for each one separately."
+          - "Sensor: 3 V × 2 mA, in milliwatts."
+          - "Fan: 6 V × 0.25 A, in watts."
+        correct: |
+          **Right: 6 mW and 1.5 W.**
+
+          - Sensor: 3 V × 2 mA = 6 mW
+          - Fan: 6 V × 0.25 A = 1.5 W
+
+          The fan uses 250 times the sensor's power, and gets all of it from its own supply.
+        recognized:
+          - when: { c: 0.006 }
+            misconception: answers-in-watts
+            feedback: |
+              **Not quite.** 0.006 is the sensor's power in watts. The blank asks for milliwatts.
+
+              3 V × 2 mA = **6 mW**. The fan: 6 V × 0.25 A = **1.5 W**.
+          - when: { l: 1500 }
+            misconception: answers-in-milliwatts
+            feedback: |
+              **Not quite.** 1,500 is the fan's power in milliwatts. The blank asks for watts.
+
+              6 V × 0.25 A = **1.5 W**. The sensor: 3 V × 2 mA = **6 mW**.
+        fallback: |
+          **Not quite.** Use power = voltage × current, with each one's own numbers.
+
+          - Sensor: 3 V × 2 mA = **6 mW**
+          - Fan: 6 V × 0.25 A = **1.5 W**
+        simpler: |
+          Volts times current, once for the sensor and once for the fan.
+        deeper: |
+          A sensor that had to run the fan directly would need to be a far bigger and costlier part. Letting it switch a transistor keeps the sensor small and cool.
+
+  - type: question
+    id: control-battery-goes-flat
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: bjtswitch
+        config:
+          supply: 9
+          load: { kind: motor, ohms: 30, label: motor }
+          drive: button
+          control: 3
+          baseResistor: 460
+          hide: true
+        caption: "The motor circuit from this lesson. Here the 3 V battery on the left has gone flat."
+      prompt: |
+        The little **3 V battery** in the control loop has gone completely flat. The 9 V battery is brand new.
+
+        **What happens when you press the button?**
+      options:
+        - id: nothing
+          text: "Nothing. With no control current, the transistor stays off."
+          correct: true
+          feedback: |
+            **Right.** A flat battery can't push any current round the control loop. With no control current, the transistor stays an open switch.
+
+            The 9 V battery is full of energy, but its loop is broken at the transistor, so the motor gets none of it.
+          short: "Correct: no control current means the transistor stays an open switch."
+        - id: runs
+          text: "The motor runs as usual. The 9 V battery has all the power it needs."
+          misconception: supply-alone-is-enough
+          feedback: |
+            **Not quite.** The 9 V battery has the power, but it can't deliver it. Its loop passes through the transistor, and a transistor with no control current is an open switch.
+
+            **Nothing happens.** The strong circuit still needs its order from the weak one.
+          short: "The power is there, but the transistor is an open switch without its control current."
+        - id: slow
+          text: "The motor runs, but slowly. It has lost the 3 V battery's share."
+          misconception: control-and-supply-share-load
+          feedback: |
+            **Not quite.** The 3 V battery never had a share in running the motor. Its only job was to switch the transistor on.
+
+            With that battery flat, the transistor stays off, and **nothing happens**.
+          short: "The 3 V battery never powered the motor. It only switched it."
+        - id: reverse
+          text: "The motor runs backward, pushed by the 9 V battery alone."
+          misconception: control-sets-direction
+          feedback: |
+            **Not quite.** Nothing here can reverse the motor. The 9 V battery faces the way it always did.
+
+            With no control current the transistor stays off, the motor's loop is open, and **nothing happens**.
+          short: "Nothing reverses. The motor's loop is simply open."
+      simpler: |
+        No small current, no switching. The transistor stays off and the motor stays still.
+      deeper: |
+        This is a handy thing to remember when a transistor circuit seems dead. A load that won't switch on has two possible culprits: its own supply, or the control signal that should be turning the transistor on. Check both.
+    variants:
+      - kind: choice
+        prompt: |
+          A transistor switches a motor. This time the control battery is fresh, but the motor's own **9 V supply has gone flat**.
+
+          You press the button, and the usual small control current flows.
+
+          **Does the motor run?**
+        options:
+          - id: yes-control
+            text: "Yes. The control current takes over and runs the motor."
+            misconception: transistor-multiplies-control-power
+            feedback: |
+              **Not quite.** The control current doesn't go through the motor at all. And it is a few milliamps, where the motor needs hundreds.
+
+              The motor's power can only come from its own supply, which is flat. **It doesn't run.**
+            short: "The control current never passes through the motor."
+          - id: no
+            text: "No. The transistor switches on, but there is no supply to power the motor."
+            correct: true
+            feedback: |
+              **Right.** The transistor does switch on. But a closed switch in a loop with a dead battery passes nothing.
+
+              The transistor only controls power. It needs a supply to provide it.
+            short: "Correct: a closed switch with a dead supply passes nothing."
+          - id: yes-transistor
+            text: "Yes. Once it is switched on, the transistor provides the current."
+            misconception: transistor-creates-power
+            feedback: |
+              **Not quite.** A transistor provides nothing of its own. Switched on, it is a closed switch, and a closed switch with a dead battery passes no current.
+
+              **The motor doesn't run.**
+            short: "A transistor is a switch, not a source."
+          - id: weak
+            text: "Yes, weakly, on the control battery's leftover push."
+            misconception: control-and-supply-share-load
+            feedback: |
+              **Not quite.** The control battery's push stays in the control loop. None of it is left over for the motor.
+
+              With its own supply flat, **the motor doesn't run**.
+            short: "The control battery's push stays in its own loop."
+        simpler: |
+          The transistor is only the switch. With no supply behind it, there is nothing to switch.
+        deeper: |
+          The two faults look the same from outside: press the button, and nothing happens. A voltmeter across each battery, as in lesson 2.2.4, tells them apart in seconds.
+
+  - type: question
+    id: does-a-transistor-make-power
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A friend looks at a transistor circuit and says: "15 mW goes in on one side, and 2.6 W comes out on the other. So a transistor makes power."
+
+        **What is wrong with that?**
+      options:
+        - id: supply
+          text: "The 2.6 W comes from the load's own supply. The 15 mW only switches it."
+          correct: true
+          feedback: |
+            **Right.** The friend left a battery out of the sum. The load's supply provides the 2.6 W, and a little more that is lost as heat in the transistor.
+
+            The 15 mW is the price of giving the order.
+          short: "Correct: the load's supply provides the 2.6 W."
+        - id: nothing-wrong
+          text: "Nothing. Making power is what transistors are for."
+          misconception: transistor-creates-power
+          feedback: |
+            **Not quite.** Nothing makes power from nothing. The friend has left out the load's own supply, which provides all 2.6 W.
+
+            The 15 mW only switches the transistor on.
+          short: "No part makes power from nothing."
+        - id: stored
+          text: "The transistor stored the power earlier and is now releasing it."
+          misconception: transistor-stores-energy
+          feedback: |
+            **Not quite.** A transistor isn't a battery or a capacitor. It stores nothing worth mentioning.
+
+            The 2.6 W is arriving right now from the load's own supply. The 15 mW only switches it.
+          short: "A transistor stores nothing. The supply provides the power as it is used."
+        - id: measured-wrong
+          text: "The 2.6 W must be a wrong reading. The output can't be more than the input."
+          misconception: output-cannot-exceed-control
+          feedback: |
+            **Not quite.** Both readings are fine. The output can't be more than the *total* input, and the total includes the load's own supply.
+
+            That supply provides the 2.6 W. The 15 mW only switches it.
+          short: "The readings are right. The friend forgot the second supply."
+      simpler: |
+        There are two batteries. The friend counted only the small one.
+      deeper: |
+        Count both supplies and the sum works: the power from the two batteries equals the power in the load plus the heat in the transistor and its resistor. Lesson 4.3.3 called the share that reaches the load the efficiency.
+    variants:
+      - kind: choice
+        prompt: |
+          An advert claims: "Our transistor module turns a 10 mW signal into 5 W of output, with no other power source needed."
+
+          **Can that be true?**
+        options:
+          - id: no
+            text: "No. A transistor only controls power from a supply, so there must be one."
+            correct: true
+            feedback: |
+              **Right.** A transistor lets a small signal control a large flow of power, and that power has to come from a supply. With no other source, the most that could come out is the 10 mW that went in.
+            short: "Correct: without a supply there is nothing for the transistor to control."
+          - id: yes-gain
+            text: "Yes. Turning a small signal into a big one is what a transistor does."
+            misconception: transistor-creates-power
+            feedback: |
+              **Not quite.** A transistor makes a big *copy* of a small signal, using power from a supply. Take the supply away and there is nothing to make the copy from.
+
+              The claim **can't be true**.
+            short: "The big copy is paid for by a supply. No supply, no copy."
+          - id: yes-short
+            text: "Yes, but only for a short burst, until the transistor is used up."
+            misconception: transistor-stores-energy
+            feedback: |
+              **Not quite.** A transistor holds no store of energy to use up. It is a switch.
+
+              With no supply, nothing more than the 10 mW can come out, so the claim **can't be true**.
+            short: "A transistor has no store of energy to run down."
+          - id: depends
+            text: "Only if the signal's voltage is high enough."
+            misconception: voltage-alone-is-power
+            feedback: |
+              **Not quite.** However high its voltage, the signal carries 10 mW. No arrangement of parts turns 10 mW into 5 W.
+
+              The extra has to come from a supply, so the claim **can't be true**.
+            short: "A 10 mW signal is 10 mW at any voltage."
+        simpler: |
+          The transistor is the tap, not the water. Something else has to supply the water.
+        deeper: |
+          Real modules like this always have a pair of terminals for a power supply. If an advert leaves it out, the power is still coming from somewhere: usually from whatever the module is plugged into.
+
+  - type: question
+    id: why-use-a-transistor
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A computer chip has an output pin that can supply at most **20 mA**. You want it to switch a motor that needs **300 mA**.
+
+        **Which plan works?**
+      options:
+        - id: transistor
+          text: "The pin switches a transistor, and the transistor switches the motor from the motor's own supply."
+          correct: true
+          feedback: |
+            **Right.** The pin only has to supply a few milliamps to switch the transistor on. The motor's 300 mA then flow from its own supply, through the transistor, and never go near the chip.
+          short: "Correct: the pin gives the order, and the supply does the work."
+        - id: direct
+          text: "Connect the motor straight to the pin. The motor will take the 300 mA it needs."
+          misconception: weak-source-can-drive-big-load
+          feedback: |
+            **Not quite.** The pin can't supply 300 mA. Asking it to would stall the motor at best and damage the chip at worst.
+
+            Let the pin switch a **transistor**, and let the transistor switch the motor from its own supply.
+          short: "The pin can't supply 300 mA, and trying may damage the chip."
+        - id: fifteen
+          text: "Join fifteen pins together to add up to 300 mA."
+          misconception: weak-source-can-drive-big-load
+          feedback: |
+            **Not quite.** That uses up fifteen pins and runs every one at its limit. It is the hard way round.
+
+            One pin and one **transistor** do the job, with the motor's current coming from its own supply.
+          short: "One pin and a transistor do it without straining the chip."
+        - id: resistor
+          text: "Put a resistor between the pin and the motor to boost the current."
+          misconception: resistor-boosts-current
+          feedback: |
+            **Not quite.** A resistor only ever reduces current. It can't boost it.
+
+            What works is a **transistor**: the pin switches it on, and the motor's current comes from its own supply.
+          short: "A resistor reduces current. It never boosts it."
+      simpler: |
+        Too weak to run the motor, but strong enough to give an order: that is the job for a transistor.
+      deeper: |
+        Lesson 7.3.1 builds exactly this circuit, with the motor between its supply and the transistor. Lesson 7.3.2 adds one more part that a motor needs, a diode to deal with the kick it gives when it is switched off.
+    variants:
+      - kind: choice
+        prompt: |
+          A doorbell button sits at a garden gate, on **30 meters of thin wire**. The bell at the house needs 1 A. Thin wire that long shouldn't carry 1 A.
+
+          **How can the button still ring the bell?**
+        options:
+          - id: thick
+            text: "It can't, unless the whole 30 meters is replaced with thick wire."
+            misconception: control-must-carry-load-current
+            feedback: |
+              **Not quite.** Thick wire would work, but it isn't needed. The button doesn't have to carry the bell's current.
+
+              Let the thin wire carry a few milliamps to a **transistor** at the house, and let the transistor switch the bell's 1 A.
+            short: "The button only needs to carry a small control current."
+          - id: transistor
+            text: "The thin wire carries a few milliamps to a transistor at the house, which switches the bell's 1 A."
+            correct: true
+            feedback: |
+              **Right.** The long thin wire only gives the order, and a few milliamps is no trouble for it. The bell's 1 A flows in a short loop at the house, through the transistor.
+            short: "Correct: the thin wire gives the order, and a short loop carries the 1 A."
+          - id: higher-voltage
+            text: "Use a bell that needs 2 A instead, so more gets through the wire."
+            misconception: bigger-load-pulls-harder
+            feedback: |
+              **Not quite.** A bell that needs more current makes the thin wire's problem worse.
+
+              The fix is to keep the big current out of the long wire: a few milliamps to a **transistor**, which switches the bell at the house.
+            short: "A hungrier bell asks even more of the thin wire."
+          - id: two-buttons
+            text: "Fit two buttons side by side at the gate, to halve the current in the wire."
+            misconception: parallel-switches-share-wire-current
+            feedback: |
+              **Not quite.** Both buttons would feed the same long wire, which would still carry the whole 1 A.
+
+              Keep the big current at the house: the wire carries a few milliamps to a **transistor**, which switches the bell.
+            short: "The long wire would still carry all of the bell's current."
+        simpler: |
+          Send a small current down the long wire. Let a transistor at the far end switch the big one.
+        deeper: |
+          Lesson 7.3.3 meets the relay, an older part that does this same job with an electromagnet. Relays were switching distant bells and telegraphs long before the transistor existed.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: "A transistor is a switch worked by a small current. The power it switches comes from the supply, not from the signal."
+    points:
+      - "It sits in the load's loop, where a switch would go. A small control current turns it on, and no control current leaves it off."
+      - "That lets a weak circuit, such as a sensor or a chip, switch a strong one."
+      - "A transistor makes no power. A few milliwatts of signal can control watts, and every one of those watts comes from the load's own supply."
+      - "No control current, or no supply: either way the load stays off."
