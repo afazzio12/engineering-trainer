@@ -1,0 +1,603 @@
+id: "3.4.1"
+title: "Opens and shorts in series and parallel"
+minutes: 6
+goal: Predict what a broken or shorted part does to the rest of a circuit, in series and in parallel.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        expectLit: [l1, l2]
+        wires: [[0, 0, 5, 0], [0, 2, 5, 2]]
+        dots: [[3, 0], [3, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+          - { id: l1, kind: lamp, at: [3, 0, 3, 2], label: lamp 1 }
+          - { id: l2, kind: lamp, at: [5, 0, 5, 2], label: lamp 2 }
+    prompt: |
+      Two lamps are in parallel on a battery. Each has its own branch, and both are lit.
+
+      A stray piece of wire falls across **lamp 1**, joining its two ends together. Lamp 1 is now shorted.
+
+      **What happens to lamp 2?**
+    options:
+      - { id: b, text: "It stays lit, as before. It has its own branch, so lamp 1's trouble doesn't reach it." }
+      - { id: c, text: "It gets brighter. It now has the battery to itself." }
+      - { id: a, text: "It goes out." }
+      - { id: d, text: "It dims a little, because the wire takes some of the current." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        status: true
+        total: true
+        wires: [[0, 0, 5, 0], [0, 2, 5, 2]]
+        dots: [[3, 0], [3, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+          - { id: l1, kind: lamp, at: [3, 0, 3, 2], label: lamp 1 }
+          - { id: l2, kind: lamp, at: [5, 0, 5, 2], label: lamp 2 }
+        faults:
+          - { part: l1, kind: open, label: Unscrew lamp 1, undo: Screw lamp 1 back in }
+          - { part: l1, kind: short, label: Short across lamp 1, undo: Take the wire off lamp 1 }
+          - { part: l2, kind: short, label: Short across lamp 2, undo: Take the wire off lamp 2 }
+        checks:
+          - { amps: { b: 0.4, l1: 0.2, l2: 0.2 }, lit: [l1, l2] }
+          - { fault: { l1: open }, amps: { b: 0.2, l2: 0.2 }, lit: [l2] }
+          - { fault: { l1: short }, short: true, lit: [] }
+          - { fault: { l2: short }, short: true, lit: [] }
+    intro: |
+      **Break a branch, then short one.** The buttons under the drawing unscrew lamp 1, or drop a wire across a lamp.
+
+      The line under the drawing says how much current the battery is supplying. Watch it, and watch both lamps.
+    tasks:
+      - id: open
+        text: Unscrew lamp 1
+        event: fault-l1-open
+        caption: "Lamp 2 stays lit, exactly as bright. The battery now supplies 0.20 A where it supplied 0.40 A. A break in one branch stops only that branch."
+      - id: short
+        text: Now drop the wire across lamp 1 instead
+        event: fault-l1-short
+        caption: "Short circuit. Lamp 2 has gone out too. The wire joins the top wire straight to the bottom wire, and the battery's current pours through it."
+      - id: other
+        text: Take that wire off, and short across lamp 2
+        event: fault-l2-short
+        caption: "The same again: both lamps dark. Whichever branch the wire lands on, it joins the same two wires together."
+    responses:
+      a: |
+        **Your guess: it goes out. Correct.**
+
+        Unscrewing lamp 1 left lamp 2 shining as before. Shorting lamp 1 put lamp 2 out, and the drawing warned of a short circuit.
+
+        Lesson 3.2.1 gave the reason, though it didn't look like a warning at the time: **parts in parallel are joined between the same two nodes.** A wire across lamp 1 joins those two nodes together. They are lamp 2's two nodes as well, and the battery's. So the wire is across everything at once.
+
+        With its two ends joined by plain wire, lamp 2 has no voltage across it, and goes dark.
+      b: |
+        **Your guess: it stays lit, because it has its own branch.**
+
+        For a **break**, that reasoning is exactly right. You unscrewed lamp 1, and lamp 2 carried on as if nothing had happened.
+
+        A short is different. Shorting lamp 1 put lamp 2 out too.
+
+        Lesson 3.2.1 gave the reason: **parts in parallel are joined between the same two nodes.** A wire across lamp 1 joins those two nodes together. They are lamp 2's two nodes as well, and the battery's. So the wire is across everything at once.
+
+        With its two ends joined by plain wire, lamp 2 has no voltage across it, and goes dark.
+      c: |
+        **Your guess: it gets brighter, with the battery to itself.**
+
+        A lamp in parallel already has the battery's whole voltage across it, so there is nothing more for it to gain. You saw that when you unscrewed lamp 1: lamp 2 didn't change at all.
+
+        And shorting lamp 1 is not the same as removing it. The short put lamp 2 **out**.
+
+        Lesson 3.2.1 gave the reason: **parts in parallel are joined between the same two nodes.** A wire across lamp 1 joins those two nodes together. They are lamp 2's two nodes as well, and the battery's. So the wire is across everything at once.
+
+        With its two ends joined by plain wire, lamp 2 has no voltage across it, and goes dark.
+      d: |
+        **Your guess: it dims a little, because the wire takes some of the current.**
+
+        The wire does take current: nearly all the battery can give. But a lamp's brightness comes from the voltage across it, and the wire does something worse to that. Shorting lamp 1 put lamp 2 right **out**.
+
+        Lesson 3.2.1 gave the reason: **parts in parallel are joined between the same two nodes.** A wire across lamp 1 joins those two nodes together. They are lamp 2's two nodes as well, and the battery's. So the wire is across everything at once.
+
+        With its two ends joined by plain wire, lamp 2 has no voltage across it, and goes dark.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The string and the house
+    figure:
+      scene: schematic
+      config:
+        cols: 6
+        rows: 2
+        status: true
+        total: true
+        expectLit: [l1, l2, l3]
+        wires: [[6, 0, 6, 2], [6, 2, 0, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+          - { id: l1, kind: lamp, at: [0, 0, 2, 0], label: lamp 1 }
+          - { id: l2, kind: lamp, at: [2, 0, 4, 0], label: lamp 2 }
+          - { id: l3, kind: lamp, at: [4, 0, 6, 0], label: lamp 3 }
+        faults:
+          - { part: l2, kind: open, label: Unscrew lamp 2, undo: Screw lamp 2 back in }
+          - { part: l2, kind: short, label: Short across lamp 2, undo: Take the wire off }
+        checks:
+          - { amps: { b: 0.1 }, volts: { l1: 3 }, lit: [l1, l2, l3] }
+          - { fault: { l2: open }, amps: { b: 0 }, lit: [] }
+          - { fault: { l2: short }, amps: { b: 0.15 }, volts: { l1: 4.5, l3: 4.5 }, lit: [l1, l3] }
+    body: |
+      **An old string of holiday lights and the lights in a house fail in opposite ways.** Lose one bulb on the old string, and the whole string goes dark. Lose one bulb at home, and every other light stays on.
+
+      The string is wired in **series**, and the house in **parallel**. You have just tried the two faults on a parallel pair. The picture above is a series string of three lamps. Try both faults on it.
+
+      **A break in series stops everything.** There is one path, and it now has a gap in it. This is the result from lesson 3.1.1.
+
+      **A short in series takes out only the shorted part, and the rest get more.** The wire across lamp 2 gives the current an easy way past it, so lamp 2 goes dark. The path is still complete. But it now has two lamps' worth of resistance where it had three, so the current rises from 0.10 A to 0.15 A. Lamps 1 and 3 share the 9 V between two, not three, and glow **brighter**.
+
+      That sounds like a bonus. It isn't. Each remaining lamp is now working harder than it was built to, and one of them may be the next to fail.
+    breaks: |
+      A real house has far more than two branches, and its supply is the power company, not a battery. The pattern of failures is the same.
+    simpler: |
+      Series: a break stops it all. A short across one part makes the others work harder.
+    deeper: |
+      The numbers follow from the series rules. With three 30 Ω lamps, the total is 90 Ω and each lamp drops 3 V. Short one, and the total is 60 Ω. The current is 9 ÷ 60 = 0.15 A, and each remaining lamp drops 0.15 × 30 = 4.5 V.
+
+      Modern light strings use this on purpose. Each bulb has a tiny bypass built in, which shorts the bulb out when its filament breaks. The string stays lit, and every other bulb runs a little harder.
+
+  - type: teach
+    title: Why a short in parallel takes everything down
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        unlit: true
+        fault: { l1: short }
+        wires: [[0, 0, 5, 0], [0, 2, 5, 2]]
+        dots: [[3, 0], [3, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+          - { id: l1, kind: lamp, at: [3, 0, 3, 2], label: lamp 1 }
+          - { id: l2, kind: lamp, at: [5, 0, 5, 2], label: lamp 2 }
+        checks:
+          - { short: true }
+    body: |
+      **In parallel, every branch is joined between the same two nodes.** That is the definition from lesson 3.2.1, and it is why a break in one branch does no harm: the other branches still have those two nodes, with the battery's full voltage between them.
+
+      It is also why a short is so much worse. In the picture, a wire lies across lamp 1. Follow it:
+
+      - One end of the wire is on the top wire. The other end is on the bottom wire.
+      - Lamp 2 is between those same two wires. So is the battery.
+      - **A short across any one branch is a short across every branch, and across the battery.**
+
+      With the two wires joined, there is almost no voltage left between them, and every lamp goes dark. The battery drives a very large current through the wire, as in lesson 1.5.5. In a house, this is the moment a fuse or circuit breaker cuts the supply.
+
+      Put the four cases side by side:
+
+      - **Series, a break:** everything stops.
+      - **Series, a short across one part:** that part stops, and the rest get more.
+      - **Parallel, a break in one branch:** only that branch stops.
+      - **Parallel, a short across one branch:** everything stops, and the supply is shorted.
+
+      So a failed part doesn't always take the whole circuit down, and it doesn't always leave the rest alone. **It depends on how the parts are joined, and on which way the part failed.**
+    simpler: |
+      Parallel branches share the same two wires. Join those wires together, and every branch loses its voltage.
+    deeper: |
+      Lesson 3.3.6 explains where the voltage goes during a short. The battery's internal resistance is now the only resistance left in the loop, so nearly all of the battery's voltage is dropped inside the battery itself. That is why a shorted battery gets hot.
+
+      Parts tend to fail one way more than the other. Lamp filaments and fuses fail open. Damaged insulation and stray blobs of solder cause shorts.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: one-branch-fails-open
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 6
+          rows: 2
+          unlit: true
+          fault: { l2: open }
+          wires: [[0, 0, 6, 0], [0, 2, 6, 2]]
+          dots: [[2, 0], [4, 0], [2, 2], [4, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+            - { id: l1, kind: lamp, at: [2, 0, 2, 2], label: lamp 1, flip: true }
+            - { id: l2, kind: lamp, at: [4, 0, 4, 2], label: lamp 2 }
+            - { id: l3, kind: lamp, at: [6, 0, 6, 2], label: lamp 3 }
+          checks:
+            - { amps: { l1: 0.2, l3: 0.2, b: 0.4 }, lit: [l1, l3] }
+      prompt: |
+        Three lamps are in parallel on a battery. Lamp 2's filament has burned out, which leaves a gap where the ✕ is.
+
+        **What happens to lamps 1 and 3?**
+      hints:
+        - "Does the current through lamp 1 have to pass through lamp 2?"
+        - "What voltage is across lamp 1 now?"
+      options:
+        - id: a
+          text: "They stay lit, as bright as before."
+          correct: true
+          short: "Each has its own branch, and still has the battery's full voltage."
+          feedback: |
+            **Right.** Each lamp has its own branch between the same two wires. Lamps 1 and 3 still have the battery's full voltage across them, so they carry the same current as before.
+        - id: b
+          text: "They go out. One failed lamp breaks the circuit."
+          misconception: one-failure-kills-all
+          short: "True of a series string. Here each lamp has its own path."
+          feedback: |
+            **Not quite.** That is what happens in a series string, where there is only one path. Here each lamp has its own path, and the gap is only in lamp 2's.
+
+            Lamps 1 and 3 **stay lit, as bright as before**.
+        - id: c
+          text: "They get brighter. They share out the current lamp 2 was using."
+          misconception: spare-current-is-shared-out
+          short: "The battery simply supplies less. Each lamp's voltage is unchanged."
+          feedback: |
+            **Not quite.** The current lamp 2 was taking isn't handed to the others. The battery just supplies less in total.
+
+            Each remaining lamp has the same voltage across it as before, so it carries the same current. Lamps 1 and 3 **stay as bright as before**.
+        - id: d
+          text: "They get dimmer."
+          misconception: any-fault-weakens-all
+          short: "Nothing about their own branches has changed."
+          feedback: |
+            **Not quite.** Nothing has changed in their branches. Same lamp, same voltage, same current.
+
+            Lamps 1 and 3 **stay lit, as bright as before**.
+      simpler: |
+        The gap is in lamp 2's branch only. The other two branches are untouched.
+      deeper: |
+        The battery's current falls from 0.60 A to 0.40 A, because one of three equal branches has stopped. That drop in total current is sometimes the only sign that anything has failed.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            cols: 6
+            rows: 2
+            unlit: true
+            fault: { l2: open }
+            wires: [[6, 0, 6, 2], [6, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+              - { id: l1, kind: lamp, at: [0, 0, 2, 0], label: lamp 1 }
+              - { id: l2, kind: lamp, at: [2, 0, 4, 0], label: lamp 2 }
+              - { id: l3, kind: lamp, at: [4, 0, 6, 0], label: lamp 3 }
+            checks:
+              - { amps: { b: 0 }, lit: [] }
+        prompt: |
+          Three lamps are in series on a battery. Lamp 2's filament has burned out, which leaves a gap where the ✕ is.
+
+          **What happens to lamps 1 and 3?**
+        hints:
+          - "How many paths are there round this circuit?"
+        options:
+          - id: a
+            text: "They go out."
+            correct: true
+            short: "One path, and it now has a gap in it."
+            feedback: |
+              **Right.** There is one path through all three lamps. A gap anywhere in it stops the current everywhere.
+          - id: b
+            text: "They stay lit, as bright as before."
+            misconception: independent-paths
+            short: "That needs a branch for each lamp. This is one path."
+            feedback: |
+              **Not quite.** That is what happens in parallel, where each lamp has its own branch. Here the current for lamps 1 and 3 has to pass through lamp 2.
+
+              They **go out**.
+          - id: c
+            text: "They get brighter. Two lamps now share the voltage."
+            misconception: confuses-short-and-open
+            short: "That is what a short across lamp 2 would do. This is a gap."
+            feedback: |
+              **Not quite.** That describes a **short** across lamp 2, which leaves the path complete. A burned-out filament is a gap, and nothing flows across a gap.
+
+              They **go out**.
+        simpler: |
+          One path with a gap in it. Nothing flows.
+        deeper: |
+          The next lesson shows how a voltmeter picks out the failed lamp, when all three are dark and look the same.
+
+  - type: question
+    id: short-in-a-string
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 6
+          rows: 2
+          unlit: true
+          fault: { l2: short }
+          wires: [[6, 0, 6, 2], [6, 2, 0, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+            - { id: l1, kind: lamp, at: [0, 0, 2, 0], label: lamp 1 }
+            - { id: l2, kind: lamp, at: [2, 0, 4, 0], label: lamp 2 }
+            - { id: l3, kind: lamp, at: [4, 0, 6, 0], label: lamp 3 }
+          checks:
+            - { amps: { b: 0.15 }, lit: [l1, l3] }
+      prompt: |
+        Three lamps are in series on a battery. A wire has fallen across **lamp 2**, joining its two ends together.
+
+        **What happens to lamps 1 and 3?**
+      hints:
+        - "Is there still a complete path round the circuit?"
+        - "How much resistance is left in the path?"
+      options:
+        - id: a
+          text: "They get brighter."
+          correct: true
+          short: "Less resistance in the path, so more current through what is left."
+          feedback: |
+            **Right.** The path is complete, but it now has two lamps' worth of resistance where it had three. More current flows, and lamps 1 and 3 share the battery's voltage between two.
+        - id: b
+          text: "They go out. A short stops everything."
+          misconception: any-short-kills-all
+          short: "That is a short across parallel branches. Here the path is still complete."
+          feedback: |
+            **Not quite.** A short across a parallel branch does take everything down, because it joins the battery's two ends. This wire only bypasses lamp 2. Lamps 1 and 3 are still in the path, holding the current back.
+
+            With less resistance in the path, they **get brighter**.
+        - id: c
+          text: "They stay the same. Only lamp 2 is affected."
+          misconception: fault-stays-local
+          short: "In series, parts share the voltage. Remove one share and the rest grow."
+          feedback: |
+            **Not quite.** In a series circuit every part helps to set the current. Bypass one, and the total resistance falls, so the current rises for all the rest.
+
+            Lamps 1 and 3 **get brighter**.
+        - id: d
+          text: "They get dimmer. The wire takes current away from them."
+          misconception: short-steals-from-series
+          short: "The wire's current still has to pass through lamps 1 and 3."
+          feedback: |
+            **Not quite.** The wire takes current away from lamp 2 only. Whatever flows through the wire still has to go through lamps 1 and 3, because there is no other way round.
+
+            And more flows than before, so they **get brighter**.
+      simpler: |
+        One lamp is bypassed. The other two get its share of the voltage.
+      deeper: |
+        With 30 Ω lamps, the current rises from 0.10 A to 0.15 A, and each remaining lamp has 4.5 V across it where it had 3 V.
+    variants:
+      - kind: numeric
+        prompt: |
+          Three 30 Ω lamps are in series on a 9 V battery, and 0.10 A flows. Then one lamp is shorted by a stray wire.
+
+          **What current flows now?**
+        template: "I = {amps}"
+        blanks:
+          - { id: amps, answer: 0.15, unit: A }
+        hints:
+          - "The shorted lamp no longer adds any resistance. What is the total now?"
+          - "9 ÷ 60 = ?"
+        correct: |
+          **Right: 0.15 A.**
+
+          Two lamps are left in the path: 30 + 30 = 60 Ω. I = V ÷ R = 9 ÷ 60 = 0.15 A.
+        recognized:
+          - when: { amps: 0.1 }
+            misconception: fault-stays-local
+            feedback: |
+              **Not quite.** That is the current before the short. The shorted lamp no longer adds its 30 Ω, so the total falls to 60 Ω.
+
+              I = 9 ÷ 60 = **0.15 A**.
+          - when: { amps: 0 }
+            misconception: confuses-short-and-open
+            feedback: |
+              **Not quite.** Zero would be right for a **break**. A short leaves the path complete, with one lamp bypassed.
+
+              Two lamps remain: 60 Ω. I = 9 ÷ 60 = **0.15 A**.
+          - when: { amps: 0.3 }
+            misconception: counts-one-resistance
+            feedback: |
+              **Not quite.** That is 9 ÷ 30, which counts only one lamp. Two lamps are still in the path: 30 + 30 = 60 Ω.
+
+              I = 9 ÷ 60 = **0.15 A**.
+        fallback: |
+          **Not quite.** The shorted lamp adds no resistance, so two lamps are left: 60 Ω.
+
+          I = 9 ÷ 60 = **0.15 A**.
+        simpler: |
+          Two lamps left: 60 Ω. 9 ÷ 60 = 0.15 A.
+        deeper: |
+          Half as much current again as before. That extra is what makes the two remaining lamps brighter, and shortens their lives.
+
+  - type: question
+    id: name-the-fault
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A circuit has three lamps on one battery. You can't see how it is wired. This is what you can see:
+
+        - Lamp 2 is dark.
+        - Lamps 1 and 3 are **brighter than usual**.
+
+        **Which fault fits?**
+      hints:
+        - "Lamps 1 and 3 are still lit. Which faults does that rule out?"
+        - "Brighter means more voltage across them than before. Where could it have come from?"
+      options:
+        - id: a
+          text: "The lamps are in series, and lamp 2 is shorted."
+          correct: true
+          short: "Lamp 2 is bypassed, and the other two share its voltage."
+          feedback: |
+            **Right.** A short across lamp 2 bypasses it, so it is dark. The path is still complete, with less resistance in it, so the other two get more current and glow brighter.
+        - id: b
+          text: "The lamps are in series, and lamp 2 has burned out."
+          misconception: confuses-short-and-open
+          short: "A gap in a series path would darken all three."
+          feedback: |
+            **Not quite.** A burned-out lamp is a gap. In series, a gap stops the current everywhere, and all three lamps would be dark.
+
+            Two lamps brighter than usual means **series, with lamp 2 shorted**.
+        - id: c
+          text: "The lamps are in parallel, and lamp 2 has burned out."
+          misconception: spare-current-is-shared-out
+          short: "The others would stay lit, but no brighter than usual."
+          feedback: |
+            **Close, but one detail doesn't fit.** In parallel, a burned-out lamp 2 would leave lamps 1 and 3 lit. But each would have the same voltage as before, so neither would be any brighter.
+
+            Brighter than usual means **series, with lamp 2 shorted**.
+        - id: d
+          text: "The lamps are in parallel, and lamp 2 is shorted."
+          misconception: fault-stays-local
+          short: "That would short the battery and darken all three."
+          feedback: |
+            **Not quite.** A short across one parallel branch is a short across all of them. Every lamp would be dark, and the battery would be in trouble.
+
+            Two lamps brighter than usual means **series, with lamp 2 shorted**.
+      simpler: |
+        One lamp dark and the others brighter: a short across one lamp in a series string.
+      deeper: |
+        This is how troubleshooting works. Each possible fault predicts a pattern, and you look for the one fault whose pattern matches everything you see.
+    variants:
+      - kind: choice
+        prompt: |
+          A circuit has three lamps on one battery. You can't see how it is wired. This is what you can see:
+
+          - Lamp 2 is dark.
+          - Lamps 1 and 3 look **exactly as usual**.
+
+          **Which fault fits?**
+        hints:
+          - "Which kind of wiring lets one lamp fail without the others noticing?"
+        options:
+          - id: a
+            text: "The lamps are in parallel, and lamp 2 has burned out."
+            correct: true
+            short: "A gap in one branch leaves the other branches untouched."
+            feedback: |
+              **Right.** In parallel, a gap in lamp 2's branch stops only that branch. The other lamps keep the same voltage and the same brightness.
+          - id: b
+            text: "The lamps are in series, and lamp 2 has burned out."
+            misconception: one-failure-kills-all
+            short: "A gap in a series path would darken all three."
+            feedback: |
+              **Not quite.** In series, a gap stops the current everywhere. All three would be dark.
+
+              Others unchanged means **parallel, with lamp 2 burned out**.
+          - id: c
+            text: "The lamps are in series, and lamp 2 is shorted."
+            misconception: fault-stays-local
+            short: "The other two would be brighter than usual."
+            feedback: |
+              **Close, but one detail doesn't fit.** A short across lamp 2 in a series string would leave the others lit, but **brighter** than usual.
+
+              Others unchanged means **parallel, with lamp 2 burned out**.
+          - id: d
+            text: "The lamps are in parallel, and lamp 2 is shorted."
+            misconception: any-short-is-local
+            short: "That would darken all three."
+            feedback: |
+              **Not quite.** A short across one parallel branch takes all the branches down with it.
+
+              Others unchanged means **parallel, with lamp 2 burned out**.
+        simpler: |
+          One lamp out and the rest unchanged: a break in one parallel branch.
+        deeper: |
+          It is the commonest fault of all at home: one bulb goes, and nothing else notices.
+
+  - type: question
+    id: why-parallel-short-kills-all
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Four lamps are in parallel. A wire shorts across **one** of them, and all four go dark.
+
+        **Why does a short across one lamp put out the other three?**
+      hints:
+        - "What do all four lamps have in common, in the way they are connected?"
+      options:
+        - id: a
+          text: "All four are joined between the same two nodes, and the wire joins those two nodes together."
+          correct: true
+          short: "One short across the shared pair of nodes leaves no voltage for anything."
+          feedback: |
+            **Right.** Every branch runs between the same two nodes. Join those nodes with a wire, and there is almost no voltage left between them for any lamp.
+        - id: b
+          text: "The current for the other three has to pass through the shorted lamp."
+          misconception: parallel-taken-for-series
+          short: "That would be series. In parallel each lamp has its own path."
+          feedback: |
+            **Not quite.** That describes a series string. In parallel, no lamp's current passes through any other lamp.
+
+            They go dark because **all four are joined between the same two nodes**, and the wire joins those nodes together.
+        - id: c
+          text: "The short uses up all of the battery's current, so none is left for the lamps."
+          misconception: current-is-rationed
+          short: "The lamps go dark because their voltage has collapsed."
+          feedback: |
+            **Nearly, but the cause is voltage.** A battery doesn't hand out a fixed ration of current. The lamps go dark because the wire joins their two ends together, and with no voltage across a lamp nothing is pushed through it.
+
+            **All four are joined between the same two nodes**, and the wire joins those nodes together.
+        - id: d
+          text: "The other three lamps burn out from the surge."
+          misconception: short-damages-neighbors
+          short: "They are unharmed. Take the wire away and they light again."
+          feedback: |
+            **Not quite.** The surge goes through the wire, not through the lamps. They have no voltage across them, so they carry almost nothing. Remove the wire and they light again.
+
+            They go dark because **all four are joined between the same two nodes**.
+      simpler: |
+        They all share the same two wires. Short those wires together, and every lamp loses its voltage.
+      deeper: |
+        The same fact has a good side. Because every branch shares those two nodes, one fuse or breaker in the supply wire protects all of them.
+    variants:
+      - kind: choice
+        prompt: |
+          A toaster and a lamp are plugged into the same household circuit, which wires them in parallel. The toaster's worn cord shorts, and the lamp goes out as well.
+
+          **Why does the lamp go out?**
+        hints:
+          - "What do the lamp and the toaster share?"
+        options:
+          - id: a
+            text: "The short joins the two supply wires that the lamp is also connected between."
+            correct: true
+            short: "Both are between the same two wires, and the short joins them."
+            feedback: |
+              **Right.** The lamp and the toaster are connected between the same two supply wires. The short joins those wires together, so the lamp has no voltage. A moment later the breaker cuts the supply altogether.
+          - id: b
+            text: "The lamp's current has to pass through the toaster."
+            misconception: parallel-taken-for-series
+            short: "If it did, the lamp would go off whenever the toaster was switched off."
+            feedback: |
+              **Not quite.** If the lamp's current went through the toaster, the lamp would go off every time the toaster was switched off. In parallel, each has its own path.
+
+              The lamp goes out because **the short joins the two supply wires it is connected between**.
+          - id: c
+            text: "The lamp's bulb burned out at the same moment."
+            misconception: short-damages-neighbors
+            short: "The bulb is fine. It has simply lost its voltage."
+            feedback: |
+              **Not quite.** The bulb is unharmed. Fix the cord, reset the breaker, and it lights again.
+
+              It went out because **the short joins the two supply wires it is connected between**.
+        simpler: |
+          Same two wires for both. A short across one is a short across both.
+        deeper: |
+          The breaker is there for exactly this. It is wired in series with the whole circuit, so when it opens, everything on the circuit stops: a break in series.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **What a failed part does depends on how it is joined, and on which way it failed.**
+    points:
+      - "In series: a break stops everything. A short across one part leaves the rest running harder."
+      - "In parallel: a break stops only its own branch."
+      - "In parallel: a short across one branch shorts every branch, and the supply."

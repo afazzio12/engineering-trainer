@@ -1,0 +1,592 @@
+id: "3.1.2"
+title: "Resistances in series add up"
+minutes: 5
+goal: Find the total resistance of resistors in series by adding them, and use it to find the current.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        wires: [[2, 0, 4, 0], [4, 0, 4, 2], [2, 2, 0, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12, label: "12 V" }
+          - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 20, label: "20 Ω" }
+          - { id: m, kind: meter, at: [4, 2, 2, 2] }
+        checks:
+          - { amps: { m: 0.6 } }
+    prompt: |
+      A 12 V battery pushes 0.60 A through a 20 Ω resistor.
+
+      You add a **40 Ω** resistor to the loop, in series, **after** the first one.
+
+      **What does the meter read now?**
+    options:
+      - { id: b, text: "Still 0.60 A. The current meets the 20 Ω first, and that sets it." }
+      - { id: a, text: "0.20 A" }
+      - { id: c, text: "0.30 A. The bigger resistor is the one that counts." }
+      - { id: d, text: "0.90 A. Two resistors carry more than one." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        view: tabs
+        total: true
+        drawings:
+          - label: "20 Ω"
+            cols: 4
+            rows: 2
+            wires: [[2, 0, 4, 0], [4, 0, 4, 2], [2, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12, label: "12 V" }
+              - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 20, label: "20 Ω" }
+              - { id: m, kind: meter, at: [4, 2, 2, 2] }
+          - label: "20 + 40"
+            cols: 4
+            rows: 2
+            wires: [[4, 0, 4, 2], [2, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12, label: "12 V" }
+              - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 20, label: "20 Ω" }
+              - { id: r2, kind: resistor, at: [2, 0, 4, 0], ohms: 40, label: "40 Ω" }
+              - { id: m, kind: meter, at: [4, 2, 2, 2] }
+          - label: "40 + 20"
+            cols: 4
+            rows: 2
+            wires: [[4, 0, 4, 2], [2, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12, label: "12 V" }
+              - { id: r2, kind: resistor, at: [0, 0, 2, 0], ohms: 40, label: "40 Ω" }
+              - { id: r1, kind: resistor, at: [2, 0, 4, 0], ohms: 20, label: "20 Ω" }
+              - { id: m, kind: meter, at: [4, 2, 2, 2] }
+          - label: "60 Ω"
+            cols: 4
+            rows: 2
+            wires: [[2, 0, 4, 0], [4, 0, 4, 2], [2, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12, label: "12 V" }
+              - { id: r, kind: resistor, at: [0, 0, 2, 0], ohms: 60, label: "60 Ω" }
+              - { id: m, kind: meter, at: [4, 2, 2, 2] }
+        checks:
+          - { drawing: 1, amps: { m: 0.6 } }
+          - { drawing: 2, amps: { m: 0.2 } }
+          - { drawing: 3, amps: { m: 0.2 } }
+          - { drawing: 4, amps: { m: 0.2 } }
+    intro: |
+      **Four versions of the circuit, one battery.** The buttons above the drawing switch between them.
+
+      You are looking at the first: the 20 Ω resistor alone. Read the meter each time you switch, and the line under the drawing.
+    tasks:
+      - id: add
+        text: Add the 40 Ω after the 20 Ω
+        event: drawing-2
+        caption: "0.20 A. The current fell to a third, although the 20 Ω is still first in line."
+      - id: swap
+        text: Put the 40 Ω first instead
+        event: drawing-3
+        caption: "Still 0.20 A. The order makes no difference."
+      - id: single
+        text: Replace both with a single 60 Ω
+        event: drawing-4
+        caption: "0.20 A again. The battery can't tell 20 Ω + 40 Ω from one 60 Ω."
+    responses:
+      a: |
+        **Your guess: 0.20 A. Correct.**
+
+        The meter fell from 0.60 A to 0.20 A. It read the same with the resistors in either order, and the same again with a single 60 Ω resistor in their place.
+
+        **Resistances in series add up.** 20 Ω + 40 Ω makes 60 Ω, and Ohm's law does the rest: 12 ÷ 60 = 0.20 A.
+      b: |
+        **Your guess: still 0.60 A, because the current meets the 20 Ω first.**
+
+        It is natural to picture the current setting off from the battery and being "decided" by the first thing it meets. But lesson 1.2.2 showed that the whole loop moves together, like a bicycle chain. No part of the current goes first.
+
+        The meter fell to 0.20 A. It read the same with the 40 Ω first, and the same with one 60 Ω resistor in place of both.
+
+        **Resistances in series add up.** 20 Ω + 40 Ω makes 60 Ω, and 12 ÷ 60 = 0.20 A.
+      c: |
+        **Your guess: 0.30 A, because the bigger resistor is the one that counts.**
+
+        That is 12 ÷ 40: the answer if the 40 Ω were alone in the loop. The bigger resistor does matter more. But the 20 Ω is still there, and the current has to get through both.
+
+        The meter read 0.20 A. It read the same with a single 60 Ω resistor in place of the two.
+
+        **Resistances in series add up.** 20 Ω + 40 Ω makes 60 Ω, and 12 ÷ 60 = 0.20 A.
+      d: |
+        **Your guess: 0.90 A, because two resistors carry more than one.**
+
+        Two resistors side by side, each with its own path, would carry more between them. Section 3.2 is about that. Here they are in series: one path, and the current has to squeeze through one and then the other.
+
+        The meter fell, from 0.60 A to 0.20 A.
+
+        **Resistances in series add up.** 20 Ω + 40 Ω makes 60 Ω, and 12 ÷ 60 = 0.20 A.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Two pinches in one hose
+    figure:
+      scene: schematic
+      config:
+        view: all
+        drawings:
+          - label: "20 Ω then 40 Ω"
+            cols: 4
+            rows: 2
+            wires: [[4, 0, 4, 2], [2, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12 }
+              - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 20 }
+              - { id: r2, kind: resistor, at: [2, 0, 4, 0], ohms: 40 }
+              - { id: m, kind: meter, at: [4, 2, 2, 2] }
+          - label: "One 60 Ω"
+            cols: 4
+            rows: 2
+            wires: [[2, 0, 4, 0], [4, 0, 4, 2], [2, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12 }
+              - { id: r, kind: resistor, at: [0, 0, 2, 0], ohms: 60 }
+              - { id: m, kind: meter, at: [4, 2, 2, 2] }
+        sameTotal: true
+    body: |
+      **Pinch a garden hose in one place, and less water comes out. Pinch it in a second place as well, and even less comes out.** The water has to get past both pinches, so their effects pile up.
+
+      Resistors in series do the same to current. Every charge has to get through each of them in turn, so:
+
+      **R total = R1 + R2 + R3 + …**
+
+      For the circuit you tried: 20 Ω + 40 Ω = **60 Ω**.
+
+      The battery responds to that total and nothing else. It cannot tell two resistors in series from a single resistor of the same total, as the two drawings above show. So finding the current takes two steps:
+
+      1. **Add** the resistances: 20 + 40 = 60 Ω.
+      2. **Use Ohm's law** on the total: I = V ÷ R = 12 ÷ 60 = **0.20 A**.
+
+      Two quick checks follow from the rule:
+
+      - The total is always **bigger than the biggest** resistor in the chain. If your answer is smaller, something has gone wrong.
+      - Identical resistors just multiply: three 100 Ω resistors in series make 300 Ω.
+    breaks: |
+      Squeeze a hose hard enough and the flow turns rough, and the sums stop being simple. Resistors are better behaved: in series they add exactly.
+    simpler: |
+      In series, add the resistances. Then use Ohm's law with the total.
+    deeper: |
+      Lesson 1.4.2 showed that a wire's resistance grows with its length. This is the same fact seen from another side. Two resistors in series are, in effect, one longer stretch of resisting material.
+
+      It also explains a habit of engineers. If the exact resistor isn't in the drawer, two smaller ones in series will do: a 1 kΩ and a 470 Ω stand in for 1.47 kΩ.
+    another: |
+      Think of a walk with two muddy stretches. One slows you down. The second slows you down again. Your time for the whole walk depends on the two together.
+
+  - type: teach
+    title: The order makes no difference
+    body: |
+      **20 Ω then 40 Ω, or 40 Ω then 20 Ω: the meter read 0.20 A both times.**
+
+      Adding doesn't care about order. 20 + 40 and 40 + 20 are the same 60.
+
+      It is still tempting to feel that the first resistor should matter most, because "the current reaches it first". The picture behind that feeling is of current setting out from the battery, like a runner, and meeting the parts one at a time.
+
+      **That is not what happens.** Lesson 1.2.2 showed that the wires are already full of charge, and that all of it moves together, like the links of a bicycle chain. There is no front of the current to arrive anywhere first. The whole loop settles on one current, and that current depends on everything in the loop at once.
+
+      So for the current, a series circuit is just a list of resistances to add. Where each one sits in the loop doesn't enter into it.
+    simpler: |
+      Swap the resistors round and nothing changes. Only the total counts.
+    deeper: |
+      The order does change one thing: the voltage you would measure at the point between the two resistors. The current is the same either way, but that middle point sits at a different height. The voltage divider in lesson 3.1.5 is built on exactly this.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: add-three-in-series
+    question:
+      kind: numeric
+      prompt: |
+        Three resistors are in series: **100 Ω**, **220 Ω** and **330 Ω**.
+
+        **What is their total resistance?**
+      template: "R total = {ohms}"
+      blanks:
+        - { id: ohms, answer: 650, unit: Ω }
+      hints:
+        - "In series, resistances add."
+        - "100 + 220 + 330 = ?"
+      correct: |
+        **Right: 650 Ω.**
+
+        100 + 220 + 330 = 650 Ω. The total is bigger than the biggest of the three, as it must be.
+      recognized:
+        - when: { ohms: 330 }
+          misconception: largest-resistor-only
+          feedback: |
+            **Not quite.** That is the largest of the three on its own. The current has to get through all of them, so every one counts.
+
+            100 + 220 + 330 = **650 Ω**.
+        - when: { ohms: 216.67 }
+          misconception: averages-series-resistors
+          feedback: |
+            **Not quite.** That is the average. Resistances in series pile up, one on top of another. They don't even out.
+
+            100 + 220 + 330 = **650 Ω**.
+        - when: { ohms: 217 }
+          misconception: averages-series-resistors
+          feedback: |
+            **Not quite.** That is the average. Resistances in series pile up, one on top of another. They don't even out.
+
+            100 + 220 + 330 = **650 Ω**.
+        - when: { ohms: 100 }
+          misconception: first-resistor-only
+          feedback: |
+            **Not quite.** That is the first resistor alone. Position gives it no special weight. All three count.
+
+            100 + 220 + 330 = **650 Ω**.
+      fallback: |
+        **Not quite.** In series, the resistances add.
+
+        100 + 220 + 330 = **650 Ω**.
+      simpler: |
+        Add them: 100 + 220 + 330 = 650.
+      deeper: |
+        One 650 Ω resistor in place of these three would leave the rest of the circuit unchanged. Engineers call it the equivalent resistance, and lesson 3.3.2 puts the idea to work.
+    variants:
+      - kind: numeric
+        prompt: |
+          Four resistors are in series: **10 Ω**, **47 Ω**, **33 Ω** and **10 Ω**.
+
+          **What is their total resistance?**
+        template: "R total = {ohms}"
+        blanks:
+          - { id: ohms, answer: 100, unit: Ω }
+        hints:
+          - "In series, resistances add."
+        correct: |
+          **Right: 100 Ω.** 10 + 47 + 33 + 10 = 100 Ω.
+        recognized:
+          - when: { ohms: 47 }
+            misconception: largest-resistor-only
+            feedback: |
+              **Not quite.** That is the largest on its own. Every resistor in the chain counts.
+
+              10 + 47 + 33 + 10 = **100 Ω**.
+          - when: { ohms: 25 }
+            misconception: averages-series-resistors
+            feedback: |
+              **Not quite.** That is the average. In series, resistances pile up.
+
+              10 + 47 + 33 + 10 = **100 Ω**.
+          - when: { ohms: 90 }
+            misconception: skips-a-repeated-value
+            feedback: |
+              **Close.** There are two 10 Ω resistors, and both count.
+
+              10 + 47 + 33 + 10 = **100 Ω**.
+        fallback: |
+          **Not quite.** Add all four: 10 + 47 + 33 + 10 = **100 Ω**.
+        simpler: |
+          Add all four. 100 Ω.
+        deeper: |
+          Two resistors of the same value are still two resistors. Each one adds its own share to the total.
+
+  - type: question
+    id: current-through-a-series-pair
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 2
+          blank: [m]
+          wires: [[4, 0, 4, 2], [2, 2, 0, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+            - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+            - { id: r2, kind: resistor, at: [2, 0, 4, 0], ohms: 35, label: "35 Ω" }
+            - { id: m, kind: meter, at: [4, 2, 2, 2] }
+          checks:
+            - { amps: { m: 0.2 } }
+      prompt: |
+        A 9 V battery is connected to a 10 Ω resistor and a 35 Ω resistor in series.
+
+        **What does the meter read?**
+      template: "I = {amps}"
+      blanks:
+        - { id: amps, answer: 0.2, unit: A }
+      hints:
+        - "First find the total resistance."
+        - "10 + 35 = 45 Ω. Now use I = V ÷ R."
+      correct: |
+        **Right: 0.20 A.**
+
+        R total = 10 + 35 = 45 Ω. Then I = V ÷ R = 9 ÷ 45 = 0.20 A.
+      recognized:
+        - when: { amps: 0.9 }
+          misconception: first-resistor-only
+          feedback: |
+            **Not quite.** That is 9 ÷ 10: the current if the 10 Ω were alone. The 35 Ω is in the same loop and holds the current back as well.
+
+            R total = 10 + 35 = 45 Ω, so I = 9 ÷ 45 = **0.20 A**.
+        - when: { amps: 0.26 }
+          misconception: largest-resistor-only
+          feedback: |
+            **Not quite.** That is 9 ÷ 35: the current if the 35 Ω were alone. The 10 Ω counts too.
+
+            R total = 10 + 35 = 45 Ω, so I = 9 ÷ 45 = **0.20 A**.
+        - when: { amps: 1.16 }
+          misconception: adds-separate-currents
+          feedback: |
+            **Not quite.** That works out a current for each resistor and adds the two. In series there is only one current, set by the total resistance.
+
+            R total = 10 + 35 = 45 Ω, so I = 9 ÷ 45 = **0.20 A**.
+        - when: { amps: 5 }
+          misconception: divides-upside-down
+          feedback: |
+            **Upside down.** That is 45 ÷ 9. The total resistance is right, but the voltage goes on top.
+
+            I = 9 ÷ 45 = **0.20 A**.
+      fallback: |
+        **Not quite.** Add the resistances first, then use Ohm's law.
+
+        R total = 10 + 35 = 45 Ω, so I = 9 ÷ 45 = **0.20 A**.
+      simpler: |
+        10 + 35 = 45. Then 9 ÷ 45 = 0.2.
+      deeper: |
+        That 0.20 A flows through both resistors and through the battery. In a series circuit there is only one current to find.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 12 V battery is connected to three resistors in series: 10 Ω, 20 Ω and 30 Ω.
+
+          **What current flows?**
+        template: "I = {amps}"
+        blanks:
+          - { id: amps, answer: 0.2, unit: A }
+        hints:
+          - "First find the total resistance."
+          - "10 + 20 + 30 = 60 Ω. Now use I = V ÷ R."
+        correct: |
+          **Right: 0.20 A.** R total = 10 + 20 + 30 = 60 Ω, and 12 ÷ 60 = 0.20 A.
+        recognized:
+          - when: { amps: 1.2 }
+            misconception: first-resistor-only
+            feedback: |
+              **Not quite.** That is 12 ÷ 10: the first resistor alone. All three hold the current back.
+
+              R total = 60 Ω, so I = 12 ÷ 60 = **0.20 A**.
+          - when: { amps: 0.4 }
+            misconception: largest-resistor-only
+            feedback: |
+              **Not quite.** That is 12 ÷ 30: the largest resistor alone. All three count.
+
+              R total = 60 Ω, so I = 12 ÷ 60 = **0.20 A**.
+          - when: { amps: 5 }
+            misconception: divides-upside-down
+            feedback: |
+              **Upside down.** That is 60 ÷ 12. The voltage goes on top.
+
+              I = 12 ÷ 60 = **0.20 A**.
+        fallback: |
+          **Not quite.** R total = 10 + 20 + 30 = 60 Ω, so I = 12 ÷ 60 = **0.20 A**.
+        simpler: |
+          Add to get 60. Then 12 ÷ 60 = 0.2.
+        deeper: |
+          The same 0.20 A passes through all three resistors, one after another.
+
+  - type: question
+    id: does-order-matter
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          view: all
+          blank: [m]
+          drawings:
+            - label: Drawing 1
+              cols: 4
+              rows: 2
+              wires: [[4, 0, 4, 2], [2, 2, 0, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9 }
+                - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+                - { id: r2, kind: resistor, at: [2, 0, 4, 0], ohms: 80, label: "80 Ω" }
+                - { id: m, kind: meter, at: [4, 2, 2, 2] }
+            - label: Drawing 2
+              cols: 4
+              rows: 2
+              wires: [[4, 0, 4, 2], [2, 2, 0, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9 }
+                - { id: r2, kind: resistor, at: [0, 0, 2, 0], ohms: 80, label: "80 Ω" }
+                - { id: r1, kind: resistor, at: [2, 0, 4, 0], ohms: 10, label: "10 Ω" }
+                - { id: m, kind: meter, at: [4, 2, 2, 2] }
+          sameTotal: true
+      prompt: |
+        The two circuits use the same battery and the same two resistors. Only the order is different.
+
+        **Which meter shows the larger current?**
+      hints:
+        - "What is the total resistance in each drawing?"
+      options:
+        - id: a
+          text: "Neither. They read the same."
+          correct: true
+          short: "Both total 90 Ω, so both carry the same current."
+          feedback: |
+            **Right.** Each loop totals 10 + 80 = 90 Ω, whichever way round the resistors go. Same battery, same total, same current.
+        - id: b
+          text: "Drawing 1. The current gets through the small resistor first."
+          misconception: first-resistor-matters-most
+          short: "Nothing reaches anything first. The whole loop moves together."
+          feedback: |
+            **Not quite.** It feels as though an easy start should help. But the current doesn't set out and meet the parts in turn. The whole loop moves together, at one current set by the total.
+
+            Both loops total 90 Ω, so **both meters read the same**.
+        - id: c
+          text: "Drawing 2. The big resistor is nearer the battery's + end."
+          misconception: first-resistor-matters-most
+          short: "Position in the loop doesn't change the total."
+          feedback: |
+            **Not quite.** Where a resistor sits in the loop makes no difference to the current. Only the total does.
+
+            Both loops total 90 Ω, so **both meters read the same**.
+        - id: d
+          text: "It can't be worked out without the battery's voltage."
+          misconception: needs-more-information
+          short: "The same battery and the same total give the same current, whatever the voltage."
+          feedback: |
+            **Not quite.** You would need the voltage to say what the current is. You don't need it to compare the two: with the same battery and the same 90 Ω total, the currents must match.
+
+            **Both meters read the same.**
+      simpler: |
+        10 + 80 and 80 + 10 are both 90. Same total, same current.
+      deeper: |
+        For the record, both meters read 0.10 A: 9 ÷ 90. What differs between the drawings is the voltage at the point between the two resistors, and the next lesson shows how to find it.
+    variants:
+      - kind: choice
+        prompt: |
+          A string of ten small lamps is wired in series. An electrician moves the dimmest, highest-resistance lamp from the far end of the string to the end nearest the plug.
+
+          **What happens to the current in the string?**
+        hints:
+          - "Has the total resistance changed?"
+        options:
+          - id: a
+            text: "Nothing. It stays the same."
+            correct: true
+            short: "The same ten resistances add to the same total."
+            feedback: |
+              **Right.** The same ten lamps are in the loop, so the total resistance hasn't changed. Neither has the current.
+          - id: b
+            text: "It falls. The current now meets the highest resistance first."
+            misconception: first-resistor-matters-most
+            short: "Nothing meets anything first. Only the total counts."
+            feedback: |
+              **Not quite.** The whole loop moves together, so no lamp is met first. The total resistance is the same ten values added up.
+
+              The current **stays the same**.
+          - id: c
+            text: "It rises. The hard part is out of the way early."
+            misconception: first-resistor-matters-most
+            short: "There is no early or late for the current."
+            feedback: |
+              **Not quite.** There is no "early" in a loop of moving charge. All of it moves at once.
+
+              The current **stays the same**.
+        simpler: |
+          Same lamps, same total, same current.
+        deeper: |
+          Each lamp also glows exactly as it did before. Its brightness depends on the current through it and its own resistance, and neither has changed.
+
+  - type: question
+    id: three-bulbs-dim
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        One bulb on a battery glows brightly. Three of the same bulbs in series on that battery glow dimly.
+
+        **Why?**
+      hints:
+        - "What has happened to the total resistance of the loop?"
+      options:
+        - id: a
+          text: "The total resistance is three times as much, so the current through every bulb is much smaller."
+          correct: true
+          short: "Three resistances added up: far less current for the same battery."
+          feedback: |
+            **Right.** Three bulbs in series have about three times the resistance of one. The same battery pushes a much smaller current through that total, and every bulb gets that same small current.
+        - id: b
+          text: "The battery's current is shared out, a third to each bulb."
+          misconception: current-shared-in-series
+          short: "In series the current isn't divided. It is smaller everywhere."
+          feedback: |
+            **Not quite.** In series, nothing is divided up: each bulb carries the whole current. Lesson 3.1.1 showed that.
+
+            The current itself is smaller, because **the total resistance is three times as much**.
+        - id: c
+          text: "The first bulb takes most of the energy, and the others get what is left."
+          misconception: first-resistor-matters-most
+          short: "All three are equally dim. None goes first."
+          feedback: |
+            **Not quite.** If that were so, the first bulb would be bright and the last nearly dark. In fact all three are equally dim.
+
+            Each carries the same current, and that current is small because **the total resistance is three times as much**.
+        - id: d
+          text: "The battery puts out less voltage when it has more bulbs to run."
+          misconception: battery-voltage-drops-with-parts
+          short: "The battery's push is the same. The resistance is what changed."
+          feedback: |
+            **Not quite.** The battery pushes as hard as before. What changed is how much stands in its way.
+
+            **The total resistance is three times as much**, so the current is much smaller.
+      simpler: |
+        Three bulbs in a row are three resistances added together. More resistance, less current, dimmer bulbs.
+      deeper: |
+        The current doesn't fall to exactly a third. A bulb's filament is cooler when it is dim, and a cool filament has less resistance than a hot one. Lesson 1.5.6 met that when it looked at parts that don't follow Ohm's law.
+    variants:
+      - kind: choice
+        prompt: |
+          A motor on a battery spins fast. You add a resistor in series with it.
+
+          **What happens, and why?**
+        hints:
+          - "What does the extra resistor do to the total resistance?"
+        options:
+          - id: a
+            text: "It slows down. The total resistance is higher, so the current is smaller."
+            correct: true
+            short: "More total resistance, less current, slower motor."
+            feedback: |
+              **Right.** The resistor's value adds to the motor's. The battery pushes less current through the larger total, and the motor slows.
+          - id: b
+            text: "Nothing changes if the resistor comes after the motor."
+            misconception: first-resistor-matters-most
+            short: "Before or after makes no difference. It adds to the total either way."
+            feedback: |
+              **Not quite.** A resistor after the motor cuts the current just as much as one before it. Either way, its value adds to the total.
+
+              The motor **slows down**.
+          - id: c
+            text: "It speeds up. The resistor helps push the current along."
+            misconception: resistor-as-helper
+            short: "A resistor only ever holds current back."
+            feedback: |
+              **Not quite.** A resistor never pushes. It only holds current back.
+
+              The motor **slows down**, because the total resistance is higher.
+        simpler: |
+          More resistance in the loop means less current. The motor slows.
+        deeper: |
+          Simple speed controls for small motors and dimmers for small lamps once worked exactly this way, with an adjustable resistor in series.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Resistances in series add up.** The battery responds to the total and nothing else.
+    points:
+      - R total = R1 + R2 + …, and Ohm's law on that total gives the current.
+      - The order of the resistors makes no difference.
+      - The total is always bigger than the biggest resistor in the chain.

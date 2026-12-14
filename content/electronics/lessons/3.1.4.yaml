@@ -1,0 +1,522 @@
+id: "3.1.4"
+title: "Kirchhoff's voltage law"
+minutes: 5
+goal: Use the rule that the voltage drops round a loop add up to the battery's voltage to find a missing voltage.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 4
+        blank: [v2]
+        wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 0, 4, 0], [2, 2, 4, 2], [2, 4, 4, 4]]
+        dots: [[2, 0], [2, 2], [2, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 30, label: R1 }
+          - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 15, label: R2 }
+          - { id: v1, kind: voltmeter, at: [4, 0, 4, 2] }
+          - { id: v2, kind: voltmeter, at: [4, 2, 4, 4] }
+        checks:
+          - { volts: { v1: 6, v2: 3 } }
+    prompt: |
+      Two resistors are in series on a 9 V battery. Each has a voltmeter across it.
+
+      The meter across R1 reads 6 V.
+
+      **What does the meter across R2 read?**
+    options:
+      - { id: b, text: "Less than 3 V. Some of the 9 V is left over, and goes back to the battery." }
+      - { id: a, text: "3 V" }
+      - { id: c, text: "6 V as well. The same current flows through both." }
+      - { id: d, text: "9 V. R2 is connected to the battery too." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 4
+        wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 0, 4, 0], [2, 2, 4, 2], [2, 4, 4, 4]]
+        dots: [[2, 0], [2, 2], [2, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 30, label: "30 Ω" }
+          - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 15, label: R2 }
+          - { id: v1, kind: voltmeter, at: [4, 0, 4, 2] }
+          - { id: v2, kind: voltmeter, at: [4, 2, 4, 4] }
+        sliders:
+          - { part: r2, label: R2, values: [15, 30, 60, 150] }
+        checks:
+          - { volts: { v1: 6, v2: 3 } }
+          - { set: { r2: 30 }, volts: { v1: 4.5, v2: 4.5 } }
+          - { set: { r2: 60 }, volts: { v1: 3, v2: 6 } }
+          - { set: { r2: 150 }, volts: { v1: 1.5, v2: 7.5 } }
+    intro: |
+      **Change one resistor, and watch both voltmeters.** The slider under the drawing sets R2. The top resistor stays at 30 Ω.
+
+      R2 starts at 15 Ω, and the meters read 6.00 V and 3.00 V. Each time you move the slider, add the two readings together.
+    tasks:
+      - id: equal
+        text: Slide R2 to 30 Ω
+        event: slide-r2-30
+        caption: "4.50 V and 4.50 V. Together: 9 V."
+      - id: double
+        text: Slide R2 to 60 Ω
+        event: slide-r2-60
+        caption: "3.00 V and 6.00 V. Together: 9 V again."
+      - id: large
+        text: Slide R2 to 150 Ω
+        event: slide-r2-150
+        caption: "1.50 V and 7.50 V. The shares keep changing, and the total never does."
+    responses:
+      a: |
+        **Your guess: 3 V. Correct.**
+
+        You changed R2 three times. The two readings moved every time, and every time they added up to exactly 9 V.
+
+        **The voltage drops round a loop add up to the battery's voltage.** Nothing is left over, and nothing is missing. With 6 V across R1, the other 3 V has to be across R2.
+      b: |
+        **Your guess: less than 3 V, with some of the 9 V left over to go back to the battery.**
+
+        It seems reasonable that a circuit might not use everything it is given. But the readings said otherwise. You changed R2 three times, and every time the two meters added up to exactly 9 V.
+
+        **The voltage drops round a loop add up to the battery's voltage.** Nothing is left over. With 6 V across R1, the other 3 V has to be across R2. The explanation coming up shows why the circuit can't settle any other way.
+      c: |
+        **Your guess: 6 V as well, because the same current flows through both.**
+
+        The current is the same in both, and lesson 3.1.1 was about that. The voltage is a different matter: lesson 3.1.3 showed that each resistor's drop follows its own resistance.
+
+        Here the two meters never both read 6 V. Whatever you set R2 to, the two readings added up to exactly 9 V.
+
+        **The voltage drops round a loop add up to the battery's voltage.** With 6 V across R1, the other 3 V has to be across R2.
+      d: |
+        **Your guess: 9 V, because R2 is connected to the battery too.**
+
+        Only one end of R2 goes to the battery. Its other end goes to R1. So R2 spans only part of the way from the battery's + end to its − end.
+
+        Whatever you set R2 to, the two meters added up to exactly 9 V.
+
+        **The voltage drops round a loop add up to the battery's voltage.** With 6 V across R1, the other 3 V has to be across R2.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A round walk in the hills
+    figure:
+      scene: loop
+      config:
+        volts: 9
+        showVolts: true
+        ground: 2
+        parts:
+          - { id: r1, kind: resistor, label: "30 Ω", ohms: 30 }
+          - { id: r2, kind: resistor, label: "15 Ω", ohms: 15 }
+    body: |
+      **Set out from your car, walk a loop through the hills, and come back to the car.** However the path wandered, one thing is certain: the total you climbed equals the total you came down. You are back at the height you started from.
+
+      A charge going round a circuit makes the same kind of round trip. The picture above marks each wire with its voltage, like heights on a map.
+
+      - The battery **lifts** it by 9 V.
+      - The first resistor **drops** it by 6 V, from 9 V to 3 V.
+      - The second resistor **drops** it by 3 V, from 3 V to 0 V.
+
+      It arrives back where it started. Up 9, down 6, down 3.
+
+      This is **Kirchhoff's voltage law**, named after the German physicist Gustav Kirchhoff, who set it down in the 1840s:
+
+      **Round any closed loop, the voltage drops add up to the voltage rises.**
+
+      In a loop with one battery, that means: **the drops across the parts add up to the battery's voltage.**
+
+      That gives you a way to find a missing voltage by subtraction. If the battery gives 9 V and one part drops 6 V, the rest of the loop drops 9 − 6 = **3 V**.
+    breaks: |
+      A walker can stop for lunch halfway. Charge doesn't collect anywhere on its way round. The law is about heights, and for those the walk is a faithful picture.
+    simpler: |
+      Whatever voltage the battery gives, the parts in the loop use up between them. All of it, exactly.
+    deeper: |
+      Engineers often state the law as "the voltages round any closed loop sum to zero". Count a rise as plus and a drop as minus: +9 − 6 − 3 = 0. It is the same statement.
+
+      The law holds for any closed path in any circuit, however complicated, and not just for a single loop with one battery. Later chapters lean on it constantly.
+
+      Lesson 1.3.2 said that voltage is always a difference between two points, like a height difference. Kirchhoff's voltage law is what you get by following those differences all the way round to where you began.
+    another: |
+      Think of a bank balance. You start the month with nothing in a spare account, pay in 9 dollars, then spend 6 and 3. You are back to zero. Round a loop, the battery pays in and the parts spend.
+
+  - type: teach
+    title: Why nothing is left over
+    body: |
+      It is easy to imagine a circuit using only some of its voltage, and the rest going back to the battery unused. **It can't happen, and here is why.**
+
+      Suppose, for a moment, that the two resistors dropped only 8 V between them on a 9 V battery. There would be 1 V of push with nothing to push against. That spare push would drive more current round the loop.
+
+      More current makes every drop bigger, because V = I × R. The current would keep rising until the drops came to the full 9 V. At that point there is no spare push left, and the current settles.
+
+      **The current always settles at exactly the value that makes the drops use up the whole battery voltage.** That is why the two meters always came to 9 V, whatever you did to R2.
+
+      Two things follow:
+
+      - **A single part alone on a battery drops all of the battery's voltage.** With nothing to share with, it takes everything.
+      - **The return wire carries nothing back.** By the time the charge reaches the wire going to the battery's − end, it is at 0 V. All of the 9 V has been dropped on the way.
+
+      The law is also a check on your own measurements. If the drops you measure don't add up to the supply, something else in the loop is dropping voltage and you haven't found it yet.
+    simpler: |
+      The parts in a loop always use up the whole battery voltage between them. If they didn't, the current would rise until they did.
+    deeper: |
+      Charge does return to the battery: that is the current, and lesson 1.2.2 showed it comes back undiminished. What doesn't return is voltage, because voltage isn't a substance that travels. It is the difference in height between two points, and by the end of the loop the height has all been lost.
+
+      In practice the wires and the battery's own insides drop a little voltage too. It is usually too small to notice. Lesson 3.3.6 looks at the cases where it isn't.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: missing-drop
+    question:
+      kind: numeric
+      prompt: |
+        Three parts are in series on a **12 V** battery. The first drops **5 V** and the second drops **4 V**.
+
+        **What is the voltage across the third?**
+      template: "V = {volts}"
+      blanks:
+        - { id: volts, answer: 3, unit: V }
+      hints:
+        - "The three drops must add up to the battery's voltage."
+        - "12 − 5 − 4 = ?"
+      correct: |
+        **Right: 3 V.**
+
+        The drops must come to 12 V. With 5 + 4 = 9 V accounted for, the third part has the other 3 V.
+      recognized:
+        - when: { volts: 9 }
+          misconception: adds-known-drops-only
+          feedback: |
+            **Not quite.** 9 V is what the first two drop together. The third part has whatever is left of the 12 V.
+
+            12 − 9 = **3 V**.
+        - when: { volts: 21 }
+          misconception: adds-instead-of-subtracts
+          feedback: |
+            **Not quite.** That adds everything up. The parts share the battery's 12 V, so no part can have more than that.
+
+            12 − 5 − 4 = **3 V**.
+        - when: { volts: 12 }
+          misconception: every-part-gets-full-voltage
+          feedback: |
+            **Not quite.** The three parts share the 12 V between them.
+
+            12 − 5 − 4 = **3 V**.
+        - when: { volts: 4 }
+          misconception: voltage-splits-equally
+          feedback: |
+            **Not quite.** An equal three-way split would be 4 V each, but you are told the first two drop 5 V and 4 V. The third has what is left.
+
+            12 − 5 − 4 = **3 V**.
+      fallback: |
+        **Not quite.** The drops round the loop add up to the battery's voltage.
+
+        12 − 5 − 4 = **3 V**.
+      simpler: |
+        12 take away 5 and 4 leaves 3.
+      deeper: |
+        Notice what you didn't need: any resistance, or the current. Kirchhoff's voltage law works on the voltages alone.
+    variants:
+      - kind: numeric
+        prompt: |
+          A lamp, a motor and a resistor are in series on a **9 V** battery. The lamp drops **2.5 V** and the resistor drops **4 V**.
+
+          **What is the voltage across the motor?**
+        template: "V = {volts}"
+        blanks:
+          - { id: volts, answer: 2.5, unit: V }
+        hints:
+          - "The three drops must add up to 9 V."
+        correct: |
+          **Right: 2.5 V.** 9 − 2.5 − 4 = 2.5 V.
+        recognized:
+          - when: { volts: 6.5 }
+            misconception: adds-known-drops-only
+            feedback: |
+              **Not quite.** 6.5 V is what the lamp and the resistor drop together. The motor has the rest.
+
+              9 − 6.5 = **2.5 V**.
+          - when: { volts: 15.5 }
+            misconception: adds-instead-of-subtracts
+            feedback: |
+              **Not quite.** That adds everything. The parts share the battery's 9 V.
+
+              9 − 2.5 − 4 = **2.5 V**.
+          - when: { volts: 3 }
+            misconception: voltage-splits-equally
+            feedback: |
+              **Not quite.** An equal split would be 3 V each, but the other two drops are given. The motor has what is left.
+
+              9 − 2.5 − 4 = **2.5 V**.
+        fallback: |
+          **Not quite.** 9 − 2.5 − 4 = **2.5 V**.
+        simpler: |
+          9 take away 2.5 and 4 leaves 2.5.
+        deeper: |
+          The lamp and the motor happen to drop the same voltage here. That tells you they have the same resistance at this current, and nothing more.
+
+  - type: question
+    id: one-lamp-takes-all
+    question:
+      kind: choice
+      prompt: |
+        A single lamp is connected to a **6 V** battery with two wires. Nothing else is in the loop.
+
+        **What is the voltage across the lamp?**
+      hints:
+        - "The drops round the loop must add up to 6 V. How many parts are there to share it?"
+      options:
+        - id: a
+          text: "6 V: all of it."
+          correct: true
+          short: "One part in the loop, so it drops the whole battery voltage."
+          feedback: |
+            **Right.** The drops must come to 6 V, and the lamp is the only part there to drop it.
+        - id: b
+          text: "Less than 6 V. Some has to be left to get the current back to the battery."
+          misconception: voltage-left-over
+          short: "Nothing is left over. The return wire is at 0 V."
+          feedback: |
+            **Not quite.** The current needs no push along the return wire, because a wire has almost no resistance. All of the battery's voltage is dropped across the lamp.
+
+            **6 V: all of it.**
+        - id: c
+          text: "It depends on the lamp's resistance."
+          misconception: drop-depends-on-resistance-alone
+          short: "Resistance sets the current here. The drop is 6 V whatever the lamp."
+          feedback: |
+            **Not quite.** With several parts, the resistances decide how the voltage is shared. With one part there is nothing to share with. A different lamp would draw a different current, but still drop the whole **6 V**.
+        - id: d
+          text: "3 V. Half is dropped on the way out, and half on the way back."
+          misconception: wires-drop-voltage
+          short: "Wires drop almost nothing. The lamp takes it all."
+          feedback: |
+            **Not quite.** That would need the wires to be dropping voltage, and wires have almost no resistance to drop it across.
+
+            The lamp takes **all 6 V**.
+      simpler: |
+        One part, one battery: the part gets the whole voltage.
+      deeper: |
+        This is why a lamp is labeled with a voltage. A "6 V" lamp is designed to work with the whole of a 6 V supply across it.
+    variants:
+      - kind: choice
+        prompt: |
+          A heater is connected straight across a **12 V** car battery. You swap it for a heater with twice the resistance.
+
+          **What is the voltage across the new heater?**
+        hints:
+          - "How many parts share the battery's voltage?"
+        options:
+          - id: a
+            text: "12 V, the same as before."
+            correct: true
+            short: "Alone on the battery, any part drops the full 12 V."
+            feedback: |
+              **Right.** The heater is the only part in the loop, so it drops the full 12 V whatever its resistance. What changes is the current: it halves.
+          - id: b
+            text: "24 V. Twice the resistance drops twice the voltage."
+            misconception: drop-depends-on-resistance-alone
+            short: "A part can't drop more than the battery gives."
+            feedback: |
+              **Not quite.** Twice the resistance would drop twice the voltage if the current stayed the same. It doesn't: it halves. And no part can drop more than the battery supplies.
+
+              **12 V, the same as before.**
+          - id: c
+            text: "6 V. More resistance means less voltage gets through."
+            misconception: voltage-flows-through
+            short: "Voltage doesn't get through a part. It sits across it."
+            feedback: |
+              **Not quite.** Voltage isn't something that gets through. The drops round the loop must come to 12 V, and the heater is the only part there.
+
+              **12 V, the same as before.**
+        simpler: |
+          Alone on a 12 V battery, the heater has 12 V across it.
+        deeper: |
+          This is the difference between series parts and a part on its own. Change a resistor in a series chain and the shares change. Change the only part in the loop and just the current changes.
+
+  - type: question
+    id: drops-dont-add-up
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A circuit has a battery, a lamp and a resistor in series. You measure **9 V** across the battery, **4 V** across the lamp and **3 V** across the resistor.
+
+        **What is the most likely explanation?**
+      hints:
+        - "The drops must add up to 9 V. They come to 7 V. Where could the other 2 V be?"
+      options:
+        - id: a
+          text: "Something else in the loop is dropping the other 2 V, such as a poor connection."
+          correct: true
+          short: "The drops must reach 9 V, so 2 V is across something not yet measured."
+          feedback: |
+            **Right.** Kirchhoff's voltage law doesn't take days off. If the lamp and the resistor account for 7 V, the other 2 V is across something you haven't measured. A corroded contact or a loose joint has resistance of its own, and will drop voltage like any other resistor.
+        - id: b
+          text: "The spare 2 V went back to the battery unused."
+          misconception: voltage-left-over
+          short: "Voltage is never left over. Something is dropping that 2 V."
+          feedback: |
+            **Not quite.** A loop can't leave voltage unused. If it tried, the current would rise until the drops came to the full 9 V.
+
+            **Something else in the loop is dropping the other 2 V.**
+        - id: c
+          text: "The law is only approximate, and real circuits often miss by a few volts."
+          misconception: kvl-only-approximate
+          short: "The law is exact. A gap that size means an unmeasured drop."
+          feedback: |
+            **Not quite.** Real measurements can disagree by a few hundredths of a volt. A gap of 2 V in 9 V is no rounding error. The law is exact, so the 2 V must be somewhere.
+
+            **Something else in the loop is dropping it.**
+        - id: d
+          text: "The lamp and the resistor are carrying different currents."
+          misconception: current-differs-in-series
+          short: "In series the current is the same in both."
+          feedback: |
+            **Not quite.** They are in series, so the same current flows through both. That can't explain the gap.
+
+            **Something else in the loop is dropping the other 2 V.**
+      simpler: |
+        4 + 3 is only 7. The other 2 V has to be across something else in the loop.
+      deeper: |
+        This is a real fault-finding method. Measure the drop across each joint and each length of wire. A good one reads almost zero, and the bad one gives itself away by having volts across it. Lesson 3.4.2 uses the same idea to find a complete break.
+    variants:
+      - kind: choice
+        prompt: |
+          A flashlight bulb is dim. You measure **3 V** across the batteries, but only **2 V** across the bulb. The switch is the only other part in the loop.
+
+          **What is across the switch?**
+        hints:
+          - "The drops round the loop must add up to 3 V."
+        options:
+          - id: a
+            text: "1 V. The switch's contacts are not connecting well."
+            correct: true
+            short: "3 − 2 = 1 V, across a switch that should drop almost nothing."
+            feedback: |
+              **Right.** The drops must come to 3 V, so the switch has the other 1 V. A good closed switch drops almost nothing. This one has dirty or worn contacts that are acting as a resistor.
+          - id: b
+            text: "0 V. A closed switch is just a piece of wire."
+            misconception: ideal-parts-always
+            short: "A good one is. Then the bulb would have all 3 V."
+            feedback: |
+              **Not quite.** A good closed switch does behave like a piece of wire. But then the bulb would have all 3 V across it. It has only 2 V, so the other volt must be somewhere.
+
+              **1 V is across the switch.**
+          - id: c
+            text: "3 V. It is connected to the batteries."
+            misconception: every-part-gets-full-voltage
+            short: "Then the drops would come to 5 V on a 3 V supply."
+            feedback: |
+              **Not quite.** With 2 V across the bulb, 3 V across the switch would bring the drops to 5 V.
+
+              The drops must come to 3 V, so **1 V is across the switch**.
+        simpler: |
+          3 V in all, 2 V across the bulb, so 1 V across the switch.
+        deeper: |
+          Cleaning the contacts would put the missing volt back across the bulb, and it would brighten.
+
+  - type: question
+    id: led-and-resistor
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        An LED and a resistor are in series on a **5 V** supply. The LED drops **2 V**.
+
+        **What is the voltage across the resistor?**
+      template: "V = {volts}"
+      blanks:
+        - { id: volts, answer: 3, unit: V }
+      hints:
+        - "The two drops must add up to the supply voltage."
+      correct: |
+        **Right: 3 V.**
+
+        5 − 2 = 3 V. The resistor takes whatever the LED doesn't.
+      recognized:
+        - when: { volts: 7 }
+          misconception: adds-instead-of-subtracts
+          feedback: |
+            **Not quite.** That adds. The two parts share the supply's 5 V.
+
+            5 − 2 = **3 V**.
+        - when: { volts: 5 }
+          misconception: every-part-gets-full-voltage
+          feedback: |
+            **Not quite.** The LED and the resistor share the 5 V between them.
+
+            5 − 2 = **3 V**.
+        - when: { volts: 2.5 }
+          misconception: voltage-splits-equally
+          feedback: |
+            **Not quite.** An even split would be 2.5 V each, but you are told the LED drops 2 V. The resistor has the rest.
+
+            5 − 2 = **3 V**.
+        - when: { volts: 2 }
+          misconception: same-current-same-voltage
+          feedback: |
+            **Not quite.** The two carry the same current, but that doesn't give them the same voltage.
+
+            5 − 2 = **3 V**.
+      fallback: |
+        **Not quite.** The two drops add up to the supply voltage.
+
+        5 − 2 = **3 V**.
+      simpler: |
+        5 take away 2 leaves 3.
+      deeper: |
+        This subtraction is the first step in choosing a resistor for an LED. Knowing the resistor has 3 V across it, Ohm's law gives the resistance that sets the current you want. Chapter 6 does the whole calculation.
+    variants:
+      - kind: numeric
+        prompt: |
+          A buzzer and a resistor are in series on a **9 V** battery. The buzzer drops **6.5 V**.
+
+          **What is the voltage across the resistor?**
+        template: "V = {volts}"
+        blanks:
+          - { id: volts, answer: 2.5, unit: V }
+        hints:
+          - "The two drops must add up to 9 V."
+        correct: |
+          **Right: 2.5 V.** 9 − 6.5 = 2.5 V.
+        recognized:
+          - when: { volts: 15.5 }
+            misconception: adds-instead-of-subtracts
+            feedback: |
+              **Not quite.** That adds. The two parts share the battery's 9 V.
+
+              9 − 6.5 = **2.5 V**.
+          - when: { volts: 9 }
+            misconception: every-part-gets-full-voltage
+            feedback: |
+              **Not quite.** The two parts share the 9 V.
+
+              9 − 6.5 = **2.5 V**.
+          - when: { volts: 4.5 }
+            misconception: voltage-splits-equally
+            feedback: |
+              **Not quite.** The buzzer's drop is given as 6.5 V. The resistor has the rest.
+
+              9 − 6.5 = **2.5 V**.
+        fallback: |
+          **Not quite.** 9 − 6.5 = **2.5 V**.
+        simpler: |
+          9 take away 6.5 leaves 2.5.
+        deeper: |
+          The buzzer has the larger drop, so at this current it has the larger resistance of the two.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Kirchhoff's voltage law: round any loop, the voltage drops add up to the battery's voltage.** Nothing is left over.
+    points:
+      - To find a missing drop, subtract the known drops from the supply voltage.
+      - A part alone on a battery drops the whole of the battery's voltage.
+      - If measured drops don't add up, something unmeasured is dropping the rest.

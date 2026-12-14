@@ -1,0 +1,582 @@
+id: "3.1.5"
+title: "The voltage divider"
+minutes: 6
+goal: Work out the output of a two-resistor voltage divider, and explain why only the ratio of the two resistors matters.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 4
+        wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 2, 4, 2], [2, 4, 4, 4]]
+        dots: [[2, 2], [2, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 1000, label: "1 kΩ" }
+          - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "1 kΩ" }
+          - { id: v, kind: voltmeter, at: [4, 2, 4, 4], label: out }
+        checks:
+          - { volts: { v: 4.5 } }
+    prompt: |
+      Two equal resistors, 1 kΩ each, are in series on a 9 V battery. A voltmeter across the bottom one reads **4.50 V**: half the battery's voltage.
+
+      Both resistors are swapped for **10 kΩ** ones.
+
+      **What does the meter read now?**
+    options:
+      - { id: b, text: "Less than 4.5 V. Bigger resistors hold back more of the voltage." }
+      - { id: a, text: "4.5 V, the same as before." }
+      - { id: c, text: "More than 4.5 V. A bigger resistor has a bigger voltage across it." }
+      - { id: d, text: "0.45 V. Ten times the resistance leaves a tenth of the voltage." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 4
+        wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 2, 4, 2], [2, 4, 4, 4]]
+        dots: [[2, 2], [2, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 1000, label: R1 }
+          - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: R2 }
+          - { id: v, kind: voltmeter, at: [4, 2, 4, 4], label: out }
+        sliders:
+          - { part: r1, label: "R1 (top)", values: [1000, 2000, 10000, 20000] }
+          - { part: r2, label: "R2 (bottom)", values: [1000, 2000, 10000, 20000] }
+        checks:
+          - { volts: { v: 4.5 } }
+          - { set: { r1: 10000 }, volts: { v: 0.818 } }
+          - { set: { r1: 10000, r2: 10000 }, volts: { v: 4.5 } }
+          - { set: { r1: 2000, r2: 1000 }, volts: { v: 3 } }
+          - { set: { r1: 20000, r2: 10000 }, volts: { v: 3 } }
+          - { set: { r1: 1000, r2: 2000 }, volts: { v: 6 } }
+          - { set: { r1: 10000, r2: 20000 }, volts: { v: 6 } }
+    intro: |
+      **Change the two resistors and watch the meter.** R1 is the top resistor. R2 is the bottom one, and the meter is across it.
+
+      Each slider has four settings: 1 kΩ, 2 kΩ, 10 kΩ and 20 kΩ.
+    tasks:
+      - id: top-up
+        text: Slide R1 up to 10 kΩ, and leave R2 at 1 kΩ
+        event: slide-r1-10000
+        caption: "With 10 kΩ over 1 kΩ, the meter reads 0.82 V. The big top resistor takes most of the 9 V, and little is left for the bottom one."
+      - id: both-up
+        text: Now slide R2 up to 10 kΩ as well
+        event: slide-r2-10000
+        caption: "With 10 kΩ over 10 kΩ, the meter reads 4.50 V: exactly what 1 kΩ over 1 kΩ gave. Two equal resistors split the voltage in half, whatever their size."
+      - id: three
+        text: Find a setting that puts 3 V on the meter
+        event: reading-v-3
+        caption: "The top resistor is twice the bottom one, so the bottom one gets one third of 9 V. 2 kΩ over 1 kΩ does it. So does 20 kΩ over 10 kΩ."
+      - id: six
+        text: Now find a setting that gives 6 V
+        event: reading-v-6
+        caption: "Now the bottom resistor is twice the top one, and takes two thirds of 9 V. 1 kΩ over 2 kΩ and 10 kΩ over 20 kΩ both work."
+    responses:
+      a: |
+        **Your guess: 4.5 V, the same as before. Correct.**
+
+        With 10 kΩ over 10 kΩ, the meter read 4.50 V, just as it did with 1 kΩ over 1 kΩ.
+
+        Lesson 3.1.3 showed that resistors in series share the voltage in proportion to their resistances. Two equal resistors have equal shares, so each gets half. Their actual size doesn't come into it.
+
+        You saw the same thing at 3 V: 2 kΩ over 1 kΩ and 20 kΩ over 10 kΩ gave the same reading. **The output depends on the ratio of the two resistors, not on their values.**
+
+        Two resistors used this way, to pick off a fraction of a voltage, are called a **voltage divider**.
+      b: |
+        **Your guess: less than 4.5 V, because bigger resistors hold back more.**
+
+        A bigger resistance does hold back more current. With 10 kΩ over 10 kΩ, only a tenth as much current flows.
+
+        But the meter read **4.50 V**, the same as before. The voltage across the bottom resistor is its **share** of the 9 V, and lesson 3.1.3 showed that the shares follow the resistances. Two equal resistors have equal shares, so each gets half, whatever their size.
+
+        You saw the same thing at 3 V: 2 kΩ over 1 kΩ and 20 kΩ over 10 kΩ gave the same reading. **The output depends on the ratio of the two resistors, not on their values.**
+
+        Two resistors used this way, to pick off a fraction of a voltage, are called a **voltage divider**.
+      c: |
+        **Your guess: more than 4.5 V, because a bigger resistor has a bigger voltage across it.**
+
+        That rule is right when one resistor grows and the other stays put. You saw it: raising only R1 pushed R1's share up, and the meter across R2 fell to 0.82 V.
+
+        Here both grew together, and the meter read **4.50 V**, the same as before. The voltage across each resistor is its **share** of the 9 V. Two equal resistors have equal shares, so each gets half, whatever their size.
+
+        **The output depends on the ratio of the two resistors, not on their values.**
+
+        Two resistors used this way, to pick off a fraction of a voltage, are called a **voltage divider**.
+      d: |
+        **Your guess: 0.45 V, a tenth of the voltage.**
+
+        Something did fall to a tenth: the **current**. Ten times the resistance on the same battery passes a tenth of the current.
+
+        The voltage across the bottom resistor is V = I × R. The current is ten times smaller, and the resistance is ten times bigger. The two changes cancel, and the meter read **4.50 V**, the same as before.
+
+        **The output depends on the ratio of the two resistors, not on their values.**
+
+        Two resistors used this way, to pick off a fraction of a voltage, are called a **voltage divider**.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Standing partway down a ramp
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 4
+        wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 2, 4, 2], [2, 4, 4, 4]]
+        dots: [[2, 2], [2, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 2000, label: "R1: 2 kΩ" }
+          - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "R2: 1 kΩ" }
+          - { id: v, kind: voltmeter, at: [4, 2, 4, 4], label: out }
+        checks:
+          - { volts: { v: 3 }, amps: { r1: 0.003, r2: 0.003 } }
+    body: |
+      **Picture a ramp that drops 9 meters from top to bottom.** Stand anywhere on it, and your height above the ground is the fraction of the ramp that is still below you. A third of the ramp below you: 3 meters up.
+
+      A voltage divider is that ramp. The two resistors in series are the slope, the battery's voltage is the total drop, and the wire between the resistors is where you stand. The **output** is the voltage at that wire, which is the voltage across the bottom resistor.
+
+      By convention the top resistor is called **R1**, the bottom one **R2**, the battery's voltage **V in**, and the output **V out**. The rule comes straight from what you already know:
+
+      1. The two are in series, so their resistances add (lesson 3.1.2). The current is I = V in ÷ (R1 + R2).
+      2. The bottom resistor drops V = I × R2 (lesson 3.1.3).
+
+      Put the two steps together:
+
+      **V out = V in × R2 ÷ (R1 + R2)**
+
+      Read the last part as a fraction: **R2's share of the total resistance.** In the picture, R2 is 1 kΩ out of 3 kΩ, which is one third. One third of 9 V is 3 V.
+    breaks: |
+      You can stand on a ramp without changing its shape. Connecting something to a divider's output does change the divider, because some current now turns off through whatever you connected. Lesson 3.3.4 looks at that.
+    simpler: |
+      The bottom resistor gets the same fraction of the voltage as it has of the total resistance.
+    deeper: |
+      The top resistor's voltage follows the same rule with R1 on top: V in × R1 ÷ (R1 + R2). Here that is 9 × 2 ÷ 3 = 6 V. The two shares, 6 V and 3 V, add up to the battery's 9 V, as Kirchhoff's voltage law says they must.
+
+      The formula is nothing new. It is Ohm's law used twice, with the middle step tidied away.
+    another: |
+      Think of cutting a 9-inch ribbon with one snip. Where you cut decides how long each piece is, and the two pieces always add up to 9 inches. R1 and R2 decide where the snip falls.
+
+  - type: teach
+    title: Only the ratio counts
+    figure:
+      scene: schematic
+      config:
+        view: all
+        drawings:
+          - label: 1 kΩ over 1 kΩ
+            cols: 4
+            rows: 4
+            wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 2, 4, 2], [2, 4, 4, 4]]
+            dots: [[2, 2], [2, 4]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+              - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 1000, label: "1 kΩ" }
+              - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "1 kΩ" }
+              - { id: v, kind: voltmeter, at: [4, 2, 4, 4] }
+          - label: 10 kΩ over 10 kΩ
+            cols: 4
+            rows: 4
+            wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 2, 4, 2], [2, 4, 4, 4]]
+            dots: [[2, 2], [2, 4]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+              - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 10000, label: "10 kΩ" }
+              - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 10000, label: "10 kΩ" }
+              - { id: v, kind: voltmeter, at: [4, 2, 4, 4] }
+        checks:
+          - { drawing: 1, volts: { v: 4.5 }, amps: { r1: 0.0045 } }
+          - { drawing: 2, volts: { v: 4.5 }, amps: { r1: 0.00045 } }
+    body: |
+      **Multiply both resistors by the same number, and the output doesn't move.** Try it in the formula with 9 V in:
+
+      - 1 kΩ over 1 kΩ: 9 × 1 ÷ (1 + 1) = **4.5 V**
+      - 10 kΩ over 10 kΩ: 9 × 10 ÷ (10 + 10) = **4.5 V**
+
+      The fraction is one half both times. A ramp twice as long, with you standing halfway down it, leaves you at the same height.
+
+      So what does the size of the resistors change? **The current the divider itself takes from the battery**, all the time, whether or not anything uses the output:
+
+      - 1 kΩ over 1 kΩ: 9 V ÷ 2 kΩ = 4.5 mA
+      - 10 kΩ over 10 kΩ: 9 V ÷ 20 kΩ = 0.45 mA
+
+      That gives a designer two things to choose. **The ratio sets the voltage. The size sets the current.** Very small resistors waste the battery and get warm. Very large ones waste almost nothing, but lesson 3.3.4 shows the price: their output sags as soon as anything is connected to it.
+
+      Values from about 1 kΩ to 100 kΩ are common.
+    simpler: |
+      Same ratio, same output. Bigger resistors only mean less current is used.
+    deeper: |
+      Dividers are everywhere in electronics. A sensor whose resistance changes with light or heat is often used as one half of a divider, so that the change in resistance becomes a change in voltage that another circuit can read.
+
+      A divider can only give a fraction of its input. The output is never more than V in, because R2 is never more than R1 + R2.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: divider-output
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 4
+          blank: [v]
+          wires: [[0, 0, 2, 0], [0, 4, 2, 4], [2, 2, 4, 2], [2, 4, 4, 4]]
+          dots: [[2, 2], [2, 4]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 12, label: "12 V" }
+            - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 3000, label: "R1: 3 kΩ" }
+            - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "R2: 1 kΩ" }
+            - { id: v, kind: voltmeter, at: [4, 2, 4, 4], label: out }
+          checks:
+            - { volts: { v: 3, r1: 9 } }
+      prompt: |
+        A divider on a 12 V battery has R1 = 3 kΩ on top and R2 = 1 kΩ at the bottom.
+
+        **What does the meter across R2 read?**
+      template: "V out = {volts}"
+      blanks:
+        - { id: volts, answer: 3, unit: V }
+      hints:
+        - "V out = V in × R2 ÷ (R1 + R2)"
+        - "R2 is 1 kΩ out of a total of 4 kΩ. What fraction is that?"
+      correct: |
+        **Right: 3 V.**
+
+        V out = 12 × 1 ÷ (3 + 1) = 12 × ¼ = 3 V. The bottom resistor is a quarter of the total resistance, so it gets a quarter of the voltage.
+      recognized:
+        - when: { volts: 9 }
+          misconception: divider-uses-top-resistor
+          feedback: |
+            **That is the voltage across R1, the top resistor.** 12 × 3 ÷ 4 = 9 V.
+
+            The output is taken across the bottom resistor, so R2 goes on top of the fraction:
+
+            V out = 12 × 1 ÷ (3 + 1) = **3 V**.
+        - when: { volts: 4 }
+          misconception: divides-by-one-resistor
+          feedback: |
+            **Not quite.** That is 12 × 1 ÷ 3, which divides by R1 alone. The bottom line of the fraction is the **total** resistance, R1 + R2.
+
+            V out = 12 × 1 ÷ (3 + 1) = **3 V**.
+        - when: { volts: 6 }
+          misconception: divider-always-halves
+          feedback: |
+            **Not quite.** A divider gives half only when its two resistors are equal. These are not: R2 is 1 kΩ out of a total of 4 kΩ.
+
+            V out = 12 × 1 ÷ (3 + 1) = **3 V**.
+      fallback: |
+        **Not quite.** The bottom resistor's share of the voltage is its share of the total resistance.
+
+        R2 is 1 kΩ out of 4 kΩ, which is a quarter. A quarter of 12 V is **3 V**.
+      simpler: |
+        1 kΩ out of 4 kΩ is a quarter. A quarter of 12 V is 3 V.
+      deeper: |
+        You can check it the long way. The current is 12 V ÷ 4 kΩ = 3 mA. Across R2, V = I × R = 3 mA × 1 kΩ = 3 V. The formula just skips the middle step.
+    variants:
+      - kind: numeric
+        prompt: |
+          A divider on a 10 V supply has R1 = 2 kΩ on top and R2 = 3 kΩ at the bottom. The output is taken across R2.
+
+          **What is the output voltage?**
+        template: "V out = {volts}"
+        blanks:
+          - { id: volts, answer: 6, unit: V }
+        hints:
+          - "V out = V in × R2 ÷ (R1 + R2)"
+          - "R2 is 3 kΩ out of a total of 5 kΩ."
+        correct: |
+          **Right: 6 V.** V out = 10 × 3 ÷ (2 + 3) = 6 V. R2 is three fifths of the total, so it gets three fifths of the voltage.
+        recognized:
+          - when: { volts: 4 }
+            misconception: divider-uses-top-resistor
+            feedback: |
+              **That is the voltage across R1, the top resistor.** The output is across the bottom one, so R2 goes on top of the fraction:
+
+              V out = 10 × 3 ÷ (2 + 3) = **6 V**.
+          - when: { volts: 15 }
+            misconception: divides-by-one-resistor
+            feedback: |
+              **Not quite.** That is 10 × 3 ÷ 2, which divides by R1 alone. A quick check catches it: a divider can't give out more than goes in.
+
+              V out = 10 × 3 ÷ (2 + 3) = **6 V**.
+        fallback: |
+          **Not quite.** R2 is 3 kΩ out of a total of 5 kΩ, so it gets three fifths of 10 V: **6 V**.
+        simpler: |
+          3 kΩ out of 5 kΩ is three fifths. Three fifths of 10 V is 6 V.
+        deeper: |
+          The bottom resistor is the larger of the two here, so the output is more than half the supply.
+
+  - type: question
+    id: same-ratio-same-output
+    question:
+      kind: choice
+      prompt: |
+        A divider made from 2 kΩ over 1 kΩ gives 3 V from a 9 V battery.
+
+        Both resistors are replaced by ones ten times as large: **20 kΩ over 10 kΩ**.
+
+        **What is the output now?**
+      hints:
+        - "What fraction of the total resistance is the bottom resistor, before and after?"
+      options:
+        - id: a
+          text: "Still 3 V."
+          correct: true
+          short: "The bottom resistor is still one third of the total."
+          feedback: |
+            **Right.** 10 kΩ out of 30 kΩ is one third, exactly as 1 kΩ out of 3 kΩ was. The ratio hasn't changed, so the output hasn't either.
+        - id: b
+          text: "0.3 V. Ten times the resistance, a tenth of the voltage."
+          misconception: output-follows-resistor-size
+          short: "The current fell to a tenth. The voltage share didn't change."
+          feedback: |
+            **Not quite.** The current through the divider did fall to a tenth. But the output is the bottom resistor's **share** of the 9 V, and its share is still one third.
+
+            The output is **still 3 V**.
+        - id: c
+          text: "More than 3 V. Bigger resistors drop more voltage."
+          misconception: bigger-resistor-always-more-volts
+          short: "Both grew together, so the shares stayed the same."
+          feedback: |
+            **Not quite.** A resistor's voltage grows when it gets bigger **compared with the other one**. Here both grew by the same factor, so neither gained on the other.
+
+            The output is **still 3 V**.
+        - id: d
+          text: "It can't be worked out without knowing the current."
+          misconception: needs-current-for-divider
+          short: "The formula needs only the two resistors and the input voltage."
+          feedback: |
+            **Not quite.** The current can be found, but it isn't needed. V out = V in × R2 ÷ (R1 + R2) uses only the resistors and the input.
+
+            9 × 10 ÷ (20 + 10) = **3 V**, the same as before.
+      simpler: |
+        Same ratio, same output: 3 V.
+      deeper: |
+        What did change is the current the divider takes: 3 mA before, and 0.3 mA after. The larger pair is kinder to the battery.
+    variants:
+      - kind: choice
+        prompt: |
+          A divider is built from **1 kΩ over 3 kΩ**.
+
+          **Which of these pairs gives the same output from the same supply?**
+        hints:
+          - "Look for the pair where the bottom resistor is the same fraction of the total."
+        options:
+          - id: a
+            text: "5 kΩ over 15 kΩ"
+            correct: true
+            short: "Both resistors times five: the same ratio."
+            feedback: |
+              **Right.** Both values have been multiplied by five. The bottom resistor is three quarters of the total in each pair, so the outputs match.
+          - id: b
+            text: "3 kΩ over 1 kΩ"
+            misconception: divider-order-ignored
+            short: "The same two parts, upside down: a different output."
+            feedback: |
+              **Not quite.** Those are the same two values swapped over. Now the bottom resistor is a quarter of the total, where it was three quarters.
+
+              **5 kΩ over 15 kΩ** keeps the ratio.
+          - id: c
+            text: "2 kΩ over 4 kΩ"
+            misconception: adds-instead-of-scaling
+            short: "Adding 1 kΩ to each changes the ratio."
+            feedback: |
+              **Not quite.** Adding the same amount to each resistor changes the ratio. 4 kΩ out of 6 kΩ is two thirds, not three quarters.
+
+              Multiplying both keeps the ratio: **5 kΩ over 15 kΩ**.
+        simpler: |
+          Multiply both by the same number and nothing changes. 5 kΩ over 15 kΩ.
+        deeper: |
+          On a 12 V supply both pairs give 9 V: three quarters of 12.
+
+  - type: question
+    id: choose-the-top-resistor
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        You have a 9 V battery, and need **6 V**. The bottom resistor, R2, is **2 kΩ**.
+
+        **What must the top resistor, R1, be?**
+      template: "R1 = {r1}"
+      blanks:
+        - { id: r1, answer: 1, unit: kΩ }
+      hints:
+        - "6 V is what fraction of 9 V?"
+        - "R2 must be two thirds of the total resistance. If two thirds is 2 kΩ, what is the total?"
+      correct: |
+        **Right: 1 kΩ.**
+
+        6 V is two thirds of 9 V, so R2 must be two thirds of the total resistance. If 2 kΩ is two thirds, the total is 3 kΩ, and R1 is the remaining 1 kΩ.
+
+        Check: 9 × 2 ÷ (1 + 2) = 6 V.
+      recognized:
+        - when: { r1: 4 }
+          misconception: divider-uses-top-resistor
+          feedback: |
+            **The other way up.** With 4 kΩ on top, R2 would be one third of the total, and the output would be 3 V.
+
+            The output is across R2, and it needs two thirds of the voltage. So R2 must be two thirds of the total: the total is 3 kΩ, and R1 is **1 kΩ**.
+        - when: { r1: 3 }
+          misconception: gives-total-not-part
+          feedback: |
+            **Nearly.** 3 kΩ is the right **total** resistance. R2 already supplies 2 kΩ of it.
+
+            R1 is the rest: 3 − 2 = **1 kΩ**.
+        - when: { r1: 2 }
+          misconception: divider-always-halves
+          feedback: |
+            **Not quite.** Two equal resistors split the voltage in half, which would give 4.5 V.
+
+            For 6 V, R2 must be two thirds of the total. The total is 3 kΩ, so R1 is **1 kΩ**.
+      fallback: |
+        **Not quite.** Work from the fraction.
+
+        1. 6 V is two thirds of 9 V.
+        2. So R2 must be two thirds of the total resistance.
+        3. If 2 kΩ is two thirds, the total is 3 kΩ.
+        4. R1 is what is left: **1 kΩ**.
+      simpler: |
+        R2 gets two thirds of the voltage, so R1 gets one third. R1 is half the size of R2: 1 kΩ.
+      deeper: |
+        The two voltages are in the same ratio as the two resistors. R2 has 6 V and R1 has the other 3 V, a ratio of 2 to 1. So R2 is twice R1.
+    variants:
+      - kind: numeric
+        prompt: |
+          You have a 12 V supply, and need **3 V**. The top resistor, R1, is **9 kΩ**.
+
+          **What must the bottom resistor, R2, be?**
+        template: "R2 = {r2}"
+        blanks:
+          - { id: r2, answer: 3, unit: kΩ }
+        hints:
+          - "3 V is what fraction of 12 V?"
+          - "R2 gets a quarter of the voltage, so R1 gets three quarters. How do their sizes compare?"
+        correct: |
+          **Right: 3 kΩ.**
+
+          3 V is a quarter of 12 V. That leaves three quarters, 9 V, for R1. R1 has three times the voltage of R2, so it has three times the resistance: 9 kΩ and 3 kΩ.
+
+          Check: 12 × 3 ÷ (9 + 3) = 3 V.
+        recognized:
+          - when: { r2: 27 }
+            misconception: divider-uses-top-resistor
+            feedback: |
+              **The other way up.** With 27 kΩ at the bottom, R2 would take three quarters of the voltage: 9 V.
+
+              R2 needs the small share, so it is the small resistor: a third of R1, which is **3 kΩ**.
+          - when: { r2: 2.25 }
+            misconception: divides-by-one-resistor
+            feedback: |
+              **Not quite.** A quarter of 9 kΩ would make R2 a quarter of R1. It has to be a quarter of the **total**, R1 + R2.
+
+              R1 has three times R2's voltage, so three times its resistance: R2 is **3 kΩ**.
+        fallback: |
+          **Not quite.** R2 gets 3 V and R1 gets the other 9 V. The voltages are 1 to 3, so the resistances are 1 to 3 as well. R2 is a third of 9 kΩ: **3 kΩ**.
+        simpler: |
+          R1 has three times the voltage, so three times the resistance. 9 ÷ 3 = 3 kΩ.
+        deeper: |
+          The total is 12 kΩ, so this divider takes 12 V ÷ 12 kΩ = 1 mA from the supply.
+
+  - type: question
+    id: bigger-bottom-resistor
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        In a voltage divider, the bottom resistor R2 is swapped for a **larger** one. R1 and the battery stay the same.
+
+        **What happens to the output, the voltage across R2?**
+      hints:
+        - "Does R2's share of the total resistance go up or down?"
+      options:
+        - id: a
+          text: "It rises."
+          correct: true
+          short: "R2 is now a bigger fraction of the total, so it takes a bigger share."
+          feedback: |
+            **Right.** A larger R2 is a larger fraction of the total resistance, so it takes a larger share of the battery's voltage.
+        - id: b
+          text: "It falls. A bigger resistor lets less through."
+          misconception: more-resistance-less-voltage
+          short: "Less current, yes. But R2's share of the voltage goes up."
+          feedback: |
+            **Not quite.** A larger R2 does cut the current. But the output is a voltage, and in series the larger resistor takes the larger share of it.
+
+            The output **rises**.
+        - id: c
+          text: "It stays the same. Only the battery sets the output."
+          misconception: output-ignores-resistors
+          short: "The battery sets the total. The resistors decide how it is split."
+          feedback: |
+            **Not quite.** The battery decides the total to be shared. The two resistors decide how it is split, and this change tips the split toward R2.
+
+            The output **rises**.
+        - id: d
+          text: "It rises above the battery's voltage."
+          misconception: divider-can-exceed-input
+          short: "A share can't be more than the whole."
+          feedback: |
+            **Half right.** It does rise. But R2's share can never be more than the whole, so the output stays below the battery's voltage however large R2 gets.
+
+            The output **rises**, toward the battery's voltage and never past it.
+      simpler: |
+        Bigger bottom resistor, bigger share, higher output.
+      deeper: |
+        The output stayed the same in the earlier questions because both resistors changed together. Change only one, and the ratio moves.
+    variants:
+      - kind: choice
+        prompt: |
+          In a voltage divider, the top resistor R1 is swapped for a **larger** one. R2 and the battery stay the same.
+
+          **What happens to the output, the voltage across R2?**
+        hints:
+          - "The two shares always add up to the battery's voltage. Whose share just grew?"
+        options:
+          - id: a
+            text: "It falls."
+            correct: true
+            short: "R1 takes a bigger share, which leaves less for R2."
+            feedback: |
+              **Right.** A larger R1 takes a larger share of the battery's voltage. The shares add up to a fixed total, so less is left across R2.
+          - id: b
+            text: "It rises. More resistance means more voltage."
+            misconception: bigger-resistor-always-more-volts
+            short: "More voltage across R1, not across R2."
+            feedback: |
+              **Not quite.** The voltage that rises is the one across R1. The output is across R2, and it gets what R1 leaves.
+
+              The output **falls**.
+          - id: c
+            text: "It stays the same. R2 hasn't been touched."
+            misconception: resistor-voltage-is-its-own
+            short: "R2's voltage is a share, so it depends on R1 as well."
+            feedback: |
+              **Not quite.** A resistor's voltage in a series circuit is a share of the total, so it depends on what else is in the loop. R1 grew, and R2's share shrank.
+
+              The output **falls**.
+        simpler: |
+          Bigger top resistor, less left for the bottom one. The output falls.
+        deeper: |
+          You saw this at the start of the experiment: 10 kΩ over 1 kΩ left only 0.82 V across the bottom resistor.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A voltage divider is two resistors in series, with the output taken across the bottom one.** V out = V in × R2 ÷ (R1 + R2).
+    points:
+      - The bottom resistor's share of the voltage is its share of the total resistance.
+      - Only the ratio of the two resistors sets the output. Multiply both by the same number and it stays put.
+      - The size of the resistors sets how much current the divider takes.
+    bench:
+      text: |
+        Join two equal resistors in series across a 9 V battery. 10 kΩ each is a good choice. Measure the battery, then measure across the bottom resistor. Is it half?
+
+        Swap both for a different equal pair, and measure again. Then try a pair where one resistor is about twice the other, and work out the reading before you take it.

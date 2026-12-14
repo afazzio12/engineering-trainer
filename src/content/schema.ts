@@ -26,6 +26,8 @@ export const loopPartSchema = z
     maxAmps: z.number().positive().optional(),
     /** Switch only: does it start closed? */
     closed: z.boolean().optional(),
+    /** A part that has failed inside: it looks as it always did, but nothing can pass through it. */
+    broken: z.boolean().optional(),
     /** Bulb only: a second bulb the learner can swap in. */
     alt: z.object({ label: z.string(), ohms: z.number().positive() }).optional(),
     /** Gap only: the material clipped in at the start (a key from MATERIALS), if any. */
@@ -106,7 +108,7 @@ export const loopConfigSchema = z
 
 export const figureSchema = z
   .object({
-    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights', 'wire', 'straws', 'symbols', 'colors', 'tolerance', 'series', 'ohmlab', 'graph', 'family', 'schematic', 'legend', 'breadboard', 'multimeter', 'ohms', 'sort']),
+    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights', 'wire', 'straws', 'symbols', 'colors', 'tolerance', 'series', 'ohmlab', 'graph', 'family', 'schematic', 'legend', 'breadboard', 'multimeter', 'ohms', 'sort', 'pot', 'cells']),
     config: z.record(z.string(), z.unknown()).optional(),
     caption: z.string().optional(),
   })

@@ -1,0 +1,596 @@
+id: "3.2.2"
+title: "Kirchhoff's current law"
+minutes: 5
+goal: Find a missing current at a junction, using the rule that the current flowing in equals the current flowing out.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        blank: [m2]
+        expectLit: [l]
+        wires: [[2, 0, 5, 0], [0, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 6, label: "6 V" }
+          - { id: m0, kind: meter, at: [0, 0, 2, 0] }
+          - { id: m1, kind: meter, at: [3, 0, 3, 2] }
+          - { id: l, kind: lamp, at: [3, 2, 3, 4], label: lamp }
+          - { id: m2, kind: meter, at: [5, 0, 5, 2] }
+          - { id: r, kind: resistor, at: [5, 2, 5, 4], ohms: 20, label: R }
+        checks:
+          - { amps: { m0: 0.5, m1: 0.2 } }
+    prompt: |
+      A lamp and a resistor are in parallel. Each branch has a meter of its own, and a third meter sits next to the battery.
+
+      The meter next to the battery reads **0.50 A**. The meter in the lamp's branch reads **0.20 A**.
+
+      **What does the meter in the resistor's branch read?**
+    options:
+      - { id: b, text: "0.20 A. A junction splits the current equally, so it matches the lamp's branch." }
+      - { id: c, text: "0.50 A. The battery's current flows in every wire." }
+      - { id: a, text: "0.30 A." }
+      - { id: d, text: "0.70 A. It is the other two readings added together." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        wires: [[2, 0, 5, 0], [0, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 6, label: "6 V" }
+          - { id: m0, kind: meter, at: [0, 0, 2, 0] }
+          - { id: m1, kind: meter, at: [3, 0, 3, 2] }
+          - { id: l, kind: lamp, at: [3, 2, 3, 4], label: lamp }
+          - { id: m2, kind: meter, at: [5, 0, 5, 2] }
+          - { id: r, kind: resistor, at: [5, 2, 5, 4], ohms: 20, label: R }
+        sliders:
+          - { part: r, label: Resistor R, values: [10, 20, 30, 60] }
+        checks:
+          - { amps: { m0: 0.5, m1: 0.2, m2: 0.3 } }
+          - { set: { r: 30 }, amps: { m0: 0.4, m1: 0.2, m2: 0.2 } }
+          - { set: { r: 60 }, amps: { m0: 0.3, m1: 0.2, m2: 0.1 } }
+          - { set: { r: 10 }, amps: { m0: 0.8, m1: 0.2, m2: 0.6 } }
+    intro: |
+      **All three meters are showing now.** The battery supplies 0.50 A. The lamp's branch carries 0.20 A, and the resistor's branch carries 0.30 A.
+
+      The slider changes the resistor. Each time, add the two branch readings together and compare the sum with the battery's meter.
+    tasks:
+      - id: equal
+        text: Set R to 30 Ω, the same resistance as the lamp
+        event: slide-r-30
+        caption: "0.20 A in each branch, and 0.40 A from the battery. 0.20 + 0.20 = 0.40."
+      - id: large
+        text: Raise R to 60 Ω
+        event: slide-r-60
+        caption: "0.20 A and 0.10 A in the branches, and 0.30 A from the battery. 0.20 + 0.10 = 0.30."
+      - id: small
+        text: Lower R to 10 Ω
+        event: slide-r-10
+        caption: "0.20 A and 0.60 A in the branches, and 0.80 A from the battery. 0.20 + 0.60 = 0.80."
+    responses:
+      a: |
+        **Your guess: 0.30 A. Correct.**
+
+        0.50 A arrives at the junction, and 0.20 A turns off through the lamp. The rest has only one place to go: 0.50 − 0.20 = 0.30 A.
+
+        The slider changed the readings every time, but one thing never changed. **The two branch currents always added up to the battery's current.**
+      b: |
+        **Your guess: 0.20 A, because a junction splits the current equally.**
+
+        The split was equal only once: when you set the resistor to 30 Ω, the same as the lamp. With any other value, the two branches carried different currents.
+
+        At the start, 0.50 A arrived at the junction and 0.20 A turned off through the lamp. The rest went through the resistor: 0.50 − 0.20 = **0.30 A**.
+
+        What stayed true at every setting is that **the two branch currents added up to the battery's current.**
+      c: |
+        **Your guess: 0.50 A, because the battery's current flows in every wire.**
+
+        That is the rule for a series circuit, where there is only one path. Here the path divides, and the current divides with it.
+
+        0.50 A arrived at the junction and 0.20 A turned off through the lamp. The rest went through the resistor: 0.50 − 0.20 = **0.30 A**.
+
+        At every slider setting, **the two branch currents added up to the battery's current.**
+      d: |
+        **Your guess: 0.70 A, the other two readings added together.**
+
+        Adding is the right idea, but it goes the other way. The battery's current is the whole, and the two branches are its parts. A branch can't carry more than arrives at the junction.
+
+        0.50 A arrived and 0.20 A turned off through the lamp. The rest went through the resistor: 0.50 − 0.20 = **0.30 A**.
+
+        At every slider setting, **the two branch currents added up to the battery's current.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A river round an island
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        wires: [[2, 0, 5, 0], [0, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        tags:
+          - { at: [3, 0], text: P }
+          - { at: [3, 4], text: Q, dy: 15 }
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 6, label: "6 V" }
+          - { id: m0, kind: meter, at: [0, 0, 2, 0] }
+          - { id: m1, kind: meter, at: [3, 0, 3, 2] }
+          - { id: l, kind: lamp, at: [3, 2, 3, 4], label: lamp }
+          - { id: m2, kind: meter, at: [5, 0, 5, 2] }
+          - { id: r, kind: resistor, at: [5, 2, 5, 4], ohms: 20, label: "20 Ω" }
+        checks:
+          - { amps: { m0: 0.5, m1: 0.2, m2: 0.3 } }
+    body: |
+      **Picture a river that meets an island.** The water divides, with some passing on each side, and joins up again beyond it. Whatever arrives at the island each second goes down the two channels between them. Below the island the river is as full as it was above. No water is lost at the fork, and none is made there.
+
+      A junction in a circuit is that fork, and the rule has a name:
+
+      **Kirchhoff's current law: the current flowing into a junction equals the current flowing out of it.**
+
+      Follow it through the picture.
+
+      - **At junction P**, 0.50 A flows in from the battery. 0.20 A flows out through the lamp's branch, and 0.30 A flows out through the resistor's branch. 0.20 + 0.30 = 0.50.
+      - **At junction Q**, the branches rejoin. 0.20 A and 0.30 A flow in, and 0.50 A flows out, back to the battery.
+
+      Why must it hold? Lesson 1.2.2 showed that current isn't used up. Charge can't vanish at a junction, and it has no room to pile up there. So every charge that arrives has to leave, by one wire or another.
+
+      **Notice that the law says nothing about an equal split.** The branches here carry 0.20 A and 0.30 A. The law asks only that the parts add up to the whole.
+    breaks: |
+      A river can flood its banks, or run low while a lake fills up. A junction can't store charge like that. The currents in and out balance at every moment.
+    simpler: |
+      What flows into a junction flows out of it. The branch currents add up to the total.
+    deeper: |
+      The law is named after Gustav Kirchhoff, who set it out in the 1840s while he was still a student. It is the partner of the voltage law in lesson 3.1.4. One keeps account of current at a junction. The other keeps account of voltage round a loop.
+
+      What decides how the current divides between the branches? Each branch has the same voltage across it, so each one's current is that voltage divided by its own resistance. Lesson 3.2.5 follows that up.
+    another: |
+      Think of people leaving a stadium through a corridor that splits toward two exits. Count heads: the number walking up the corridor each minute equals the number going out of the two exits together. Nobody disappears at the split.
+
+  - type: teach
+    title: Finding a missing current
+    figure:
+      scene: schematic
+      config:
+        cols: 6
+        rows: 4
+        wires: [[2, 0, 6, 0], [0, 4, 6, 4]]
+        dots: [[2, 0], [4, 0], [2, 4], [4, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 12, label: "12 V" }
+          - { id: m0, kind: meter, at: [0, 0, 2, 0] }
+          - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 60 }
+          - { id: m1, kind: meter, at: [2, 2, 2, 4], flip: true }
+          - { id: r2, kind: resistor, at: [4, 0, 4, 2], ohms: 40 }
+          - { id: m2, kind: meter, at: [4, 2, 4, 4] }
+          - { id: r3, kind: resistor, at: [6, 0, 6, 2], ohms: 24 }
+          - { id: m3, kind: meter, at: [6, 2, 6, 4] }
+        checks:
+          - { amps: { m0: 1, m1: 0.2, m2: 0.3, m3: 0.5 } }
+    body: |
+      **Kirchhoff's current law turns a junction into a simple sum.** If you know every current but one, you can find the last one.
+
+      1. Add up the currents flowing **in**.
+      2. Add up the currents flowing **out**.
+      3. The two totals must match. The missing current is whatever makes them match.
+
+      The picture above has three branches. The battery supplies 1.00 A, and the three branch meters read 0.20 A, 0.30 A and 0.50 A.
+
+      0.20 + 0.30 + 0.50 = 1.00
+
+      Now cover the last meter with your thumb. You can still say what it reads, because the other two branches account for 0.50 A of the 1.00 A:
+
+      1.00 − 0.20 − 0.30 = **0.50 A**
+
+      **The law works at every junction separately.** Take just the first junction on the top wire. 1.00 A arrives, and 0.20 A turns down the first branch. So 0.80 A carries on along the top wire, toward the other two branches.
+    simpler: |
+      In equals out. Subtract the currents you know from the total, and what is left is the missing one.
+    deeper: |
+      A plain stretch of wire is a junction with one way in and one way out. The law then says the current going in equals the current coming out. That is the series rule from lesson 3.1.1: the same current all along a path with no branches.
+
+      When you work out a current this way and it comes out negative, the sum is still right. It means the current in that wire flows the opposite way to the one you assumed.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: missing-branch-current
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 4
+          blank: [m2]
+          wires: [[2, 0, 5, 0], [0, 4, 5, 4]]
+          dots: [[3, 0], [3, 4]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+            - { id: m0, kind: meter, at: [0, 0, 2, 0] }
+            - { id: m1, kind: meter, at: [3, 0, 3, 2] }
+            - { id: r1, kind: resistor, at: [3, 2, 3, 4], ohms: 30 }
+            - { id: m2, kind: meter, at: [5, 0, 5, 2] }
+            - { id: r2, kind: resistor, at: [5, 2, 5, 4], ohms: 15 }
+          checks:
+            - { amps: { m0: 0.9, m1: 0.3, m2: 0.6 } }
+      prompt: |
+        The meter next to the battery reads 0.90 A. The meter in the first branch reads 0.30 A.
+
+        **What does the meter in the second branch read?**
+      template: "I = {amps}"
+      blanks:
+        - { id: amps, answer: 0.6, unit: A }
+      hints:
+        - "What flows into the junction must flow out of it."
+        - "0.90 − 0.30 = ?"
+      correct: |
+        **Right: 0.60 A.**
+
+        0.90 A flows into the junction and 0.30 A leaves down the first branch. The rest takes the second: 0.90 − 0.30 = 0.60 A.
+      recognized:
+        - when: { amps: 0.45 }
+          misconception: current-splits-equally
+          feedback: |
+            **Not quite.** That is half of 0.90 A. A junction splits the current equally only when the two branches are identical, and the first meter already shows these aren't: it reads 0.30 A.
+
+            The second branch carries the rest: 0.90 − 0.30 = **0.60 A**.
+        - when: { amps: 0.3 }
+          misconception: current-splits-equally
+          feedback: |
+            **Not quite.** The two branches needn't match. If both carried 0.30 A, only 0.60 A would leave the junction, and 0.90 A is arriving.
+
+            The second branch carries the rest: 0.90 − 0.30 = **0.60 A**.
+        - when: { amps: 0.9 }
+          misconception: full-current-in-each-branch
+          feedback: |
+            **Not quite.** The full 0.90 A flows only in the wire before the junction. After it, the current is divided between the branches.
+
+            0.90 − 0.30 = **0.60 A**.
+        - when: { amps: 1.2 }
+          misconception: adds-instead-of-subtracts
+          feedback: |
+            **Not quite.** That adds the two readings. The 0.90 A is the whole, and the branches are its parts.
+
+            0.90 − 0.30 = **0.60 A**.
+      fallback: |
+        **Not quite.** What flows into the junction must flow out of it.
+
+        0.90 A flows in. 0.30 A leaves down the first branch. The second branch carries the rest: 0.90 − 0.30 = **0.60 A**.
+      simpler: |
+        Total minus the branch you know: 0.90 − 0.30 = 0.60 A.
+      deeper: |
+        You could also get there with Ohm's law, if you knew the second resistor's value. It is 15 Ω, with the battery's 9 V across it: 9 ÷ 15 = 0.60 A. The two methods have to agree.
+    variants:
+      - kind: numeric
+        prompt: |
+          2.0 A flows along a wire into a junction. Two wires lead away from the junction. One of them carries 1.5 A.
+
+          **What current does the other one carry?**
+        template: "I = {amps}"
+        blanks:
+          - { id: amps, answer: 0.5, unit: A }
+        hints:
+          - "In equals out."
+          - "2.0 − 1.5 = ?"
+        correct: |
+          **Right: 0.5 A.** 2.0 A flows in, so 2.0 A must flow out: 1.5 + 0.5 = 2.0.
+        recognized:
+          - when: { amps: 1 }
+            misconception: current-splits-equally
+            feedback: |
+              **Not quite.** That is an equal split, and the question says one wire carries 1.5 A, so this split isn't equal.
+
+              2.0 − 1.5 = **0.5 A**.
+          - when: { amps: 3.5 }
+            misconception: adds-instead-of-subtracts
+            feedback: |
+              **Not quite.** That adds the two. More can't leave a junction than arrives at it.
+
+              2.0 − 1.5 = **0.5 A**.
+          - when: { amps: 2 }
+            misconception: full-current-in-each-branch
+            feedback: |
+              **Not quite.** The 2.0 A is divided between the two wires that leave. One takes 1.5 A.
+
+              2.0 − 1.5 = **0.5 A**.
+        fallback: |
+          **Not quite.** In equals out: 2.0 − 1.5 = **0.5 A**.
+        simpler: |
+          2.0 − 1.5 = 0.5 A.
+        deeper: |
+          The wire carrying 1.5 A must lead to the easier path. With the same voltage across both, three times the current means one-third of the resistance.
+
+  - type: question
+    id: must-it-split-equally
+    question:
+      kind: choice
+      prompt: |
+        1.2 A flows into a junction and divides between two branches.
+
+        **Must each branch carry 0.6 A?**
+      hints:
+        - "Think back to the slider. When was the split equal?"
+      options:
+        - id: a
+          text: "No. The two currents must add up to 1.2 A, but they needn't be equal."
+          correct: true
+          short: "The law fixes the sum. It doesn't fix the split."
+          feedback: |
+            **Right.** Kirchhoff's current law says only that the branch currents add up to 1.2 A. They could be 0.6 A and 0.6 A, or 1.0 A and 0.2 A. The split is equal only if the branches have equal resistance.
+        - id: b
+          text: "Yes. A junction always divides the current into equal parts."
+          misconception: current-splits-equally
+          short: "Only identical branches share equally."
+          feedback: |
+            **Not quite.** It is tempting, because a fork in a wire looks symmetrical. But the current each branch carries depends on what is in that branch. In the experiment the split was equal only when both branches had 30 Ω.
+
+            **No:** the two currents must add up to 1.2 A, but they needn't be equal.
+        - id: c
+          text: "No. Each branch carries the full 1.2 A."
+          misconception: full-current-in-each-branch
+          short: "Then 2.4 A would leave a junction that 1.2 A enters."
+          feedback: |
+            **Not quite.** If each branch carried 1.2 A, 2.4 A would be flowing out of a junction that only 1.2 A flows into. Charge isn't made at a junction.
+
+            The two currents **add up to 1.2 A**, and they needn't be equal.
+        - id: d
+          text: "No. All 1.2 A takes the easier branch, and the other carries nothing."
+          misconception: only-the-easiest-path
+          short: "Every branch with a complete path carries some current."
+          feedback: |
+            **Not quite.** In the experiment, both branches carried current at every setting, even when one had six times the other's resistance. Lesson 3.2.5 looks at this idea closely.
+
+            The two currents **add up to 1.2 A**, and they needn't be equal.
+      simpler: |
+        The branch currents must add up to the total. They are equal only when the branches are the same.
+      deeper: |
+        With equal branches, each has the same voltage across the same resistance, so Ohm's law gives each the same current. Change one resistance and its current changes, while the other branch's current stays where it was.
+    variants:
+      - kind: choice
+        prompt: |
+          0.9 A flows into a junction and divides between two branches.
+
+          **Which pair of branch currents is possible?**
+        hints:
+          - "The two must add up to what flows in."
+        options:
+          - id: a
+            text: "0.7 A and 0.2 A"
+            correct: true
+            short: "0.7 + 0.2 = 0.9. In equals out."
+            feedback: |
+              **Right.** The pair adds up to 0.9 A, which is all the law asks. The branches don't have to be equal.
+          - id: b
+            text: "0.9 A and 0.9 A"
+            misconception: full-current-in-each-branch
+            short: "That would be 1.8 A leaving, with 0.9 A arriving."
+            feedback: |
+              **Not quite.** That would send 1.8 A out of a junction that only 0.9 A enters.
+
+              **0.7 A and 0.2 A** add up to 0.9 A.
+          - id: c
+            text: "0.5 A and 0.5 A"
+            misconception: current-splits-equally
+            short: "Equal, but they add up to 1.0 A, not 0.9 A."
+            feedback: |
+              **Not quite.** An equal split is allowed, but it would have to be 0.45 A each. These add up to 1.0 A, which is more than arrives.
+
+              **0.7 A and 0.2 A** add up to 0.9 A.
+          - id: d
+            text: "0.6 A and 0.2 A"
+            misconception: current-lost-at-junction
+            short: "That adds up to 0.8 A. The other 0.1 A can't vanish."
+            feedback: |
+              **Not quite.** These add up to 0.8 A, so 0.1 A would have gone missing at the junction. Current isn't used up.
+
+              **0.7 A and 0.2 A** add up to 0.9 A.
+        simpler: |
+          Pick the pair that adds up to 0.9 A.
+        deeper: |
+          Any pair that adds up to 0.9 A satisfies the law. Which pair you actually get depends on the resistances of the two branches.
+
+  - type: question
+    id: between-the-junctions
+    stretch: true
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 6
+          rows: 4
+          blank: [mid]
+          wires: [[4, 0, 6, 0], [0, 4, 6, 4]]
+          dots: [[2, 0], [4, 0], [2, 4], [4, 4]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 12, label: "12 V" }
+            - { id: m0, kind: meter, at: [0, 0, 2, 0] }
+            - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 60 }
+            - { id: m1, kind: meter, at: [2, 2, 2, 4] }
+            - { id: mid, kind: meter, at: [2, 0, 4, 0] }
+            - { id: r2, kind: resistor, at: [4, 0, 4, 4], ohms: 40 }
+            - { id: r3, kind: resistor, at: [6, 0, 6, 4], ohms: 24 }
+          checks:
+            - { amps: { m0: 1, m1: 0.2, mid: 0.8 } }
+      prompt: |
+        Three resistors are in parallel. The battery supplies 1.00 A, and the first branch carries 0.20 A.
+
+        A meter sits in the top wire, **between the first branch and the second**.
+
+        **What does that meter read?**
+      template: "I = {amps}"
+      blanks:
+        - { id: amps, answer: 0.8, unit: A }
+      hints:
+        - "Look only at the first junction on the top wire. What flows in, and what turns off?"
+        - "1.00 − 0.20 = ?"
+      correct: |
+        **Right: 0.80 A.**
+
+        At the first junction, 1.00 A arrives and 0.20 A turns down the first branch. The remaining 0.80 A carries on along the top wire, to be divided between the other two branches.
+      recognized:
+        - when: { amps: 1 }
+          misconception: main-wire-carries-total-throughout
+          feedback: |
+            **Not quite.** The top wire carries the full 1.00 A only as far as the first junction. There, 0.20 A turns off down the first branch.
+
+            What carries on is 1.00 − 0.20 = **0.80 A**.
+        - when: { amps: 0.2 }
+          misconception: copies-neighboring-reading
+          feedback: |
+            **Not quite.** 0.20 A is what turns off down the first branch. The meter in question is in the top wire, which carries everything that didn't turn off.
+
+            1.00 − 0.20 = **0.80 A**.
+        - when: { amps: 0.33 }
+          misconception: current-splits-equally
+          feedback: |
+            **Not quite.** That is a third of the total, as if the three branches shared equally. They don't, and this meter isn't in a single branch anyway. It carries the current for two of them.
+
+            1.00 − 0.20 = **0.80 A**.
+        - when: { amps: 0.4 }
+          misconception: current-splits-equally
+          feedback: |
+            **Not quite.** 0.80 A is left after the first branch, and it hasn't been divided yet at the point where this meter sits.
+
+            1.00 − 0.20 = **0.80 A**.
+      fallback: |
+        **Not quite.** Apply the law to the first junction only.
+
+        1.00 A flows in. 0.20 A turns down the first branch. The rest carries on along the top wire: 1.00 − 0.20 = **0.80 A**.
+      simpler: |
+        1.00 A arrives, 0.20 A turns off, so 0.80 A carries on.
+      deeper: |
+        At the second junction, that 0.80 A divides again: 0.30 A down the second branch and 0.50 A on to the third. Every junction balances by itself.
+    variants:
+      - kind: numeric
+        prompt: |
+          A wire carries 3.0 A to a junction, where a branch takes 1.0 A. The rest carries on along the wire to a second junction, where another branch takes 0.5 A.
+
+          **What current carries on past the second junction?**
+        template: "I = {amps}"
+        blanks:
+          - { id: amps, answer: 1.5, unit: A }
+        hints:
+          - "Take one junction at a time."
+          - "After the first junction: 3.0 − 1.0 = 2.0 A."
+        correct: |
+          **Right: 1.5 A.** After the first junction 2.0 A is left, and after the second 2.0 − 0.5 = 1.5 A.
+        recognized:
+          - when: { amps: 2 }
+            misconception: stops-after-first-junction
+            feedback: |
+              **Halfway there.** 2.0 A is what carries on past the first junction. A further 0.5 A turns off at the second.
+
+              2.0 − 0.5 = **1.5 A**.
+          - when: { amps: 2.5 }
+            misconception: skips-a-junction
+            feedback: |
+              **Not quite.** That takes off only the second branch's 0.5 A. The first branch took 1.0 A before that.
+
+              3.0 − 1.0 − 0.5 = **1.5 A**.
+          - when: { amps: 3 }
+            misconception: main-wire-carries-total-throughout
+            feedback: |
+              **Not quite.** The wire loses current at each junction it passes, because some turns off down each branch.
+
+              3.0 − 1.0 − 0.5 = **1.5 A**.
+        fallback: |
+          **Not quite.** Take one junction at a time: 3.0 − 1.0 = 2.0 A, then 2.0 − 0.5 = **1.5 A**.
+        simpler: |
+          3.0 − 1.0 − 0.5 = 1.5 A.
+        deeper: |
+          The wiring in a house works like this. The cable from the breaker panel carries the current for everything on it, and carries less and less as it passes each outlet in use.
+
+  - type: question
+    id: branches-rejoin
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        Three parallel branches carry 0.10 A, 0.25 A and 0.40 A. They join into a single wire that leads back to the battery.
+
+        **What current flows in that wire?**
+      template: "I = {amps}"
+      blanks:
+        - { id: amps, answer: 0.75, unit: A }
+      hints:
+        - "Everything that flows into the junction flows out along the one wire."
+        - "0.10 + 0.25 + 0.40 = ?"
+      correct: |
+        **Right: 0.75 A.** Three currents flow into the junction and one wire leaves it, so that wire carries all three: 0.10 + 0.25 + 0.40 = 0.75 A.
+      recognized:
+        - when: { amps: 0.25 }
+          misconception: averages-the-currents
+          feedback: |
+            **Not quite.** That is the average of the three. Currents meeting at a junction don't average out. They add, because every charge that arrives has to leave.
+
+            0.10 + 0.25 + 0.40 = **0.75 A**.
+        - when: { amps: 0.4 }
+          misconception: largest-current-wins
+          feedback: |
+            **Not quite.** The largest branch doesn't absorb the others. All three flow on together.
+
+            0.10 + 0.25 + 0.40 = **0.75 A**.
+      fallback: |
+        **Not quite.** Where branches rejoin, their currents add.
+
+        0.10 + 0.25 + 0.40 = **0.75 A**.
+      simpler: |
+        Add the three: 0.10 + 0.25 + 0.40 = 0.75 A.
+      deeper: |
+        This 0.75 A is also the current that left the battery. What divides at the first junction is made whole again at the last.
+    variants:
+      - kind: numeric
+        prompt: |
+          Two parallel branches carry 40 mA and 15 mA. They join into one wire leading back to the battery.
+
+          **What current flows in that wire?**
+        template: "I = {ma}"
+        blanks:
+          - { id: ma, answer: 55, unit: mA }
+        hints:
+          - "Where branches rejoin, their currents add."
+        correct: |
+          **Right: 55 mA.** 40 + 15 = 55 mA.
+        recognized:
+          - when: { ma: 25 }
+            misconception: subtracts-instead-of-adds
+            feedback: |
+              **Not quite.** That subtracts one from the other. Both currents flow into the junction, so both flow on.
+
+              40 + 15 = **55 mA**.
+          - when: { ma: 27.5 }
+            misconception: averages-the-currents
+            feedback: |
+              **Not quite.** That is the average. Currents that meet add together.
+
+              40 + 15 = **55 mA**.
+          - when: { ma: 40 }
+            misconception: largest-current-wins
+            feedback: |
+              **Not quite.** The larger current doesn't absorb the smaller one.
+
+              40 + 15 = **55 mA**.
+        fallback: |
+          **Not quite.** 40 + 15 = **55 mA**.
+        simpler: |
+          40 + 15 = 55 mA.
+        deeper: |
+          The law doesn't care about units, as long as every current in the sum uses the same one.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Kirchhoff's current law: the current flowing into a junction equals the current flowing out of it.**
+    points:
+      - Branch currents add up to the current the battery supplies.
+      - The split is equal only when the branches are identical.
+      - To find a missing current, subtract the ones you know from the total.

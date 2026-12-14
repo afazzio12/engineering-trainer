@@ -1,0 +1,600 @@
+id: "3.2.4"
+title: "Calculating parallel resistance"
+minutes: 6
+goal: Work out the total resistance of resistors in parallel, and check that the answer is sensible.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        wires: [[0, 0, 5, 0], [0, 2, 5, 2]]
+        dots: [[3, 0], [3, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+          - { id: r1, kind: resistor, at: [3, 0, 3, 2], ohms: 60, label: "60 Ω" }
+          - { id: r2, kind: resistor, at: [5, 0, 5, 2], ohms: 30, label: "30 Ω" }
+    prompt: |
+      A 60 Ω resistor and a 30 Ω resistor are connected in parallel.
+
+      To the battery, the pair behaves like one single resistor.
+
+      **What value would that single resistor have?**
+    options:
+      - { id: b, text: "45 Ω: halfway between the two." }
+      - { id: a, text: "20 Ω" }
+      - { id: c, text: "90 Ω: the two added together." }
+      - { id: d, text: "30 Ω: only the easier path counts." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        total: true
+        wires: [[2, 0, 5, 0], [0, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 6, label: "6 V" }
+          - { id: m0, kind: meter, at: [0, 0, 2, 0] }
+          - { id: m1, kind: meter, at: [3, 0, 3, 2] }
+          - { id: r1, kind: resistor, at: [3, 2, 3, 4], ohms: 60, label: "R1: 60 Ω" }
+          - { id: m2, kind: meter, at: [5, 0, 5, 2] }
+          - { id: r2, kind: resistor, at: [5, 2, 5, 4], ohms: 30, label: R2 }
+        sliders:
+          - { part: r2, label: Resistor R2, values: [20, 30, 60, 120] }
+        checks:
+          - { amps: { m0: 0.3, m1: 0.1, m2: 0.2 } }
+          - { set: { r2: 60 }, amps: { m0: 0.2, m1: 0.1, m2: 0.1 } }
+          - { set: { r2: 120 }, amps: { m0: 0.15, m1: 0.1, m2: 0.05 } }
+          - { set: { r2: 20 }, amps: { m0: 0.4, m1: 0.1, m2: 0.3 } }
+    intro: |
+      **Let the meters do the sum.** Each branch has the battery's 6 V across it. R1 carries 6 ÷ 60 = 0.10 A, and R2 carries 6 ÷ 30 = 0.20 A.
+
+      The battery supplies both: 0.30 A. A single resistor that drew 0.30 A from 6 V would be 6 ÷ 0.30 = **20 Ω**. The line under the drawing says the same.
+
+      Now change R2, and watch what the pair amounts to.
+    tasks:
+      - id: equal
+        text: Set R2 to 60 Ω, the same as R1
+        event: slide-r2-60
+        caption: "0.10 A in each branch, 0.20 A in all. 6 ÷ 0.20 = 30 Ω. Two equal resistors come to half of one."
+      - id: large
+        text: Raise R2 to 120 Ω
+        event: slide-r2-120
+        caption: "0.10 + 0.05 = 0.15 A, and 6 ÷ 0.15 = 40 Ω. Still less than the smaller resistor, which is 60 Ω."
+      - id: small
+        text: Lower R2 to 20 Ω
+        event: slide-r2-20
+        caption: "0.10 + 0.30 = 0.40 A, and 6 ÷ 0.40 = 15 Ω. Less than the smaller resistor again, which is now 20 Ω."
+    responses:
+      a: |
+        **Your guess: 20 Ω. Correct.**
+
+        The meters show why. The 60 Ω branch carries 0.10 A and the 30 Ω branch carries 0.20 A. The battery supplies 0.30 A, and 6 ÷ 0.30 = 20 Ω.
+
+        At every slider setting the total came out **below the smaller resistor**: 30 Ω for a pair of 60s, 40 Ω for 60 and 120, 15 Ω for 60 and 20.
+      b: |
+        **Your guess: 45 Ω, halfway between the two.**
+
+        An average feels fair to both resistors. But a 45 Ω resistor would draw only 6 ÷ 45 = 0.13 A, and the pair drew far more.
+
+        The 60 Ω branch carries 0.10 A and the 30 Ω branch carries 0.20 A. The battery supplies 0.30 A, and 6 ÷ 0.30 = **20 Ω**.
+
+        At every slider setting the total came out **below the smaller resistor**. An average can never do that.
+      c: |
+        **Your guess: 90 Ω, the two added together.**
+
+        Adding is the rule for series, where the current must get through one resistor and then the other. Here each resistor is a separate way through.
+
+        The 60 Ω branch carries 0.10 A and the 30 Ω branch carries 0.20 A. The battery supplies 0.30 A, and 6 ÷ 0.30 = **20 Ω**.
+
+        At every slider setting the total came out **below the smaller resistor**, never above the larger.
+      d: |
+        **Your guess: 30 Ω, because only the easier path counts.**
+
+        The easier path does carry more: 0.20 A through the 30 Ω branch. But the 60 Ω branch carried 0.10 A as well, and the battery had to supply both.
+
+        0.30 A in all, and 6 ÷ 0.30 = **20 Ω**. That is less than 30 Ω, because the second path helps.
+
+        At every slider setting the total came out **below the smaller resistor**.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Two pipes side by side
+    figure:
+      scene: schematic
+      config:
+        view: tabs
+        total: true
+        sameTotal: true
+        drawings:
+          - label: The pair
+            cols: 5
+            rows: 2
+            wires: [[0, 0, 5, 0], [0, 2, 5, 2]]
+            dots: [[3, 0], [3, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: r1, kind: resistor, at: [3, 0, 3, 2], ohms: 60, label: "60 Ω" }
+              - { id: r2, kind: resistor, at: [5, 0, 5, 2], ohms: 30, label: "30 Ω" }
+          - label: One resistor
+            cols: 4
+            rows: 2
+            wires: [[0, 0, 4, 0], [0, 2, 4, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: r, kind: resistor, at: [4, 0, 4, 2], ohms: 20, label: "20 Ω" }
+        checks:
+          - { amps: { b: 0.3, r1: 0.1, r2: 0.2 } }
+          - { drawing: 2, amps: { b: 0.3 } }
+    body: |
+      **Picture two pipes running side by side between the same two tanks**, one wide and one narrow. Water flows through both at once. Together they do the work of a single pipe that is wider than either.
+
+      To find that single pipe, you would add up **how much each one lets through**. You would not add up how much each one holds back.
+
+      Resistors in parallel work the same way. In the experiment, you found the total by adding currents:
+
+      - 60 Ω branch: 6 ÷ 60 = 0.10 A
+      - 30 Ω branch: 6 ÷ 30 = 0.20 A
+      - together: 0.30 A, and 6 ÷ 0.30 = **20 Ω**
+
+      The battery's 6 V appears in every line. Take it out, and what is left is a rule that works at any voltage:
+
+      **1 ÷ R total = 1 ÷ R1 + 1 ÷ R2**
+
+      In three steps:
+
+      1. Divide 1 by each resistance: 1 ÷ 60 = 0.0167, and 1 ÷ 30 = 0.0333.
+      2. Add the results: 0.0167 + 0.0333 = 0.05.
+      3. Divide 1 by that sum: 1 ÷ 0.05 = **20 Ω**.
+
+      For more branches, add one more term for each. **The last step is the one people forget.** The sum in step 2 is not the answer. It still has to be turned back into a resistance.
+    breaks: |
+      Two pipes side by side take up more room than one. Two resistors in parallel really are two separate parts. The "single resistor" is a way of describing what the pair does, and nothing is merged.
+    simpler: |
+      Flip each resistance, add the flips, then flip the answer back.
+    deeper: |
+      The number you get from 1 ÷ R has a name: **conductance**. It measures how easily a part lets current through, and its unit is the siemens. Resistances add in series. Conductances add in parallel.
+
+      If you prefer fractions to decimals: 1/60 + 1/30 = 1/60 + 2/60 = 3/60 = 1/20. Turn it over, and the total is 20 Ω.
+    another: |
+      Think of two people painting a fence. One could paint it in 60 minutes alone, and the other in 30. Together they don't take 90 minutes, and they don't take 45. Each minute, one paints a sixtieth of the fence and the other a thirtieth. That adds up to a twentieth each minute, so the job takes 20 minutes.
+
+  - type: teach
+    title: A shortcut for two, and a check for all
+    figure:
+      scene: schematic
+      config:
+        view: tabs
+        total: true
+        drawings:
+          - label: Unequal pair
+            cols: 5
+            rows: 2
+            wires: [[0, 0, 5, 0], [0, 2, 5, 2]]
+            dots: [[3, 0], [3, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: r1, kind: resistor, at: [3, 0, 3, 2], ohms: 60, label: "60 Ω" }
+              - { id: r2, kind: resistor, at: [5, 0, 5, 2], ohms: 30, label: "30 Ω" }
+          - label: Equal pair
+            cols: 5
+            rows: 2
+            wires: [[0, 0, 5, 0], [0, 2, 5, 2]]
+            dots: [[3, 0], [3, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: r1, kind: resistor, at: [3, 0, 3, 2], ohms: 60, label: "60 Ω" }
+              - { id: r2, kind: resistor, at: [5, 0, 5, 2], ohms: 60, label: "60 Ω" }
+          - label: Three equal
+            cols: 6
+            rows: 2
+            wires: [[0, 0, 6, 0], [0, 2, 6, 2]]
+            dots: [[2, 0], [2, 2], [4, 0], [4, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 60, label: "60 Ω" }
+              - { id: r2, kind: resistor, at: [4, 0, 4, 2], ohms: 60, label: "60 Ω" }
+              - { id: r3, kind: resistor, at: [6, 0, 6, 2], ohms: 60, label: "60 Ω" }
+        checks:
+          - { amps: { b: 0.3 } }
+          - { drawing: 2, amps: { b: 0.2 } }
+          - { drawing: 3, amps: { b: 0.3 } }
+    body: |
+      **For exactly two resistors, the rule can be rearranged into a quicker form:**
+
+      **R total = (R1 × R2) ÷ (R1 + R2)**
+
+      People call it **product over sum**. For 60 Ω and 30 Ω:
+
+      - product: 60 × 30 = 1,800
+      - sum: 60 + 30 = 90
+      - 1,800 ÷ 90 = **20 Ω**
+
+      Two cases are worth knowing by heart. The drawings above show them.
+
+      - **Two equal resistors come to half of one.** Two 60 Ω resistors make 30 Ω.
+      - **Several equal resistors come to one of them divided by how many there are.** Three 60 Ω resistors make 20 Ω.
+
+      **Then check the answer, every time: it must be smaller than the smallest resistor.** Lesson 3.2.3 showed why. The check catches the two most common mistakes at a glance:
+
+      - adding, as if in series: 60 + 30 = 90 Ω. More than 30, so it is wrong.
+      - averaging: 45 Ω. More than 30, so it is wrong.
+
+      You can even estimate before you calculate. The total for a pair is never below **half of the smaller resistor**, because that is what a second equal resistor would give, and a larger one helps less. So 60 Ω and 30 Ω must land between 15 Ω and 30 Ω. And 20 Ω does.
+    simpler: |
+      Two resistors: multiply them, add them, divide the first answer by the second. The result must be below the smaller one.
+    deeper: |
+      Product over sum works for two resistors only. With three, either use the 1 ÷ R rule, or go in stages: combine two of them, then combine the result with the third.
+
+      For 60 Ω, 30 Ω and 20 Ω, the first two make 20 Ω. Then 20 Ω and 20 Ω in parallel are an equal pair, which makes 10 Ω.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: forty-and-ten
+    question:
+      kind: numeric
+      prompt: |
+        A 40 Ω resistor and a 10 Ω resistor are connected in parallel.
+
+        **What is their total resistance?**
+      template: "R total = {ohms}"
+      blanks:
+        - { id: ohms, answer: 8, unit: Ω }
+      hints:
+        - "Product over sum: (40 × 10) ÷ (40 + 10)."
+        - "400 ÷ 50 = ?"
+      correct: |
+        **Right: 8 Ω.**
+
+        (40 × 10) ÷ (40 + 10) = 400 ÷ 50 = 8 Ω. It is below the smaller resistor, 10 Ω, as it must be.
+      recognized:
+        - when: { ohms: 50 }
+          misconception: series-rule-used-in-parallel
+          feedback: |
+            **Not quite.** That adds the two, which is the series rule. The check catches it: a parallel total has to be below the smaller resistor, and 50 Ω is above both.
+
+            (40 × 10) ÷ (40 + 10) = 400 ÷ 50 = **8 Ω**.
+        - when: { ohms: 25 }
+          misconception: parallel-total-is-average
+          feedback: |
+            **Not quite.** That is the average. The check catches it: a parallel total has to be below the smaller resistor, and 25 Ω is above 10 Ω.
+
+            (40 × 10) ÷ (40 + 10) = 400 ÷ 50 = **8 Ω**.
+        - when: { ohms: 10 }
+          misconception: only-the-easiest-path
+          feedback: |
+            **Close, but the 40 Ω branch counts too.** It carries a quarter as much current as the 10 Ω branch, and that extra current lowers the total below 10 Ω.
+
+            (40 × 10) ÷ (40 + 10) = 400 ÷ 50 = **8 Ω**.
+        - when: { ohms: 0.125 }
+          misconception: forgets-the-last-flip
+          feedback: |
+            **One step short.** 1 ÷ 40 + 1 ÷ 10 = 0.125 is the sum of the flipped values. It still has to be flipped back: 1 ÷ 0.125 = **8 Ω**.
+        - when: { ohms: 400 }
+          misconception: product-without-sum
+          feedback: |
+            **Halfway.** 400 is the product. Now divide it by the sum, 40 + 10 = 50.
+
+            400 ÷ 50 = **8 Ω**.
+      fallback: |
+        **Not quite.** Use product over sum.
+
+        - product: 40 × 10 = 400
+        - sum: 40 + 10 = 50
+        - 400 ÷ 50 = **8 Ω**
+
+        Check: 8 Ω is below the smaller resistor, 10 Ω.
+      simpler: |
+        Multiply them: 400. Add them: 50. Divide: 8 Ω.
+      deeper: |
+        The estimate agrees. The total had to fall between half of the smaller resistor and the smaller resistor itself: between 5 Ω and 10 Ω.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 30 Ω resistor and a 20 Ω resistor are connected in parallel.
+
+          **What is their total resistance?**
+        template: "R total = {ohms}"
+        blanks:
+          - { id: ohms, answer: 12, unit: Ω }
+        hints:
+          - "Product over sum: (30 × 20) ÷ (30 + 20)."
+          - "600 ÷ 50 = ?"
+        correct: |
+          **Right: 12 Ω.** (30 × 20) ÷ (30 + 20) = 600 ÷ 50 = 12 Ω, which is below the smaller resistor.
+        recognized:
+          - when: { ohms: 50 }
+            misconception: series-rule-used-in-parallel
+            feedback: |
+              **Not quite.** That adds the two, which is the series rule. A parallel total has to be below the smaller resistor.
+
+              600 ÷ 50 = **12 Ω**.
+          - when: { ohms: 25 }
+            misconception: parallel-total-is-average
+            feedback: |
+              **Not quite.** That is the average, and it is above the smaller resistor, so it can't be right.
+
+              600 ÷ 50 = **12 Ω**.
+          - when: { ohms: 600 }
+            misconception: product-without-sum
+            feedback: |
+              **Halfway.** 600 is the product. Divide it by the sum, 50.
+
+              600 ÷ 50 = **12 Ω**.
+          - when: { ohms: 20 }
+            misconception: only-the-easiest-path
+            feedback: |
+              **Close, but the 30 Ω branch counts too.** Its current lowers the total below 20 Ω.
+
+              600 ÷ 50 = **12 Ω**.
+        fallback: |
+          **Not quite.** Product over sum: (30 × 20) ÷ (30 + 20) = 600 ÷ 50 = **12 Ω**.
+        simpler: |
+          600 ÷ 50 = 12 Ω.
+        deeper: |
+          The estimate: between half of 20 Ω and 20 Ω, so between 10 Ω and 20 Ω. And 12 Ω is.
+
+  - type: question
+    id: catch-the-wrong-answer
+    question:
+      kind: choice
+      prompt: |
+        A classmate works out the total for a 20 Ω resistor in parallel with a 30 Ω resistor, and gets **25 Ω**.
+
+        **How can you tell it is wrong without redoing the sum?**
+      hints:
+        - "What must every parallel total be smaller than?"
+      options:
+        - id: a
+          text: "A parallel total must be below the smaller resistor, and 25 Ω is above 20 Ω."
+          correct: true
+          short: "Always below the smallest. 25 Ω fails the check."
+          feedback: |
+            **Right.** The 20 Ω path is there whatever else is connected, and the second path only adds current. So the total has to be under 20 Ω. The classmate has taken the average. The true answer is 600 ÷ 50 = 12 Ω.
+        - id: b
+          text: "A parallel total must be above the larger resistor. It should be 50 Ω."
+          misconception: series-rule-used-in-parallel
+          short: "Above the larger is the series result."
+          feedback: |
+            **Not quite.** A total above the larger resistor is what series gives: 20 + 30 = 50 Ω. Parallel goes the other way.
+
+            The total must be **below the smaller resistor**, and 25 Ω is above 20 Ω.
+        - id: c
+          text: "You can't. 25 Ω is halfway between the two, so it is right."
+          misconception: parallel-total-is-average
+          short: "Halfway between is the average, not the parallel total."
+          feedback: |
+            **Not quite.** Halfway between feels natural, but look at what it claims: that adding a second path made things harder than the 20 Ω path alone.
+
+            The total must be **below the smaller resistor**, and 25 Ω is above 20 Ω.
+        - id: d
+          text: "The total is always exactly the smaller resistor, so it should be 20 Ω."
+          misconception: only-the-easiest-path
+          short: "Below the smaller, not equal to it. The other branch helps."
+          feedback: |
+            **Close.** The smaller resistor does set the limit. But the 30 Ω branch carries current as well, and that pulls the total below 20 Ω.
+
+            The total must be **below the smaller resistor**, and 25 Ω is above 20 Ω.
+      simpler: |
+        Parallel totals are always less than the smallest resistor. 25 is more than 20, so it is wrong.
+      deeper: |
+        The estimate narrows it further: between half of 20 Ω and 20 Ω. Any answer outside 10 Ω to 20 Ω deserves a second look.
+    variants:
+      - kind: choice
+        prompt: |
+          You work out the total for 100 Ω in parallel with 50 Ω on a calculator, and the screen shows **150**.
+
+          **What has most likely happened?**
+        hints:
+          - "Is 150 below the smaller resistor?"
+          - "Which rule gives 100 + 50?"
+        options:
+          - id: a
+            text: "You added the two, which is the series rule. The total must be below 50 Ω."
+            correct: true
+            short: "150 is the series total. Parallel must come out below 50 Ω."
+            feedback: |
+              **Right.** 100 + 50 = 150 is what the pair would be in series. In parallel the total must be below the smaller resistor. Product over sum gives 5,000 ÷ 150 = 33 Ω.
+          - id: b
+            text: "Nothing. 150 Ω is correct."
+            misconception: series-rule-used-in-parallel
+            short: "A parallel total can't be above either resistor."
+            feedback: |
+              **Not quite.** A parallel total can never be larger than either of its resistors, and 150 Ω is larger than both.
+
+              **You added the two, which is the series rule.**
+          - id: c
+            text: "You forgot to halve it. The total should be 75 Ω."
+            misconception: parallel-total-is-average
+            short: "75 Ω is the average, and still above 50 Ω."
+            feedback: |
+              **Not quite.** Halving 150 gives the average, 75 Ω, and that is still above the smaller resistor.
+
+              The 150 came from **adding the two, which is the series rule**. The parallel total is 33 Ω.
+        simpler: |
+          150 is 100 + 50. That is series. Parallel has to be less than 50.
+        deeper: |
+          The sum is still useful: it is the bottom half of product over sum. 100 × 50 = 5,000, and 5,000 ÷ 150 = 33.3 Ω.
+
+  - type: question
+    id: three-unequal-branches
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        Three resistors are connected in parallel: 60 Ω, 30 Ω and 20 Ω.
+
+        **What is their total resistance?**
+      template: "R total = {ohms}"
+      blanks:
+        - { id: ohms, answer: 10, unit: Ω }
+      hints:
+        - "Product over sum only works for two. Use 1 ÷ R total = 1 ÷ 60 + 1 ÷ 30 + 1 ÷ 20."
+        - "0.0167 + 0.0333 + 0.05 = 0.1. Now flip it back."
+      correct: |
+        **Right: 10 Ω.**
+
+        1 ÷ 60 + 1 ÷ 30 + 1 ÷ 20 = 0.0167 + 0.0333 + 0.05 = 0.1, and 1 ÷ 0.1 = 10 Ω. It is below the smallest resistor, 20 Ω.
+      recognized:
+        - when: { ohms: 110 }
+          misconception: series-rule-used-in-parallel
+          feedback: |
+            **Not quite.** That adds the three, which is the series rule. A parallel total must be below the smallest resistor, 20 Ω.
+
+            1 ÷ 60 + 1 ÷ 30 + 1 ÷ 20 = 0.1, and 1 ÷ 0.1 = **10 Ω**.
+        - when: { ohms: 0.1 }
+          misconception: forgets-the-last-flip
+          feedback: |
+            **One step short.** 0.1 is the sum of the flipped values. Flip it back: 1 ÷ 0.1 = **10 Ω**.
+        - when: { ohms: 20 }
+          misconception: stops-after-two-branches
+          feedback: |
+            **Not quite.** 20 Ω is what the 60 Ω and 30 Ω make together, and it is also the third resistor. Either way, one more step is needed: 20 Ω in parallel with 20 Ω is an equal pair, which comes to half.
+
+            The total is **10 Ω**.
+        - when: { ohms: 12 }
+          misconception: stops-after-two-branches
+          feedback: |
+            **Not quite.** 12 Ω is the 30 Ω and the 20 Ω together. The 60 Ω branch still has to be included: (12 × 60) ÷ (12 + 60) = 720 ÷ 72 = **10 Ω**.
+      fallback: |
+        **Not quite.** With three branches, use the 1 ÷ R rule.
+
+        1. 1 ÷ 60 = 0.0167, 1 ÷ 30 = 0.0333, 1 ÷ 20 = 0.05
+        2. Add them: 0.1
+        3. Flip it back: 1 ÷ 0.1 = **10 Ω**
+
+        Check: 10 Ω is below the smallest resistor, 20 Ω.
+      simpler: |
+        Flip each, add, flip back: 0.0167 + 0.0333 + 0.05 = 0.1, and 1 ÷ 0.1 = 10 Ω.
+      deeper: |
+        You can also go in stages. 60 Ω and 30 Ω make 20 Ω. That 20 Ω in parallel with the third resistor, also 20 Ω, is an equal pair: 10 Ω. Combining a piece at a time is the method of lesson 3.3.2.
+    variants:
+      - kind: numeric
+        prompt: |
+          Three resistors are connected in parallel: 12 Ω, 6 Ω and 4 Ω.
+
+          **What is their total resistance?**
+        template: "R total = {ohms}"
+        blanks:
+          - { id: ohms, answer: 2, unit: Ω }
+        hints:
+          - "1 ÷ R total = 1 ÷ 12 + 1 ÷ 6 + 1 ÷ 4."
+          - "0.0833 + 0.1667 + 0.25 = 0.5. Now flip it back."
+        correct: |
+          **Right: 2 Ω.** 1 ÷ 12 + 1 ÷ 6 + 1 ÷ 4 = 0.5, and 1 ÷ 0.5 = 2 Ω, which is below the smallest resistor.
+        recognized:
+          - when: { ohms: 22 }
+            misconception: series-rule-used-in-parallel
+            feedback: |
+              **Not quite.** That adds the three, which is the series rule. A parallel total must be below the smallest resistor, 4 Ω.
+
+              1 ÷ 12 + 1 ÷ 6 + 1 ÷ 4 = 0.5, and 1 ÷ 0.5 = **2 Ω**.
+          - when: { ohms: 0.5 }
+            misconception: forgets-the-last-flip
+            feedback: |
+              **One step short.** 0.5 is the sum of the flipped values. Flip it back: 1 ÷ 0.5 = **2 Ω**.
+          - when: { ohms: 4 }
+            misconception: stops-after-two-branches
+            feedback: |
+              **Not quite.** 12 Ω and 6 Ω make 4 Ω together. That still has to be combined with the third resistor, also 4 Ω. An equal pair comes to half: **2 Ω**.
+        fallback: |
+          **Not quite.** 1 ÷ 12 + 1 ÷ 6 + 1 ÷ 4 = 0.0833 + 0.1667 + 0.25 = 0.5, and 1 ÷ 0.5 = **2 Ω**.
+        simpler: |
+          Flip each, add, flip back. The sum is 0.5, and 1 ÷ 0.5 = 2 Ω.
+        deeper: |
+          In fractions: 1/12 + 2/12 + 3/12 = 6/12 = 1/2. Turn it over, and the total is 2 Ω.
+
+  - type: question
+    id: equal-pair
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        Two 470 Ω resistors are connected in parallel.
+
+        **What is their total resistance?**
+      template: "R total = {ohms}"
+      blanks:
+        - { id: ohms, answer: 235, unit: Ω }
+      hints:
+        - "The two are equal. What do two equal resistors in parallel come to?"
+      correct: |
+        **Right: 235 Ω.** Two equal resistors in parallel come to half of one: 470 ÷ 2 = 235 Ω.
+      recognized:
+        - when: { ohms: 940 }
+          misconception: series-rule-used-in-parallel
+          feedback: |
+            **Not quite.** That doubles it, which is what two in series would give. In parallel, two equal paths carry twice the current, so the total is half of one.
+
+            470 ÷ 2 = **235 Ω**.
+        - when: { ohms: 470 }
+          misconception: parallel-total-is-average
+          feedback: |
+            **Not quite.** The average of two equal resistors is the same value again, but a parallel total has to be below it. Two equal paths carry twice the current, so the total is half of one.
+
+            470 ÷ 2 = **235 Ω**.
+      fallback: |
+        **Not quite.** Two equal resistors in parallel come to half of one: 470 ÷ 2 = **235 Ω**.
+      simpler: |
+        Equal pair: half of one. 235 Ω.
+      deeper: |
+        Product over sum agrees: (470 × 470) ÷ (470 + 470) = 470 ÷ 2. This is a handy trick at the bench. If you need a value you don't have, two resistors of double that value in parallel will do.
+    variants:
+      - kind: numeric
+        prompt: |
+          Three 90 Ω resistors are connected in parallel.
+
+          **What is their total resistance?**
+        template: "R total = {ohms}"
+        blanks:
+          - { id: ohms, answer: 30, unit: Ω }
+        hints:
+          - "Several equal resistors in parallel come to one of them divided by how many there are."
+        correct: |
+          **Right: 30 Ω.** Three equal paths carry three times the current of one, so the total is a third of one: 90 ÷ 3 = 30 Ω.
+        recognized:
+          - when: { ohms: 270 }
+            misconception: series-rule-used-in-parallel
+            feedback: |
+              **Not quite.** That adds the three, which is the series rule. In parallel the total is one of them divided by how many there are.
+
+              90 ÷ 3 = **30 Ω**.
+          - when: { ohms: 45 }
+            misconception: uses-pair-rule-for-three
+            feedback: |
+              **Not quite.** Half of one is the rule for two equal resistors. With three, divide by three.
+
+              90 ÷ 3 = **30 Ω**.
+          - when: { ohms: 90 }
+            misconception: parallel-total-is-average
+            feedback: |
+              **Not quite.** A parallel total has to be below each of the resistors. Three equal paths carry three times the current, so the total is a third of one.
+
+              90 ÷ 3 = **30 Ω**.
+        fallback: |
+          **Not quite.** Equal resistors in parallel: one of them divided by how many there are. 90 ÷ 3 = **30 Ω**.
+        simpler: |
+          Three equal: a third of one. 30 Ω.
+        deeper: |
+          The three lamps in lesson 3.2.3 did this: three 30 Ω lamps in parallel looked like 10 Ω to the battery.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **In parallel: 1 ÷ R total = 1 ÷ R1 + 1 ÷ R2.** For two resistors, that is the same as product over sum.
+    points:
+      - Two equal resistors in parallel come to half of one.
+      - Always check that the answer is below the smallest resistor.
+      - Adding the values, or averaging them, always fails that check.
+    bench:
+      text: |
+        Take two resistors of the same value. Measure one on the Ω setting, as in lesson 2.2.6. Then push both into a breadboard so that they share the same two rows, which puts them in parallel, and measure across the pair. The reading should be about half.
+
+        Try it with two different values. Work out product over sum first, then see how close the meter comes.

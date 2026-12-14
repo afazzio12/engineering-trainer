@@ -1,0 +1,487 @@
+id: "3.1.6"
+title: "Potentiometers: the adjustable divider"
+minutes: 5
+goal: Explain how a potentiometer's three terminals give a voltage you can adjust by hand.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: pot
+      config: { volts: 9, ohms: 10000, start: 50, reading: false }
+    prompt: |
+      Behind many knobs is a part called a **potentiometer**. Inside it is a strip of resistive material, the **track**, with a terminal at each end. A sliding contact, the **wiper**, touches the track and has a terminal of its own.
+
+      Here the track has 9 V across its ends, and the wiper sits halfway up. A voltmeter is connected between the wiper and the bottom end.
+
+      You slide the wiper up, until it is **three quarters** of the way to the top.
+
+      **What does the meter read?**
+    options:
+      - { id: c, text: "2.25 V. Moving up leaves less of the track for the wiper." }
+      - { id: b, text: "4.5 V, the same as at halfway. The track itself hasn't changed." }
+      - { id: a, text: "6.75 V: three quarters of 9 V." }
+      - { id: d, text: "9 V. The wiper is joined to the track, and the track is joined to the battery." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: pot
+      config: { volts: 9, ohms: 10000, start: 50, step: 25 }
+    intro: |
+      **Turn the knob and watch the meter.** The slider under the picture moves the wiper along the track.
+
+      The picture also shows how much of the track's 10 kΩ is above the wiper, and how much is below it.
+    tasks:
+      - id: three-quarters
+        text: Move the wiper three quarters of the way up
+        event: turn-75
+        caption: "6.75 V: three quarters of 9 V. There is now 7.5 kΩ of track below the wiper, and 2.5 kΩ above it."
+      - id: top
+        text: Move it all the way to the top
+        event: turn-100
+        caption: "9.00 V. The wiper is touching the top end, which is joined straight to the battery's + side."
+      - id: bottom
+        text: Now all the way to the bottom
+        event: turn-0
+        caption: "0.00 V. The wiper and the meter's other lead are on the same point, so there is no difference to measure."
+    responses:
+      a: |
+        **Your guess: 6.75 V, three quarters of 9 V. Correct.**
+
+        With the wiper three quarters of the way up, the meter read 6.75 V. At the top it read 9.00 V, and at the bottom 0.00 V.
+
+        The wiper splits the track into two pieces: one above it and one below. Those two pieces are two resistors in series, with the wiper as the wire between them. That is a **voltage divider**, and lesson 3.1.5 showed that its output is the bottom piece's share of the total.
+
+        **A potentiometer is a voltage divider whose ratio you set by hand.**
+      b: |
+        **Your guess: 4.5 V, because the track hasn't changed.**
+
+        The track as a whole is the same: 10 kΩ from end to end, wherever the wiper sits. What changes is **where the wiper touches it**.
+
+        The wiper splits the track into two pieces, one above and one below. At halfway they were 5 kΩ each. At three quarters, the piece below was 7.5 kΩ and the piece above 2.5 kΩ, and the meter read **6.75 V**.
+
+        Those two pieces are two resistors in series, with the wiper as the wire between them. That is a **voltage divider**, and its output is the bottom piece's share of the total.
+
+        **A potentiometer is a voltage divider whose ratio you set by hand.**
+      c: |
+        **Your guess: 2.25 V, because moving up leaves less of the track.**
+
+        Moving up does leave less track **above** the wiper: 2.5 kΩ. But the meter is connected from the wiper to the **bottom** end, so it reads the voltage across the piece below: 7.5 kΩ out of 10 kΩ. The meter read **6.75 V**.
+
+        The 2.25 V you chose is real, too. It is the voltage across the top piece, and the two add up to 9 V.
+
+        The two pieces of track are two resistors in series, with the wiper as the wire between them. That is a **voltage divider**.
+
+        **A potentiometer is a voltage divider whose ratio you set by hand.**
+      d: |
+        **Your guess: 9 V, because the wiper is joined to the battery through the track.**
+
+        It is joined to the battery, but through a resistance, and current is flowing along the whole track. Lesson 3.1.3 showed that a resistor carrying current drops voltage. So the voltage falls steadily from 9 V at the top of the track to 0 V at the bottom.
+
+        The wiper picks off whatever the voltage is at the spot it touches. Three quarters of the way up, the meter read **6.75 V**. Only at the very top did it read 9.00 V.
+
+        The two pieces of track, above and below the wiper, are two resistors in series. That is a **voltage divider**.
+
+        **A potentiometer is a voltage divider whose ratio you set by hand.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Sliding along the ramp
+    figure:
+      scene: pot
+      config: { volts: 9, ohms: 10000, start: 30 }
+    body: |
+      **Lesson 3.1.5 had you standing partway down a ramp. A potentiometer lets you walk up and down it.**
+
+      The track is the ramp: one strip of resistive material with the supply across its ends. The voltage falls evenly along it, from the full supply at the top to 0 V at the bottom. The wiper is where you stand, and its voltage is your height.
+
+      In divider terms:
+
+      - The piece of track **above** the wiper is R1.
+      - The piece **below** the wiper is R2.
+      - R1 + R2 is always the whole track, so the total never changes. Turning the knob only moves resistance from one piece to the other.
+
+      That makes the formula very simple. V out = V in × R2 ÷ (R1 + R2), and R2 ÷ (R1 + R2) is just **how far up the track the wiper is**. At 30% of the way up, the output is 30% of the supply.
+
+      Try it in the picture above. Engineers usually shorten the name to **pot**.
+    breaks: |
+      You can stand on a ramp without changing it. Whatever is connected to the wiper takes a little current from it, which pulls the voltage down. Lesson 3.3.4 shows when that matters.
+    simpler: |
+      The wiper picks off a fraction of the voltage. Turning the knob changes the fraction.
+    deeper: |
+      In a pot with a round knob, the track is bent into most of a circle, and the wiper is on an arm fixed to the shaft. A slide pot, like the faders on a sound mixer, keeps the track straight.
+
+      The value printed on a pot, such as 10 kΩ, is the resistance of the whole track from end to end. As with any divider, it sets how much current the pot takes, and it does not set the output voltage.
+    another: |
+      Think of a thermometer strip with a sliding marker on it. The strip always runs from cold to hot. The marker just points at one place along it.
+
+  - type: teach
+    title: Three terminals, not two
+    figure:
+      scene: pot
+      config: { volts: 9, ohms: 10000, start: 60, names: false }
+    body: |
+      **A potentiometer has three terminals, and as a divider it needs all three.** In the picture they are lettered:
+
+      - **X**: the top end of the track. It goes to the supply voltage.
+      - **Z**: the bottom end of the track. It goes to 0 V.
+      - **Y**: the wiper. This is the output.
+
+      It is easy to think of a pot as a two-terminal part that "adds some resistance". The trouble shows up if you connect it that way and expect a voltage out.
+
+      Suppose only X and Y are connected, and Z is left hanging. Now there is no complete path along the track, so no current flows through it. With no current, the track drops no voltage (V = I × R, and I is zero). **The wiper sits at the full supply voltage wherever you turn it.**
+
+      The dividing only happens when current runs the whole length of the track, from X to Z. The wiper then picks off a share.
+
+      On most real pots the three pins are in a row, and the wiper is the **middle** one.
+    simpler: |
+      Two ends and a wiper. Supply across the ends, output from the wiper.
+    deeper: |
+      There is a proper two-terminal use. Connect just one end and the wiper **in series** with something, and the pot acts as a variable resistor: turning it changes how much of the track the current must pass through. That changes the current, as Ohm's law says any change of resistance will. It does not give an adjustable voltage on its own.
+
+      Pots also turn up as position sensors. A joystick has two of them, one for each direction, and the voltage on each wiper tells the game where the stick is.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: which-terminal-is-the-output
+    question:
+      kind: choice
+      figure:
+        scene: pot
+        config: { volts: 5, ohms: 10000, start: 70, names: false, reading: false }
+      prompt: |
+        This pot has 5 V across its track. Its three terminals are lettered X, Y and Z.
+
+        **Which terminal gives a voltage that changes as the knob is turned?**
+      hints:
+        - "Two of the terminals are fixed to the ends of the track. Which one moves?"
+      options:
+        - id: a
+          text: "Terminal Y, the wiper."
+          correct: true
+          short: "The wiper slides along the track and picks off the voltage where it touches."
+          feedback: |
+            **Right.** The wiper touches the track at a different place as the knob turns, and picks off the voltage there.
+        - id: b
+          text: "Terminal X, the top end of the track."
+          misconception: end-terminal-is-output
+          short: "The top end is wired to the supply. It is always at 5 V."
+          feedback: |
+            **Not quite.** X is fixed to the top end of the track, which is wired to the supply. It stays at 5 V whatever the knob does.
+
+            The voltage that changes is on **Y, the wiper**.
+        - id: c
+          text: "Terminal Z, the bottom end of the track."
+          misconception: end-terminal-is-output
+          short: "The bottom end is wired to 0 V, and stays there."
+          feedback: |
+            **Not quite.** Z is fixed to the bottom end of the track, which is wired to 0 V. It stays there whatever the knob does.
+
+            The voltage that changes is on **Y, the wiper**.
+        - id: d
+          text: "All three. Turning the knob changes the whole part."
+          misconception: pot-changes-everything
+          short: "The ends are fixed. Only the wiper moves."
+          feedback: |
+            **Not quite.** The two ends of the track are fixed to the supply, at 5 V and 0 V. Turning the knob moves only the wiper.
+
+            The voltage that changes is on **Y, the wiper**.
+      simpler: |
+        The wiper is the one that moves, so the wiper is the one that changes.
+      deeper: |
+        Swap the connections to X and Z, and the knob works backward: turning it the same way now lowers the voltage. The wiper is still the output.
+    variants:
+      - kind: choice
+        prompt: |
+          A 10 kΩ pot has 5 V across the two ends of its track. You turn the knob from one end of its travel to the other.
+
+          **What happens to the resistance between the two end terminals?**
+        hints:
+          - "The end terminals are fixed to the two ends of the track. Does the track change?"
+        options:
+          - id: a
+            text: "Nothing. It stays at 10 kΩ."
+            correct: true
+            short: "End to end is the whole track, wherever the wiper is."
+            feedback: |
+              **Right.** From one end to the other is the whole track, and the track doesn't change. The knob moves only the wiper.
+          - id: b
+            text: "It goes from 0 Ω to 10 kΩ."
+            misconception: pot-is-two-terminal
+            short: "That describes an end and the wiper, not the two ends."
+            feedback: |
+              **Not quite.** The resistance between one end and the **wiper** does change like that. Between the two ends is the whole track, and it stays at **10 kΩ**.
+          - id: c
+            text: "It goes from 10 kΩ to 20 kΩ."
+            misconception: pot-adds-resistance
+            short: "Turning the knob doesn't add any track."
+            feedback: |
+              **Not quite.** Turning the knob adds nothing. It slides the wiper along a track that is always **10 kΩ** from end to end.
+        simpler: |
+          The track is always 10 kΩ. Only the wiper moves.
+        deeper: |
+          Because the total stays put, the current the pot takes from the supply stays put as well: 5 V ÷ 10 kΩ = 0.5 mA at every setting.
+
+  - type: question
+    id: wiper-voltage
+    question:
+      kind: numeric
+      figure:
+        scene: pot
+        config: { volts: 5, ohms: 10000, start: 70, reading: false }
+      prompt: |
+        A 10 kΩ pot has 5 V across its track. The wiper is 70% of the way up, so 7 kΩ of the track is below it and 3 kΩ is above.
+
+        **What does the meter read, from the wiper to the bottom end?**
+      template: "V out = {volts}"
+      blanks:
+        - { id: volts, answer: 3.5, unit: V }
+      hints:
+        - "The piece below the wiper is R2. What fraction of the whole track is it?"
+        - "70% of 5 V = ?"
+      correct: |
+        **Right: 3.5 V.**
+
+        The piece below the wiper is 7 kΩ out of 10 kΩ, which is 70% of the track. 70% of 5 V is 3.5 V.
+      recognized:
+        - when: { volts: 1.5 }
+          misconception: divider-uses-top-resistor
+          feedback: |
+            **That is the voltage across the piece above the wiper.** 3 kΩ out of 10 kΩ is 30%, and 30% of 5 V is 1.5 V.
+
+            The meter goes from the wiper to the bottom end, so it reads the piece **below**: 70% of 5 V = **3.5 V**.
+        - when: { volts: 7 }
+          misconception: reads-resistance-as-voltage
+          feedback: |
+            **Not quite.** 7 is the resistance below the wiper, in kΩ. A quick check: the output can't be more than the 5 V across the whole track.
+
+            7 kΩ out of 10 kΩ is 70%, and 70% of 5 V is **3.5 V**.
+        - when: { volts: 2.5 }
+          misconception: divider-always-halves
+          feedback: |
+            **Not quite.** The output is half only when the wiper is halfway. This one is 70% of the way up.
+
+            70% of 5 V is **3.5 V**.
+      fallback: |
+        **Not quite.** The wiper's voltage is the fraction of the track below it, times the supply.
+
+        7 kΩ out of 10 kΩ is 70%. 70% of 5 V is **3.5 V**.
+      simpler: |
+        70% of the way up, so 70% of 5 V: 3.5 V.
+      deeper: |
+        The divider formula gives the same answer: V out = 5 × 7 ÷ (3 + 7) = 3.5 V. With a pot, the fraction can be read straight from the wiper's position.
+    variants:
+      - kind: numeric
+        prompt: |
+          A pot has 12 V across its track. The wiper is a quarter of the way up from the bottom end.
+
+          **What is the voltage from the wiper to the bottom end?**
+        template: "V out = {volts}"
+        blanks:
+          - { id: volts, answer: 3, unit: V }
+        hints:
+          - "A quarter of the track is below the wiper."
+        correct: |
+          **Right: 3 V.** A quarter of the track is below the wiper, so the wiper picks off a quarter of 12 V.
+        recognized:
+          - when: { volts: 9 }
+            misconception: divider-uses-top-resistor
+            feedback: |
+              **That is the voltage across the piece above the wiper**, which is three quarters of the track.
+
+              The piece below is a quarter of it: a quarter of 12 V is **3 V**.
+          - when: { volts: 48 }
+            misconception: multiplies-instead
+            feedback: |
+              **Not quite.** That is 12 × 4. A pot can only give out a fraction of what is across it.
+
+              A quarter of 12 V is **3 V**.
+        fallback: |
+          **Not quite.** A quarter of the way up means a quarter of the voltage: 12 ÷ 4 = **3 V**.
+        simpler: |
+          A quarter of 12 V is 3 V.
+        deeper: |
+          The pot's resistance wasn't given, and wasn't needed. Only the wiper's position matters.
+
+  - type: question
+    id: pot-size-and-output
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        Two pots each have 9 V across their tracks. One is a **1 kΩ** pot and the other is a **100 kΩ** pot. Both wipers are set exactly halfway.
+
+        **How do the two wiper voltages compare?**
+      hints:
+        - "What fraction of each track is below its wiper?"
+        - "Lesson 3.1.5: 1 kΩ over 1 kΩ, and 10 kΩ over 10 kΩ."
+      options:
+        - id: a
+          text: "They are the same: 4.5 V each."
+          correct: true
+          short: "Halfway is halfway. The ratio sets the output, not the size."
+          feedback: |
+            **Right.** Each wiper has half its track below it, so each picks off half of 9 V. The size of the track doesn't come into it.
+        - id: b
+          text: "The 100 kΩ pot gives more. It has more resistance below the wiper."
+          misconception: output-follows-resistor-size
+          short: "More below the wiper, and just as much more above it."
+          feedback: |
+            **Not quite.** The 100 kΩ pot does have more resistance below its wiper: 50 kΩ. It has 50 kΩ above it as well. The share is still one half.
+
+            Both give **4.5 V**.
+        - id: c
+          text: "The 1 kΩ pot gives more. Less resistance holds back less voltage."
+          misconception: more-resistance-less-voltage
+          short: "The output is a share of the voltage, and both shares are one half."
+          feedback: |
+            **Not quite.** The smaller pot passes more current, but the wiper's voltage is a share of the 9 V, and halfway along either track the share is one half.
+
+            Both give **4.5 V**.
+        - id: d
+          text: "It depends on which way each knob was turned to get there."
+          misconception: pot-remembers-direction
+          short: "Only where the wiper is now matters."
+          feedback: |
+            **Not quite.** A pot has no memory. The output depends only on where the wiper is touching the track now.
+
+            Both give **4.5 V**.
+      simpler: |
+        Both wipers are halfway, so both give half of 9 V.
+      deeper: |
+        The difference between them is current. The 1 kΩ pot takes 9 mA from the supply all the time, and the 100 kΩ pot takes 0.09 mA.
+    variants:
+      - kind: choice
+        prompt: |
+          A 10 kΩ pot and a 50 kΩ pot each have 6 V across their tracks. Each wiper is one third of the way up from the bottom.
+
+          **What are the two wiper voltages?**
+        hints:
+          - "The wiper picks off the fraction of the track below it."
+        options:
+          - id: a
+            text: "2 V on both."
+            correct: true
+            short: "One third of the way up, one third of 6 V, on any size of pot."
+            feedback: |
+              **Right.** Each wiper has a third of its track below it, so each picks off a third of 6 V.
+          - id: b
+            text: "2 V on the 10 kΩ pot, and 10 V on the 50 kΩ pot."
+            misconception: output-follows-resistor-size
+            short: "A pot can't give out more than the 6 V across it."
+            feedback: |
+              **Not quite.** A wiper can't be at a higher voltage than the top of its own track, and that is 6 V. The size of the pot doesn't scale the output.
+
+              It is **2 V on both**.
+          - id: c
+            text: "4 V on both."
+            misconception: divider-uses-top-resistor
+            short: "That is the share above the wiper."
+            feedback: |
+              **Not quite.** 4 V is what is dropped across the two thirds of the track above each wiper. The wiper's own voltage is the share below it.
+
+              It is **2 V on both**.
+        simpler: |
+          A third of the way up gives a third of 6 V: 2 V, on either pot.
+        deeper: |
+          This is why a volume knob can be described just by its position. "A third of the way up" means the same thing on any pot.
+
+  - type: question
+    id: two-terminals-only
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A friend connects the top end of a pot to +9 V, and puts a voltmeter between the wiper and the battery's − side. The pot's bottom end is left unconnected.
+
+        They turn the knob, expecting the reading to change.
+
+        **What does the meter show?**
+      hints:
+        - "Is there a complete path for current along the track?"
+        - "With no current through a resistance, how much voltage does it drop?"
+      options:
+        - id: a
+          text: "9 V at every setting. No current flows along the track, so it drops nothing."
+          correct: true
+          short: "No path along the track, no current, no voltage dropped."
+          feedback: |
+            **Right.** With the bottom end unconnected, there is no path along the track, so no current flows in it. A resistance with no current drops no voltage. The wiper sits at 9 V wherever it is.
+        - id: b
+          text: "A voltage that changes with the knob, as usual. The third terminal is a spare."
+          misconception: pot-is-two-terminal
+          short: "The third terminal completes the path that makes the track divide the voltage."
+          feedback: |
+            **Not quite.** The bottom terminal is not a spare. It completes the path along the track. Without it no current flows, and without current the track drops no voltage.
+
+            The meter shows **9 V at every setting**.
+        - id: c
+          text: "0 V at every setting. Nothing is flowing, so there is nothing to read."
+          misconception: no-current-means-no-voltage
+          short: "No current means no voltage is dropped, so the wiper stays at the full 9 V."
+          feedback: |
+            **Not quite.** No current doesn't mean no voltage. It means no voltage is **dropped** along the track. So the wiper is at the same voltage as the top end.
+
+            The meter shows **9 V at every setting**.
+        - id: d
+          text: "The battery is shorted."
+          misconception: any-miswiring-is-a-short
+          short: "A short needs a path from + to −. Here there is hardly a path at all."
+          feedback: |
+            **Not quite.** A short is an easy path from + to −. Here the only path to the − side is through the voltmeter, which passes almost nothing.
+
+            The meter shows **9 V at every setting**.
+      simpler: |
+        One end unconnected means no current in the track. No current, no drop. The wiper stays at 9 V.
+      deeper: |
+        This is the open switch of lesson 1.5.5 again. With no current flowing, the resistance drops nothing, and the full voltage appears across the gap. Here the gap is the meter.
+    variants:
+      - kind: choice
+        prompt: |
+          You want a pot to give a voltage you can adjust anywhere from 0 V up to the supply voltage.
+
+          **How should its three terminals be connected?**
+        hints:
+          - "The track needs the whole supply across it. Which terminals are on the track's ends?"
+        options:
+          - id: a
+            text: "One end to the supply, the other end to 0 V, and the output taken from the wiper."
+            correct: true
+            short: "Supply across the whole track, output from the wiper."
+            feedback: |
+              **Right.** The supply goes across the whole track, so the voltage falls evenly along it. The wiper picks off its share.
+          - id: b
+            text: "The wiper to the supply, one end to 0 V, and the output taken from the other end."
+            misconception: wiper-and-end-confused
+            short: "The unconnected end carries no current, so it just copies the wiper."
+            feedback: |
+              **Not quite.** With the supply on the wiper, the piece of track leading to the output carries no current and drops nothing. The output would sit at the supply voltage at every setting.
+
+              The supply goes across **the two ends**, and the output comes from **the wiper**.
+          - id: c
+            text: "One end to the supply and the output taken from the wiper. The other end isn't needed."
+            misconception: pot-is-two-terminal
+            short: "Without the other end, no current flows and nothing is divided."
+            feedback: |
+              **Not quite.** With one end left unconnected, no current flows along the track, and the wiper sits at the supply voltage wherever it is.
+
+              All three are needed: **the supply across the two ends, and the output from the wiper**.
+        simpler: |
+          Ends across the supply. Wiper out.
+        deeper: |
+          Which end goes to the supply only decides which way the knob turns for "more".
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A potentiometer is a voltage divider you adjust by hand.** The wiper splits one resistive track into R1 above and R2 below.
+    points:
+      - It has three terminals. The supply goes across the two ends, and the output comes from the wiper.
+      - The wiper's voltage is the fraction of the track below it, times the supply.
+      - The pot's value sets the current it takes. It does not set the output.
+    bench:
+      text: |
+        Take a pot of about 10 kΩ. Connect its two outer pins to the + and − ends of a 9 V battery. Set a multimeter to V, with the black probe on the battery's − end and the red probe on the pot's middle pin.
+
+        Turn the knob slowly from one end to the other. The reading should sweep smoothly between 0 V and the battery's voltage. Stop where you think halfway is, and see how close to half you got.

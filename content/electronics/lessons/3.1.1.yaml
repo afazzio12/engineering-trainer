@@ -1,0 +1,644 @@
+id: "3.1.1"
+title: "One path: series circuits"
+minutes: 5
+goal: Pick out parts that are in series, and say that the same current flows through each of them.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        expectLit: [l1, l2]
+        wires: [[4, 0, 4, 2], [4, 2, 0, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+          - { id: l1, kind: lamp, at: [0, 0, 2, 0], label: lamp 1 }
+          - { id: l2, kind: lamp, at: [2, 0, 4, 0], label: lamp 2 }
+    prompt: |
+      Two lamps share one battery. Both are lit.
+
+      You unscrew **lamp 1** and take it out of its holder.
+
+      **What happens to lamp 2?**
+    options:
+      - { id: b, text: "It stays lit. It still has its own connection to the battery." }
+      - { id: a, text: "It goes out." }
+      - { id: c, text: "It gets brighter, because it no longer has to share." }
+      - { id: d, text: "It dims, but stays on." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        status: true
+        wires: [[4, 0, 4, 2], [2, 2, 0, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+          - { id: l1, kind: lamp, at: [0, 0, 2, 0], label: lamp 1 }
+          - { id: l2, kind: lamp, at: [2, 0, 4, 0], label: lamp 2 }
+          - { id: m, kind: meter, at: [4, 2, 2, 2] }
+        faults:
+          - { part: l1, kind: open, label: Unscrew lamp 1, undo: Screw lamp 1 back in }
+          - { part: l2, kind: open, label: Unscrew lamp 2, undo: Screw lamp 2 back in }
+        checks:
+          - { amps: { m: 0.1, l1: 0.1, l2: 0.1 }, lit: [l1, l2] }
+          - { fault: { l1: open }, amps: { m: 0 }, lit: [] }
+          - { fault: { l2: open }, amps: { m: 0 }, lit: [] }
+    intro: |
+      **Unscrew a lamp and see.** The buttons under the drawing take a lamp out of its holder, and put it back.
+
+      The meter in the bottom wire shows the current coming back to the battery. Watch it each time.
+    tasks:
+      - id: out-1
+        text: Unscrew lamp 1
+        event: fault-l1-open
+        caption: "Both lamps are dark, and the meter reads 0.00 A. Taking out one lamp stopped everything."
+      - id: back-1
+        text: Screw it back in
+        event: fault-l1-off
+        caption: "Both lit again, with 0.10 A all the way round."
+      - id: out-2
+        text: Now unscrew lamp 2 instead
+        event: fault-l2-open
+        caption: "The same result. It makes no difference which lamp comes out."
+    responses:
+      a: |
+        **Your guess: it goes out. Correct.**
+
+        Unscrewing either lamp put both of them out, and the meter fell to 0.00 A.
+
+        Follow the wire from the battery's + end: it goes through lamp 1, then through lamp 2, then home. That is the only way round. Take out one lamp and the path is broken, exactly like opening a switch.
+
+        Parts joined like this, one after another on a single path, are **in series**.
+      b: |
+        **Your guess: it stays lit, because it has its own connection to the battery.**
+
+        If each lamp had its own way to the battery and back, that would be right. Section 3.2 is about circuits built like that.
+
+        Here there is only one way round. Follow the wire from the + end: through lamp 1, then through lamp 2, then home. Lamp 2's current has to come **through lamp 1**. Unscrew lamp 1 and the path is broken, so both go dark and the meter reads 0.00 A.
+
+        Parts joined like this, one after another on a single path, are **in series**.
+      c: |
+        **Your guess: it gets brighter, because it no longer has to share.**
+
+        The two lamps do share the battery's voltage, and the next lessons are about exactly how. But taking a lamp out doesn't hand its share to the other one. It leaves a gap.
+
+        There is only one way round this circuit: through lamp 1, then through lamp 2, then home. With lamp 1 out, that path is broken. Both lamps went dark, and the meter read 0.00 A.
+
+        Parts joined like this, one after another on a single path, are **in series**.
+      d: |
+        **Your guess: it dims, but stays on.**
+
+        A lamp needs current to glow at all, and a broken loop carries none. Lesson 1.1.3 showed that: no complete path, no current.
+
+        There is only one way round this circuit: through lamp 1, then through lamp 2, then home. With lamp 1 out, that path is broken. Both lamps went fully dark, and the meter read 0.00 A.
+
+        Parts joined like this, one after another on a single path, are **in series**.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: One road, every toll booth
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        expectLit: [l1, l2]
+        wires: [[4, 0, 4, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+          - { id: m1, kind: meter, at: [0, 0, 2, 0] }
+          - { id: l1, kind: lamp, at: [2, 0, 4, 0], label: lamp 1 }
+          - { id: l2, kind: lamp, at: [4, 2, 2, 2], label: lamp 2 }
+          - { id: m2, kind: meter, at: [2, 2, 0, 2] }
+        checks:
+          - { amps: { m1: 0.1, m2: 0.1 } }
+    body: |
+      **Picture a single-lane road with two toll booths on it.** There are no turn-offs. Every car that passes the first booth has to pass the second, because there is nowhere else to go.
+
+      A series circuit is that road. The definition is short:
+
+      **Parts are in series when there is one path through them, with no junction in between.**
+
+      Two things follow from "one path", and you have met both already:
+
+      - **The current is the same in every part.** Lesson 1.2.2 showed that current isn't used up on the way round. With no junction, no charge can leave the path or join it. So whatever flows through lamp 1 flows through lamp 2. The two meters above agree: 0.10 A.
+      - **A break anywhere stops everything.** One gap closes the whole road.
+
+      Notice what "in series" does **not** ask for. The parts needn't be the same kind, or the same size, or next to each other. A battery, a switch, a lamp and a resistor on one loop are all in series with one another.
+    breaks: |
+      Cars on a road can bunch up and thin out. Charge can't. The current is the same at every point of a series path at the same moment.
+    simpler: |
+      Series means one path. Same current through everything on it. One break stops it all.
+    deeper: |
+      The same current does not mean the same voltage. Two different parts in series usually have different voltages across them, and lesson 3.1.3 shows how the battery's voltage is divided between them.
+
+      It doesn't mean the same brightness either. Two different lamps in series carry the same current and can glow quite differently.
+    another: |
+      Think of beads on a string. Every bead is on the one thread. Pull the thread through one bead and you have pulled it through all of them, by the same amount.
+
+  - type: teach
+    title: A row on the page isn't the test
+    figure:
+      scene: sort
+      config:
+        buckets:
+          - { id: series, label: Series, tone: leaf }
+          - { id: not, label: Not series, tone: clay }
+        items:
+          - id: row
+            text: "Lamp 1 and lamp 2"
+            bucket: series
+            why: "One path, and no junction between them. Whatever passes through one passes through the other."
+            figure:
+              cols: 4
+              rows: 2
+              wires: [[4, 0, 4, 2], [4, 2, 0, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: l1, kind: lamp, at: [0, 0, 2, 0], label: lamp 1 }
+                - { id: l2, kind: lamp, at: [2, 0, 4, 0], label: lamp 2 }
+          - id: branch
+            text: "Lamp 1 and lamp 2"
+            bucket: not
+            why: "They are drawn in a row, but a wire leaves the path between them. Some of lamp 1's current goes down through the resistor and never reaches lamp 2."
+            figure:
+              cols: 4
+              rows: 2
+              wires: [[4, 0, 4, 2], [4, 2, 0, 2]]
+              dots: [[2, 0], [2, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: l1, kind: lamp, at: [0, 0, 2, 0], label: lamp 1 }
+                - { id: l2, kind: lamp, at: [2, 0, 4, 0], label: lamp 2 }
+                - { id: r, kind: resistor, at: [2, 0, 2, 2] }
+          - id: apart
+            text: "Lamp 1 and lamp 2"
+            bucket: series
+            why: "They are on opposite sides of the drawing, but follow the wire: there is still one path, with no junction between them."
+            figure:
+              cols: 4
+              rows: 2
+              wires: [[2, 0, 4, 0], [4, 0, 4, 2], [2, 2, 0, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: l1, kind: lamp, at: [0, 0, 2, 0], label: lamp 1 }
+                - { id: l2, kind: lamp, at: [4, 2, 2, 2], label: lamp 2 }
+          - id: side
+            text: "Lamp 1 and lamp 2"
+            bucket: not
+            why: "The path splits at the dot. Each lamp has its own way from the top wire to the bottom wire, so the current through one never passes through the other."
+            figure:
+              cols: 4
+              rows: 2
+              wires: [[0, 0, 4, 0], [0, 2, 4, 2]]
+              dots: [[2, 0], [2, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: l1, kind: lamp, at: [2, 0, 2, 2], label: lamp 1 }
+                - { id: l2, kind: lamp, at: [4, 0, 4, 2], label: lamp 2 }
+    body: |
+      **"In series" is about connections, not about where things are drawn.** Lesson 2.1.3 made the same point about whole schematics.
+
+      Try the four cards above. For each, decide whether the two lamps are in series.
+
+      The test to use each time:
+
+      1. Put your finger on one lamp and follow the wire toward the other.
+      2. **If you reach a junction before you get there, they are not in series.** A junction is a place where current can leave the path or join it.
+      3. If you arrive without meeting one, they are in series.
+
+      Two parts can sit side by side in a neat row and fail this test. Two parts at opposite corners of the page can pass it.
+    simpler: |
+      Follow the wire from one part to the other. No junction on the way: series. A junction on the way: not series.
+    deeper: |
+      "Not in series" doesn't yet say what the parts are instead. Section 3.2 covers parts that are side by side between the same two points, which is called parallel. Lesson 3.3.1 shows that some pairs are neither.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: spot-the-series
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          view: all
+          unlit: true
+          drawings:
+            - label: Drawing 1
+              cols: 4
+              rows: 2
+              wires: [[0, 0, 4, 0], [0, 2, 4, 2]]
+              dots: [[2, 0], [2, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: l1, kind: lamp, at: [2, 0, 2, 2] }
+                - { id: l2, kind: lamp, at: [4, 0, 4, 2] }
+            - label: Drawing 2
+              cols: 4
+              rows: 2
+              wires: [[0, 0, 2, 0], [4, 2, 0, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: l1, kind: lamp, at: [2, 0, 4, 0] }
+                - { id: l2, kind: lamp, at: [4, 0, 4, 2] }
+            - label: Drawing 3
+              cols: 4
+              rows: 2
+              wires: [[4, 0, 4, 2], [4, 2, 0, 2]]
+              dots: [[2, 0], [2, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: l1, kind: lamp, at: [0, 0, 2, 0] }
+                - { id: l2, kind: lamp, at: [2, 0, 4, 0] }
+                - { id: r, kind: resistor, at: [2, 0, 2, 2] }
+      prompt: |
+        Each drawing has two lamps.
+
+        **In which drawing are the two lamps in series?**
+      hints:
+        - "Follow the wire from one lamp to the other. Do you pass a junction?"
+        - "A dot marks a junction."
+      options:
+        - id: a
+          text: "Drawing 2"
+          correct: true
+          short: "One path round the corner, with no junction between the lamps."
+          feedback: |
+            **Right.** In drawing 2 the wire leaves one lamp, turns the corner and enters the other. There is no junction on the way, so every bit of current through one goes through the other.
+        - id: b
+          text: "Drawing 1"
+          misconception: parallel-taken-for-series
+          short: "The path splits at the dots. Each lamp has its own way down."
+          feedback: |
+            **Not quite.** In drawing 1 the top wire splits at a dot, and each lamp has its own way down to the bottom wire. The current through one lamp never passes through the other.
+
+            The lamps in **drawing 2** are in series: one path, no junction between them.
+        - id: c
+          text: "Drawing 3"
+          misconception: drawn-in-a-row-means-series
+          short: "In a row, but a branch leaves the path between them."
+          feedback: |
+            **Not quite.** The lamps in drawing 3 sit in a row, which is what makes it tempting. But a wire leaves the path between them and goes down through the resistor. Some of the first lamp's current never reaches the second.
+
+            The lamps in **drawing 2** are in series: one path, no junction between them.
+        - id: d
+          text: "All three. Each has two lamps on one battery."
+          misconception: same-parts-means-same-circuit
+          short: "The parts are the same. How they are joined is not."
+          feedback: |
+            **Not quite.** Series is about how the parts are joined, and these three are joined differently. Only one has a single path through both lamps.
+
+            That is **drawing 2**.
+      simpler: |
+        Drawing 2: follow the wire from one lamp and you reach the other without passing a junction.
+      deeper: |
+        The lamps in drawing 1 are in parallel, the subject of section 3.2. The lamps in drawing 3 are neither in series nor in parallel. Lesson 3.3.1 comes back to pairs like that.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            view: all
+            unlit: true
+            drawings:
+              - label: Drawing 1
+                cols: 4
+                rows: 2
+                wires: [[4, 0, 4, 2], [4, 2, 0, 2]]
+                dots: [[2, 0], [2, 2]]
+                parts:
+                  - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                  - { id: r1, kind: resistor, at: [0, 0, 2, 0] }
+                  - { id: r2, kind: resistor, at: [2, 0, 4, 0] }
+                  - { id: l, kind: lamp, at: [2, 0, 2, 2] }
+              - label: Drawing 2
+                cols: 4
+                rows: 2
+                wires: [[0, 0, 4, 0], [0, 2, 4, 2]]
+                dots: [[2, 0], [2, 2]]
+                parts:
+                  - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                  - { id: r1, kind: resistor, at: [2, 0, 2, 2] }
+                  - { id: r2, kind: resistor, at: [4, 0, 4, 2] }
+              - label: Drawing 3
+                cols: 4
+                rows: 2
+                wires: [[2, 0, 4, 0], [4, 0, 4, 2], [2, 2, 0, 2]]
+                parts:
+                  - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                  - { id: r1, kind: resistor, at: [0, 0, 2, 0] }
+                  - { id: r2, kind: resistor, at: [4, 2, 2, 2] }
+        prompt: |
+          Each drawing has two resistors.
+
+          **In which drawing are the two resistors in series?**
+        hints:
+          - "Follow the wire from one resistor to the other. Do you pass a junction?"
+        options:
+          - id: a
+            text: "Drawing 3"
+            correct: true
+            short: "Far apart on the page, but one path with no junction between."
+            feedback: |
+              **Right.** The resistors in drawing 3 are on opposite sides of the page, but the wire runs from one to the other without a junction.
+          - id: b
+            text: "Drawing 1"
+            misconception: drawn-in-a-row-means-series
+            short: "In a row, but a branch leaves the path between them."
+            feedback: |
+              **Not quite.** They are in a row, but a wire leaves between them and goes down through the lamp.
+
+              The resistors in **drawing 3** are in series.
+          - id: c
+            text: "Drawing 2"
+            misconception: parallel-taken-for-series
+            short: "Each resistor has its own way down."
+            feedback: |
+              **Not quite.** In drawing 2 the path splits at a dot, and each resistor has its own way down.
+
+              The resistors in **drawing 3** are in series.
+        simpler: |
+          Drawing 3: one path, no junction between the two resistors.
+        deeper: |
+          In drawing 3 the battery is in series with both resistors too. Everything on a single loop is in series with everything else on it.
+
+  - type: question
+    id: same-current-in-series
+    question:
+      kind: choice
+      prompt: |
+        A lamp, a resistor and a buzzer are in series on one battery. A meter shows that **0.25 A** flows through the lamp.
+
+        **What current flows through the buzzer?**
+      hints:
+        - "Is there a junction anywhere between the lamp and the buzzer?"
+      options:
+        - id: a
+          text: "0.25 A"
+          correct: true
+          short: "One path, so one current: 0.25 A in every part."
+          feedback: |
+            **Right.** With no junction between them, every charge that passes through the lamp also passes through the resistor and the buzzer. The current is 0.25 A in all three.
+        - id: b
+          text: "Less than 0.25 A. The lamp and the resistor have used some."
+          misconception: current-used-up
+          short: "Parts take energy from the current. They don't use the current up."
+          feedback: |
+            **Not quite.** This is the idea lesson 1.2.2 set out to undo. A part takes energy from the charges passing through it. It doesn't remove the charges.
+
+            The current is **0.25 A** in every part of a series path.
+        - id: c
+          text: "About 0.08 A. The three parts share the 0.25 A between them."
+          misconception: current-shared-in-series
+          short: "Current is shared at junctions. A series path has none."
+          feedback: |
+            **Not quite.** Current divides only where a path splits. A series path has no junction, so there is nothing to divide. What the parts in series do share is the battery's **voltage**.
+
+            The current is **0.25 A** in every part.
+        - id: d
+          text: "It depends on the buzzer's resistance."
+          misconception: each-part-sets-own-current
+          short: "The buzzer's resistance helped set the 0.25 A. It can't have a different current."
+          feedback: |
+            **Not quite.** The buzzer's resistance does matter: together with the other two parts, it decided that the loop's current would be 0.25 A. But once that is settled, the same 0.25 A flows through every part.
+      simpler: |
+        One path, one current. 0.25 A everywhere.
+      deeper: |
+        This is why one ammeter is enough for a series circuit. Lesson 2.2.5 put the meter on either side of the bulb and got the same reading, for the same reason.
+    variants:
+      - kind: choice
+        prompt: |
+          Four resistors of different values are in series. The current through the largest one is **12 mA**.
+
+          **What is the current through the smallest one?**
+        hints:
+          - "They are in series. What does that say about the current?"
+        options:
+          - id: a
+            text: "12 mA"
+            correct: true
+            short: "Series: the same current in every part."
+            feedback: |
+              **Right.** Size makes no difference. In series, every part carries the same current.
+          - id: b
+            text: "More than 12 mA. A smaller resistor lets more through."
+            misconception: each-part-sets-own-current
+            short: "It has nowhere to get extra current from."
+            feedback: |
+              **Not quite.** A smaller resistor would carry more if it were on its own. In series, it can only carry what arrives through the others, and that is **12 mA**.
+          - id: c
+            text: "Less than 12 mA. Some was used up on the way."
+            misconception: current-used-up
+            short: "Current isn't used up along a path."
+            feedback: |
+              **Not quite.** Current isn't used up as it goes. It is **12 mA** in all four.
+        simpler: |
+          Series: same current everywhere. 12 mA.
+        deeper: |
+          What does differ between the four is the voltage across each. The largest resistor has the largest share, as lesson 3.1.3 shows.
+
+  - type: question
+    id: in-a-row-but-not
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 2
+          unlit: true
+          wires: [[4, 0, 4, 2], [4, 2, 0, 2]]
+          dots: [[2, 0], [2, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+            - { id: l1, kind: lamp, at: [0, 0, 2, 0], label: lamp 1 }
+            - { id: l2, kind: lamp, at: [2, 0, 4, 0], label: lamp 2 }
+            - { id: r, kind: resistor, at: [2, 0, 2, 2], ohms: 30 }
+          checks:
+            - { amps: { l1: 0.1333, l2: 0.0667 } }
+      prompt: |
+        Lamp 1 and lamp 2 are drawn in a row along the top. A resistor hangs from the wire between them.
+
+        **Do the two lamps carry the same current?**
+      hints:
+        - "Follow the current out of lamp 1. Where can it go?"
+      options:
+        - id: a
+          text: "No. Lamp 1's current splits at the junction, and only part of it goes on through lamp 2."
+          correct: true
+          short: "A junction between them: some current leaves the path."
+          feedback: |
+            **Right.** At the dot, the current leaving lamp 1 has two ways to go: on through lamp 2, or down through the resistor. Lamp 2 gets only part of it. The lamps are not in series.
+        - id: b
+          text: "Yes. They are in a row, so they are in series."
+          misconception: drawn-in-a-row-means-series
+          short: "A row on the page proves nothing. Look for junctions."
+          feedback: |
+            **Not quite.** Being drawn in a row is not the test. Between these two lamps there is a junction, where some of the current turns off down the resistor.
+
+            **No:** lamp 2 carries only part of lamp 1's current.
+        - id: c
+          text: "Yes. The same wire joins them."
+          misconception: joined-means-series
+          short: "A wire joins them, but it joins a third part as well."
+          feedback: |
+            **Not quite.** A wire does join them, but the resistor is joined to that wire too. That makes it a junction, and current can leave the path there.
+
+            **No:** lamp 2 carries only part of lamp 1's current.
+        - id: d
+          text: "Yes. Current is the same everywhere in a circuit."
+          misconception: one-current-everywhere
+          short: "The same along one path. This circuit has a fork in it."
+          feedback: |
+            **Not quite.** Current is the same everywhere along a single path. This circuit has a fork, and the current divides at it.
+
+            **No:** lamp 2 carries only part of lamp 1's current.
+      simpler: |
+        There is a junction between the lamps. Some current turns off there, so they don't carry the same current.
+      deeper: |
+        With the values in this drawing, lamp 1 carries about 0.13 A and lamp 2 about 0.07 A. The other 0.07 A goes down through the resistor. Lesson 3.2.2 is about that bookkeeping at a junction.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            cols: 4
+            rows: 2
+            unlit: true
+            wires: [[2, 0, 4, 0], [4, 0, 4, 2], [2, 2, 0, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+              - { id: l1, kind: lamp, at: [0, 0, 2, 0], label: lamp 1 }
+              - { id: l2, kind: lamp, at: [4, 2, 2, 2], label: lamp 2 }
+        prompt: |
+          Lamp 1 is at the top left of this drawing. Lamp 2 is at the bottom right, a long way round the loop.
+
+          **Do the two lamps carry the same current?**
+        hints:
+          - "Follow the wire from lamp 1 to lamp 2. Is there a junction?"
+        options:
+          - id: a
+            text: "Yes. There is one path, with no junction between them."
+            correct: true
+            short: "Far apart on the page, but in series."
+            feedback: |
+              **Right.** The wire runs from lamp 1, round two corners, to lamp 2. Nothing joins or leaves on the way. They are in series, and carry the same current.
+          - id: b
+            text: "No. They are too far apart to be in series."
+            misconception: series-means-adjacent
+            short: "Distance on the page doesn't matter. Junctions do."
+            feedback: |
+              **Not quite.** Distance on the page means nothing. What matters is whether a junction lies between them, and none does.
+
+              **Yes:** they are in series.
+          - id: c
+            text: "No. Lamp 2 comes later, so less current reaches it."
+            misconception: current-used-up
+            short: "Current isn't used up on the way round."
+            feedback: |
+              **Not quite.** Current isn't used up along a path. With no junction between them, lamp 2 gets all of lamp 1's current.
+
+              **Yes:** they carry the same current.
+        simpler: |
+          No junction between them, so the same current. Where they are drawn doesn't matter.
+        deeper: |
+          Corners don't count as junctions. Lesson 2.1.2 showed that a corner is just one wire changing direction.
+
+  - type: question
+    id: one-bulb-out
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        An old string of holiday lights has 50 small bulbs. One bulb burns out, and all 50 go dark.
+
+        **What does that tell you about how the bulbs are joined?**
+      hints:
+        - "What kind of circuit stops completely when one part fails?"
+      options:
+        - id: a
+          text: "They are in series: one path runs through all 50."
+          correct: true
+          short: "One path through every bulb, so one break stops them all."
+          feedback: |
+            **Right.** With a single path through all 50 bulbs, one burned-out bulb is a gap in that path, and nothing flows anywhere.
+        - id: b
+          text: "Each bulb has its own pair of wires back to the plug."
+          misconception: independent-paths
+          short: "Then one failure would leave the other 49 lit."
+          feedback: |
+            **Not quite.** If each bulb had its own way to the plug and back, losing one would leave the other 49 lit.
+
+            All 50 going dark means **one path through all of them**: they are in series.
+        - id: c
+          text: "The dead bulb is shorting the others out."
+          misconception: open-taken-for-short
+          short: "A burned-out bulb is a gap, not an extra wire."
+          feedback: |
+            **Not quite.** A bulb burns out when its filament breaks. That leaves a gap, which is the opposite of a short circuit.
+
+            A gap stops everything only if the bulbs are **in series**.
+        - id: d
+          text: "The other 49 bulbs must have burned out at the same moment."
+          misconception: all-failed-together
+          short: "One gap in a series path is enough to darken all of them."
+          feedback: |
+            **Not quite.** The other 49 are fine. They are dark because the one path that feeds them has a gap in it.
+
+            The bulbs are **in series**.
+      simpler: |
+        One path through all the bulbs. Break it anywhere and they all go out.
+      deeper: |
+        Newer strings avoid this. Some give each bulb a tiny bypass that takes over when the filament breaks. Others wire the bulbs side by side, the way the lights in a house are wired. Lesson 3.4.1 compares the two.
+    variants:
+      - kind: choice
+        prompt: |
+          A flashlight has two batteries, a switch and a bulb, all in series. It won't light. The batteries are fresh and the bulb is good.
+
+          **Could a single bad contact at the switch explain it?**
+        hints:
+          - "How many paths are there for the current?"
+        options:
+          - id: a
+            text: "Yes. Everything is on one path, so one bad contact stops it all."
+            correct: true
+            short: "Series: one break anywhere stops everything."
+            feedback: |
+              **Right.** In series, every part depends on every other. One poor contact is a break in the only path there is.
+          - id: b
+            text: "No. The bulb would still get current from the batteries directly."
+            misconception: independent-paths
+            short: "There is no other route. The current must pass the switch."
+            feedback: |
+              **Not quite.** There is only one path, and it runs through the switch. If the switch doesn't connect, nothing reaches the bulb.
+
+              **Yes**, one bad contact is enough.
+          - id: c
+            text: "No. One bad contact would only make it dimmer."
+            misconception: break-only-dims
+            short: "A gap passes nothing, so the bulb is dark, not dim."
+            feedback: |
+              **Not quite.** A contact that doesn't connect is a gap, and a gap passes no current at all.
+
+              **Yes**, one bad contact is enough.
+        simpler: |
+          One path. One break. Nothing works.
+        deeper: |
+          This is the first thing to check in any dead series circuit. Lesson 3.4.2 shows how a voltmeter finds the break without taking anything apart.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Parts are in series when there is one path through them, with no junction in between.** The same current flows through every one.
+    points:
+      - To test for series, follow the wire from one part to the other and look for a junction on the way.
+      - How the parts are drawn on the page doesn't matter.
+      - A break anywhere in a series path stops the whole of it.

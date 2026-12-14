@@ -4,7 +4,7 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import type { SceneEvent } from './LoopScene';
-import { SymbolShape } from './schematic';
+import { SchematicFigure, SymbolShape } from './schematic';
 
 const INK = 'var(--fig-ink)';
 const FACE = 'var(--fig-face)';
@@ -394,12 +394,14 @@ interface Card {
   text: string;
   bucket: string;
   why: string;
+  /** A circuit diagram shown on the card (the settings of a `schematic` figure). */
+  figure?: Record<string, unknown>;
 }
 const TONE: Record<string, string> = { leaf: 'border-leaf bg-leaf-soft', glow: 'border-glow bg-glow-soft', clay: 'border-clay bg-clay-soft' };
 
 /**
  * config.buckets: the groups ({ id, label, tone }).
- * config.items: the cards ({ id, text, bucket, why }).
+ * config.items: the cards ({ id, text, bucket, why, figure }). A card's `figure` is a circuit diagram drawn on it.
  * The learner takes one card at a time and picks its group; the reason is shown either way.
  * config.summary: true shows every card already in its group (for explanations).
  */
@@ -448,7 +450,10 @@ export function SortFigure({ config, interactive, onEvent }: FigureProps) {
       <p className="mt-0 mb-1 text-center text-sm text-ink-soft">
         Card {index + 1} of {items.length}
       </p>
-      <div className="rounded-2xl border border-mist bg-card px-4 py-4 text-center text-[1.05rem] font-medium">{card.text}</div>
+      <div className="rounded-2xl border border-mist bg-card px-4 py-4 text-center text-[1.05rem] font-medium">
+        {card.figure && <SchematicFigure key={card.id} config={card.figure} interactive={false} />}
+        {card.text}
+      </div>
       <div className="mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${buckets.length}, minmax(0, 1fr))` }}>
         {buckets.map((b) => (
           <button key={b.id} disabled={picked !== null} aria-pressed={picked === b.id} className={`rounded-2xl border px-2 py-2.5 text-sm font-semibold ${picked === null ? 'border-mist bg-card' : b.id === card.bucket ? TONE[b.tone ?? 'leaf'] : picked === b.id ? 'border-mist bg-card line-through opacity-60' : 'border-mist bg-card opacity-50'}`} onClick={() => choose(b.id)}>

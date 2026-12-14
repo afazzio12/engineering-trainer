@@ -1,0 +1,573 @@
+id: "3.4.2"
+title: "Finding a fault with a voltmeter"
+minutes: 6
+goal: Find a break in a series circuit by measuring voltages, with the power left on.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 9
+        showVolts: true
+        parts:
+          - { id: l1, kind: bulb, label: lamp 1, ohms: 30 }
+          - { id: l2, kind: bulb, label: lamp 2, ohms: 30, broken: true }
+          - { id: l3, kind: bulb, label: lamp 3, ohms: 30 }
+    prompt: |
+      Three lamps are in series on a 9 V battery, and all three are dark. One of them has a broken filament. From the outside they look the same.
+
+      You leave the battery connected, and measure the voltage across each lamp in turn.
+
+      **What will the meter read across the broken lamp?**
+    options:
+      - { id: b, text: "0 V. Nothing is happening in a broken lamp." }
+      - { id: c, text: "3 V, its usual one-third share." }
+      - { id: a, text: "9 V: the battery's whole voltage." }
+      - { id: d, text: "Nothing useful. A meter can't measure voltage when no current is flowing." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 9
+        showVolts: true
+        voltmeter: { near: parts }
+        parts:
+          - { id: l1, kind: bulb, label: lamp 1, ohms: 30 }
+          - { id: l2, kind: bulb, label: lamp 2, ohms: 30, broken: true }
+          - { id: l3, kind: bulb, label: lamp 3, ohms: 30 }
+    intro: |
+      **Find the broken lamp without unscrewing anything.** Tap a ring to touch a probe to the wire there. The first tap places the red probe, and the second places the black one.
+
+      For each lamp, put the red probe on the side nearer the battery's + end.
+    tasks:
+      - id: battery
+        text: First check the battery, with red on the wire from its + end and black on the wire to its − end
+        event: across-battery
+        caption: "9.00 V. The battery is fine, so the fault is somewhere in the loop."
+      - id: lamp-1
+        text: Measure across lamp 1
+        event: across-l1
+        caption: "0.00 V. A lamp with no current through it drops no voltage."
+      - id: lamp-2
+        text: Measure across lamp 2
+        event: across-l2
+        caption: "9.00 V. The battery's whole voltage is across this one lamp. This is the broken one."
+      - id: lamp-3
+        text: Measure across lamp 3
+        event: across-l3
+        caption: "0.00 V again. Lamps 1 and 3 are good, and each reads zero."
+    responses:
+      a: |
+        **Your guess: 9 V, the battery's whole voltage. Correct.**
+
+        Lamps 1 and 3 read 0.00 V. Lamp 2 read 9.00 V, and lamp 2 is the broken one.
+
+        It is the open switch of lesson 1.5.5 again. A broken filament is a gap, and the battery hasn't stopped pushing. With no current flowing, the good lamps drop nothing, so the battery's full voltage reaches all the way to the two sides of the gap.
+
+        **In a dead series circuit, the part with the full supply voltage across it is the broken one.**
+      b: |
+        **Your guess: 0 V, because nothing is happening in a broken lamp.**
+
+        It is a natural thought, and it is true that no current flows through the broken lamp. But no current flows through the **good** lamps either, and they are the ones that read 0.00 V.
+
+        Lamp 2, the broken one, read **9.00 V**.
+
+        A voltmeter doesn't measure activity. It measures the **difference** between two points. One side of the gap is still joined to the battery's + end through lamp 1. The other side is joined to the − end through lamp 3. With no current flowing, those lamps drop nothing, so the battery's full voltage sits across the gap.
+
+        **In a dead series circuit, the part with the full supply voltage across it is the broken one.**
+      c: |
+        **Your guess: 3 V, its usual one-third share.**
+
+        The lamps share the voltage in thirds only while current is flowing. Each share is a voltage drop, V = I × R, and it needs a current to exist. With the filament broken, the current is zero.
+
+        So the good lamps drop nothing: lamps 1 and 3 read 0.00 V. Kirchhoff's voltage law still holds, and the readings round the loop must still add up to 9 V. Lamp 2, the broken one, read all **9.00 V**.
+
+        **In a dead series circuit, the part with the full supply voltage across it is the broken one.**
+      d: |
+        **Your guess: a meter can't measure voltage when no current is flowing.**
+
+        A voltmeter needs a difference between its two probes, not a current in the circuit. A battery lying on a table, with nothing connected to it, still reads its full voltage.
+
+        Here the meter gave clear readings: 0.00 V across lamps 1 and 3, and **9.00 V** across lamp 2, the broken one.
+
+        With no current flowing, the good lamps drop nothing, so the battery's full voltage reaches all the way to the two sides of the gap.
+
+        **In a dead series circuit, the part with the full supply voltage across it is the broken one.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A blocked pipe
+    figure:
+      scene: loop
+      config:
+        volts: 9
+        showVolts: true
+        expectVolts: 9
+        voltmeter: { red: 1, black: 2, fixed: true, near: parts }
+        parts:
+          - { id: l1, kind: bulb, label: lamp 1, ohms: 30 }
+          - { id: l2, kind: bulb, label: lamp 2, ohms: 30, broken: true }
+          - { id: l3, kind: bulb, label: lamp 3, ohms: 30 }
+    body: |
+      **Picture a pipe with a pump at one end and a blockage partway along.** Nothing flows. On the pump's side of the blockage, the water is at the pump's full pressure, all the way along. On the far side it is at low pressure, all the way along. The only place where the pressure changes is across the blockage. **The whole pressure difference sits there.**
+
+      The dead circuit works the same way, and three things you already know explain it:
+
+      1. **A break in a series path means no current anywhere** (lesson 3.1.1).
+      2. **A good part with no current drops no voltage.** V = I × R, and I is zero. So the meter reads 0 V across it. It also means the wires on its two sides are at the same voltage, as if the part were plain wire.
+      3. **The drops round the loop still add up to the battery's voltage** (Kirchhoff's voltage law, lesson 3.1.4). The good parts contribute nothing. So the break has all of it.
+
+      It is tempting to expect the opposite: that the broken part reads 0 V because nothing is happening there. But nothing is happening in the good parts either. The meter is not looking for activity. It is looking for the one place where the voltage steps down.
+    breaks: |
+      Water pressing on a blockage is trying to push it out of the way. The voltage across a break does nothing so dramatic. It simply sits there, as it does across an open switch.
+    simpler: |
+      No current, so the good parts read zero. The battery's whole voltage shows up across the gap.
+    deeper: |
+      Lesson 2.2.4 warned that a voltmeter put in line with a circuit stops it and reads the whole battery voltage. Measuring across a break is the same situation: the meter bridges the gap, so it is in line with everything else. The warning has become a tool.
+
+      A reading that is neither zero nor the full supply tells a different story. Either the circuit is working, or a connection is poor without being fully broken: corroded, loose or dirty.
+    another: |
+      Think of a line of people passing buckets, with one person missing. Everyone before the gap is standing with a full bucket. Everyone after it has empty hands. The gap is where full meets empty.
+
+  - type: teach
+    title: "The hunt, step by step"
+    figure:
+      scene: loop
+      config:
+        volts: 9
+        showVolts: true
+        expectVolts: 9
+        voltmeter: { red: 1, black: 3, fixed: true, near: parts }
+        parts:
+          - { id: l1, kind: bulb, label: lamp 1, ohms: 30 }
+          - { id: l2, kind: bulb, label: lamp 2, ohms: 30, broken: true }
+          - { id: l3, kind: bulb, label: lamp 3, ohms: 30 }
+    body: |
+      Here is the method for a series circuit that has stopped working.
+
+      1. **Leave the power on.** Set the meter to V.
+      2. **Check the supply first.** Measure across the battery. If the reading is low or zero, the battery is the fault, and you can stop.
+      3. **Measure across each part in turn.** Good parts read 0 V. The part that reads the full supply voltage is the open one.
+
+      Step 3 has a quicker form for long chains. Leave the black probe on the wire to the battery's − end, and **walk the red probe along the loop**, starting from the + end.
+
+      - Every point before the break reads the full supply voltage. In the picture, the red probe is past lamp 1, and the meter still reads 9 V.
+      - The first point after the break reads 0 V.
+
+      **The break lies between the last full reading and the first zero.**
+
+      Not every part that reads the full supply is faulty. An open switch does, and so does a blown fuse. Each is a gap in the path, and that is how the meter treats them.
+    simpler: |
+      Check the battery. Then look for the one part with the whole battery voltage across it.
+    deeper: |
+      Lesson 2.2.6 found a break with the continuity beeper. That method needs the power **off**, and tests one piece at a time. This one needs the power **on**, and nothing has to be disconnected. Use whichever suits the job, and be careful with live circuits at anything above battery voltages.
+
+      A **shorted** part leaves the opposite clue. The rest of the circuit keeps working, often too hard, and the shorted part reads 0 V while everything else has voltage across it.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: read-the-readings
+    question:
+      kind: choice
+      prompt: |
+        Four lamps are in series on a 12 V supply, and all are dark. With the supply left on, you measure across each lamp:
+
+        - Lamp P: 0 V
+        - Lamp Q: 0 V
+        - Lamp R: 12 V
+        - Lamp S: 0 V
+
+        **Which lamp has failed?**
+      hints:
+        - "With no current, what does a good lamp drop?"
+        - "The four readings must add up to the supply voltage. Where is it all?"
+      options:
+        - id: a
+          text: "Lamp R"
+          correct: true
+          short: "The whole supply voltage is across it: that is the gap."
+          feedback: |
+            **Right.** No current is flowing, so the good lamps drop nothing. The whole 12 V appears across the gap, and the gap is in lamp R.
+        - id: b
+          text: "Lamps P, Q and S. They are the ones reading nothing."
+          misconception: broken-part-reads-zero
+          short: "Zero is what a good part reads when no current flows."
+          feedback: |
+            **The other way round.** A good lamp with no current through it drops no voltage, so 0 V is the sign of a good part here.
+
+            The one with the whole supply voltage across it is the broken one: **lamp R**.
+        - id: c
+          text: "None of them. The supply must be dead."
+          misconception: dead-circuit-means-dead-supply
+          short: "A dead supply couldn't put 12 V across lamp R."
+          feedback: |
+            **Not quite.** If the supply were dead, there would be no voltage anywhere, and lamp R would read 0 V like the rest. The 12 V across it shows that the supply is working.
+
+            The broken one is **lamp R**.
+        - id: d
+          text: "It can't be told without taking the lamps out."
+          misconception: must-dismantle-to-test
+          short: "The readings already single one lamp out."
+          feedback: |
+            **Not quite.** The readings are enough. Three lamps drop nothing, and one has the whole supply across it.
+
+            The broken one is **lamp R**.
+      simpler: |
+        The lamp with all 12 V across it is the broken one.
+      deeper: |
+        The readings still obey Kirchhoff's voltage law: 0 + 0 + 12 + 0 = 12 V. It holds in a dead circuit as well as in a working one.
+    variants:
+      - kind: choice
+        prompt: |
+          A flashlight has a 3 V battery pack, a switch and a bulb in series. It is switched on, but dark. You measure:
+
+          - Across the battery pack: 3 V
+          - Across the bulb: 0 V
+          - Across the switch: 3 V
+
+          **Where is the fault?**
+        hints:
+          - "Which part has the whole battery voltage across it, when it should be acting like plain wire?"
+        options:
+          - id: a
+            text: "In the switch. It isn't making contact."
+            correct: true
+            short: "A switch that is on should read 0 V. This one has the full 3 V."
+            feedback: |
+              **Right.** A switch that is properly closed is like plain wire, and reads 0 V. This one has the battery's whole voltage across it, so it is still a gap.
+          - id: b
+            text: "In the bulb. It reads 0 V, so it must be dead."
+            misconception: broken-part-reads-zero
+            short: "The bulb reads zero because no current is reaching it."
+            feedback: |
+              **The other way round.** The bulb reads 0 V because no current is flowing through it. That says nothing against the bulb.
+
+              The part with the full 3 V across it is the gap: **the switch**.
+          - id: c
+            text: "In the battery pack."
+            misconception: dead-circuit-means-dead-supply
+            short: "The pack measures a healthy 3 V."
+            feedback: |
+              **Not quite.** The pack reads 3 V, so it is doing its job.
+
+              The part with that 3 V across it, when it should read zero, is **the switch**.
+        simpler: |
+          The switch has all 3 V across it. A good closed switch would have none.
+        deeper: |
+          Dirty or worn switch contacts are one of the commonest faults in anything battery powered.
+
+  - type: question
+    id: two-readings
+    question:
+      kind: numeric
+      prompt: |
+        A resistor and a lamp are in series on a **9 V** battery. The lamp's filament has broken, so no current flows. The battery is still connected.
+
+        **What does a voltmeter read across each part?**
+      template: "Across the resistor: {r}\nAcross the broken lamp: {lamp}"
+      blanks:
+        - { id: r, answer: 0, unit: V }
+        - { id: lamp, answer: 9, unit: V }
+      hints:
+        - "For the resistor: V = I × R. What is I?"
+        - "The two readings must add up to the battery's voltage."
+      correct: |
+        **Right: 0 V and 9 V.**
+
+        No current flows, so the resistor drops V = I × R = 0 V. The two readings must add up to 9 V, so the whole 9 V is across the broken lamp.
+      recognized:
+        - when: { r: 9, lamp: 0 }
+          misconception: broken-part-reads-zero
+          feedback: |
+            **The other way round.** The resistor is good, but no current flows through it, so it drops V = I × R = 0 V.
+
+            The battery's voltage has to appear somewhere in the loop. It is across the gap: **0 V** on the resistor, and **9 V** on the broken lamp.
+        - when: { r: 4.5, lamp: 4.5 }
+          misconception: shares-without-current
+          feedback: |
+            **Not quite.** The parts share the voltage only while current flows. A share is a voltage drop, I × R, and here I is zero.
+
+            The resistor drops **0 V**. All **9 V** is across the broken lamp.
+        - when: { r: 0, lamp: 0 }
+          misconception: no-current-means-no-voltage
+          feedback: |
+            **The first box is right. The second isn't zero.**
+
+            The battery is still connected and still pushing. Its 9 V has to appear somewhere in the loop, and the only place left is across the gap.
+
+            **0 V** on the resistor, and **9 V** on the broken lamp.
+      fallback: |
+        **Not quite.** Take it in two steps.
+
+        1. No current flows, so the resistor drops V = I × R = **0 V**.
+        2. The readings must add up to the battery's 9 V. So the broken lamp has all **9 V**.
+      simpler: |
+        Good part, no current: 0 V. The gap gets everything: 9 V.
+      deeper: |
+        The resistor's value wasn't given, and wasn't needed. Any resistance times zero current is zero volts.
+    variants:
+      - kind: numeric
+        prompt: |
+          A fuse and a motor are in series on a **12 V** supply. The fuse has blown, so no current flows. The supply is still on.
+
+          **What does a voltmeter read across each part?**
+        template: "Across the blown fuse: {fuse}\nAcross the motor: {motor}"
+        blanks:
+          - { id: fuse, answer: 12, unit: V }
+          - { id: motor, answer: 0, unit: V }
+        hints:
+          - "A blown fuse is a gap. Where does the supply voltage appear in a dead series circuit?"
+        correct: |
+          **Right: 12 V and 0 V.**
+
+          The blown fuse is the gap, so the whole supply voltage is across it. The motor is good, but carries no current and drops nothing.
+        recognized:
+          - when: { fuse: 0, motor: 12 }
+            misconception: broken-part-reads-zero
+            feedback: |
+              **The other way round.** The blown fuse is the gap, and the gap is where the supply voltage appears: **12 V**.
+
+              The motor has no current through it, so it drops **0 V**.
+          - when: { fuse: 0, motor: 0 }
+            misconception: no-current-means-no-voltage
+            feedback: |
+              **The motor is right. The fuse isn't zero.**
+
+              The supply is still on. Its 12 V has to appear somewhere in the loop, and it appears across the gap: **12 V** on the blown fuse.
+        fallback: |
+          **Not quite.** The gap takes the whole supply voltage: **12 V** across the blown fuse. The good part carries no current and drops **0 V**.
+        simpler: |
+          The gap has all 12 V. The good part has none.
+        deeper: |
+          A good fuse is the opposite: it is a piece of wire, and reads 0 V while the full current passes through it.
+
+  - type: question
+    id: walk-the-probe
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 6
+          rows: 2
+          unlit: true
+          wires: [[6, 0, 6, 2], [6, 2, 0, 2]]
+          tags:
+            - { at: [0, 0], text: P }
+            - { at: [2, 0], text: Q }
+            - { at: [4, 0], text: R }
+            - { at: [6, 0], text: S }
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+            - { id: sw, kind: switch, at: [0, 0, 2, 0], closed: true, label: switch }
+            - { id: r, kind: resistor, at: [2, 0, 4, 0], ohms: 30, label: resistor }
+            - { id: lamp, kind: lamp, at: [4, 0, 6, 0], label: lamp }
+          checks:
+            - { fault: { lamp: open }, volts: { sw: 0, r: 0, lamp: 6 } }
+      prompt: |
+        This circuit is switched on, but the lamp is dark. You hold the black probe on the wire to the battery's − end, and touch the red probe to each lettered point in turn:
+
+        - P: 6 V
+        - Q: 6 V
+        - R: 6 V
+        - S: 0 V
+
+        **Where is the break?**
+      hints:
+        - "Find the last point that reads the full 6 V, and the first that reads 0 V."
+        - "Which part lies between those two points?"
+      options:
+        - id: a
+          text: "In the lamp, between R and S."
+          correct: true
+          short: "Full voltage on one side of it, zero on the other."
+          feedback: |
+            **Right.** The voltage is the full 6 V up to R, and 0 V at S. The step from full to zero happens across the lamp, so the gap is in the lamp.
+        - id: b
+          text: "In the switch, between P and Q."
+          misconception: blames-first-part
+          short: "Both sides of the switch read 6 V, so it is passing the voltage along."
+          feedback: |
+            **Not quite.** P and Q both read 6 V. There is no step across the switch, so it is connecting as it should.
+
+            The step from 6 V to 0 V is between R and S: **in the lamp**.
+        - id: c
+          text: "In the resistor, between Q and R."
+          misconception: no-drop-means-broken
+          short: "No voltage across it just means no current through it."
+          feedback: |
+            **Not quite.** Q and R both read 6 V, so nothing is dropped across the resistor. That doesn't mean it is faulty. It means no current is flowing through it.
+
+            The step from 6 V to 0 V is between R and S: **in the lamp**.
+        - id: d
+          text: "In the wire from S back to the battery."
+          misconception: zero-reading-marks-fault
+          short: "S reads 0 V because it is properly joined to the − end."
+          feedback: |
+            **Not quite.** S reads 0 V because it is joined to the battery's − end, which is where the black probe is. That wire is doing its job.
+
+            The step from 6 V to 0 V is between R and S: **in the lamp**.
+      simpler: |
+        6 V before the lamp, 0 V after it. The break is in the lamp.
+      deeper: |
+        This is the walking method from the lesson. On a long chain you can go faster by testing the middle point first: one reading tells you which half the break is in.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            cols: 6
+            rows: 2
+            unlit: true
+            wires: [[6, 0, 6, 2], [6, 2, 0, 2]]
+            tags:
+              - { at: [0, 0], text: P }
+              - { at: [2, 0], text: Q }
+              - { at: [4, 0], text: R }
+              - { at: [6, 0], text: S }
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: sw, kind: switch, at: [0, 0, 2, 0], closed: true, label: switch }
+              - { id: r, kind: resistor, at: [2, 0, 4, 0], ohms: 30, label: resistor }
+              - { id: lamp, kind: lamp, at: [4, 0, 6, 0], label: lamp }
+            checks:
+              - { fault: { sw: open }, volts: { sw: 6, r: 0, lamp: 0 } }
+        prompt: |
+          This circuit is switched on, but the lamp is dark. You hold the black probe on the wire to the battery's − end, and touch the red probe to each lettered point in turn:
+
+          - P: 6 V
+          - Q: 0 V
+          - R: 0 V
+          - S: 0 V
+
+          **Where is the break?**
+        hints:
+          - "Find the last point that reads the full 6 V, and the first that reads 0 V."
+        options:
+          - id: a
+            text: "In the switch, between P and Q."
+            correct: true
+            short: "Full voltage on one side of it, zero on the other."
+            feedback: |
+              **Right.** P reads 6 V and Q reads 0 V. The step is across the switch, so the switch is not making contact, even though it is on.
+          - id: b
+            text: "In the lamp, between R and S."
+            misconception: blames-the-dark-part
+            short: "Both sides of the lamp read 0 V. No voltage is reaching it."
+            feedback: |
+              **Not quite.** The lamp is the part that looks dead, but R and S both read 0 V. No voltage is reaching it at all, so the trouble is earlier in the loop.
+
+              The step from 6 V to 0 V is between P and Q: **in the switch**.
+          - id: c
+            text: "In the resistor, between Q and R."
+            misconception: zero-reading-marks-fault
+            short: "Zero on both sides: the break is before it."
+            feedback: |
+              **Not quite.** Q and R both read 0 V, so there is no step across the resistor. The voltage was lost before it got here.
+
+              The step from 6 V to 0 V is between P and Q: **in the switch**.
+        simpler: |
+          6 V before the switch, 0 V after it. The break is in the switch.
+        deeper: |
+          After the break, every point is joined to the − end through good parts that drop nothing. That is why Q, R and S all read 0 V.
+
+  - type: question
+    id: why-good-parts-read-zero
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A series circuit has a break in it. The battery is still connected, and a voltmeter across one of the **good** lamps reads 0 V.
+
+        **Why does a good lamp read 0 V here?**
+      hints:
+        - "A lamp's voltage is a drop: V = I × R. What is I?"
+      options:
+        - id: a
+          text: "No current is flowing through it, and a resistance with no current drops no voltage."
+          correct: true
+          short: "V = I × R, and I is zero."
+          feedback: |
+            **Right.** The break has stopped the current everywhere. V = I × R, so with no current the lamp drops nothing, and its two sides are at the same voltage.
+        - id: b
+          text: "The battery's voltage has dropped to zero."
+          misconception: dead-circuit-means-dead-supply
+          short: "The battery still measures its full voltage. It is all across the break."
+          feedback: |
+            **Not quite.** The battery is still at its full voltage, and a meter across it would show that. All of it is across the break.
+
+            The good lamp reads 0 V because **no current flows through it**, so it drops nothing.
+        - id: c
+          text: "The lamp must be broken as well."
+          misconception: zero-reading-marks-fault
+          short: "Zero is what a good part reads when nothing flows."
+          feedback: |
+            **Not quite.** In a dead series circuit, 0 V is what every good part reads. The broken part is the one with the full supply voltage across it.
+
+            The good lamp reads 0 V because **no current flows through it**, so it drops nothing.
+        - id: d
+          text: "A voltmeter can't work unless current is flowing in the circuit."
+          misconception: meter-needs-circuit-current
+          short: "The same meter reads the full voltage across the break."
+          feedback: |
+            **Not quite.** The meter is working: put it across the break and it shows the full supply voltage. It reads 0 V here because the lamp's two sides really are at the same voltage.
+
+            **No current flows through the lamp**, so it drops nothing.
+      simpler: |
+        No current, no drop. Both sides of the lamp are at the same voltage.
+      deeper: |
+        With no drop across it, a good part in a dead circuit behaves like plain wire. That is how the battery's full voltage gets carried all the way to the two sides of the break.
+    variants:
+      - kind: choice
+        prompt: |
+          A friend is hunting for a broken part in a dead series circuit, with the power on. They say: "The broken part will read 0 V, because nothing is happening there."
+
+          **What is wrong with that?**
+        hints:
+          - "Is anything happening in the good parts?"
+        options:
+          - id: a
+            text: "Nothing is happening in the good parts either, and they are the ones that read 0 V. The broken part reads the full supply voltage."
+            correct: true
+            short: "Good parts read zero. The break has the whole supply voltage."
+            feedback: |
+              **Right.** No current flows anywhere, so every good part drops nothing. The battery's voltage has to appear somewhere in the loop, and it appears across the gap.
+          - id: b
+            text: "Nothing. A broken part does read 0 V."
+            misconception: broken-part-reads-zero
+            short: "The break is the one place the full voltage shows up."
+            feedback: |
+              **Not quite.** A voltmeter reads the difference between two points. One side of the break is still joined to the battery's + end, and the other side to its − end.
+
+              The broken part reads **the full supply voltage**. The good parts read 0 V.
+          - id: c
+            text: "A meter can't give any reading in a dead circuit."
+            misconception: meter-needs-circuit-current
+            short: "It reads zero across good parts, and the full voltage across the break."
+            feedback: |
+              **Not quite.** The meter reads perfectly well with the power on: 0 V across each good part, and the full supply voltage across the break.
+
+              That difference is what finds the fault.
+        simpler: |
+          Good parts read zero. The broken one reads the full voltage.
+        deeper: |
+          The friend's rule does fit a different fault. A **shorted** part reads 0 V while the rest of the circuit keeps working.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **In a dead series circuit, the full supply voltage appears across the break.** Every good part reads 0 V.
+    points:
+      - Leave the power on, and check the supply first.
+      - "No current means no drop across good parts: V = I × R, and I is zero."
+      - With the black probe on the − end, walk the red probe along. The break is between the last full reading and the first zero.
+    bench:
+      text: |
+        Build the two-resistor divider from lesson 3.1.5 on a breadboard, with a 9 V battery. Pull one leg of the top resistor out of the board, so the loop is broken.
+
+        With the battery still connected, measure across the bottom resistor. Then measure across the gap, from the loose leg to the hole it came out of. Which reading is zero, and which is the battery's voltage?

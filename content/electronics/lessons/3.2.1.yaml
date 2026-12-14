@@ -1,0 +1,642 @@
+id: "3.2.1"
+title: "Side by side: parallel circuits"
+minutes: 5
+goal: Pick out parts that are in parallel, and say that each of them has the same voltage across it.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        expectLit: [l1, l2]
+        wires: [[0, 0, 5, 0], [0, 2, 5, 2]]
+        dots: [[3, 0], [3, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+          - { id: l1, kind: lamp, at: [3, 0, 3, 2], label: lamp 1 }
+          - { id: l2, kind: lamp, at: [5, 0, 5, 2], label: lamp 2 }
+    prompt: |
+      Section 3.1 was about parts in series, which **share** the battery's voltage between them.
+
+      These two lamps are joined a different way: side by side, each with its own path from the top wire to the bottom wire. The battery is 6 V.
+
+      **What is the voltage across each lamp?**
+    options:
+      - { id: b, text: "3 V each. The two lamps share the 6 V." }
+      - { id: a, text: "6 V each." }
+      - { id: c, text: "6 V across lamp 1, and less across lamp 2, which is farther from the battery." }
+      - { id: d, text: "12 V each. Two paths double it." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 6
+        rows: 2
+        tap: nodes
+        showVolts: true
+        wires: [[0, 0, 1, 0], [1, 0, 6, 0], [0, 2, 1, 2], [1, 2, 6, 2]]
+        dots: [[2, 0], [2, 2], [4, 0], [4, 2]]
+        tags:
+          - { at: [1, 0], text: P }
+          - { at: [1, 2], text: Q, dy: 15 }
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+          - { id: l1, kind: lamp, at: [2, 0, 2, 2], label: lamp 1, flip: true }
+          - { id: l2, kind: lamp, at: [4, 0, 4, 2], label: lamp 2 }
+          - { id: v, kind: voltmeter, at: [6, 0, 6, 2] }
+        faults:
+          - { part: l1, kind: open, label: Unscrew lamp 1, undo: Screw lamp 1 back in }
+        checks:
+          - { volts: { v: 6, l1: 6, l2: 6 }, lit: [l1, l2] }
+          - { fault: { l1: open }, volts: { v: 6, l2: 6 }, lit: [l2] }
+    intro: |
+      **Find out what each lamp is joined to.** Tap a wire to light up everything connected to it, as in lesson 2.1.2. The line under the drawing tells you its voltage.
+
+      A voltmeter is connected on the right, between the top wire and the bottom wire.
+    tasks:
+      - id: top
+        text: Tap the top wire, at point P
+        event: node-P
+        caption: "The whole top wire is one node, at 6 V. The top end of each lamp is joined to it."
+      - id: bottom
+        text: Tap the bottom wire, at point Q
+        event: node-Q
+        caption: "One node again, at 0 V. The bottom end of each lamp is joined to it. So each lamp sits between 6 V and 0 V."
+      - id: unscrew
+        text: Unscrew lamp 1, and watch lamp 2 and the voltmeter
+        event: fault-l1-open
+        caption: "Lamp 2 is still lit, and the voltmeter still reads 6.00 V. Lamp 2 never depended on lamp 1."
+    responses:
+      a: |
+        **Your guess: 6 V each. Correct.**
+
+        The top wire is one node at 6 V, and the bottom wire is one node at 0 V. Each lamp has one end on each. So each lamp has the whole 6 V across it.
+
+        Taking lamp 1 away changed nothing for lamp 2. Its two ends were still on the same two nodes, and the voltmeter stayed on 6.00 V.
+
+        Parts joined like this, between the same two nodes, are **in parallel**.
+      b: |
+        **Your guess: 3 V each, because the lamps share the 6 V.**
+
+        Sharing is the rule for parts in series, where the voltage is used up in stages along one path. These lamps are not on one path. Each has a path of its own.
+
+        The top wire is one node at 6 V, and the bottom wire is one node at 0 V. Each lamp has one end on each, so **each lamp has the whole 6 V across it**. When you unscrewed lamp 1, the voltmeter stayed on 6.00 V. Had the lamps been sharing, lamp 2's voltage would have jumped.
+
+        Parts joined like this, between the same two nodes, are **in parallel**.
+      c: |
+        **Your guess: 6 V across lamp 1, and less across lamp 2, which is farther away.**
+
+        Distance along a wire costs nothing. Lesson 2.1.2 showed that everything joined by plain wire is one node, with one voltage.
+
+        The whole top wire is at 6 V, whether you look next to the battery or at the far end. The whole bottom wire is at 0 V. Each lamp has one end on each, so **each lamp has the whole 6 V across it**, however far along it sits.
+
+        Parts joined like this, between the same two nodes, are **in parallel**.
+      d: |
+        **Your guess: 12 V each, because two paths double it.**
+
+        The battery sets the voltage, and adding paths can't raise it. A second path gives the charge another way round. It doesn't push any harder.
+
+        The top wire is one node at 6 V, and the bottom wire is one node at 0 V. Each lamp has one end on each, so **each lamp has 6 V across it**: the battery's voltage, no more and no less.
+
+        Parts joined like this, between the same two nodes, are **in parallel**.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Checkout lanes
+    figure:
+      scene: schematic
+      config:
+        cols: 6
+        rows: 2
+        tap: nodes
+        showVolts: true
+        expectLit: [l]
+        wires: [[0, 0, 6, 0], [0, 2, 6, 2]]
+        dots: [[2, 0], [2, 2], [4, 0], [4, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+          - { id: l, kind: lamp, at: [2, 0, 2, 2], label: lamp, flip: true }
+          - { id: r1, kind: resistor, at: [4, 0, 4, 2], ohms: 60, label: "60 Ω" }
+          - { id: r2, kind: resistor, at: [6, 0, 6, 2], ohms: 300, label: "300 Ω" }
+        checks:
+          - { volts: { l: 9, r1: 9, r2: 9 } }
+    body: |
+      **Picture the checkout lanes in a supermarket.** Every lane starts from the same sales floor and ends at the same exit. A shopper goes through one lane, and it doesn't matter which: they all lead from the same place to the same place.
+
+      A parallel circuit is built like that. The definition is short:
+
+      **Parts are in parallel when they are connected between the same two nodes.**
+
+      A node, from lesson 2.1.2, is everything joined together by plain wire. In the picture above, the top wire is one node and the bottom wire is the other. Each of the three parts has one end on each. Tap the wires to check.
+
+      One thing follows straight away:
+
+      **Parts in parallel all have the same voltage across them.**
+
+      It can't be otherwise. A node has just one voltage. If two parts share the same pair of nodes, they share the same pair of voltages, and so the same difference. Here every part has the battery's full 9 V across it, even though the three parts are quite different.
+
+      Compare that with series. **In series, the current is the same and the voltage is shared. In parallel, the voltage is the same.** What happens to the current is the subject of the next lesson.
+    breaks: |
+      A shopper chooses a lane. Charge doesn't choose. How much current each branch carries is settled by the branch's resistance, and lesson 3.2.5 shows how.
+    simpler: |
+      Parallel means side by side between the same two nodes. Every part in parallel gets the same voltage.
+    deeper: |
+      You have already used a parallel connection. In lesson 2.2.4, the voltmeter went **across** a part, with one probe on each side of it. The meter and the part were between the same two nodes, so the meter had the part's voltage across it. That is why it could read it.
+
+      Each path between the two nodes is called a **branch**. This picture has three branches.
+    another: |
+      Think of the rungs of a ladder. Every rung runs from the same left rail to the same right rail. Take one rung out, and the others still join the two rails exactly as before.
+
+  - type: teach
+    title: Same two nodes is the test
+    figure:
+      scene: sort
+      config:
+        buckets:
+          - { id: parallel, label: Parallel, tone: leaf }
+          - { id: not, label: Not parallel, tone: clay }
+        items:
+          - id: plain
+            text: "Lamp 1 and lamp 2"
+            bucket: parallel
+            why: "Each lamp has one end on the top wire and the other end on the bottom wire. Same two nodes."
+            figure:
+              cols: 4
+              rows: 2
+              wires: [[0, 0, 4, 0], [0, 2, 4, 2]]
+              dots: [[2, 0], [2, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: l1, kind: lamp, at: [2, 0, 2, 2], label: lamp 1 }
+                - { id: l2, kind: lamp, at: [4, 0, 4, 2], label: lamp 2 }
+          - id: between
+            text: "Lamp 1 and lamp 2"
+            bucket: not
+            why: "They are drawn side by side, but a resistor sits between their top ends. Lamp 2's top end is on a different node from lamp 1's, at a lower voltage. That is why lamp 2 is dimmer."
+            figure:
+              cols: 4
+              rows: 2
+              wires: [[0, 0, 2, 0], [0, 2, 4, 2]]
+              dots: [[2, 0], [2, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: l1, kind: lamp, at: [2, 0, 2, 2], label: lamp 1 }
+                - { id: r, kind: resistor, at: [2, 0, 4, 0], ohms: 30 }
+                - { id: l2, kind: lamp, at: [4, 0, 4, 2], label: lamp 2 }
+          - id: turned
+            text: "Lamp 1 and lamp 2"
+            bucket: parallel
+            why: "One lamp is drawn upright and the other lying down, but follow the wires. Each lamp has one end on the top node and its other end on the bottom node."
+            figure:
+              cols: 4
+              rows: 2
+              wires: [[0, 0, 2, 0], [0, 2, 4, 2], [4, 0, 4, 2]]
+              dots: [[2, 0], [2, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: l1, kind: lamp, at: [2, 0, 2, 2], label: lamp 1 }
+                - { id: l2, kind: lamp, at: [2, 0, 4, 0], label: lamp 2 }
+          - id: loop
+            text: "Lamp 1 and lamp 2"
+            bucket: not
+            why: "There is one path through both lamps and no junction between them. That is series. The lamps share only one node: the wire that joins them."
+            figure:
+              cols: 4
+              rows: 2
+              wires: [[0, 0, 2, 0], [4, 2, 0, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: l1, kind: lamp, at: [2, 0, 4, 0], label: lamp 1 }
+                - { id: l2, kind: lamp, at: [4, 0, 4, 2], label: lamp 2 }
+    body: |
+      **As with series, the test is about connections and not about how the page looks.**
+
+      Try the four cards above. For each, decide whether the two lamps are in parallel.
+
+      The test to use each time:
+
+      1. Put a finger on one end of the first part. Everything joined to it by plain wire is one node.
+      2. Is one end of the second part on that node?
+      3. Do the same for the other end. **If both parts have their ends on the same two nodes, they are in parallel.**
+
+      "Side by side" is a handy picture, and it is how parallel parts are usually drawn. But two parts drawn side by side can fail the test, and two parts drawn at right angles can pass it.
+    simpler: |
+      Check both ends. Same node at one end, and same node at the other end: parallel.
+    deeper: |
+      Two parts that are in parallel can't also be in series with each other, unless they are the only two parts in the whole circuit.
+
+      Many pairs of parts are neither. On the second card, lamp 1 and lamp 2 are not in series and not in parallel. Lesson 3.3.1 looks at circuits like that one.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: spot-the-parallel
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          view: all
+          drawings:
+            - label: Drawing 1
+              cols: 4
+              rows: 2
+              wires: [[0, 0, 2, 0], [4, 2, 0, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: r1, kind: resistor, at: [2, 0, 4, 0] }
+                - { id: r2, kind: resistor, at: [4, 0, 4, 2] }
+            - label: Drawing 2
+              cols: 4
+              rows: 2
+              wires: [[0, 0, 2, 0], [0, 2, 4, 2], [4, 0, 4, 2]]
+              dots: [[2, 0], [2, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: r1, kind: resistor, at: [2, 0, 2, 2] }
+                - { id: r2, kind: resistor, at: [2, 0, 4, 0] }
+            - label: Drawing 3
+              cols: 4
+              rows: 2
+              wires: [[0, 0, 2, 0], [0, 2, 4, 2]]
+              dots: [[2, 0], [2, 2]]
+              parts:
+                - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                - { id: r1, kind: resistor, at: [2, 0, 2, 2] }
+                - { id: l, kind: lamp, at: [2, 0, 4, 0] }
+                - { id: r2, kind: resistor, at: [4, 0, 4, 2] }
+          unlit: true
+      prompt: |
+        Each drawing has two resistors.
+
+        **In which drawing are the two resistors in parallel?**
+      hints:
+        - "For each resistor, find the node at each of its ends."
+        - "Parallel needs the same two nodes for both resistors."
+      options:
+        - id: a
+          text: "Drawing 2"
+          correct: true
+          short: "Both resistors run from the top node to the bottom node."
+          feedback: |
+            **Right.** In drawing 2, one resistor is upright and the other lies along the top. But each has one end on the top node and its other end on the wire that leads to the bottom. Same two nodes, so they are in parallel.
+        - id: b
+          text: "Drawing 1"
+          misconception: series-taken-for-parallel
+          short: "One path through both, with no junction: that is series."
+          feedback: |
+            **Not quite.** In drawing 1 the current goes through one resistor and then the other, with no junction between. That is series. The two resistors share only the corner that joins them.
+
+            The resistors in **drawing 2** are in parallel: each runs between the same two nodes.
+        - id: c
+          text: "Drawing 3"
+          misconception: drawn-side-by-side-means-parallel
+          short: "Side by side, but the lamp separates their top ends."
+          feedback: |
+            **Not quite.** The resistors in drawing 3 are drawn side by side, which is what makes it tempting. But the lamp sits between their top ends, so those ends are on two different nodes.
+
+            The resistors in **drawing 2** are in parallel: each runs between the same two nodes.
+        - id: d
+          text: "Drawings 2 and 3"
+          misconception: drawn-side-by-side-means-parallel
+          short: "Drawing 2, yes. In drawing 3 the lamp separates their top ends."
+          feedback: |
+            **Half right.** Drawing 2 is parallel. In drawing 3 the resistors look side by side, but the lamp sits between their top ends, so those ends are on different nodes.
+
+            Only **drawing 2** passes the test.
+      simpler: |
+        Drawing 2. Both resistors have one end on the top wire and one end on the bottom wire.
+      deeper: |
+        In drawing 3, the lamp and the right-hand resistor are in series with each other. That pair, taken together, is in parallel with the left-hand resistor. Lesson 3.3.1 shows how to read a circuit in groups like this.
+    variants:
+      - kind: choice
+        figure:
+          scene: schematic
+          config:
+            view: all
+            unlit: true
+            drawings:
+              - label: Drawing 1
+                cols: 4
+                rows: 2
+                wires: [[0, 0, 2, 0], [0, 2, 4, 2]]
+                dots: [[2, 0], [2, 2]]
+                parts:
+                  - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                  - { id: l1, kind: lamp, at: [2, 0, 2, 2] }
+                  - { id: r, kind: resistor, at: [2, 0, 4, 0], ohms: 30 }
+                  - { id: l2, kind: lamp, at: [4, 0, 4, 2] }
+              - label: Drawing 2
+                cols: 4
+                rows: 2
+                wires: [[2, 0, 4, 0], [4, 0, 4, 2], [2, 2, 0, 2]]
+                parts:
+                  - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+                  - { id: l1, kind: lamp, at: [0, 0, 2, 0] }
+                  - { id: l2, kind: lamp, at: [4, 2, 2, 2] }
+              - label: Drawing 3
+                cols: 4
+                rows: 2
+                wires: [[0, 0, 4, 0], [0, 2, 4, 2]]
+                dots: [[2, 0], [2, 2]]
+                parts:
+                  - { id: l1, kind: lamp, at: [0, 0, 0, 2] }
+                  - { id: b, kind: battery, at: [2, 0, 2, 2], volts: 6 }
+                  - { id: l2, kind: lamp, at: [4, 0, 4, 2] }
+        prompt: |
+          Each drawing has two lamps.
+
+          **In which drawing are the two lamps in parallel?**
+        hints:
+          - "For each lamp, find the node at each of its ends."
+        options:
+          - id: a
+            text: "Drawing 3"
+            correct: true
+            short: "Far apart, but both run from the top wire to the bottom wire."
+            feedback: |
+              **Right.** The lamps in drawing 3 are at opposite ends of the page, with the battery between them. But each has one end on the top wire and one end on the bottom wire. Same two nodes.
+          - id: b
+            text: "Drawing 1"
+            misconception: drawn-side-by-side-means-parallel
+            short: "Side by side, but the resistor separates their top ends."
+            feedback: |
+              **Not quite.** They are drawn side by side, but the resistor sits between their top ends, so those ends are on different nodes.
+
+              The lamps in **drawing 3** are in parallel.
+          - id: c
+            text: "Drawing 2"
+            misconception: series-taken-for-parallel
+            short: "One path through both lamps: that is series."
+            feedback: |
+              **Not quite.** In drawing 2 there is one path through both lamps, with no junction between. That is series.
+
+              The lamps in **drawing 3** are in parallel.
+        simpler: |
+          Drawing 3. Each lamp runs from the top wire to the bottom wire.
+        deeper: |
+          In drawing 3 the battery is in parallel with both lamps as well. It is one more part connected between the same two nodes.
+
+  - type: question
+    id: same-voltage-in-parallel
+    question:
+      kind: choice
+      prompt: |
+        Three lamps are connected in parallel across a 12 V battery.
+
+        **What is the voltage across each lamp?**
+      hints:
+        - "What are the two ends of each lamp joined to?"
+      options:
+        - id: a
+          text: "12 V"
+          correct: true
+          short: "Same two nodes, so the same voltage: the battery's 12 V."
+          feedback: |
+            **Right.** Each lamp is connected between the same two nodes as the battery, so each has the battery's whole 12 V across it.
+        - id: b
+          text: "4 V. The three lamps share the 12 V."
+          misconception: voltage-split-between-branches
+          short: "Sharing voltage is the series rule. Parallel parts each get all of it."
+          feedback: |
+            **Not quite.** Parts share the voltage when they are in series, one after another on a single path. In parallel, every part is joined straight to the same two nodes.
+
+            Each lamp has the full **12 V** across it.
+        - id: c
+          text: "36 V. Three branches, each adding 12 V."
+          misconception: branches-add-voltage
+          short: "Extra branches don't raise the voltage. The battery sets it."
+          feedback: |
+            **Not quite.** Only the battery supplies voltage, and it supplies 12 V. More branches give the charge more ways round, but no extra push.
+
+            Each lamp has **12 V** across it.
+        - id: d
+          text: "It depends on each lamp's resistance."
+          misconception: resistance-sets-parallel-voltage
+          short: "In parallel the nodes set the voltage. Resistance sets the current."
+          feedback: |
+            **Not quite.** In series, a part's resistance does decide its share of the voltage. In parallel, the voltage is fixed by the two nodes the part sits between, whatever the part is.
+
+            Each lamp has **12 V** across it. What a lamp's resistance decides is how much current it carries.
+      simpler: |
+        Parallel: every part gets the same voltage. Here that is 12 V.
+      deeper: |
+        This is why lamps for a house or a car are all made for one voltage. Wired in parallel, each gets the full supply voltage however many others are switched on.
+    variants:
+      - kind: choice
+        prompt: |
+          A resistor and a buzzer are connected in parallel. A voltmeter across the resistor reads **5 V**.
+
+          **What would the voltmeter read across the buzzer?**
+        hints:
+          - "The buzzer is between the same two nodes as the resistor."
+        options:
+          - id: a
+            text: "5 V"
+            correct: true
+            short: "Same two nodes, same voltage."
+            feedback: |
+              **Right.** The two parts sit between the same two nodes, so the difference between those nodes is the voltage across both.
+          - id: b
+            text: "Less than 5 V. The resistor has taken its share already."
+            misconception: voltage-split-between-branches
+            short: "Shares are for series. In parallel each part gets the same."
+            feedback: |
+              **Not quite.** Parts take shares of the voltage when they are in series. These two are in parallel.
+
+              The buzzer has **5 V** across it, the same as the resistor.
+          - id: c
+            text: "You can't tell without knowing the buzzer's resistance."
+            misconception: resistance-sets-parallel-voltage
+            short: "In parallel the voltage doesn't depend on the part."
+            feedback: |
+              **Not quite.** The buzzer's resistance decides its current. Its voltage is set by the two nodes it is connected between, and those are the resistor's nodes too.
+
+              It reads **5 V**.
+        simpler: |
+          In parallel, one reading covers both parts. 5 V.
+        deeper: |
+          The voltmeter itself is in parallel with whatever it measures. That is why it shows the part's voltage.
+
+  - type: question
+    id: big-and-small-in-parallel
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A 10 Ω resistor and a 1,000 Ω resistor are connected in parallel across a 9 V battery.
+
+        **Which resistor has the larger voltage across it?**
+      hints:
+        - "Would the answer be different if they were in series?"
+        - "In parallel, what sets the voltage across a part?"
+      options:
+        - id: a
+          text: "Neither. Each has 9 V across it."
+          correct: true
+          short: "Parallel: same two nodes, same 9 V, whatever the resistance."
+          feedback: |
+            **Right.** Both resistors are connected between the same two nodes, so both have 9 V across them. Their sizes make no difference to that.
+        - id: b
+          text: "The 1,000 Ω resistor. A larger resistor takes a larger share."
+          misconception: series-rule-used-in-parallel
+          short: "True in series. In parallel there are no shares."
+          feedback: |
+            **Not quite.** That is exactly right for two resistors in series, as lesson 3.1.3 showed. In parallel, the voltage isn't shared out at all.
+
+            **Each has 9 V across it.**
+        - id: c
+          text: "The 10 Ω resistor. More current flows through it."
+          misconception: more-current-means-more-voltage
+          short: "It does carry more current. The voltage is the same for both."
+          feedback: |
+            **Not quite.** The 10 Ω resistor does carry far more current: a hundred times as much. But that is because it has the same 9 V across a much smaller resistance.
+
+            **Each has 9 V across it.**
+        - id: d
+          text: "The 1,000 Ω resistor has nearly all 9 V, and the 10 Ω resistor almost none."
+          misconception: series-rule-used-in-parallel
+          short: "That describes the same pair in series."
+          feedback: |
+            **Not quite.** That is what would happen if the two were in series. In parallel, each one is joined straight to the battery's two nodes.
+
+            **Each has 9 V across it.**
+      simpler: |
+        In parallel, every part gets the same voltage. Both have 9 V.
+      deeper: |
+        The same two resistors behave in opposite ways in the two arrangements. In series they carry the same current and have very different voltages. In parallel they have the same voltage and carry very different currents.
+    variants:
+      - kind: choice
+        prompt: |
+          A small lamp and a large motor are connected in parallel across a 12 V battery. The motor draws twenty times as much current as the lamp.
+
+          **Which has the larger voltage across it?**
+        hints:
+          - "What are the two ends of each part joined to?"
+        options:
+          - id: a
+            text: "Neither. Each has 12 V across it."
+            correct: true
+            short: "Same two nodes, same voltage."
+            feedback: |
+              **Right.** The lamp and the motor sit between the same two nodes, so each has 12 V across it. The motor's larger current comes from its smaller resistance.
+          - id: b
+            text: "The motor. It draws more current, so it must have more voltage."
+            misconception: more-current-means-more-voltage
+            short: "More current here means less resistance, not more voltage."
+            feedback: |
+              **Not quite.** With the same voltage across both, the part with less resistance carries more current. That is the motor.
+
+              **Each has 12 V across it.**
+          - id: c
+            text: "The lamp. The motor's current leaves less voltage for itself."
+            misconception: voltage-split-between-branches
+            short: "Branches don't take voltage from one another."
+            feedback: |
+              **Not quite.** One branch doesn't take voltage away from another. Each is joined to the same two nodes.
+
+              **Each has 12 V across it.**
+        simpler: |
+          Both are in parallel with the battery. Both have 12 V.
+        deeper: |
+          A real battery's voltage does sag a little when a large motor starts, and it sags for everything connected in parallel with it. Lesson 3.3.6 explains why.
+
+  - type: question
+    id: one-out-other-stays
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Two lamps are in parallel across a battery. One lamp is unscrewed. The other stays lit, exactly as bright as before.
+
+        **Why is it not affected?**
+      hints:
+        - "What are the two ends of the remaining lamp joined to now?"
+      options:
+        - id: a
+          text: "Its two ends are still joined to the same two nodes, so it still has the battery's voltage across it."
+          correct: true
+          short: "Same nodes, same voltage, same current as before."
+          feedback: |
+            **Right.** Each lamp has its own path between the two nodes. Removing one path leaves the other untouched: same voltage across it, so the same current through it.
+        - id: b
+          text: "The missing lamp's current is passed on to it."
+          misconception: current-handed-to-neighbor
+          short: "Then it would get brighter. Its current doesn't change."
+          feedback: |
+            **Not quite.** If it received extra current, it would get brighter, and it doesn't. The removed lamp's current simply stops flowing, and the battery supplies less.
+
+            The remaining lamp is unaffected because **its ends are still on the same two nodes**.
+        - id: c
+          text: "It now gets all of the voltage, in place of half of it."
+          misconception: voltage-split-between-branches
+          short: "It had all of the voltage already."
+          feedback: |
+            **Not quite.** Parallel lamps don't split the voltage. Each one had the full battery voltage before, and the remaining one still does.
+
+            It is unaffected because **its ends are still on the same two nodes**.
+        - id: d
+          text: "A lamp only goes out when the battery is disconnected."
+          misconception: break-never-matters
+          short: "In series, removing one lamp put both out."
+          feedback: |
+            **Not quite.** Lesson 3.1.1 showed two lamps in series: unscrew one, and both go dark. Whether a lamp survives depends on how it is connected.
+
+            Here it stays lit because **its ends are still on the same two nodes**.
+      simpler: |
+        Each lamp has its own path to the battery. Take one away and the other's path is still complete.
+      deeper: |
+        The lights and outlets in a house are wired in parallel for this reason. Each gets the full supply voltage, and switching one off does nothing to the rest. Lesson 3.4.1 compares what failures do in series and in parallel.
+    variants:
+      - kind: choice
+        prompt: |
+          A car's two headlights are wired in parallel across its 12 V battery. One headlight burns out.
+
+          **What happens to the other one?**
+        hints:
+          - "Does the working headlight still have a complete path of its own?"
+        options:
+          - id: a
+            text: "It stays lit, as bright as before."
+            correct: true
+            short: "Its own path between the same two nodes is untouched."
+            feedback: |
+              **Right.** The working headlight is still connected between the same two nodes, with the same 12 V across it.
+          - id: b
+            text: "It goes out too."
+            misconception: one-failure-stops-everything
+            short: "That is what happens in series. These are in parallel."
+            feedback: |
+              **Not quite.** One failure stops everything when the parts are in series. In parallel, each has its own path.
+
+              The other headlight **stays lit, as bright as before**.
+          - id: c
+            text: "It gets brighter, because it now has all 12 V to itself."
+            misconception: voltage-split-between-branches
+            short: "It had all 12 V already."
+            feedback: |
+              **Not quite.** In parallel, each headlight had the full 12 V all along. Nothing more is available.
+
+              It **stays lit, as bright as before**.
+        simpler: |
+          In parallel, each headlight has its own path. One failing doesn't touch the other.
+        deeper: |
+          This is a safety choice as much as a convenience. Wired in series, one burned-out headlight would leave the driver with none.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Parts are in parallel when they are connected between the same two nodes.** Each of them has the same voltage across it.
+    points:
+      - To test for parallel, check both ends of each part. They must be on the same two nodes.
+      - Side by side on the page is the usual way to draw it, but it isn't the test.
+      - Each branch has its own path, so removing one branch leaves the others as they were.
+    bench:
+      text: |
+        Build the LED circuit from lesson 2.2.2: a resistor and an LED in a row between the breadboard's two power rails. Then add a second resistor and a second LED between the same two rails. Each LED needs a resistor of its own.
+
+        Both LEDs light. Now pull one LED out. The other stays lit, and just as bright. If you have a multimeter, measure from rail to rail before and after: the reading doesn't change.

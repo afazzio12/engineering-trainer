@@ -1,0 +1,578 @@
+id: "3.2.3"
+title: "More paths, less resistance"
+minutes: 5
+goal: Predict that adding a branch in parallel lowers the total resistance and raises the current from the battery.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        expectLit: [l1]
+        wires: [[2, 0, 5, 0], [0, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 6, label: "6 V" }
+          - { id: m0, kind: meter, at: [0, 0, 2, 0] }
+          - { id: l1, kind: lamp, at: [3, 0, 3, 4], label: lamp 1 }
+          - { id: s2, kind: switch, at: [5, 0, 5, 2] }
+          - { id: l2, kind: lamp, at: [5, 2, 5, 4], label: lamp 2 }
+        checks:
+          - { amps: { m0: 0.2 }, lit: [l1] }
+    prompt: |
+      Lamp 1 is lit, and the meter shows the battery supplying **0.20 A**.
+
+      Lamp 2 is identical. It sits in a branch of its own, in parallel with lamp 1, behind an open switch.
+
+      **You close the switch. What happens to the current from the battery?**
+    options:
+      - { id: b, text: "It halves. Two lamps have twice the resistance of one." }
+      - { id: c, text: "It stays at 0.20 A. The two lamps share it between them." }
+      - { id: a, text: "It doubles." }
+      - { id: d, text: "It rises a little, and lamp 1 dims to make up for it." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 6
+        rows: 4
+        status: true
+        total: true
+        wires: [[2, 0, 6, 0], [0, 4, 6, 4]]
+        dots: [[2, 0], [4, 0], [2, 4], [4, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 6, label: "6 V" }
+          - { id: m0, kind: meter, at: [0, 0, 2, 0] }
+          - { id: l1, kind: lamp, at: [2, 0, 2, 4], label: lamp 1 }
+          - { id: s2, kind: switch, at: [4, 0, 4, 2], label: S2 }
+          - { id: l2, kind: lamp, at: [4, 2, 4, 4], label: lamp 2 }
+          - { id: s3, kind: switch, at: [6, 0, 6, 2], label: S3 }
+          - { id: l3, kind: lamp, at: [6, 2, 6, 4], label: lamp 3 }
+        checks:
+          - { amps: { m0: 0.2 }, lit: [l1] }
+          - { closed: { s2: true }, amps: { m0: 0.4, l1: 0.2, l2: 0.2 }, lit: [l1, l2] }
+          - { closed: { s2: true, s3: true }, amps: { m0: 0.6, l1: 0.2 }, lit: [l1, l2, l3] }
+          - { closed: { s3: true }, amps: { m0: 0.4 }, lit: [l1, l3] }
+    intro: |
+      **Add lamps one at a time.** The three lamps are identical. Lamp 1 is always connected. Tap a switch to bring in another lamp, in parallel with it.
+
+      Watch the meter next to the battery. The lines under the drawing say what the whole circuit amounts to. Keep an eye on lamp 1 as well.
+    tasks:
+      - id: two
+        text: Close switch S2 to add lamp 2
+        event: switch-s2-closed
+        caption: "0.40 A: double. To the battery, the two lamps look like one 15 Ω resistor. Lamp 1 is as bright as ever."
+      - id: three
+        text: Close switch S3 to add lamp 3
+        event: switch-s3-closed
+        caption: "0.60 A, and the three lamps look like one 10 Ω resistor. Each lamp you add lowers the total."
+      - id: back
+        text: Open switch S2 again
+        event: switch-s2-open
+        caption: "Back to 0.40 A and 15 Ω. Taking a path away raises the total resistance again."
+    responses:
+      a: |
+        **Your guess: it doubles. Correct.**
+
+        One lamp drew 0.20 A. Two drew 0.40 A, and three drew 0.60 A.
+
+        Lamp 1 never dimmed. It kept its own 0.20 A throughout. Each extra lamp brought an extra 0.20 A of its own, and the battery supplied the lot.
+
+        More current from the same 6 V means **less total resistance**: 30 Ω with one lamp, 15 Ω with two, 10 Ω with three.
+      b: |
+        **Your guess: it halves, because two lamps have twice the resistance.**
+
+        That is exactly what happens when a second lamp is added **in series**. The current then has to get through both, one after the other.
+
+        Here the second lamp went in parallel. It gave the current a second way through, and the first way stayed open. The meter went **up**: 0.20 A with one lamp, 0.40 A with two, 0.60 A with three.
+
+        More current from the same 6 V means **less total resistance**, not more: 30 Ω, then 15 Ω, then 10 Ω.
+      c: |
+        **Your guess: it stays at 0.20 A, shared between the two lamps.**
+
+        If that were so, lamp 1 would have dimmed when lamp 2 came on. It didn't.
+
+        Each lamp has the battery's full 6 V across it, so each draws its own 0.20 A, whatever the others are doing. The battery supplies every branch: 0.20 A with one lamp, **0.40 A** with two, 0.60 A with three.
+
+        More current from the same 6 V means **less total resistance**: 30 Ω, then 15 Ω, then 10 Ω.
+      d: |
+        **Your guess: it rises a little, and lamp 1 dims to make up for it.**
+
+        The current did rise. But lamp 1 didn't dim at all, and the rise was a full doubling.
+
+        Each lamp has the battery's full 6 V across it, so each draws its own 0.20 A, whatever the others are doing. The battery supplies every branch: 0.20 A with one lamp, **0.40 A** with two, 0.60 A with three.
+
+        More current from the same 6 V means **less total resistance**: 30 Ω, then 15 Ω, then 10 Ω.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Opening another checkout lane
+    figure:
+      scene: schematic
+      config:
+        view: all
+        drawings:
+          - label: One lamp
+            cols: 4
+            rows: 2
+            wires: [[2, 0, 4, 0], [0, 2, 4, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+              - { id: m, kind: meter, at: [0, 0, 2, 0] }
+              - { id: l1, kind: lamp, at: [4, 0, 4, 2] }
+          - label: Two lamps
+            cols: 4
+            rows: 2
+            wires: [[2, 0, 4, 0], [0, 2, 4, 2]]
+            dots: [[2, 0], [2, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6 }
+              - { id: m, kind: meter, at: [0, 0, 2, 0] }
+              - { id: l2, kind: lamp, at: [2, 0, 2, 2] }
+              - { id: l1, kind: lamp, at: [4, 0, 4, 2] }
+        checks:
+          - { amps: { m: 0.2 } }
+          - { drawing: 2, amps: { m: 0.4, l1: 0.2, l2: 0.2 } }
+    body: |
+      **Picture a supermarket with one checkout lane open, and a line of shoppers waiting.** A second lane opens. The first cashier works no faster than before. But twice as many shoppers now get through each minute, because there are two ways through.
+
+      A branch in parallel is another lane. Two things you already know explain the meter:
+
+      - **Each lamp has the battery's full 6 V across it**, as lesson 3.2.1 showed. So each lamp carries just what it would carry alone: 6 ÷ 30 = 0.20 A.
+      - **The battery supplies every branch.** By Kirchhoff's current law, the branch currents add: 0.20 + 0.20 = 0.40 A.
+
+      Now look at it from the battery's side. It is pushing with the same 6 V and getting more current round. Using R = V ÷ I from lesson 1.5.3:
+
+      - one lamp: 6 ÷ 0.20 = **30 Ω**
+      - two lamps: 6 ÷ 0.40 = **15 Ω**
+      - three lamps: 6 ÷ 0.60 = **10 Ω**
+
+      **Every branch added in parallel gives the current one more way through. The total current goes up, and the total resistance goes down.**
+
+      None of the lamps has changed. The **total resistance** describes the whole collection: it is the one resistor that would draw the same current from the battery.
+    breaks: |
+      A store has only so many shoppers. A battery goes on supplying more current for every lane you open, until it can no longer keep up. Lesson 3.3.6 shows what happens then.
+    simpler: |
+      More branches, more ways through. More current flows, so the total resistance is lower.
+    deeper: |
+      This is why an overloaded power strip is a hazard. Everything plugged into it is in parallel, so each extra appliance adds its own current to the cord that feeds the strip. Plug in enough and the cord carries more than it was made for, and it heats up.
+    another: |
+      Think of a crowd leaving a hall. With one door open, people shuffle out slowly. Open a second door and the hall empties twice as fast, though nobody walks any faster through either door.
+
+  - type: teach
+    title: Adding a resistor doesn't always add resistance
+    figure:
+      scene: schematic
+      config:
+        view: tabs
+        total: true
+        drawings:
+          - label: One
+            cols: 4
+            rows: 2
+            wires: [[0, 0, 4, 0], [0, 2, 4, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: r1, kind: resistor, at: [4, 0, 4, 2], ohms: 30, label: "30 Ω" }
+          - label: Two in series
+            cols: 4
+            rows: 2
+            wires: [[0, 0, 2, 0], [0, 2, 4, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: r2, kind: resistor, at: [2, 0, 4, 0], ohms: 30, label: "30 Ω" }
+              - { id: r1, kind: resistor, at: [4, 0, 4, 2], ohms: 30, label: "30 Ω" }
+          - label: Two in parallel
+            cols: 5
+            rows: 2
+            wires: [[0, 0, 5, 0], [0, 2, 5, 2]]
+            dots: [[3, 0], [3, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+              - { id: r2, kind: resistor, at: [3, 0, 3, 2], ohms: 30, label: "30 Ω" }
+              - { id: r1, kind: resistor, at: [5, 0, 5, 2], ohms: 30, label: "30 Ω" }
+        checks:
+          - { amps: { b: 0.2 } }
+          - { drawing: 2, amps: { b: 0.1 } }
+          - { drawing: 3, amps: { b: 0.4 } }
+    body: |
+      **"Adding a resistor adds resistance" is only half true.** It depends on where the resistor goes. Switch between the three drawings above, and read the line under each.
+
+      - **One 30 Ω resistor.** The battery supplies 0.20 A.
+      - **A second one in series.** The current now has to get through both, one after the other. The total is 60 Ω, as in lesson 3.1.2, and the current falls to 0.10 A.
+      - **A second one in parallel.** The current now has a second way through. The total is 15 Ω, and the current rises to 0.40 A.
+
+      The same two resistors give 60 Ω one way and 15 Ω the other.
+
+      There is a rule worth carrying with you:
+
+      **The total resistance of parts in parallel is always less than the smallest of them.**
+
+      Here is why. Take the smallest resistor alone: it would carry a certain current. Now put anything else in parallel with it. The first resistor still carries what it did, and the new branch adds some current of its own. More current than the smallest alone means less resistance than the smallest alone.
+
+      It holds even when the new branch is enormous. Put a million ohms in parallel with 10 Ω and the total drops below 10 Ω, by a whisker.
+    simpler: |
+      In series, an extra resistor is one more obstacle: more resistance. In parallel, it is one more path: less resistance.
+    deeper: |
+      The rule gives a quick way to check any parallel calculation. If the answer comes out larger than the smallest resistor, a mistake has been made somewhere. The next lesson uses that check.
+
+      Two identical resistors in parallel always give half of one. Three identical ones give a third, as the three lamps did: 30 Ω became 10 Ω.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: heater-beside-motor
+    question:
+      kind: choice
+      prompt: |
+        A 12 V battery is running a motor. A heater is then connected in parallel with the motor.
+
+        **What happens to the total resistance connected to the battery?**
+      hints:
+        - "Has the current gained a way through, or lost one?"
+      options:
+        - id: a
+          text: "It falls."
+          correct: true
+          short: "One more path for the current: less total resistance."
+          feedback: |
+            **Right.** The motor's path is still there, and the heater has added a second one. More current can flow, so the total resistance is lower.
+        - id: b
+          text: "It rises. The heater's resistance is added to the motor's."
+          misconception: adding-always-adds-resistance
+          short: "Resistances add in series. This heater went in parallel."
+          feedback: |
+            **Not quite.** Resistances add when the parts are in series, where the current must pass through each in turn. In parallel, the heater is an extra way through, and the motor's way is still open.
+
+            The total resistance **falls**.
+        - id: c
+          text: "It stays the same. The motor's resistance hasn't changed."
+          misconception: total-is-unchanged-by-branch
+          short: "The motor hasn't changed. The total has, because there is a new path."
+          feedback: |
+            **Not quite.** It is true that the motor's own resistance is the same. But the total describes everything connected to the battery, and that now includes a second path.
+
+            The total resistance **falls**.
+        - id: d
+          text: "It becomes the average of the motor's resistance and the heater's."
+          misconception: parallel-total-is-average
+          short: "An average lies between the two. The total is below both."
+          feedback: |
+            **Not quite.** An average would sit somewhere between the two resistances. The total of parts in parallel is always below the smaller one.
+
+            The total resistance **falls**.
+      simpler: |
+        A new branch is a new way through. The total resistance goes down.
+      deeper: |
+        The battery now supplies the motor's current and the heater's current together. The motor carries on exactly as before, with the same 12 V across it.
+    variants:
+      - kind: choice
+        prompt: |
+          A battery is lighting a lamp. A resistor is then connected in parallel with the lamp.
+
+          **What happens to the current the battery supplies?**
+        hints:
+          - "The lamp still draws what it did. What does the resistor add?"
+        options:
+          - id: a
+            text: "It rises."
+            correct: true
+            short: "The lamp's current, plus the resistor's."
+            feedback: |
+              **Right.** The lamp draws what it always did, and the resistor draws a current of its own. The battery supplies both.
+          - id: b
+            text: "It falls. There is more resistance in the circuit now."
+            misconception: adding-always-adds-resistance
+            short: "In parallel, a new part lowers the total resistance."
+            feedback: |
+              **Not quite.** A resistor added in series would cut the current. Added in parallel, it opens a second path, and the total resistance goes down.
+
+              The current **rises**.
+          - id: c
+            text: "It stays the same, and the lamp gets less of it."
+            misconception: fixed-current-shared-out
+            short: "A battery doesn't supply a fixed current. It supplies what the branches draw."
+            feedback: |
+              **Not quite.** A battery holds its voltage steady, and the current is whatever the branches draw at that voltage. The lamp keeps its current, and the resistor adds to it.
+
+              The current **rises**.
+        simpler: |
+          Another branch draws another current. The total goes up.
+        deeper: |
+          This is also why a battery runs down faster the more things you connect in parallel with it. Each one adds to the current it has to supply.
+
+  - type: question
+    id: below-the-smallest
+    question:
+      kind: choice
+      prompt: |
+        A 10 Ω resistor and a 1,000 Ω resistor are connected in parallel.
+
+        **Roughly what is their total resistance?**
+      hints:
+        - "Could the total be more than 10 Ω? The 10 Ω path is there either way."
+      options:
+        - id: a
+          text: "A little less than 10 Ω"
+          correct: true
+          short: "Always below the smallest. The big resistor adds only a trickle."
+          feedback: |
+            **Right.** The total must be below the smaller resistor. The 1,000 Ω branch carries only a hundredth as much current as the 10 Ω branch, so it lowers the total only slightly.
+        - id: b
+          text: "About 1,010 Ω"
+          misconception: series-rule-used-in-parallel
+          short: "Adding is the series rule."
+          feedback: |
+            **Not quite.** Adding the two is the rule for series. In parallel, the 10 Ω path stays open, so the total can't be more than 10 Ω.
+
+            It is **a little less than 10 Ω**.
+        - id: c
+          text: "About 505 Ω"
+          misconception: parallel-total-is-average
+          short: "That is the average. The total is below the smaller one."
+          feedback: |
+            **Not quite.** That is halfway between the two, which feels fair. But the current still has the whole 10 Ω path to use, so the total can't be more than 10 Ω.
+
+            It is **a little less than 10 Ω**.
+        - id: d
+          text: "A little less than 1,000 Ω"
+          misconception: larger-resistor-dominates-parallel
+          short: "In parallel the small resistor matters most."
+          feedback: |
+            **Not quite.** In series the large resistor dominates. In parallel it is the other way round: most of the current takes the easy branch, so the small resistor matters most.
+
+            The total is **a little less than 10 Ω**.
+      simpler: |
+        The total is always below the smallest resistor. Here that means just under 10 Ω.
+      deeper: |
+        The exact figure is 9.9 Ω. The next lesson shows how to work it out.
+    variants:
+      - kind: choice
+        prompt: |
+          A 100 Ω resistor has a 100,000 Ω resistor connected in parallel with it.
+
+          **Roughly what is the total resistance of the pair?**
+        hints:
+          - "The total of parts in parallel is always below the smallest."
+        options:
+          - id: a
+            text: "Just under 100 Ω"
+            correct: true
+            short: "Below the smallest, and only just."
+            feedback: |
+              **Right.** The huge resistor adds a tiny extra path, so the total falls only slightly below 100 Ω.
+          - id: b
+            text: "Just over 100 Ω"
+            misconception: adding-always-adds-resistance
+            short: "A parallel branch can only lower the total."
+            feedback: |
+              **Not quite.** A part added in parallel never raises the total. It is one more way through, however narrow.
+
+              The total is **just under 100 Ω**.
+          - id: c
+            text: "About 50,000 Ω"
+            misconception: parallel-total-is-average
+            short: "The average. The total is below the smaller one."
+            feedback: |
+              **Not quite.** That is about the average. The 100 Ω path is still open, so the total can't be more than 100 Ω.
+
+              It is **just under 100 Ω**.
+          - id: d
+            text: "Exactly 100 Ω. The big resistor makes no difference at all."
+            misconception: large-branch-carries-nothing
+            short: "It carries a little current, so it lowers the total a little."
+            feedback: |
+              **Very nearly.** In practice you could often treat it that way. But the large resistor does carry a small current, so the total is slightly lower.
+
+              It is **just under 100 Ω**.
+        simpler: |
+          Below the smallest, so just under 100 Ω.
+        deeper: |
+          The exact figure is 99.9 Ω. A voltmeter across a resistor has this effect: its very large resistance is in parallel with the part, and changes the total by almost nothing.
+
+  - type: question
+    id: first-lamp-brightness
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        One lamp is lit by a battery. A second, identical lamp is then connected in parallel with it. Assume the battery holds its voltage perfectly steady.
+
+        **What happens to the brightness of the first lamp?**
+      hints:
+        - "What is the voltage across the first lamp, before and after?"
+      options:
+        - id: a
+          text: "It stays the same."
+          correct: true
+          short: "Same voltage across it, so the same current through it."
+          feedback: |
+            **Right.** The first lamp still has the battery's full voltage across it, so it carries the same current and glows just as brightly. The second lamp's current is extra, and the battery supplies it.
+        - id: b
+          text: "It dims. The two lamps have to share the current."
+          misconception: fixed-current-shared-out
+          short: "There is no fixed current to share. The battery supplies more."
+          feedback: |
+            **Not quite.** It would dim if the battery supplied a fixed current to be divided up. A battery holds its voltage, and supplies whatever current the branches draw.
+
+            The first lamp's brightness **stays the same**.
+        - id: c
+          text: "It dims. The two lamps have to share the voltage."
+          misconception: voltage-split-between-branches
+          short: "Voltage is shared in series. In parallel each lamp gets all of it."
+          feedback: |
+            **Not quite.** Two lamps in series share the voltage, and both are dim. In parallel, each lamp is joined straight to the battery's two nodes.
+
+            The first lamp's brightness **stays the same**.
+        - id: d
+          text: "It gets brighter. The total resistance has fallen, so more current flows."
+          misconception: total-current-through-each-branch
+          short: "More current flows in total. The extra goes through the new lamp."
+          feedback: |
+            **Not quite.** The total resistance has fallen, and more current does leave the battery. But all of the extra goes through the second lamp. The first lamp's own current is unchanged.
+
+            Its brightness **stays the same**.
+      simpler: |
+        The first lamp still gets the full battery voltage, so nothing changes for it.
+      deeper: |
+        With a real battery, the first lamp does dim very slightly. Supplying twice the current makes a real battery's voltage sag a little. Lesson 3.3.6 explains why.
+    variants:
+      - kind: choice
+        prompt: |
+          Three identical lamps are lit, in parallel, from a battery that holds its voltage perfectly steady. One of the three is removed.
+
+          **What happens to the other two?**
+        hints:
+          - "What is the voltage across each remaining lamp now?"
+        options:
+          - id: a
+            text: "They stay exactly as bright as before."
+            correct: true
+            short: "Each still has the full battery voltage across it."
+            feedback: |
+              **Right.** Each remaining lamp still has the battery's voltage across it and carries its own current, as before. The battery simply supplies less in total.
+          - id: b
+            text: "They get brighter. They share out the missing lamp's current."
+            misconception: current-handed-to-neighbor
+            short: "The missing lamp's current just stops flowing."
+            feedback: |
+              **Not quite.** The removed lamp's current isn't handed on. It stops, and the battery supplies less.
+
+              The other two **stay exactly as bright as before**.
+          - id: c
+            text: "They go out. The circuit has been broken."
+            misconception: one-failure-stops-everything
+            short: "Only one branch is broken. The other two are complete."
+            feedback: |
+              **Not quite.** That would happen in series. In parallel, each lamp has a path of its own, and two of the three paths are still complete.
+
+              The other two **stay exactly as bright as before**.
+        simpler: |
+          Each lamp has its own path and its own full voltage. Removing one changes nothing for the others.
+        deeper: |
+          The total resistance goes up when the lamp is removed, from a third of one lamp's resistance to a half. Fewer paths, more resistance.
+
+  - type: question
+    id: rank-by-battery-current
+    held: true
+    question:
+      kind: order
+      prompt: |
+        Four arrangements of identical 30 Ω resistors are connected, one at a time, to the same battery.
+
+        **Put them in order of the current the battery supplies.**
+      hints:
+        - "Most current means least total resistance."
+        - "Series adds resistance. Each parallel branch takes some away."
+      items:
+        - { id: one, text: "One resistor" }
+        - { id: series, text: "Two in series" }
+        - { id: three, text: "Three in parallel" }
+        - { id: two, text: "Two in parallel" }
+      answer: [three, two, one, series]
+      topLabel: Most current
+      bottomLabel: Least current
+      correct: |
+        **Right.** Three in parallel is 10 Ω, two in parallel is 15 Ω, one alone is 30 Ω, and two in series is 60 Ω. The least resistance draws the most current.
+      recognized:
+        - order: [series, one, two, three]
+          misconception: order-flipped
+          feedback: |
+            **You have them in order, but upside down.** This is the order of the total resistance, largest first. The largest resistance draws the least current.
+
+            Most current first: **three in parallel, two in parallel, one, two in series**.
+        - order: [one, two, three, series]
+          misconception: adding-always-adds-resistance
+          feedback: |
+            **Not quite.** This treats every extra resistor as extra resistance. That is true in series. In parallel, each extra resistor is another way through, and the battery supplies more.
+
+            Most current first: **three in parallel, two in parallel, one, two in series**.
+        - order: [one, series, two, three]
+          misconception: adding-always-adds-resistance
+          feedback: |
+            **Not quite.** This treats every extra resistor as extra resistance. That is true in series. In parallel, each extra resistor is another way through, and the battery supplies more.
+
+            Most current first: **three in parallel, two in parallel, one, two in series**.
+      fallback: |
+        **Not quite.** Work out what each arrangement amounts to.
+
+        - Three in parallel: 10 Ω
+        - Two in parallel: 15 Ω
+        - One: 30 Ω
+        - Two in series: 60 Ω
+
+        The least resistance draws the most current, so that is the order: **three in parallel, two in parallel, one, two in series**.
+      simpler: |
+        More branches in parallel, more current. Series is the only one that cuts the current below a single resistor's.
+      deeper: |
+        On a 6 V battery the four currents would be 0.60 A, 0.40 A, 0.20 A and 0.10 A.
+    variants:
+      - kind: order
+        prompt: |
+          Three arrangements are made from identical 100 Ω resistors.
+
+          **Put them in order of total resistance.**
+        hints:
+          - "Series adds. Parallel gives less than one alone."
+        items:
+          - { id: one, text: "One resistor" }
+          - { id: parallel, text: "Two in parallel" }
+          - { id: series, text: "Two in series" }
+        answer: [series, one, parallel]
+        topLabel: Highest resistance
+        bottomLabel: Lowest resistance
+        correct: |
+          **Right.** Two in series make 200 Ω. One alone is 100 Ω. Two in parallel make 50 Ω.
+        recognized:
+          - order: [parallel, one, series]
+            misconception: order-flipped
+            feedback: |
+              **You have them in order, but upside down.** The highest resistance goes at the top.
+
+              **Two in series (200 Ω), one (100 Ω), two in parallel (50 Ω).**
+        fallback: |
+          **Not quite.** Two in series make 200 Ω, one alone is 100 Ω, and two in parallel make 50 Ω.
+
+          Highest first: **two in series, one, two in parallel**.
+        simpler: |
+          Series is more than one alone. Parallel is less than one alone.
+        deeper: |
+          With just two resistors you can make three different values: one alone, double, or half. With more resistors, mixing series and parallel gives many more.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Every branch added in parallel is one more way through.** The battery supplies more current, so the total resistance goes down.
+    points:
+      - Each branch draws its own current, as if the others weren't there.
+      - The total resistance of parts in parallel is always less than the smallest of them.
+      - A resistor added in series raises the total. The same resistor added in parallel lowers it.
+    bench:
+      text: |
+        If you built the two LED branches from lesson 3.2.1, put a multimeter in line with the battery, as in lesson 2.2.5, set to milliamps.
+
+        Read the current with one LED in place, then with both. The second reading should be about double the first. Pull one LED out and it drops back.

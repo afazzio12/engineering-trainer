@@ -1,0 +1,750 @@
+id: "3.3.3"
+title: "Working back out"
+minutes: 6
+goal: Starting from the total current, find the voltage across every resistor in a mixed circuit and the current through it.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        wires: [[2, 0, 3, 0], [3, 0, 5, 0], [2, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+          - { id: r2, kind: resistor, at: [3, 0, 3, 4], ohms: 30, label: "30 Ω" }
+          - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 20, label: "20 Ω" }
+          - { id: r4, kind: resistor, at: [5, 2, 5, 4], ohms: 40, label: "40 Ω" }
+          - { id: m, kind: meter, at: [2, 4, 0, 4] }
+        checks:
+          - { amps: { m: 0.3 } }
+    prompt: |
+      The last lesson boiled this circuit down to a single 30 Ω resistor. So the 9 V battery supplies 0.30 A, as the meter in the bottom wire shows.
+
+      **How much current flows through the 40 Ω resistor?**
+    options:
+      - { id: a, text: "0.30 A. The total current flows through every resistor." }
+      - { id: b, text: "0.10 A." }
+      - { id: c, text: "0.225 A. That is 9 V ÷ 40 Ω." }
+      - { id: d, text: "0.075 A. The 0.30 A is shared equally among the four resistors." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 5
+        tap: nodes
+        showVolts: true
+        wires: [[2, 0, 3, 0], [5, 2, 5, 3], [2, 5, 5, 5]]
+        dots: [[3, 0], [3, 5]]
+        tags:
+          - { at: [3, 0], text: P }
+          - { at: [5, 3], text: S }
+          - { at: [3, 5], text: Q }
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 5], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+          - { id: r2, kind: resistor, at: [3, 0, 3, 2], ohms: 30, label: "30 Ω" }
+          - { id: m2, kind: meter, at: [3, 2, 3, 5] }
+          - { id: m3, kind: meter, at: [3, 0, 5, 0] }
+          - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 20, label: "20 Ω" }
+          - { id: r4, kind: resistor, at: [5, 3, 5, 5], ohms: 40, label: "40 Ω" }
+          - { id: m1, kind: meter, at: [2, 5, 0, 5] }
+        checks:
+          - { amps: { m1: 0.3, m2: 0.2, m3: 0.1, r4: 0.1 }, volts: { r1: 3, r2: 6, r3: 2, r4: 4 } }
+    intro: |
+      **Read the voltage at three places.** The same circuit now has a meter in each branch as well as the one beside the battery.
+
+      Tap a wire to see what voltage it is at. The battery's + end is at 9 V, and its − end is at 0 V.
+    tasks:
+      - id: p
+        text: Tap the wire just after the 10 Ω resistor (point P)
+        event: node-P
+        caption: "6 V. The 10 Ω resistor has dropped 3 V on the way here. That is 0.30 A × 10 Ω."
+      - id: q
+        text: Tap the bottom wire (point Q)
+        event: node-Q
+        caption: "0 V. So the 30 Ω resistor has 6 V across it: 6 ÷ 30 = 0.20 A. Its meter agrees."
+      - id: s
+        text: Tap the wire between the 20 Ω and the 40 Ω (point S)
+        event: node-S
+        caption: "4 V. So the 40 Ω resistor has 4 V across it: 4 ÷ 40 = 0.10 A. The other 0.20 A went down the 30 Ω branch."
+    responses:
+      b: |
+        **Your guess: 0.10 A. Correct.**
+
+        The meter in the right-hand branch read 0.10 A, and the voltages show where that comes from.
+
+        The 0.30 A all passes through the 10 Ω resistor, which drops 3 V. That leaves 6 V at point P. The right-hand branch is 20 Ω + 40 Ω = 60 Ω, and 6 V across 60 Ω drives 0.10 A.
+
+        The other 0.20 A goes down the 30 Ω branch. Only the 10 Ω resistor carries the full 0.30 A.
+      a: |
+        **Your guess: 0.30 A, because the total current flows through every resistor.**
+
+        In a plain series circuit that is true, as lesson 3.1.1 showed. This circuit has a junction in it, and the current divides there.
+
+        The meters showed 0.30 A beside the battery, 0.20 A in the 30 Ω branch, and only **0.10 A** in the branch with the 40 Ω.
+
+        The voltages explain it. The 10 Ω resistor drops 3 V, which leaves 6 V at point P. The right-hand branch is 20 Ω + 40 Ω = 60 Ω, and 6 V across 60 Ω drives 0.10 A.
+
+        Only the 10 Ω resistor, which is in series with the battery, carries the full 0.30 A.
+      c: |
+        **Your guess: 0.225 A, from 9 V ÷ 40 Ω.**
+
+        Ohm's law is the right tool. But it needs the voltage across the 40 Ω resistor itself, and that isn't 9 V. The battery's 9 V is spread over the whole path.
+
+        You tapped the two ends of the 40 Ω resistor: 4 V at point S and 0 V at the bottom. So it has 4 V across it, and 4 ÷ 40 = **0.10 A**.
+
+        The meter in that branch read 0.10 A. Ohm's law works on any single part, as long as you use that part's own voltage.
+      d: |
+        **Your guess: 0.075 A, an equal share of the 0.30 A.**
+
+        Current does get shared in this circuit, but only at the junction, and only between the two branches. Lesson 3.2.5 showed that the easier branch takes more.
+
+        The meters read 0.20 A in the 30 Ω branch, and **0.10 A** in the branch with the 20 Ω and the 40 Ω. That branch has twice the resistance, 60 Ω, so it takes half as much current.
+
+        Resistors in series with each other don't share current at all. The 20 Ω and the 40 Ω carry the same 0.10 A.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Zoom back in, one step at a time
+    figure:
+      scene: schematic
+      config:
+        view: steps
+        sameTotal: true
+        drawings:
+          - label: One resistor
+            note: "Start from the simplified circuit: 9 V across 30 Ω gives 0.30 A."
+            cols: 5
+            rows: 4
+            wires: [[0, 0, 3, 0], [2, 4, 3, 4]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+              - { id: r, kind: resistor, at: [3, 0, 3, 4], ohms: 30, label: "30 Ω" }
+              - { id: m, kind: meter, at: [2, 4, 0, 4] }
+          - label: Two in series
+            action: Open up the 30 Ω
+            note: "Series: both carry the 0.30 A. Then V = I × R gives 3 V across the 10 Ω and 6 V across the 20 Ω."
+            cols: 5
+            rows: 4
+            wires: [[2, 0, 3, 0], [2, 4, 3, 4]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+              - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+              - { id: r234, kind: resistor, at: [3, 0, 3, 4], ohms: 20, label: "20 Ω" }
+              - { id: m, kind: meter, at: [2, 4, 0, 4] }
+          - label: A parallel pair appears
+            action: Open up the 20 Ω
+            note: "Parallel: both have the 6 V. Then I = V ÷ R gives 0.20 A in the 30 Ω and 0.10 A in the 60 Ω."
+            cols: 5
+            rows: 4
+            wires: [[2, 0, 3, 0], [3, 0, 5, 0], [2, 4, 5, 4]]
+            dots: [[3, 0], [3, 4]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+              - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+              - { id: r2, kind: resistor, at: [3, 0, 3, 4], ohms: 30, label: "30 Ω" }
+              - { id: r34, kind: resistor, at: [5, 0, 5, 4], ohms: 60, label: "60 Ω" }
+              - { id: m, kind: meter, at: [2, 4, 0, 4] }
+          - label: The whole circuit
+            action: Open up the 60 Ω
+            note: "Series again: both carry the 0.10 A. So there are 2 V across the 20 Ω and 4 V across the 40 Ω."
+            cols: 5
+            rows: 4
+            wires: [[2, 0, 3, 0], [3, 0, 5, 0], [2, 4, 5, 4]]
+            dots: [[3, 0], [3, 4]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+              - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+              - { id: r2, kind: resistor, at: [3, 0, 3, 4], ohms: 30, label: "30 Ω" }
+              - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 20, label: "20 Ω" }
+              - { id: r4, kind: resistor, at: [5, 2, 5, 4], ohms: 40, label: "40 Ω" }
+              - { id: m, kind: meter, at: [2, 4, 0, 4] }
+        checks:
+          - { drawing: 1, amps: { m: 0.3, r: 0.3 } }
+          - { drawing: 2, amps: { r1: 0.3, r234: 0.3 }, volts: { r1: 3, r234: 6 } }
+          - { drawing: 3, amps: { r2: 0.2, r34: 0.1 }, volts: { r2: 6, r34: 6 } }
+          - { drawing: 4, amps: { r3: 0.1, r4: 0.1 }, volts: { r3: 2, r4: 4 } }
+    body: |
+      **A route planner tells you the whole trip takes three hours.** To learn how long each leg takes, you zoom back into the map: first the main stages, then the roads inside each stage.
+
+      Finding the currents and voltages inside a mixed circuit works the same way. Simplifying gave you the total. Now you **undo the simplifying, one step at a time**, and carry the numbers back in with you.
+
+      Press the button above to open the circuit back up. At each step, one resistor turns back into the group it stood for. What that resistor hands on to the group depends on the kind of group:
+
+      - **Open up a series group, and each part keeps the current.** It was one path, so the same current flows through every part of it. Use V = I × R to find each part's voltage.
+      - **Open up a parallel group, and each part keeps the voltage.** The parts sit between the same two nodes, so the same voltage is across each. Use I = V ÷ R to find each part's current.
+
+      So every step is the same small move: **carry over the one thing the parts share, then use Ohm's law once for each part.**
+    breaks: |
+      Zooming into a map only shows more detail. Here each zoom also takes a calculation, to split the group's voltage or its current between the parts.
+    simpler: |
+      Undo the simplifying step by step. Series parts keep the group's current. Parallel parts keep the group's voltage. Ohm's law gives the rest.
+    deeper: |
+      At each step, Ohm's law is applied to one part at a time, using that part's own voltage, its own current and its own resistance. Most mistakes in circuit work come from mixing one part's voltage with another part's resistance.
+
+      The dividers from lessons 3.1.5 and 3.2.5 are shortcuts for these same steps. Working through Ohm's law each time is slower, but it never needs a formula to be remembered.
+    another: |
+      Think of a company's budget. The total is fixed at the top. It is split between departments, and then each department splits its share between teams. To find one team's money, you follow the splits down from the top, one level at a time.
+
+  - type: teach
+    title: Not every resistor gets the total
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 5
+        wires: [[2, 0, 3, 0], [5, 2, 5, 3], [2, 5, 5, 5]]
+        dots: [[3, 0], [3, 5]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 5], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+          - { id: r2, kind: resistor, at: [3, 0, 3, 2], ohms: 30, label: "30 Ω" }
+          - { id: m2, kind: meter, at: [3, 2, 3, 5] }
+          - { id: m3, kind: meter, at: [3, 0, 5, 0] }
+          - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 20, label: "20 Ω" }
+          - { id: r4, kind: resistor, at: [5, 3, 5, 5], ohms: 40, label: "40 Ω" }
+          - { id: m1, kind: meter, at: [2, 5, 0, 5] }
+        checks:
+          - { amps: { m1: 0.3, m2: 0.2, m3: 0.1 }, volts: { r1: 3, r2: 6, r3: 2, r4: 4 } }
+    body: |
+      Here is everything you found, in one place:
+
+      - **10 Ω:** 0.30 A, 3 V
+      - **30 Ω:** 0.20 A, 6 V
+      - **20 Ω:** 0.10 A, 2 V
+      - **40 Ω:** 0.10 A, 4 V
+
+      **Only one of the four carries the total current.** The 10 Ω resistor is in series with the battery, so all 0.30 A passes through it. After the junction, each branch carries only its share.
+
+      The same goes for voltage. No resistor here has the battery's full 9 V across it. Each has only its own part of it.
+
+      **Two checks tell you the numbers are right.** Both come from earlier in this chapter:
+
+      - **At the junction, current in equals current out** (lesson 3.2.2): 0.30 A arrives, and 0.20 A + 0.10 A leave.
+      - **Round any loop, the drops add up to the battery's voltage** (lesson 3.1.4). Through the 30 Ω: 3 V + 6 V = 9 V. Through the other branch: 3 V + 2 V + 4 V = 9 V.
+
+      If either check fails, there is a slip somewhere, and it is worth finding before going on.
+    simpler: |
+      The total current flows only through parts in series with the battery. After a junction, each branch gets a share. Check that the shares add up.
+    deeper: |
+      Each row in the list also obeys Ohm's law by itself: 3 V ÷ 10 Ω = 0.30 A, 6 V ÷ 30 Ω = 0.20 A, and so on. That gives a third check. Take any resistor, divide its voltage by its resistance, and you should get its current.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: split-the-voltage
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 2
+          wires: [[2, 0, 5, 0], [0, 2, 5, 2]]
+          dots: [[3, 0], [3, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+            - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 5, label: "5 Ω" }
+            - { id: r2, kind: resistor, at: [3, 0, 3, 2], ohms: 30, label: "30 Ω" }
+            - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 15, label: "15 Ω" }
+          checks:
+            - { amps: { b: 0.6 }, volts: { r1: 3, r2: 6, r3: 6 } }
+      prompt: |
+        The simplifying is done. The parallel pair is equivalent to 10 Ω, so the total is 5 + 10 = 15 Ω, and the battery supplies **0.60 A**.
+
+        **Find the voltage across the 5 Ω resistor, and the voltage across the parallel pair.**
+      template: "Across the 5 Ω: {v1}\nAcross the pair: {vp}"
+      blanks:
+        - { id: v1, answer: 3, unit: V }
+        - { id: vp, answer: 6, unit: V }
+      hints:
+        - "Picture the circuit one step before the end: a 5 Ω and a 10 Ω in series. What do series parts share?"
+        - "Both carry 0.60 A. Use V = I × R on each."
+        - "0.60 × 5 = ?  and  0.60 × 10 = ?"
+      correct: |
+        **Right: 3 V and 6 V.**
+
+        The 5 Ω resistor and the pair are in series, so both carry 0.60 A. V = I × R gives 0.60 × 5 = 3 V and 0.60 × 10 = 6 V. Together they make the battery's 9 V.
+      recognized:
+        - when: { v1: 9, vp: 9 }
+          misconception: full-voltage-everywhere
+          feedback: |
+            **Not quite.** The battery's 9 V is shared along the path, as lesson 3.1.3 showed. No single part gets all of it.
+
+            The 5 Ω and the pair (10 Ω) are in series and both carry 0.60 A: 0.60 × 5 = **3 V**, and 0.60 × 10 = **6 V**.
+        - when: { v1: 4.5, vp: 4.5 }
+          misconception: voltage-splits-equally
+          feedback: |
+            **Not quite.** The voltage splits equally only between equal resistances. Here the pair is worth 10 Ω, twice the 5 Ω, so it takes twice the voltage.
+
+            0.60 × 5 = **3 V**, and 0.60 × 10 = **6 V**.
+        - when: { v1: 6, vp: 3 }
+          misconception: shares-swapped
+          feedback: |
+            **The right numbers, the wrong way round.** The larger resistance takes the larger share. The pair is worth 10 Ω and the single resistor only 5 Ω.
+
+            Across the 5 Ω: 0.60 × 5 = **3 V**. Across the pair: 0.60 × 10 = **6 V**.
+        - when: { v1: 3 }
+          misconception: pair-voltage-wrong
+          feedback: |
+            **The first box is right.** For the pair, use its equivalent resistance, 10 Ω, with the full 0.60 A that passes through it: 0.60 × 10 = **6 V**.
+
+            A quick check: 3 V + 6 V must make the battery's 9 V.
+      fallback: |
+        **Not quite. Go back one step.**
+
+        1. One step before the end, the circuit was a 5 Ω and a 10 Ω in series.
+        2. Series parts carry the same current: 0.60 A.
+        3. Across the 5 Ω: V = I × R = 0.60 × 5 = **3 V**.
+        4. Across the pair: 0.60 × 10 = **6 V**.
+
+        Check: 3 + 6 = 9 V, the battery's voltage.
+      simpler: |
+        Both carry 0.60 A. 0.60 × 5 = 3. 0.60 × 10 = 6.
+      deeper: |
+        Once the 5 Ω resistor's 3 V is known, the pair's voltage also follows from the loop rule: 9 − 3 = 6 V. Either route works, and using both is a good check.
+    variants:
+      - kind: numeric
+        figure:
+          scene: schematic
+          config:
+            cols: 5
+            rows: 2
+            wires: [[2, 0, 5, 0], [0, 2, 5, 2]]
+            dots: [[3, 0], [3, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 10, label: "10 V" }
+              - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 12, label: "12 Ω" }
+              - { id: r2, kind: resistor, at: [3, 0, 3, 2], ohms: 40, label: "40 Ω" }
+              - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 10, label: "10 Ω" }
+            checks:
+              - { amps: { b: 0.5 }, volts: { r1: 6, r2: 4, r3: 4 } }
+        prompt: |
+          The simplifying is done. The parallel pair is equivalent to 8 Ω, so the total is 12 + 8 = 20 Ω, and the battery supplies **0.50 A**.
+
+          **Find the voltage across the 12 Ω resistor, and the voltage across the parallel pair.**
+        template: "Across the 12 Ω: {v1}\nAcross the pair: {vp}"
+        blanks:
+          - { id: v1, answer: 6, unit: V }
+          - { id: vp, answer: 4, unit: V }
+        hints:
+          - "One step before the end, the circuit was a 12 Ω and an 8 Ω in series. Both carry 0.50 A."
+          - "V = I × R: 0.50 × 12 = ?  and  0.50 × 8 = ?"
+        correct: |
+          **Right: 6 V and 4 V.**
+
+          Both carry 0.50 A. 0.50 × 12 = 6 V, and 0.50 × 8 = 4 V. Together they make the battery's 10 V.
+        recognized:
+          - when: { v1: 10, vp: 10 }
+            misconception: full-voltage-everywhere
+            feedback: |
+              **Not quite.** The battery's 10 V is shared along the path. No single part gets all of it.
+
+              Both carry 0.50 A: 0.50 × 12 = **6 V**, and 0.50 × 8 = **4 V**.
+          - when: { v1: 5, vp: 5 }
+            misconception: voltage-splits-equally
+            feedback: |
+              **Not quite.** The voltage splits equally only between equal resistances. Here they are 12 Ω and 8 Ω.
+
+              0.50 × 12 = **6 V**, and 0.50 × 8 = **4 V**.
+          - when: { v1: 4, vp: 6 }
+            misconception: shares-swapped
+            feedback: |
+              **The right numbers, the wrong way round.** The larger resistance takes the larger share, and the 12 Ω is larger than the pair's 8 Ω.
+
+              Across the 12 Ω: **6 V**. Across the pair: **4 V**.
+        fallback: |
+          **Not quite. Go back one step.**
+
+          1. One step before the end, the circuit was a 12 Ω and an 8 Ω in series.
+          2. Both carry 0.50 A.
+          3. Across the 12 Ω: 0.50 × 12 = **6 V**.
+          4. Across the pair: 0.50 × 8 = **4 V**.
+
+          Check: 6 + 4 = 10 V.
+        simpler: |
+          Both carry 0.50 A. 0.50 × 12 = 6. 0.50 × 8 = 4.
+        deeper: |
+          The pair's 4 V is across both of its branches. That is the number needed for the next step in: the current in each branch.
+
+  - type: question
+    id: branch-currents
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 2
+          wires: [[2, 0, 5, 0], [0, 2, 5, 2]]
+          dots: [[3, 0], [3, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 10, label: "10 V" }
+            - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 30, label: "30 Ω" }
+            - { id: r2, kind: resistor, at: [3, 0, 3, 2], ohms: 100, label: "100 Ω" }
+            - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 25, label: "25 Ω" }
+          checks:
+            - { amps: { b: 0.2, r2: 0.04, r3: 0.16 }, volts: { r1: 6, r2: 4 } }
+      prompt: |
+        The battery supplies 0.20 A. The 30 Ω resistor drops 6 V of the battery's 10 V, which leaves **4 V across the parallel pair**.
+
+        **Find the current in each branch of the pair.**
+      template: "Through the 100 Ω: {big}\nThrough the 25 Ω: {small}"
+      blanks:
+        - { id: big, answer: 0.04, unit: A }
+        - { id: small, answer: 0.16, unit: A }
+      hints:
+        - "What do the two branches of a parallel pair share?"
+        - "Each branch has 4 V across it. Use I = V ÷ R on each."
+        - "4 ÷ 100 = ?  and  4 ÷ 25 = ?"
+      correct: |
+        **Right: 0.04 A and 0.16 A.**
+
+        Both branches have 4 V across them. I = V ÷ R gives 4 ÷ 100 = 0.04 A and 4 ÷ 25 = 0.16 A. Together they make the 0.20 A that arrived.
+      recognized:
+        - when: { big: 0.2, small: 0.2 }
+          misconception: total-current-everywhere
+          feedback: |
+            **Not quite.** The 0.20 A reaches the junction and divides there. Neither branch carries all of it.
+
+            Each branch has 4 V across it: 4 ÷ 100 = **0.04 A**, and 4 ÷ 25 = **0.16 A**.
+        - when: { big: 0.1, small: 0.1 }
+          misconception: current-splits-equally
+          feedback: |
+            **Not quite.** Current splits equally only between equal branches. Lesson 3.2.5 showed that the easier branch takes more.
+
+            Each branch has 4 V across it: 4 ÷ 100 = **0.04 A**, and 4 ÷ 25 = **0.16 A**.
+        - when: { big: 0.16, small: 0.04 }
+          misconception: more-current-through-more-resistance
+          feedback: |
+            **The right numbers, the wrong way round.** With the same 4 V across both, the smaller resistance lets more through.
+
+            Through the 100 Ω: 4 ÷ 100 = **0.04 A**. Through the 25 Ω: 4 ÷ 25 = **0.16 A**.
+        - when: { big: 0.1, small: 0.4 }
+          misconception: full-voltage-everywhere
+          feedback: |
+            **Not quite.** That uses the battery's whole 10 V for each branch. The 30 Ω resistor has already dropped 6 V, so the pair has only 4 V across it.
+
+            4 ÷ 100 = **0.04 A**, and 4 ÷ 25 = **0.16 A**.
+      fallback: |
+        **Not quite. Use the pair's own voltage.**
+
+        1. The two branches are in parallel, so each has the same 4 V across it.
+        2. Through the 100 Ω: I = V ÷ R = 4 ÷ 100 = **0.04 A**.
+        3. Through the 25 Ω: 4 ÷ 25 = **0.16 A**.
+
+        Check: 0.04 + 0.16 = 0.20 A, the current that arrived.
+      simpler: |
+        Each branch has 4 V. 4 ÷ 100 = 0.04. 4 ÷ 25 = 0.16.
+      deeper: |
+        The 25 Ω branch has a quarter of the resistance, and it carries four times the current. That is the inverse sharing from lesson 3.2.5, arrived at by plain Ohm's law.
+    variants:
+      - kind: numeric
+        figure:
+          scene: schematic
+          config:
+            cols: 5
+            rows: 2
+            wires: [[2, 0, 5, 0], [0, 2, 5, 2]]
+            dots: [[3, 0], [3, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12, label: "12 V" }
+              - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 20, label: "20 Ω" }
+              - { id: r2, kind: resistor, at: [3, 0, 3, 2], ohms: 60, label: "60 Ω" }
+              - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 30, label: "30 Ω" }
+            checks:
+              - { amps: { b: 0.3, r2: 0.1, r3: 0.2 }, volts: { r1: 6, r2: 6 } }
+        prompt: |
+          The battery supplies 0.30 A. The 20 Ω resistor drops 6 V of the battery's 12 V, which leaves **6 V across the parallel pair**.
+
+          **Find the current in each branch of the pair.**
+        template: "Through the 60 Ω: {big}\nThrough the 30 Ω: {small}"
+        blanks:
+          - { id: big, answer: 0.1, unit: A }
+          - { id: small, answer: 0.2, unit: A }
+        hints:
+          - "Each branch has 6 V across it. Use I = V ÷ R on each."
+          - "6 ÷ 60 = ?  and  6 ÷ 30 = ?"
+        correct: |
+          **Right: 0.10 A and 0.20 A.**
+
+          Both branches have 6 V across them. 6 ÷ 60 = 0.10 A, and 6 ÷ 30 = 0.20 A. Together they make the 0.30 A that arrived.
+        recognized:
+          - when: { big: 0.3, small: 0.3 }
+            misconception: total-current-everywhere
+            feedback: |
+              **Not quite.** The 0.30 A divides at the junction. Neither branch carries all of it.
+
+              6 ÷ 60 = **0.10 A**, and 6 ÷ 30 = **0.20 A**.
+          - when: { big: 0.15, small: 0.15 }
+            misconception: current-splits-equally
+            feedback: |
+              **Not quite.** Current splits equally only between equal branches. The easier branch takes more.
+
+              6 ÷ 60 = **0.10 A**, and 6 ÷ 30 = **0.20 A**.
+          - when: { big: 0.2, small: 0.1 }
+            misconception: more-current-through-more-resistance
+            feedback: |
+              **The right numbers, the wrong way round.** With the same 6 V across both, the smaller resistance lets more through.
+
+              Through the 60 Ω: **0.10 A**. Through the 30 Ω: **0.20 A**.
+          - when: { big: 0.2, small: 0.4 }
+            misconception: full-voltage-everywhere
+            feedback: |
+              **Not quite.** That uses the battery's whole 12 V for each branch. The 20 Ω resistor has already dropped 6 V, so the pair has only 6 V across it.
+
+              6 ÷ 60 = **0.10 A**, and 6 ÷ 30 = **0.20 A**.
+        fallback: |
+          **Not quite. Use the pair's own voltage.**
+
+          1. Each branch has the same 6 V across it.
+          2. Through the 60 Ω: 6 ÷ 60 = **0.10 A**.
+          3. Through the 30 Ω: 6 ÷ 30 = **0.20 A**.
+
+          Check: 0.10 + 0.20 = 0.30 A.
+        simpler: |
+          Each branch has 6 V. 6 ÷ 60 = 0.1. 6 ÷ 30 = 0.2.
+        deeper: |
+          Half the resistance, twice the current. The 30 Ω branch takes two thirds of the total, and the 60 Ω branch one third.
+
+  - type: question
+    id: three-steps-in
+    stretch: true
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 4
+          wires: [[2, 0, 5, 0], [0, 4, 5, 4]]
+          dots: [[3, 0], [3, 4]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 10, label: "10 V" }
+            - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 12, label: "12 Ω" }
+            - { id: r2, kind: resistor, at: [3, 0, 3, 4], ohms: 40, label: "40 Ω" }
+            - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 4, label: "4 Ω" }
+            - { id: r4, kind: resistor, at: [5, 2, 5, 4], ohms: 6, label: "6 Ω" }
+          checks:
+            - { amps: { b: 0.5, r2: 0.1, r4: 0.4 }, volts: { r1: 6, r2: 4, r3: 1.6, r4: 2.4 } }
+      prompt: |
+        This circuit simplifies in three steps: 4 + 6 = 10 Ω, then 40 Ω beside 10 Ω makes 8 Ω, then 12 + 8 = 20 Ω. So the 10 V battery supplies **0.50 A**.
+
+        **What is the voltage across the 6 Ω resistor?**
+      template: "V = {volts}"
+      blanks:
+        - { id: volts, answer: 2.4, unit: V }
+      hints:
+        - "Undo the steps in reverse order. First: the 12 Ω and the 8 Ω group are in series, with 0.50 A through both. What is the voltage across the group?"
+        - "The group has 0.50 × 8 = 4 V across it. Its right-hand branch is 10 Ω in all. What current does 4 V drive through it?"
+        - "The branch carries 4 ÷ 10 = 0.40 A. Now V = I × R for the 6 Ω."
+      correct: |
+        **Right: 2.4 V.**
+
+        The parallel group has 0.50 × 8 = 4 V across it. Its right-hand branch is 10 Ω, so it carries 4 ÷ 10 = 0.40 A. Across the 6 Ω: 0.40 × 6 = 2.4 V.
+      recognized:
+        - when: { volts: 3 }
+          misconception: total-current-everywhere
+          feedback: |
+            **Not quite.** That is 0.50 A × 6 Ω, which sends the battery's whole current through the 6 Ω resistor. The current divides at the junction first, and this branch gets only part of it.
+
+            The group has 0.50 × 8 = 4 V across it. The branch is 10 Ω, so it carries 0.40 A. Then 0.40 × 6 = **2.4 V**.
+        - when: { volts: 4 }
+          misconception: stops-a-step-early
+          feedback: |
+            **One step to go.** 4 V is the voltage across the whole right-hand branch. The 4 Ω and the 6 Ω share it between them.
+
+            The branch carries 4 ÷ 10 = 0.40 A, so the 6 Ω has 0.40 × 6 = **2.4 V**.
+        - when: { volts: 6 }
+          misconception: full-voltage-everywhere
+          feedback: |
+            **Not quite.** That shares the battery's whole 10 V between the 4 Ω and the 6 Ω. But the 12 Ω resistor drops 6 V first, so the branch has only 4 V across it.
+
+            The branch carries 4 ÷ 10 = 0.40 A, so the 6 Ω has 0.40 × 6 = **2.4 V**.
+        - when: { volts: 1.6 }
+          misconception: picks-the-wrong-part
+          feedback: |
+            **Nearly.** 1.6 V is the voltage across the 4 Ω resistor. The question asks about the 6 Ω.
+
+            The branch carries 0.40 A, so the 6 Ω has 0.40 × 6 = **2.4 V**.
+      fallback: |
+        **Not quite. Undo the three steps in reverse.**
+
+        1. The 12 Ω and the 8 Ω group are in series, so both carry 0.50 A. The group has 0.50 × 8 = 4 V across it.
+        2. The group is a parallel pair, so each branch has that 4 V. The right-hand branch is 10 Ω, and carries 4 ÷ 10 = 0.40 A.
+        3. That branch is the 4 Ω and the 6 Ω in series, so both carry 0.40 A. Across the 6 Ω: 0.40 × 6 = **2.4 V**.
+      simpler: |
+        Group: 0.50 × 8 = 4 V. Branch: 4 ÷ 10 = 0.40 A. The 6 Ω: 0.40 × 6 = 2.4 V.
+      deeper: |
+        The checks all pass. The 4 Ω has 0.40 × 4 = 1.6 V, and 1.6 + 2.4 = 4 V. The 40 Ω branch carries 4 ÷ 40 = 0.10 A, and 0.10 + 0.40 = 0.50 A. Round the outside loop: 6 + 1.6 + 2.4 = 10 V.
+    variants:
+      - kind: numeric
+        figure:
+          scene: schematic
+          config:
+            cols: 5
+            rows: 4
+            wires: [[2, 0, 5, 0], [0, 4, 5, 4]]
+            dots: [[3, 0], [3, 4]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 10, label: "10 V" }
+              - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+              - { id: r2, kind: resistor, at: [3, 0, 3, 4], ohms: 60, label: "60 Ω" }
+              - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 5, label: "5 Ω" }
+              - { id: r4, kind: resistor, at: [5, 2, 5, 4], ohms: 15, label: "15 Ω" }
+            checks:
+              - { amps: { b: 0.4, r2: 0.1, r4: 0.3 }, volts: { r1: 4, r2: 6, r3: 1.5, r4: 4.5 } }
+        prompt: |
+          In this circuit, a meter shows **6 V across the 60 Ω resistor**.
+
+          **What is the voltage across the 15 Ω resistor?**
+        template: "V = {volts}"
+        blanks:
+          - { id: volts, answer: 4.5, unit: V }
+        hints:
+          - "The 60 Ω resistor is in parallel with the branch holding the 5 Ω and the 15 Ω. What does that branch have across it?"
+          - "The branch has 6 V across it, and it is 5 + 15 = 20 Ω in all. What current flows in it?"
+          - "6 ÷ 20 = 0.30 A. Now V = I × R for the 15 Ω."
+        correct: |
+          **Right: 4.5 V.**
+
+          The branch is in parallel with the 60 Ω resistor, so it has the same 6 V across it. It is 20 Ω in all, so it carries 6 ÷ 20 = 0.30 A. Across the 15 Ω: 0.30 × 15 = 4.5 V.
+        recognized:
+          - when: { volts: 6 }
+            misconception: stops-a-step-early
+            feedback: |
+              **One step to go.** 6 V is across the whole branch. The 5 Ω and the 15 Ω share it between them.
+
+              The branch carries 6 ÷ 20 = 0.30 A, so the 15 Ω has 0.30 × 15 = **4.5 V**.
+          - when: { volts: 7.5 }
+            misconception: full-voltage-everywhere
+            feedback: |
+              **Not quite.** That shares the battery's whole 10 V between the 5 Ω and the 15 Ω. The 10 Ω resistor drops 4 V first. The meter says the branch has 6 V across it.
+
+              6 ÷ 20 = 0.30 A, and 0.30 × 15 = **4.5 V**.
+          - when: { volts: 1.5 }
+            misconception: picks-the-wrong-part
+            feedback: |
+              **Nearly.** 1.5 V is the voltage across the 5 Ω resistor. The question asks about the 15 Ω.
+
+              The branch carries 0.30 A, so the 15 Ω has 0.30 × 15 = **4.5 V**.
+          - when: { volts: 3 }
+            misconception: voltage-splits-equally
+            feedback: |
+              **Not quite.** The 6 V splits equally only between equal resistors. The 15 Ω is three times the 5 Ω, so it takes three times the voltage.
+
+              6 ÷ 20 = 0.30 A, and 0.30 × 15 = **4.5 V**.
+        fallback: |
+          **Not quite. Work inward from the 6 V.**
+
+          1. The branch with the 5 Ω and the 15 Ω is in parallel with the 60 Ω resistor, so it has the same 6 V across it.
+          2. The branch is 5 + 15 = 20 Ω, so it carries 6 ÷ 20 = 0.30 A.
+          3. Across the 15 Ω: 0.30 × 15 = **4.5 V**.
+        simpler: |
+          The branch has 6 V and is 20 Ω: 0.30 A. Then 0.30 × 15 = 4.5 V.
+        deeper: |
+          You didn't need the total current, or the 10 Ω resistor's value, to answer this. One known voltage in the right place can save most of the working.
+
+  - type: question
+    id: who-gets-the-total
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A mixed circuit draws 0.50 A from its battery. A student writes "0.50 A" beside every resistor in it.
+
+        **For which resistors is that right?**
+      hints:
+        - "Where can current leave the path it is on?"
+      options:
+        - id: a
+          text: "Only the ones in series with the battery, with no junction between them and it."
+          correct: true
+          short: "Past a junction, each branch carries only its share."
+          feedback: |
+            **Right.** A resistor in series with the battery has to carry everything the battery supplies. Past a junction, the current divides, and each branch carries only a share of the 0.50 A.
+        - id: b
+          text: "All of them. The current is the same everywhere in a circuit."
+          misconception: one-current-everywhere
+          short: "The same along one path. A mixed circuit has forks."
+          feedback: |
+            **Not quite.** The current is the same everywhere along a single path, which is why this feels right. A mixed circuit has junctions, and the current divides at each one.
+
+            **Only the resistors in series with the battery** carry the full 0.50 A.
+        - id: c
+          text: "None of them. Every resistor gets only a share."
+          misconception: current-always-shared
+          short: "Current is shared at junctions only. A series resistor gets it all."
+          feedback: |
+            **Not quite.** Current is shared only where the path forks. A resistor with no junction between it and the battery has to carry all 0.50 A.
+
+            **Only the resistors in series with the battery** carry the full current.
+        - id: d
+          text: "Only the largest resistor. It needs the most current."
+          misconception: big-resistor-draws-more
+          short: "Size doesn't decide it. Position in the wiring does."
+          feedback: |
+            **Not quite.** A larger resistor doesn't draw more current. In a parallel group it takes less. What decides who carries the total is the wiring.
+
+            **Only the resistors in series with the battery** carry the full 0.50 A.
+      simpler: |
+        The full current flows only where there has been no junction to divide it.
+      deeper: |
+        The total current also flows through any group taken as a whole, if that group is in series with the battery. Inside the group it is divided between the branches.
+    variants:
+      - kind: choice
+        prompt: |
+          You are working back out of a simplified circuit. One resistor in your drawing stands for a **parallel group**, and you know the voltage across it and the current through it.
+
+          **When you open it back up into its branches, what does each branch keep?**
+        hints:
+          - "What do parts joined between the same two nodes always share?"
+        options:
+          - id: a
+            text: "The group's voltage."
+            correct: true
+            short: "Parallel branches sit between the same two nodes."
+            feedback: |
+              **Right.** Every branch runs between the same two nodes as the group did, so each has the group's voltage across it. Ohm's law then gives each branch its own current.
+          - id: b
+            text: "The group's current."
+            misconception: parallel-shares-current
+            short: "That is what a series group hands on. Parallel branches divide the current."
+            feedback: |
+              **Not quite.** Keeping the current is what happens when a series group is opened up. The branches of a parallel group divide the current between them.
+
+              What every branch keeps is **the group's voltage**.
+          - id: c
+            text: "Both the voltage and the current."
+            misconception: branches-copy-the-group
+            short: "The voltage carries over. The current is divided."
+            feedback: |
+              **Not quite.** If every branch kept the group's full current, more would flow out of the group than flowed in.
+
+              Each branch keeps **the group's voltage**, and the current divides between them.
+          - id: d
+            text: "Neither. Everything has to be worked out again from the battery."
+            misconception: nothing-carries-over
+            short: "The voltage carries straight over. No need to start again."
+            feedback: |
+              **Not quite.** Nothing needs starting again. The branches sit between the same two nodes as the group, so **the group's voltage** carries straight over to each of them.
+        simpler: |
+          Parallel branches keep the voltage. Series parts keep the current.
+        deeper: |
+          This is the same pair of facts that defined series and parallel to begin with: one shared current, or one shared voltage. Working back out is those two facts used over and over.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **To find what every resistor is doing, undo the simplifying one step at a time.** Series parts keep the group's current, parallel parts keep the group's voltage, and Ohm's law gives the rest.
+    points:
+      - Only parts in series with the battery carry the total current.
+      - Use Ohm's law on one part at a time, with that part's own voltage and resistance.
+      - Check the result. Currents add up at each junction, and voltage drops add up round each loop.

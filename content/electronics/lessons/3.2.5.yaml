@@ -1,0 +1,559 @@
+id: "3.2.5"
+title: "The \"path of least resistance\" myth"
+minutes: 5
+goal: Explain that current takes every path open to it, with more flowing through the easier paths and less through the harder ones.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        wires: [[0, 0, 5, 0], [0, 2, 5, 2]]
+        dots: [[3, 0], [3, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+          - { id: r1, kind: resistor, at: [3, 0, 3, 2], ohms: 20, label: "20 Ω" }
+          - { id: r2, kind: resistor, at: [5, 0, 5, 2], ohms: 60, label: "60 Ω" }
+        checks:
+          - { amps: { r1: 0.3, r2: 0.1 } }
+    prompt: |
+      There is a saying: "electricity takes the path of least resistance."
+
+      Here the current has two paths. One is a 20 Ω resistor, and the other is a 60 Ω resistor.
+
+      **How much current flows through the 60 Ω resistor?**
+    options:
+      - { id: b, text: "None. All of the current takes the 20 Ω path." }
+      - { id: c, text: "The same as through the 20 Ω resistor. A junction splits current equally." }
+      - { id: a, text: "Some, but less than through the 20 Ω resistor." }
+      - { id: d, text: "More than through the 20 Ω resistor. A bigger resistor needs more current." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        wires: [[2, 0, 5, 0], [0, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 6, label: "6 V" }
+          - { id: m0, kind: meter, at: [0, 0, 2, 0] }
+          - { id: m1, kind: meter, at: [3, 0, 3, 2] }
+          - { id: r1, kind: resistor, at: [3, 2, 3, 4], ohms: 20, label: "R1: 20 Ω" }
+          - { id: m2, kind: meter, at: [5, 0, 5, 2] }
+          - { id: r2, kind: resistor, at: [5, 2, 5, 4], ohms: 60, label: R2 }
+        sliders:
+          - { part: r2, label: Resistor R2, values: [20, 60, 120, 600] }
+        checks:
+          - { amps: { m0: 0.4, m1: 0.3, m2: 0.1 } }
+          - { set: { r2: 20 }, amps: { m0: 0.6, m1: 0.3, m2: 0.3 } }
+          - { set: { r2: 120 }, amps: { m0: 0.35, m1: 0.3, m2: 0.05 } }
+          - { set: { r2: 600 }, amps: { m0: 0.31, m1: 0.3, m2: 0.01 } }
+    intro: |
+      **Put the saying to the test.** Each branch has a meter of its own. R1 stays at 20 Ω. The slider changes R2, which starts at 60 Ω.
+
+      Make R2's path harder and harder, and see whether its meter ever reaches zero. Keep an eye on R1's meter too.
+    tasks:
+      - id: equal
+        text: Set R2 to 20 Ω, the same as R1
+        event: slide-r2-20
+        caption: "Equal paths share equally: 0.30 A in each."
+      - id: harder
+        text: Raise R2 to 120 Ω
+        event: slide-r2-120
+        caption: "R2 has six times R1's resistance, and carries a sixth of R1's current: 0.05 A. Small, but not zero."
+      - id: hardest
+        text: Raise R2 to 600 Ω
+        event: slide-r2-600
+        caption: "Thirty times the resistance, a thirtieth of the current: 0.01 A. Still not zero. And R1 has read 0.30 A the whole time."
+    responses:
+      a: |
+        **Your guess: some, but less than through the 20 Ω resistor. Correct.**
+
+        At the start the 60 Ω branch carried 0.10 A, a third of the 20 Ω branch's 0.30 A. As you raised R2, its current shrank: 0.05 A at 120 Ω, 0.01 A at 600 Ω. It never reached zero.
+
+        **Current takes every path it is offered.** The easier path gets more and the harder path gets less.
+      b: |
+        **Your guess: none, because all of the current takes the 20 Ω path.**
+
+        That is what the saying claims, and the meters disagree. At the start the 60 Ω branch carried 0.10 A. Even at 600 Ω, thirty times harder than the other path, R2's meter still showed 0.01 A.
+
+        **Current takes every path it is offered.** The easier path gets more and the harder path gets less, but the harder path is never ignored.
+      c: |
+        **Your guess: the same as through the 20 Ω resistor.**
+
+        The split was equal only when you set R2 to 20 Ω, matching R1. At 60 Ω, R2 carried 0.10 A while R1 carried 0.30 A.
+
+        Each branch has the same 6 V across it, so the branch with more resistance carries less current.
+
+        **Current takes every path it is offered.** The easier path gets more and the harder path gets less.
+      d: |
+        **Your guess: more than through the 20 Ω resistor, because a bigger resistor needs more current.**
+
+        A resistor doesn't need current. It holds current back, and a bigger one holds it back more. At 60 Ω, R2 carried 0.10 A while R1 carried 0.30 A. Each time you raised R2, its current fell again.
+
+        **Current takes every path it is offered.** The easier path gets more and the harder path gets less.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The highway and the back road
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        wires: [[2, 0, 5, 0], [0, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 6, label: "6 V" }
+          - { id: m0, kind: meter, at: [0, 0, 2, 0] }
+          - { id: m1, kind: meter, at: [3, 0, 3, 2] }
+          - { id: r1, kind: resistor, at: [3, 2, 3, 4], ohms: 20, label: "20 Ω" }
+          - { id: m2, kind: meter, at: [5, 0, 5, 2] }
+          - { id: r2, kind: resistor, at: [5, 2, 5, 4], ohms: 60, label: "60 Ω" }
+        checks:
+          - { amps: { m0: 0.4, m1: 0.3, m2: 0.1 } }
+    body: |
+      **Two roads join the same two towns: a wide highway and a winding back road.** Most drivers take the highway. But the back road is never empty. Some traffic always uses it, and the harder the road, the less it carries.
+
+      Current divides between parallel branches in the same way.
+
+      **Current takes every path open to it. More flows through the easier paths, and less through the harder ones.**
+
+      There is nothing mysterious about how much each branch gets. Lesson 3.2.1 showed that every branch has the same voltage across it. So Ohm's law settles each branch separately:
+
+      - 20 Ω branch: 6 ÷ 20 = 0.30 A
+      - 60 Ω branch: 6 ÷ 60 = 0.10 A
+
+      Three times the resistance, and a third of the current. **In parallel, double a branch's resistance and you halve its current.**
+
+      Remember what the slider did to R1's meter: nothing at all. **A branch's current depends on its own resistance and on the voltage across it.** It takes no notice of what the other branches are doing.
+    breaks: |
+      When a highway jams, drivers switch to the back road. Branches don't trade current like that. Each one carries what its own resistance allows, whether the branch next to it is busy or empty.
+    simpler: |
+      Every branch carries some current. Less resistance, more current. More resistance, less current.
+    deeper: |
+      The name for this pattern is **inverse proportion**: one quantity goes up by the same factor that the other goes down. In a pair of parallel branches, the currents are in the opposite ratio to the resistances. Here the resistances are 1 to 3, and the currents are 3 to 1.
+
+      Kirchhoff's current law still holds, of course. The two branch currents add up to what the battery supplies: 0.30 + 0.10 = 0.40 A.
+    another: |
+      Think of two drains in the bottom of a sink, one wide and one narrow. Water runs out through both at once. The wide one takes most of it, but the narrow one doesn't wait for the wide one to finish.
+
+  - type: teach
+    title: Where the saying comes from
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        status: true
+        expectLit: [l]
+        wires: [[0, 2, 4, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 6, label: "6 V" }
+          - { id: m, kind: meter, at: [0, 0, 2, 0] }
+          - { id: r, kind: resistor, at: [2, 0, 4, 0], ohms: 30, label: "30 Ω" }
+          - { id: l, kind: lamp, at: [4, 0, 4, 2], label: lamp }
+        faults:
+          - { part: l, kind: short, label: Put a wire across the lamp, undo: Take the wire away }
+        checks:
+          - { amps: { m: 0.1 }, lit: [l] }
+          - { fault: { l: short }, amps: { m: 0.2 }, lit: [] }
+    body: |
+      The saying isn't pure invention. **It describes what you see when one path is enormously easier than the other.**
+
+      Tap the button above to put a plain wire across the lamp. The lamp goes dark. (The 30 Ω resistor is there to keep the current at a safe level.)
+
+      The wire and the lamp are now in parallel. The lamp is 30 Ω. The wire might be 0.01 Ω, which is three thousand times easier. So the wire carries three thousand times the lamp's current. The lamp's share is still there, but it is far too small to make it glow.
+
+      That is the short circuit from lesson 1.5.5. It looks as if the current "chose" the wire. It didn't. It divided, as it always does, and the division was extremely lopsided.
+
+      You have met the opposite extreme too. In lesson 2.2.4, a voltmeter went across a lit bulb. The meter's ten million ohms was a second path, and it carried a few millionths of the bulb's current. That is not zero, but it is small enough to ignore.
+
+      **So the saying is a fair shortcut when one path is thousands of times easier than the rest. When the paths are anywhere near alike, it is simply wrong.**
+    simpler: |
+      A wire across a lamp takes nearly all the current, so the lamp goes dark. Nearly all, not all.
+    deeper: |
+      Trusting the saying can be dangerous. Someone who touches a live wire becomes one more path. An easier path nearby does nothing to protect them. Their body carries whatever current its own resistance allows, as any branch does. The rules of lesson 2.2.7 apply however many other paths there are.
+
+      Lightning rods are a case where the saying nearly holds. A thick metal rod to the ground is so much easier a path than the building that almost all of the current takes it.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: does-any-flow
+    question:
+      kind: choice
+      prompt: |
+        A 10 Ω resistor and a 1,000 Ω resistor are connected in parallel across a battery.
+
+        **Does any current flow through the 1,000 Ω resistor?**
+      hints:
+        - "What is the voltage across the 1,000 Ω resistor?"
+        - "With a voltage across it, what does Ohm's law say?"
+      options:
+        - id: a
+          text: "Yes: a hundredth as much as through the 10 Ω resistor."
+          correct: true
+          short: "Same voltage, a hundred times the resistance, a hundredth of the current."
+          feedback: |
+            **Right.** Both resistors have the battery's voltage across them. The 1,000 Ω resistor has a hundred times the resistance, so it carries a hundredth of the current. Little, but not none.
+        - id: b
+          text: "No. The current takes the path of least resistance."
+          misconception: only-the-easiest-path
+          short: "A voltage across a resistor always drives a current through it."
+          feedback: |
+            **Not quite.** The saying makes this tempting. But the 1,000 Ω resistor has the battery's full voltage across it, and by Ohm's law a voltage across a resistance always drives a current.
+
+            **Yes: a hundredth as much** as through the 10 Ω resistor.
+        - id: c
+          text: "Yes: the same as through the 10 Ω resistor."
+          misconception: current-splits-equally
+          short: "Only equal branches share equally."
+          feedback: |
+            **Not quite.** The two have the same voltage across them, but very different resistances. The current through each is that voltage divided by its own resistance.
+
+            The 1,000 Ω resistor carries **a hundredth as much**.
+        - id: d
+          text: "Yes: a hundred times as much as through the 10 Ω resistor."
+          misconception: bigger-resistor-more-current
+          short: "The other way round. More resistance means less current."
+          feedback: |
+            **The other way round.** A larger resistance holds current back more. With the same voltage across both, the 1,000 Ω resistor carries the smaller current.
+
+            It carries **a hundredth as much**.
+      simpler: |
+        Every branch carries some current. The big resistor carries a little, and the small one carries a lot.
+      deeper: |
+        On a 10 V supply the two currents would be 1 A and 0.01 A. The total, 1.01 A, is only a shade more than the 10 Ω resistor draws alone. That is why the total resistance of this pair is just under 10 Ω.
+    variants:
+      - kind: choice
+        prompt: |
+          A 5 Ω heater and a 50 Ω lamp are connected in parallel across a battery.
+
+          **How do the two currents compare?**
+        hints:
+          - "They have the same voltage across them. Which has more resistance?"
+        options:
+          - id: a
+            text: "The lamp carries a tenth as much as the heater."
+            correct: true
+            short: "Ten times the resistance, a tenth of the current."
+            feedback: |
+              **Right.** Same voltage, ten times the resistance, so a tenth of the current.
+          - id: b
+            text: "The lamp carries nothing. The heater is the easier path."
+            misconception: only-the-easiest-path
+            short: "The lamp has a voltage across it, so it carries current."
+            feedback: |
+              **Not quite.** The lamp has the battery's voltage across it, so current flows through it. It simply carries less than the heater.
+
+              The lamp carries **a tenth as much**.
+          - id: c
+            text: "The lamp carries ten times as much as the heater."
+            misconception: bigger-resistor-more-current
+            short: "More resistance means less current."
+            feedback: |
+              **The other way round.** With the same voltage across both, the larger resistance carries the smaller current.
+
+              The lamp carries **a tenth as much**.
+          - id: d
+            text: "They carry the same."
+            misconception: current-splits-equally
+            short: "Only equal branches share equally."
+            feedback: |
+              **Not quite.** Branches share equally only when their resistances are equal.
+
+              The lamp carries **a tenth as much**.
+        simpler: |
+          Ten times the resistance, a tenth of the current.
+        deeper: |
+          The lamp lights normally all the same. It has the full battery voltage across it, and that is all it needs.
+
+  - type: question
+    id: current-in-the-harder-branch
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 4
+          blank: [m2]
+          wires: [[0, 0, 5, 0], [0, 4, 5, 4]]
+          dots: [[3, 0], [3, 4]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 12, label: "12 V" }
+            - { id: r1, kind: resistor, at: [3, 0, 3, 4], ohms: 20, label: "20 Ω" }
+            - { id: m2, kind: meter, at: [5, 0, 5, 2] }
+            - { id: r2, kind: resistor, at: [5, 2, 5, 4], ohms: 60, label: "60 Ω" }
+          checks:
+            - { amps: { m2: 0.2, r1: 0.6 } }
+      prompt: |
+        A 20 Ω resistor and a 60 Ω resistor are in parallel across a 12 V battery.
+
+        **What does the meter in the 60 Ω branch read?**
+      template: "I = {amps}"
+      blanks:
+        - { id: amps, answer: 0.2, unit: A }
+      hints:
+        - "What is the voltage across the 60 Ω resistor?"
+        - "I = V ÷ R = 12 ÷ 60."
+      correct: |
+        **Right: 0.20 A.**
+
+        The 60 Ω resistor has the battery's full 12 V across it, so I = 12 ÷ 60 = 0.20 A. The other branch doesn't come into it.
+      recognized:
+        - when: { amps: 0 }
+          misconception: only-the-easiest-path
+          feedback: |
+            **Not quite.** Current doesn't take only the easier path. The 60 Ω resistor has 12 V across it, and that drives a current through it.
+
+            I = 12 ÷ 60 = **0.20 A**.
+        - when: { amps: 0.6 }
+          misconception: copies-neighboring-reading
+          feedback: |
+            **Not quite.** 0.60 A is the current in the 20 Ω branch: 12 ÷ 20. The meter is in the 60 Ω branch.
+
+            I = 12 ÷ 60 = **0.20 A**.
+        - when: { amps: 0.8 }
+          misconception: full-current-in-each-branch
+          feedback: |
+            **Not quite.** 0.80 A is what the battery supplies to both branches together. The meter is in one branch only.
+
+            I = 12 ÷ 60 = **0.20 A**.
+        - when: { amps: 0.4 }
+          misconception: current-splits-equally
+          feedback: |
+            **Not quite.** That is half of the battery's 0.80 A. The branches aren't equal, so they don't share equally.
+
+            I = 12 ÷ 60 = **0.20 A**.
+        - when: { amps: 0.15 }
+          misconception: series-rule-used-in-parallel
+          feedback: |
+            **Not quite.** That is 12 ÷ 80, which adds the two resistances as if they were in series. In parallel, each branch has the full 12 V to itself.
+
+            I = 12 ÷ 60 = **0.20 A**.
+        - when: { amps: 5 }
+          misconception: divides-upside-down
+          feedback: |
+            **Upside down.** That is 60 ÷ 12. The voltage goes on top.
+
+            I = 12 ÷ 60 = **0.20 A**.
+      fallback: |
+        **Not quite.** Each branch has the battery's full 12 V across it, so Ohm's law can be used on the 60 Ω branch alone.
+
+        I = V ÷ R = 12 ÷ 60 = **0.20 A**.
+      simpler: |
+        12 V across 60 Ω: 12 ÷ 60 = 0.20 A.
+      deeper: |
+        The 20 Ω branch carries 12 ÷ 20 = 0.60 A. That is three times as much, through a third of the resistance.
+    variants:
+      - kind: numeric
+        prompt: |
+          Two resistors are in parallel. The 30 Ω one carries 0.6 A. The other one is 90 Ω.
+
+          **What current does the 90 Ω resistor carry?**
+        template: "I = {amps}"
+        blanks:
+          - { id: amps, answer: 0.2, unit: A }
+        hints:
+          - "Same voltage across both. Three times the resistance means what for the current?"
+          - "Or find the voltage first: 0.6 × 30 = 18 V. Then 18 ÷ 90."
+        correct: |
+          **Right: 0.2 A.** Three times the resistance, a third of the current: 0.6 ÷ 3 = 0.2 A.
+        recognized:
+          - when: { amps: 1.8 }
+            misconception: bigger-resistor-more-current
+            feedback: |
+              **The other way round.** That multiplies by three. Three times the resistance means a third of the current.
+
+              0.6 ÷ 3 = **0.2 A**.
+          - when: { amps: 0.6 }
+            misconception: current-splits-equally
+            feedback: |
+              **Not quite.** The branches would carry the same only if their resistances were the same.
+
+              Three times the resistance, a third of the current: **0.2 A**.
+          - when: { amps: 0 }
+            misconception: only-the-easiest-path
+            feedback: |
+              **Not quite.** The harder path still carries current. It has the same voltage across it as the easier one.
+
+              Three times the resistance, a third of the current: **0.2 A**.
+          - when: { amps: 18 }
+            misconception: stops-at-the-voltage
+            feedback: |
+              **Halfway.** 18 is the voltage across both resistors: 0.6 × 30. Now use it on the 90 Ω resistor.
+
+              18 ÷ 90 = **0.2 A**.
+        fallback: |
+          **Not quite.** Both resistors have the same voltage across them: 0.6 × 30 = 18 V. For the 90 Ω resistor, 18 ÷ 90 = **0.2 A**.
+        simpler: |
+          Three times the resistance, a third of the current. 0.6 ÷ 3 = 0.2 A.
+        deeper: |
+          You never needed to know the battery's voltage. In parallel, one branch's current and resistance tell you the voltage across all of them.
+
+  - type: question
+    id: rank-the-branches
+    question:
+      kind: order
+      prompt: |
+        Three resistors are connected in parallel across one battery.
+
+        **Put them in order of the current each one carries.**
+      hints:
+        - "All three have the same voltage across them."
+        - "Less resistance, more current."
+      items:
+        - { id: r40, text: "40 Ω resistor" }
+        - { id: r200, text: "200 Ω resistor" }
+        - { id: r10, text: "10 Ω resistor" }
+      answer: [r10, r40, r200]
+      topLabel: Most current
+      bottomLabel: Least current
+      correct: |
+        **Right.** With the same voltage across all three, the smallest resistance carries the most current and the largest carries the least. All three carry some.
+      recognized:
+        - order: [r200, r40, r10]
+          misconception: bigger-resistor-more-current
+          feedback: |
+            **Upside down.** With the same voltage across each, a larger resistance holds back more and carries less.
+
+            Most current first: **10 Ω, 40 Ω, 200 Ω**.
+      fallback: |
+        **Not quite.** All three have the same voltage across them, so the current in each is that voltage divided by its resistance. The smaller the resistance, the larger the current.
+
+        Most current first: **10 Ω, 40 Ω, 200 Ω**.
+      simpler: |
+        Least resistance, most current. 10 Ω first, 200 Ω last.
+      deeper: |
+        On a 20 V supply the three currents would be 2 A, 0.5 A and 0.1 A. The 200 Ω branch carries a twentieth of what the 10 Ω branch does, because it has twenty times the resistance.
+    variants:
+      - kind: order
+        prompt: |
+          Three branches are in parallel across one battery. Their currents are measured: 0.5 A, 50 mA and 5 mA.
+
+          **Put the branches in order of resistance.**
+        hints:
+          - "Same voltage across each. Which branch is holding the current back most?"
+          - "50 mA is 0.05 A."
+        items:
+          - { id: mid, text: "The branch carrying 50 mA" }
+          - { id: big, text: "The branch carrying 0.5 A" }
+          - { id: small, text: "The branch carrying 5 mA" }
+        answer: [small, mid, big]
+        topLabel: Highest resistance
+        bottomLabel: Lowest resistance
+        correct: |
+          **Right.** With the same voltage across each, the branch with the smallest current has the highest resistance.
+        recognized:
+          - order: [big, mid, small]
+            misconception: more-current-means-more-resistance
+            feedback: |
+              **Upside down.** The branch carrying the most current is the easiest path, so it has the lowest resistance.
+
+              Highest resistance first: **5 mA, 50 mA, 0.5 A**.
+        fallback: |
+          **Not quite.** With the same voltage across each, the smallest current belongs to the highest resistance.
+
+          Highest resistance first: **5 mA, 50 mA, 0.5 A**.
+        simpler: |
+          Least current, most resistance.
+        deeper: |
+          Each branch here carries ten times the current of the one above it, so each has a tenth of the resistance.
+
+  - type: question
+    id: wire-across-the-lamp
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A lamp is lit in a circuit. A length of wire is then connected across the lamp, and the lamp goes dark.
+
+        **Is any current still flowing through the lamp?**
+      hints:
+        - "The wire and the lamp are in parallel. Does a real wire have exactly zero resistance?"
+      options:
+        - id: a
+          text: "Yes, a tiny amount: far too little to light it."
+          correct: true
+          short: "The current divides. The wire's share is thousands of times larger."
+          feedback: |
+            **Right.** The wire and the lamp are two parallel paths, and current takes both. The wire is thousands of times easier, so it carries thousands of times more. The lamp's share is too small to see.
+        - id: b
+          text: "No. Electricity takes the path of least resistance."
+          misconception: only-the-easiest-path
+          short: "It takes every path. The lamp's share is just very small."
+          feedback: |
+            **Very nearly, but not quite.** A real wire has a small resistance, so there is a small voltage across it, and across the lamp too. That drives a tiny current through the lamp.
+
+            **Yes, a tiny amount:** far too little to light it.
+        - id: c
+          text: "Yes, half of it. The wire and the lamp share equally."
+          misconception: current-splits-equally
+          short: "Equal shares need equal resistances."
+          feedback: |
+            **Not quite.** With half the current the lamp would still glow. The wire's resistance is thousands of times smaller than the lamp's, so the split is thousands to one.
+
+            The lamp carries **a tiny amount**, far too little to light it.
+        - id: d
+          text: "Yes, as much as before. The lamp has simply burned out."
+          misconception: short-damages-the-bypassed-part
+          short: "Take the wire away and the lamp lights again."
+          feedback: |
+            **Not quite.** The lamp isn't damaged. Remove the wire and it lights again. While the wire is there, nearly all the current goes through the wire and the lamp gets almost none.
+
+            The lamp carries **a tiny amount**, far too little to light it.
+      simpler: |
+        Almost all the current takes the wire. A tiny bit still goes through the lamp.
+      deeper: |
+        In most calculations you would treat that tiny current as zero, and the answer would be near enough. The saying is a fair shortcut here. It goes wrong when people apply it to paths that are anywhere near alike.
+    variants:
+      - kind: choice
+        prompt: |
+          A voltmeter with a resistance of ten million ohms is connected across a 30 Ω lamp.
+
+          **Does any current flow through the voltmeter?**
+        hints:
+          - "The meter is a second path, in parallel with the lamp."
+        options:
+          - id: a
+            text: "Yes, a tiny amount: a few millionths of the lamp's current."
+            correct: true
+            short: "Every path carries some. This one carries very little."
+            feedback: |
+              **Right.** The meter has the same voltage across it as the lamp, so current flows through it. With hundreds of thousands of times the resistance, it carries a few millionths as much.
+          - id: b
+            text: "No. The current takes the path of least resistance, through the lamp."
+            misconception: only-the-easiest-path
+            short: "Then the meter couldn't work. It needs that trickle."
+            feedback: |
+              **Not quite.** If no current at all flowed through the meter, it would have nothing to measure with. Lesson 2.2.4 showed that it takes a tiny trickle.
+
+              **Yes, a tiny amount.**
+          - id: c
+            text: "Yes, about half. That is why the lamp dims when you measure it."
+            misconception: current-splits-equally
+            short: "The lamp doesn't dim. The meter takes almost nothing."
+            feedback: |
+              **Not quite.** The lamp doesn't dim. The meter's resistance is enormous compared with the lamp's, so its share of the current is minute.
+
+              **Yes, a tiny amount.**
+        simpler: |
+          A voltmeter is a very hard path. A very small current still flows through it.
+        deeper: |
+          30 Ω against 10,000,000 Ω is a ratio of about 1 to 333,000. So the meter carries about three millionths of the lamp's current.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Current takes every path open to it.** More flows through the easier paths, and less through the harder ones.
+    points:
+      - "Each branch carries its own current: the voltage across it divided by its own resistance."
+      - Double a branch's resistance and you halve its current.
+      - 'The saying "path of least resistance" is a fair shortcut only when one path is thousands of times easier, as in a short circuit.' 

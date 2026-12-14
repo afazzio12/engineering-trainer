@@ -172,10 +172,22 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
       !inMissing(d),
   );
   const cutSpots = controls.includes('cut') ? spots.filter((_, i) => i % 2 === 1).slice(0, 4) : [];
-  const probeSpots = vm && !vm.fixed ? spots.filter((_, i) => i % 2 === 0) : [];
+  // Places a probe can touch: every other free spot, and at least one on every wire.
+  const probeSpots = (() => {
+    if (!vm || vm.fixed) return [];
+    const chosen = spots.filter((_, i) => i % 2 === 0);
+    for (let s = 0; s <= lastSegment; s++) {
+      if (chosen.some((d) => segmentAt(d) === s)) continue;
+      const here = spots.filter((d) => segmentAt(d) === s);
+      const mid = segmentMid(s);
+      chosen.push(here.length > 0 ? here.reduce((best, d) => (Math.abs(d - mid) < Math.abs(best - mid) ? d : best)) : mid);
+    }
+    return chosen.sort((x, y) => x - y);
+  })();
 
   // Solve the circuit as it currently stands.
   const inputs: LoopPartInput[] = parts.map((p) => {
+    if (p.broken) return { id: p.id, ohms: 0, open: true };
     if (p.kind === 'switch') return { id: p.id, ohms: 0, open: !closed[p.id] };
     if (p.kind === 'gap') {
       const m = material[p.id] ? MATERIALS[material[p.id] as string] : undefined;
@@ -273,11 +285,13 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
   };
 
   const placeProbe = (d: number) => {
+    const other = placing === 'red' ? 'black' : 'red';
     const next = { ...probes, [placing]: d };
+    // Putting a probe where the other one sits lifts that one off, ready to be placed again.
+    if (probes[other] === d) next[other] = null;
     setProbes(next);
-    // After the first probe goes down, the next tap places the other one.
-    if (placing === 'red' && next.black === null) setPlacing('black');
-    if (placing === 'black' && next.red === null) setPlacing('red');
+    // While the other probe is in the hand, the next tap places it.
+    if (next[other] === null) setPlacing(other);
     announceProbes(next);
   };
 
@@ -464,7 +478,8 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
         {/* Voltmeter: a box in the middle of the loop with a lead out to each probe */}
         {vm &&
           (() => {
-            const box = { x: 200, y: 138 };
+            // With three or more parts one sits on the right-hand wire, and its label needs the room.
+            const box = { x: config.parts.length >= 3 ? 182 : 200, y: 138 };
             const tip = (d: number | null, color: string, name: string) => {
               if (d === null) return null;
               const p = pointAt(d);
@@ -498,7 +513,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
         {/* Places a probe can touch */}
         {interactive &&
           probeSpots.map((d) => {
-            if (probes.red === d || probes.black === d) return null;
+            if (probes[placing] === d) return null;
             const p = pointAt(d);
             return (
               <g key={`probe-${d}`} role="button" tabIndex={0} aria-label={`Touch the ${placing} probe here, on wire ${segmentAt(d) + 1}`} style={{ cursor: 'pointer' }} onClick={() => placeProbe(d)} onKeyDown={(e) => e.key === 'Enter' && placeProbe(d)}>
@@ -572,7 +587,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
 
         {/* A plain-language note when nothing flows */}
         {result.open && !config.quiet && !vm && !(config.movableMeter && spot === null && interactive) && (
-          <text x={200} y={204} textAnchor="middle" fontSize={12} fill={COLORS.red} fontWeight={600}>
+          <text x={200} y={config.parts.length >= 3 ? 176 : 204} textAnchor="middle" fontSize={12} fill={COLORS.red} fontWeight={600}>
             The loop is open: nothing flows
           </text>
         )}

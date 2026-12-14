@@ -1,0 +1,583 @@
+id: "3.3.6"
+title: "Real batteries sag: internal resistance"
+minutes: 6
+goal: Explain why a battery's voltage drops while it is working hard, and why a worn-out battery can still read nearly full.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        wires: [[0, 0, 3, 0], [0, 2, 5, 2]]
+        dots: [[3, 0], [3, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+          - { id: v, kind: voltmeter, at: [3, 0, 3, 2] }
+          - { id: sw, kind: switch, at: [3, 0, 5, 0] }
+          - { id: load, kind: resistor, at: [5, 0, 5, 2], ohms: 16, label: "16 Ω" }
+        checks:
+          - { volts: { v: 9 } }
+    prompt: |
+      A fresh 9 V battery sits on the bench with nothing connected. A voltmeter across its two terminals reads 9.00 V.
+
+      You close the switch. The battery now drives a 16 Ω load, at about half an amp.
+
+      **What does the voltmeter across the battery read now?**
+    options:
+      - { id: b, text: "Exactly 9.00 V. A battery gives the voltage printed on it." }
+      - { id: a, text: "A little less than 9 V." }
+      - { id: c, text: "A little more than 9 V. The battery pushes harder when it has work to do." }
+      - { id: d, text: "0 V. The load takes all of it." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        wires: [[0, 0, 3, 0], [0, 4, 3, 4]]
+        dots: [[3, 0], [3, 4]]
+        boxes: [{ at: [-0.6, -0.5, 1.3, 4.5], label: inside the battery }]
+        parts:
+          - { id: b, kind: battery, at: [0, 2, 0, 4], volts: 9, label: "9 V" }
+          - { id: ri, kind: resistor, at: [0, 0, 0, 2], ohms: 2, label: "2 Ω" }
+          - { id: v, kind: voltmeter, at: [3, 0, 3, 4] }
+          - { id: sw, kind: switch, at: [3, 0, 5, 0] }
+          - { id: load, kind: resistor, at: [5, 0, 5, 4], ohms: 16, label: load }
+          - { id: a, kind: meter, at: [3, 4, 5, 4] }
+        sliders:
+          - { part: load, label: Load, values: [1, 4, 16, 1000] }
+        checks:
+          - { volts: { v: 9 }, amps: { a: 0 } }
+          - { closed: { sw: true }, volts: { v: 8 }, amps: { a: 0.5 } }
+          - { closed: { sw: true }, set: { load: 4 }, volts: { v: 6 }, amps: { a: 1.5 } }
+          - { closed: { sw: true }, set: { load: 1 }, volts: { v: 3 }, amps: { a: 3 } }
+          - { closed: { sw: true }, set: { load: 1000 }, volts: { v: 8.98 } }
+    intro: |
+      **This drawing opens the battery up.** A real battery behaves like a perfect 9 V battery with a small resistor in series, sealed inside the same case. The dashed box is the case.
+
+      The two wires leaving the box are the battery's terminals. They are the only places you can reach. The voltmeter is across them, and the ammeter shows the current through the load.
+    tasks:
+      - id: connect
+        text: Close the switch to connect the 16 Ω load
+        event: switch-sw-closed
+        caption: "8.00 V at the terminals, with 0.50 A flowing. One volt has gone missing."
+      - id: heavy
+        text: Slide the load down to 1 Ω, so that it draws much more current
+        event: reading-v-3
+        caption: "3.00 V, with 3.00 A flowing. The harder the battery works, the further its voltage falls."
+      - id: light
+        text: Now slide the load up to 1 kΩ
+        event: slide-load-1000
+        caption: "8.98 V. This load draws hardly any current, and hardly any voltage goes missing."
+      - id: disconnect
+        text: Open the switch
+        event: switch-sw-open
+        caption: "9.00 V again. With no current flowing, nothing is lost inside the battery."
+    responses:
+      a: |
+        **Your guess: a little less than 9 V. Correct.**
+
+        With the 16 Ω load connected, the terminals read 8.00 V. A 1 Ω load, drawing 3 A, pulled them down to 3.00 V. With the switch open, the reading went back to 9.00 V.
+
+        The missing voltage never leaves the battery. It is dropped across resistance inside the case, and the more current flows, the more is dropped. That resistance is called the battery's **internal resistance**.
+      b: |
+        **Your guess: exactly 9.00 V, because a battery gives the voltage printed on it.**
+
+        The printed voltage is what the battery gives when almost no current is drawn. That is how it read at the start, with the switch open.
+
+        With the 16 Ω load connected, the terminals read 8.00 V. A 1 Ω load, drawing 3 A, pulled them down to 3.00 V.
+
+        The missing voltage never leaves the battery. It is dropped across resistance inside the case, and the more current flows, the more is dropped. That resistance is called the battery's **internal resistance**.
+      c: |
+        **Your guess: a little more than 9 V, because the battery pushes harder when it has work to do.**
+
+        A battery can't push harder. Its voltage comes from the chemicals inside, and they give what they give. Working harder costs it voltage.
+
+        With the 16 Ω load connected, the terminals read 8.00 V. A 1 Ω load, drawing 3 A, pulled them down to 3.00 V.
+
+        The missing voltage is dropped across resistance inside the case, and the more current flows, the more is dropped. That resistance is called the battery's **internal resistance**.
+      d: |
+        **Your guess: 0 V, because the load takes all of it.**
+
+        You were right that the reading falls. It doesn't fall to zero, and the load isn't what takes the voltage away. The load is what the remaining voltage is across.
+
+        With the 16 Ω load connected, the terminals read 8.00 V. Even a 1 Ω load, drawing 3 A, left 3.00 V.
+
+        The missing voltage is dropped across resistance inside the battery's own case, and the more current flows, the more is dropped. That resistance is called the battery's **internal resistance**.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A pump with a narrow outlet
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        wires: [[0, 0, 3, 0], [0, 4, 3, 4]]
+        dots: [[3, 0], [3, 4]]
+        boxes: [{ at: [-0.6, -0.5, 1.3, 4.5], label: inside the battery }]
+        parts:
+          - { id: b, kind: battery, at: [0, 2, 0, 4], volts: 9, label: "9 V" }
+          - { id: ri, kind: resistor, at: [0, 0, 0, 2], ohms: 2, label: "2 Ω" }
+          - { id: v, kind: voltmeter, at: [3, 0, 3, 4] }
+          - { id: sw, kind: switch, at: [3, 0, 5, 0], closed: true }
+          - { id: load, kind: resistor, at: [5, 0, 5, 4], ohms: 16, label: load }
+          - { id: a, kind: meter, at: [3, 4, 5, 4] }
+        sliders:
+          - { part: load, label: Load, values: [1, 4, 16, 1000] }
+        checks:
+          - { volts: { v: 8 }, amps: { a: 0.5, ri: 0.5 } }
+    body: |
+      **Picture a pump with a narrow outlet pipe built into its casing.** The pump itself always makes full pressure. While the faucet downstream is shut, no water moves, and a gauge on the outlet shows all of that pressure.
+
+      Open the faucet, and the water has to squeeze through the narrow outlet on its way out. Some pressure is spent there, inside the casing. The faster the flow, the more is spent.
+
+      A battery is built the same way. Its chemicals push with a steady 9 V. But the current has to pass through those same chemicals and the metal around them, and they resist. This is **internal resistance**. It acts like a small resistor in series with a perfect battery, and it can't be taken out.
+
+      That makes the battery and its load a series circuit, and lesson 3.1.3 shows how the voltage is shared. With the 16 Ω load:
+
+      1. Total resistance: 2 + 16 = 18 Ω
+      2. Current: 9 ÷ 18 = 0.5 A
+      3. Dropped inside the battery: 0.5 × 2 = 1 V
+      4. Left at the terminals: 9 − 1 = **8 V**
+
+      In words:
+
+      **Voltage at the terminals = the battery's full voltage − current × internal resistance**
+
+      Draw more current and more is lost inside. Draw none, and nothing is lost: the terminals show the full 9 V.
+    breaks: |
+      A narrow outlet is a piece of pipe you could point to. Internal resistance isn't a part. It is spread through everything inside the battery. Drawing it as one small resistor is a model, and it gives the right numbers.
+    simpler: |
+      Some of a battery's voltage gets used up inside the battery itself. The more current you draw, the more is lost.
+    deeper: |
+      You have met this circuit before. The internal resistance sits on top and the load sits below, with the output taken across the load. It is a voltage divider, and a heavy load makes it sag exactly as lesson 3.3.4 showed.
+
+      Internal resistance also explains something from lesson 1.5.5: the current in a short circuit is very large, but it has a limit. Short this battery's terminals and the only resistance left is the 2 Ω inside, so 9 ÷ 2 = 4.5 A flows. All 9 V is dropped inside the case, which is why a shorted battery gets hot.
+    another: |
+      Think of a crowd leaving a stadium through one narrow gate. However keen everyone is to get out, the gate holds them up, and the bigger the crowd pushing through, the worse the squeeze.
+
+  - type: teach
+    title: A dead battery doesn't read zero
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        wires: [[0, 0, 3, 0], [0, 4, 3, 4]]
+        dots: [[3, 0], [3, 4]]
+        boxes: [{ at: [-0.6, -0.5, 1.3, 4.5], label: inside a worn battery }]
+        parts:
+          - { id: b, kind: battery, at: [0, 2, 0, 4], volts: 8, label: "8 V" }
+          - { id: ri, kind: resistor, at: [0, 0, 0, 2], ohms: 24, label: "24 Ω" }
+          - { id: v, kind: voltmeter, at: [3, 0, 3, 4] }
+          - { id: sw, kind: switch, at: [3, 0, 5, 0] }
+          - { id: load, kind: resistor, at: [5, 0, 5, 4], ohms: 16, label: "16 Ω" }
+          - { id: a, kind: meter, at: [3, 4, 5, 4] }
+        checks:
+          - { volts: { v: 8 } }
+          - { closed: { sw: true }, volts: { v: 3.2 }, amps: { a: 0.2, ri: 0.2 } }
+    body: |
+      As a battery is used up, two things change inside it. Its full voltage falls **a little**. Its internal resistance rises **a lot**.
+
+      The drawing shows a 9 V battery near the end of its life. It still pushes with 8 V, but its internal resistance has grown from 2 Ω to 24 Ω.
+
+      **With nothing connected, it reads 8.00 V.** No current flows, so nothing is lost inside. On a voltmeter this battery looks almost healthy.
+
+      **Now tap the switch to connect the same 16 Ω load as before.**
+
+      1. Current: 8 ÷ (24 + 16) = 0.2 A
+      2. Dropped inside the battery: 0.2 × 24 = 4.8 V
+      3. Left at the terminals: 8 − 4.8 = **3.2 V**
+
+      The fresh battery held 8 V across that load. This one manages 3.2 V, and whatever it is meant to power will barely work.
+
+      So a dead battery is rarely at 0 V. It is a battery that can no longer hold its voltage up **while current is drawn**.
+
+      **To judge a battery, measure it while it is working.** A reading taken with nothing connected says very little. A voltmeter is such a light load that it draws almost no current, and with no current the internal resistance stays hidden.
+    simpler: |
+      A worn battery still shows a good voltage on its own. Ask it for current, and the voltage collapses.
+    deeper: |
+      Battery testers work on this idea. They connect a load of their own, and read the voltage while the battery is driving it.
+
+      Internal resistance is also a second reason for the parallel packs of lesson 3.3.5. Two cells in parallel each supply half the current, so each loses half as much voltage inside. The pack sags less under a heavy load.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: where-the-volts-went
+    question:
+      kind: choice
+      prompt: |
+        An AA cell reads 1.5 V sitting on the table. Fitted in a toy with the motor running, a voltmeter across the same cell reads 1.3 V.
+
+        **Where did the missing 0.2 V go?**
+      hints:
+        - "The motor's current flows through the cell too. What does it meet in there?"
+      options:
+        - id: a
+          text: "It is dropped inside the cell, across its internal resistance."
+          correct: true
+          short: "Current through the cell's own resistance drops voltage inside it."
+          feedback: |
+            **Right.** The motor's current flows through the cell as well as the motor. Inside the cell it meets the internal resistance, and 0.2 V is dropped there before the current reaches the terminals.
+        - id: b
+          text: "It is lost in the wires between the cell and the motor."
+          misconception: lost-in-the-wires
+          short: "The meter is across the cell itself. The wires come after."
+          feedback: |
+            **Not quite.** Wires do drop a tiny voltage. But the voltmeter here is across the cell's own terminals, before any of the toy's wiring. Whatever happens further on can't change what the terminals show.
+
+            The 0.2 V is dropped **inside the cell**, across its internal resistance.
+        - id: c
+          text: "Nowhere. Meters read a little low when a circuit is running."
+          misconception: blames-the-meter
+          short: "The meter is right. The terminals really are at 1.3 V."
+          feedback: |
+            **Not quite.** The meter is reporting what is there. With the motor running, the cell's terminals really are 1.3 V apart.
+
+            The other 0.2 V is dropped **inside the cell**, across its internal resistance.
+        - id: d
+          text: "The cell is nearly dead. A good cell would still read 1.5 V."
+          misconception: any-sag-means-dead
+          short: "Every cell sags a little under load. 0.2 V is ordinary."
+          feedback: |
+            **Not quite.** Every cell has some internal resistance, so every cell reads a little lower while it is working. A drop of 0.2 V with a motor running is ordinary.
+
+            The 0.2 V is dropped **inside the cell**, across its internal resistance.
+      simpler: |
+        The cell has a little resistance of its own. Current through it costs a little voltage.
+      deeper: |
+        The numbers give the size of that resistance. If the motor draws 0.5 A and 0.2 V goes missing, Ohm's law says the internal resistance is 0.2 ÷ 0.5 = 0.4 Ω.
+    variants:
+      - kind: choice
+        prompt: |
+          A car battery reads 12.6 V with the engine off. While the starter motor cranks, drawing a few hundred amps, the reading across the battery dips to about 10 V. Afterward it returns to 12.6 V.
+
+          **What explains the dip?**
+        hints:
+          - "A very large current is flowing through the battery itself."
+        options:
+          - id: a
+            text: "The huge current drops a couple of volts across the battery's internal resistance."
+            correct: true
+            short: "A big current through even a tiny internal resistance costs volts."
+            feedback: |
+              **Right.** A car battery's internal resistance is tiny, around a hundredth of an ohm. But a few hundred amps through it still drops a couple of volts. When the current stops, the loss stops.
+          - id: b
+            text: "The battery is faulty. A healthy one would stay at 12.6 V."
+            misconception: any-sag-means-dead
+            short: "Every battery sags under a load this heavy."
+            feedback: |
+              **Not quite.** No battery holds its full voltage at a few hundred amps. A dip to about 10 V while cranking is what a healthy car battery does.
+
+              **The current drops the missing volts across the battery's internal resistance.**
+          - id: c
+            text: "The starter motor uses up the voltage, and it takes a moment to refill."
+            misconception: voltage-stored-like-fuel
+            short: "Voltage isn't a stock that empties and refills."
+            feedback: |
+              **Not quite.** Voltage isn't stored like fuel. The reading recovers the instant the current stops, which is the clue: the loss exists only while current flows.
+
+              **The current drops the missing volts across the battery's internal resistance.**
+        simpler: |
+          Big current, small resistance inside the battery, a couple of volts lost while it lasts.
+        deeper: |
+          Mechanics use this as a test. A battery that falls well below about 10 V while cranking has too much internal resistance, even if it reads 12.6 V at rest.
+
+  - type: question
+    id: terminal-voltage
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 4
+          blank: [v, a]
+          wires: [[0, 0, 3, 0], [0, 4, 3, 4]]
+          dots: [[3, 0], [3, 4]]
+          boxes: [{ at: [-0.6, -0.5, 1.3, 4.5], label: inside the battery }]
+          parts:
+            - { id: b, kind: battery, at: [0, 2, 0, 4], volts: 6, label: "6 V" }
+            - { id: ri, kind: resistor, at: [0, 0, 0, 2], ohms: 1, label: "1 Ω" }
+            - { id: v, kind: voltmeter, at: [3, 0, 3, 4] }
+            - { id: sw, kind: switch, at: [3, 0, 5, 0], closed: true }
+            - { id: load, kind: resistor, at: [5, 0, 5, 4], ohms: 5, label: "5 Ω" }
+            - { id: a, kind: meter, at: [3, 4, 5, 4] }
+          checks:
+            - { volts: { v: 5 }, amps: { a: 1 } }
+      prompt: |
+        A 6 V battery has an internal resistance of 1 Ω. It is driving a 5 Ω load.
+
+        **Find the current, and then the voltage at the battery's terminals.**
+      template: "Current = {amps}\nTerminal voltage = {volts}"
+      blanks:
+        - { id: amps, answer: 1, unit: A }
+        - { id: volts, answer: 5, unit: V }
+      hints:
+        - "The internal resistance and the load are in series. What is their total?"
+        - "I = 6 ÷ total. Then the volts lost inside are I × 1 Ω."
+      correct: |
+        **Right: 1 A, and 5 V.**
+
+        The total resistance is 1 + 5 = 6 Ω, so I = 6 ÷ 6 = 1 A.
+
+        Inside the battery, 1 A × 1 Ω = 1 V is dropped. That leaves 6 − 1 = 5 V at the terminals.
+      recognized:
+        - when: { amps: 1.2 }
+          misconception: ignores-internal-resistance
+          feedback: |
+            **Not quite.** 1.2 A is 6 ÷ 5, which leaves out the resistance inside the battery. The current has to pass through both: 1 + 5 = 6 Ω.
+
+            I = 6 ÷ 6 = **1 A**. Then 1 A × 1 Ω = 1 V is lost inside, leaving **5 V** at the terminals.
+        - when: { amps: 1, volts: 1 }
+          misconception: gives-the-drop-not-the-remainder
+          feedback: |
+            **The current is right. 1 V is what is lost inside the battery.**
+
+            The terminals have what is left: 6 − 1 = **5 V**.
+        - when: { amps: 1, volts: 6 }
+          misconception: printed-voltage-is-fixed
+          feedback: |
+            **The current is right. The terminals don't get the full 6 V.**
+
+            With 1 A flowing through the 1 Ω inside, 1 V is dropped before the current leaves the case. The terminals have 6 − 1 = **5 V**.
+        - when: { amps: 6 }
+          misconception: divides-by-internal-only
+          feedback: |
+            **Not quite.** 6 A is 6 ÷ 1, which counts only the resistance inside the battery. That would be the current into a short circuit. Here the load is in series with it: 1 + 5 = 6 Ω.
+
+            I = 6 ÷ 6 = **1 A**, and the terminals have 6 − 1 = **5 V**.
+      fallback: |
+        **Not quite.** Treat it as a series circuit.
+
+        Total resistance: 1 + 5 = 6 Ω. Current: 6 ÷ 6 = **1 A**.
+
+        Lost inside: 1 A × 1 Ω = 1 V. At the terminals: 6 − 1 = **5 V**.
+      simpler: |
+        6 V across 6 Ω in all: 1 A. One volt is lost in the 1 Ω inside. 5 V is left.
+      deeper: |
+        There is a second route to the same answer. The terminal voltage is also the voltage across the load: 1 A × 5 Ω = 5 V. The two must agree, because the load is joined straight across the terminals.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 12 V battery has an internal resistance of 1 Ω. It is driving a 3 Ω load.
+
+          **Find the current, and then the voltage at the battery's terminals.**
+        template: "Current = {amps}\nTerminal voltage = {volts}"
+        blanks:
+          - { id: amps, answer: 3, unit: A }
+          - { id: volts, answer: 9, unit: V }
+        hints:
+          - "Internal resistance and load are in series: add them."
+          - "I = 12 ÷ total. The volts lost inside are I × 1 Ω."
+        correct: |
+          **Right: 3 A, and 9 V.**
+
+          Total resistance: 1 + 3 = 4 Ω, so I = 12 ÷ 4 = 3 A. Inside the battery, 3 A × 1 Ω = 3 V is dropped. That leaves 12 − 3 = 9 V.
+        recognized:
+          - when: { amps: 4 }
+            misconception: ignores-internal-resistance
+            feedback: |
+              **Not quite.** 4 A is 12 ÷ 3, which leaves out the 1 Ω inside the battery. The total is 1 + 3 = 4 Ω.
+
+              I = 12 ÷ 4 = **3 A**. Then 3 V is lost inside, leaving **9 V**.
+          - when: { amps: 3, volts: 3 }
+            misconception: gives-the-drop-not-the-remainder
+            feedback: |
+              **The current is right. 3 V is what is lost inside the battery.**
+
+              The terminals have what is left: 12 − 3 = **9 V**.
+          - when: { amps: 3, volts: 12 }
+            misconception: printed-voltage-is-fixed
+            feedback: |
+              **The current is right. The terminals don't get the full 12 V.**
+
+              3 A through the 1 Ω inside drops 3 V. The terminals have 12 − 3 = **9 V**.
+        fallback: |
+          **Not quite.** Total resistance: 1 + 3 = 4 Ω. Current: 12 ÷ 4 = **3 A**.
+
+          Lost inside: 3 A × 1 Ω = 3 V. At the terminals: 12 − 3 = **9 V**.
+        simpler: |
+          12 V across 4 Ω in all: 3 A. Three volts are lost inside. 9 V is left.
+        deeper: |
+          A quarter of this battery's voltage never leaves the case. A load this heavy is a poor match for a battery with this much internal resistance.
+
+  - type: question
+    id: reads-fine-but-fails
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        An old AA cell reads 1.4 V on a voltmeter, nearly the same as a new one. Put in a flashlight, it gives only a dull orange glow. A new cell lights the same flashlight brightly.
+
+        **How can the old cell read 1.4 V and still fail?**
+      hints:
+        - "How much current does a voltmeter draw? How much does a flashlight bulb draw?"
+        - "What rises inside a battery as it wears out?"
+      options:
+        - id: a
+          text: "Its internal resistance has grown. The meter draws almost no current, so nothing is lost. The bulb draws a lot, and most of the voltage is lost inside the cell."
+          correct: true
+          short: "High internal resistance stays hidden until current is drawn."
+          feedback: |
+            **Right.** A voltmeter is a very light load, so almost no current flows and the worn cell's large internal resistance drops nothing. The bulb is a heavy load. Its current drops most of the 1.4 V inside the cell, and the bulb gets what little is left.
+        - id: b
+          text: "It still has its voltage, but it has run out of current."
+          misconception: battery-stores-current
+          short: "A battery doesn't hold a stock of current to run out of."
+          feedback: |
+            **Not quite.** It is a natural way to put it, but lesson 1.3.3 showed that a battery is a pump, not a tank of current. Current is set by the voltage and the resistance in the circuit.
+
+            What has changed is the resistance inside the cell. **Its internal resistance has grown**, and under the bulb's load most of the voltage is lost there.
+        - id: c
+          text: "The voltmeter must be reading wrongly."
+          misconception: blames-the-meter
+          short: "The meter is right. It just isn't asking the cell for any current."
+          feedback: |
+            **Not quite.** The reading is true: with almost no current drawn, the cell's terminals are 1.4 V apart. The meter simply isn't asking the cell to do any work.
+
+            **The cell's internal resistance has grown.** It shows only when a real current is drawn.
+        - id: d
+          text: "The flashlight must be faulty. 1.4 V is plenty."
+          misconception: no-load-voltage-shows-health
+          short: "The same flashlight is bright with a new cell."
+          feedback: |
+            **Not quite.** The flashlight works well with a new cell, so it isn't the problem. And the bulb never gets the 1.4 V: that reading was taken with nothing connected.
+
+            **The cell's internal resistance has grown.** Under the bulb's load, most of the voltage is lost inside the cell.
+      simpler: |
+        The meter asks for almost no current, so the old cell looks fine. The bulb asks for a lot, and the old cell can't hold its voltage.
+      deeper: |
+        Try some numbers. Suppose the old cell has 4 Ω inside and the bulb is 3 Ω. The current is 1.4 ÷ 7 = 0.2 A, and the bulb gets 0.2 × 3 = 0.6 V. A new cell with 0.2 Ω inside would give the same bulb about 1.4 V.
+    variants:
+      - kind: choice
+        prompt: |
+          You find a battery in a drawer and want to know whether it is still good.
+
+          **Which test tells you the most?**
+        hints:
+          - "A worn battery hides its problem until current is drawn."
+        options:
+          - id: a
+            text: "Measure its voltage while it is powering something."
+            correct: true
+            short: "Under load, a worn battery's voltage falls well below its label."
+            feedback: |
+              **Right.** Under load, current flows through the internal resistance. A good battery stays close to its printed voltage. A worn one falls well below it.
+          - id: b
+            text: "Measure its voltage with nothing connected."
+            misconception: no-load-voltage-shows-health
+            short: "With no current, even a worn battery reads close to full."
+            feedback: |
+              **Not quite.** It is the obvious test, and it catches a battery that is completely gone. But with nothing connected, almost no current flows, and a badly worn battery can still read close to its printed voltage.
+
+              **Measure it while it is powering something.**
+          - id: c
+            text: "Touch a wire across its terminals and look for a spark."
+            misconception: shorting-as-a-test
+            short: "That is a short circuit. It tells you little and can cause burns."
+            feedback: |
+              **No.** That is a short circuit. It heats the battery and the wire, it can burn you, and a spark says nothing useful about how the battery will cope with a real load.
+
+              **Measure its voltage while it is powering something.**
+        simpler: |
+          Test a battery while it is working, not while it is resting.
+        deeper: |
+          A simple way to do it: put the battery in the thing it is meant to run, switch that on, and measure across the battery's terminals.
+
+  - type: question
+    id: closest-to-the-label
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A 9 V battery has some internal resistance, as every battery does.
+
+        **When is the voltage at its terminals closest to 9 V?**
+      hints:
+        - "The loss inside is current × internal resistance. When is that smallest?"
+      options:
+        - id: a
+          text: "When almost no current is being drawn from it."
+          correct: true
+          short: "No current, no drop inside: the terminals show the full voltage."
+          feedback: |
+            **Right.** The voltage lost inside is current × internal resistance. With almost no current, almost nothing is lost, and the terminals show nearly the full 9 V.
+        - id: b
+          text: "When it is driving a heavy load, and working hard."
+          misconception: works-harder-gives-more
+          short: "A heavy load draws more current, and more is lost inside."
+          feedback: |
+            **The other way round.** A heavy load draws a large current, and a large current drops more voltage across the internal resistance. The terminals fall furthest when the battery works hardest.
+
+            The terminals are closest to 9 V **when almost no current is drawn**.
+        - id: c
+          text: "Always. A 9 V battery gives 9 V whatever is connected."
+          misconception: printed-voltage-is-fixed
+          short: "The label is the no-load voltage. Under load it reads less."
+          feedback: |
+            **Not quite.** The printed voltage is what the battery gives with almost nothing connected. Any current through its internal resistance takes something off that.
+
+            The terminals are closest to 9 V **when almost no current is drawn**.
+      simpler: |
+        Less current, less lost inside. The reading is closest to 9 V when the battery is doing almost nothing.
+      deeper: |
+        This is why a voltmeter alone gives the most flattering reading a battery will ever show. With about ten million ohms, it draws less than a millionth of an amp.
+    variants:
+      - kind: choice
+        prompt: |
+          Two loads are tried on the same battery, one at a time: a 100 Ω load, and a 2 Ω load.
+
+          **With which load is the voltage at the battery's terminals lower?**
+        hints:
+          - "Which load draws more current through the battery?"
+        options:
+          - id: a
+            text: "The 2 Ω load."
+            correct: true
+            short: "Low resistance draws more current, so more is lost inside."
+            feedback: |
+              **Right.** The 2 Ω load draws far more current. More current through the internal resistance means more voltage lost inside the battery, and less left at the terminals.
+          - id: b
+            text: "The 100 Ω load."
+            misconception: bigger-resistor-takes-more-from-battery
+            short: "More ohms means less current, and less lost inside."
+            feedback: |
+              **The other way round.** A bigger resistor sounds like a bigger burden. But it draws less current, so less voltage is lost inside the battery.
+
+              The terminals are lower with **the 2 Ω load**.
+          - id: c
+            text: "Neither. The battery's voltage doesn't depend on the load."
+            misconception: printed-voltage-is-fixed
+            short: "The loss inside depends on the current, and so on the load."
+            feedback: |
+              **Not quite.** The battery's full voltage doesn't depend on the load, but what reaches the terminals does. The loss inside is current × internal resistance.
+
+              The terminals are lower with **the 2 Ω load**.
+        simpler: |
+          Fewer ohms, more current, more sag. The 2 Ω load.
+        deeper: |
+          The words from lesson 3.3.4 fit here too. The 2 Ω load is the heavy one, and the 100 Ω load is the light one.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Every battery has internal resistance, so its terminal voltage falls as more current is drawn.**
+    points:
+      - "Terminal voltage = the battery's full voltage − current × internal resistance."
+      - With no current drawn, the terminals show the full voltage.
+      - A worn battery has a high internal resistance. It can read nearly full and still fail under load.
+      - To judge a battery, measure it while it is working.
+    bench:
+      text: |
+        Set a multimeter to V and measure a battery on its own. Then put the battery to work, in a flashlight or your LED circuit, and measure across its terminals again while it is running.
+
+        The second reading should be a little lower. If you have an old battery, try the same pair of measurements on it and compare the size of the drop.
+
+        Don't test a battery by shorting its terminals.

@@ -1,0 +1,675 @@
+id: "3.3.2"
+title: "Simplify, step by step"
+minutes: 6
+goal: Reduce a mixed circuit to one equivalent resistance by replacing a single series or parallel group at a time.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        wires: [[2, 0, 3, 0], [3, 0, 5, 0], [0, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+          - { id: r2, kind: resistor, at: [3, 0, 3, 4], ohms: 30, label: "30 Ω" }
+          - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 20, label: "20 Ω" }
+          - { id: r4, kind: resistor, at: [5, 2, 5, 4], ohms: 40, label: "40 Ω" }
+    prompt: |
+      You want to know how much current this battery supplies. For that you need the total resistance of all four resistors, boiled down to one number.
+
+      **Which step should come first?**
+    options:
+      - { id: a, text: "Add the 10 Ω and the 30 Ω. Start at the battery and work along." }
+      - { id: b, text: "Add the 20 Ω and the 40 Ω. They are in series with each other." }
+      - { id: c, text: "Combine the 30 Ω and the 20 Ω as a parallel pair. They stand side by side." }
+      - { id: d, text: "Add all four: 10 + 30 + 20 + 40 = 100 Ω." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        view: steps
+        sameTotal: true
+        drawings:
+          - label: The circuit
+            note: "The boxed pair is in series: nothing joins the wire between the 20 Ω and the 40 Ω."
+            cols: 5
+            rows: 4
+            wires: [[2, 0, 3, 0], [3, 0, 5, 0], [2, 4, 5, 4]]
+            dots: [[3, 0], [3, 4]]
+            boxes: [{ at: [3.9, 0.4, 5.5, 3.6], label: in series }]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+              - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+              - { id: r2, kind: resistor, at: [3, 0, 3, 4], ohms: 30, label: "30 Ω" }
+              - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 20, label: "20 Ω" }
+              - { id: r4, kind: resistor, at: [5, 2, 5, 4], ohms: 40, label: "40 Ω" }
+              - { id: m, kind: meter, at: [2, 4, 0, 4] }
+          - label: After step 1
+            action: Add the series pair
+            note: "20 Ω + 40 Ω became one 60 Ω. Now the 30 Ω and the 60 Ω are joined between the same two nodes."
+            cols: 5
+            rows: 4
+            wires: [[2, 0, 3, 0], [3, 0, 5, 0], [2, 4, 5, 4]]
+            dots: [[3, 0], [3, 4]]
+            boxes: [{ at: [1.9, 1.3, 5.5, 2.7], label: in parallel }]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+              - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+              - { id: r2, kind: resistor, at: [3, 0, 3, 4], ohms: 30, label: "30 Ω" }
+              - { id: r34, kind: resistor, at: [5, 0, 5, 4], ohms: 60, label: "60 Ω" }
+              - { id: m, kind: meter, at: [2, 4, 0, 4] }
+          - label: After step 2
+            action: Combine the parallel pair
+            note: "30 Ω beside 60 Ω became one 20 Ω: (30 × 60) ÷ (30 + 60). Two resistors are left, in series."
+            cols: 5
+            rows: 4
+            wires: [[2, 0, 3, 0], [2, 4, 3, 4]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+              - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+              - { id: r234, kind: resistor, at: [3, 0, 3, 4], ohms: 20, label: "20 Ω" }
+              - { id: m, kind: meter, at: [2, 4, 0, 4] }
+          - label: One resistor
+            action: Add the last two
+            note: "10 Ω + 20 Ω = 30 Ω. To the battery, this one resistor is the same as the four you started with."
+            cols: 5
+            rows: 4
+            wires: [[0, 0, 3, 0], [2, 4, 3, 4]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+              - { id: r, kind: resistor, at: [3, 0, 3, 4], ohms: 30, label: "30 Ω" }
+              - { id: m, kind: meter, at: [2, 4, 0, 4] }
+        checks:
+          - { drawing: 1, amps: { m: 0.3 } }
+          - { drawing: 2, amps: { m: 0.3 } }
+          - { drawing: 3, amps: { m: 0.3 } }
+          - { drawing: 4, amps: { m: 0.3 } }
+    intro: |
+      **Shrink the circuit one group at a time.** The button under the drawing replaces one group of resistors with the single resistor that does the same job.
+
+      The meter in the bottom wire shows the current coming back to the battery. If a replacement is fair, the battery shouldn't notice it. Watch the meter at every step.
+    tasks:
+      - id: series
+        text: 'Press "Add the series pair"'
+        event: step-2
+        caption: "Two resistors became one 60 Ω. The meter didn't move: still 0.30 A."
+      - id: parallel
+        text: 'Press "Combine the parallel pair"'
+        event: step-3
+        caption: "The 30 Ω and the 60 Ω became one 20 Ω. Still 0.30 A."
+      - id: last
+        text: 'Press "Add the last two"'
+        event: step-4
+        caption: "One 30 Ω resistor, and the same 0.30 A. Check it with Ohm's law: 9 V ÷ 30 Ω = 0.30 A."
+    responses:
+      b: |
+        **Your guess: add the 20 Ω and the 40 Ω first. Correct.**
+
+        Those two are in series with each other, so they can be swapped for one 60 Ω resistor. The meter stayed on 0.30 A, which shows the battery couldn't tell the difference.
+
+        That swap uncovered the next group: 30 Ω beside 60 Ω, in parallel, making 20 Ω. And that uncovered the last: 10 Ω and 20 Ω in series, making **30 Ω**.
+
+        Each step replaced one group that was purely series or purely parallel. The meter never moved.
+      a: |
+        **Your guess: add the 10 Ω and the 30 Ω, starting at the battery.**
+
+        Starting at the battery and working along feels orderly. The trouble is that the 10 Ω and the 30 Ω are not in series. There is a junction between them, where the wire to the 20 Ω leaves. The last lesson's verdict on a pair like that was "neither", so there is no rule for combining them.
+
+        The step that worked was at the far end. The 20 Ω and the 40 Ω are in series, so they became one 60 Ω. That uncovered a parallel pair, 30 Ω beside 60 Ω, making 20 Ω. Last came 10 Ω + 20 Ω = **30 Ω**.
+
+        The meter read 0.30 A at every stage. Each step replaced one group that was purely series or purely parallel.
+      c: |
+        **Your guess: combine the 30 Ω and the 20 Ω as a parallel pair.**
+
+        They do stand side by side. But the last lesson's test for parallel is "joined between the same two nodes", and they fail it. The 30 Ω reaches the bottom wire. The 20 Ω stops halfway down, at the 40 Ω.
+
+        What is in parallel with the 30 Ω is the 20 Ω and the 40 Ω **together**. So those two had to be added first, making one 60 Ω. Then the parallel pair was real: 30 Ω beside 60 Ω, making 20 Ω. Last came 10 Ω + 20 Ω = **30 Ω**.
+
+        The meter read 0.30 A at every stage. Each step replaced one group that was purely series or purely parallel.
+      d: |
+        **Your guess: add all four, for 100 Ω.**
+
+        Adding is right for resistors in series, as lesson 3.1.2 showed. These four are not all in series. The circuit forks, and lesson 3.2.3 showed that a second path lowers the resistance.
+
+        The meter settles it. At 100 Ω, a 9 V battery would supply 0.09 A. The meter read 0.30 A, which means a total of **30 Ω**.
+
+        Getting there took three steps. The 20 Ω and the 40 Ω in series made 60 Ω. Then 30 Ω beside 60 Ω, in parallel, made 20 Ω. Then 10 Ω + 20 Ω in series made 30 Ω.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Do the brackets first
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        wires: [[2, 0, 3, 0], [3, 0, 5, 0], [0, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        boxes: [{ at: [3.9, 0.4, 5.5, 3.6], label: first }]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+          - { id: r2, kind: resistor, at: [3, 0, 3, 4], ohms: 30, label: "30 Ω" }
+          - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 20, label: "20 Ω" }
+          - { id: r4, kind: resistor, at: [5, 2, 5, 4], ohms: 40, label: "40 Ω" }
+    body: |
+      **Faced with 2 × (3 + 4), you do the brackets first.** Nobody works that sum from left to right. The brackets mark a self-contained piece, and you boil that piece down to one number before you touch the rest.
+
+      A mixed circuit has brackets too. They just aren't printed. Any group of resistors that is **purely in series** or **purely in parallel** is a bracket. It can be replaced by one resistor, and the rest of the circuit can't tell.
+
+      The single resistance that could stand in for a group has a name: the group's **equivalent resistance**.
+
+      The method is the one you just used:
+
+      1. **Find a group that is purely series or purely parallel.** The two tests from the last lesson find it.
+      2. **Replace it with its equivalent resistance.** Series: add them (lesson 3.1.2). Parallel: product over sum (lesson 3.2.4).
+      3. **Redraw the circuit and look again.** The simpler drawing will show a new group.
+      4. **Repeat** until one resistor is left.
+
+      Written as a sum, the circuit above is:
+
+      10 + [ 30 in parallel with ( 20 + 40 ) ]
+
+      The innermost bracket is 20 + 40, so it goes first. That is why the first step was at the far end from the battery.
+    breaks: |
+      In arithmetic, someone prints the brackets for you. In a circuit you have to find them yourself, by testing which resistors truly form a series or parallel group.
+    simpler: |
+      Find a group that is all series or all parallel. Swap it for one resistor. Redraw. Do it again until one resistor is left.
+    deeper: |
+      Engineers write "in parallel with" as two upright strokes: 30 ∥ 60. With that shorthand the whole circuit is 10 + (30 ∥ (20 + 40)).
+
+      A few circuits have no series or parallel group anywhere to start on. They are rare at this level, and they need other methods. Every mixed circuit in this course can be reduced one group at a time.
+    another: |
+      Think of packing for a move. Small things go into boxes first. Then boxes go into bigger crates. Then the crates go into the truck. At each stage you handle one container as if it were a single item, and you never try to pack half a box together with something lying outside it.
+
+  - type: teach
+    title: Why not start at the battery?
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 4
+        total: true
+        wires: [[2, 0, 3, 0], [3, 0, 5, 0], [0, 4, 5, 4]]
+        dots: [[3, 0], [3, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 10, label: "10 Ω" }
+          - { id: r2, kind: resistor, at: [3, 0, 3, 4], ohms: 30, label: "30 Ω" }
+          - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 20, label: "20 Ω" }
+          - { id: r4, kind: resistor, at: [5, 2, 5, 4], ohms: 40, label: "40 Ω" }
+        checks:
+          - { amps: { b: 0.3, r1: 0.3 } }
+    body: |
+      It is tempting to begin with the resistor nearest the battery and work along, the way you read a line of text. **The battery's position has nothing to do with the order.** Only the grouping does.
+
+      Take the tempting first step: "10 Ω + 30 Ω = 40 Ω". Adding is the rule for two resistors that carry the same current. The 10 Ω and the 30 Ω don't. Part of the 10 Ω resistor's current turns off toward the 20 Ω before it ever reaches the 30 Ω. So "40 Ω" describes nothing in this circuit, and every step after it would be wrong too.
+
+      **Before combining two resistors, check that they really are a series pair or a parallel pair.** If they are neither, leave them and look elsewhere. There will be a proper group somewhere, often tucked inside a branch.
+
+      **Then check that the answer is reasonable.** Two quick limits catch most slips:
+
+      - All the current passes through the 10 Ω, and then through more besides. So the total must be **more than 10 Ω**.
+      - The parallel part can't be more than its 30 Ω branch, because a second path only ever lowers resistance. So the total must be **less than 10 + 30 = 40 Ω**.
+
+      The answer was 30 Ω, comfortably between the two. An answer of 100 Ω, or of 8 Ω, would have been caught at once.
+    simpler: |
+      Only combine resistors that pass the series test or the parallel test. Where the battery sits doesn't matter.
+    deeper: |
+      Sometimes two different groups are ready at the same moment, in different corners of a circuit. Then it makes no difference which you replace first. The order only matters when one group sits inside another, as the 20 Ω and 40 Ω sit inside the parallel pair here.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: order-the-steps
+    question:
+      kind: order
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 4
+          wires: [[0, 0, 4, 0], [2, 4, 4, 4]]
+          dots: [[2, 0], [2, 4]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9 }
+            - { id: r3, kind: resistor, at: [2, 0, 2, 4], ohms: 30, label: R3 }
+            - { id: r1, kind: resistor, at: [4, 0, 4, 2], ohms: 20, label: R1 }
+            - { id: r2, kind: resistor, at: [4, 2, 4, 4], ohms: 40, label: R2 }
+            - { id: r4, kind: resistor, at: [2, 4, 0, 4], ohms: 25, label: R4 }
+          checks:
+            - { amps: { b: 0.2, r4: 0.2 } }
+      prompt: |
+        This circuit is to be reduced to one resistor.
+
+        **Put the three steps in the order they have to be done.**
+      hints:
+        - "Which resistors form a pure series or parallel group right now, before anything is replaced?"
+        - "R1 and R2 have no junction between them."
+      items:
+        - { id: add4, text: "Add R4, in series" }
+        - { id: add12, text: "Add R1 and R2, in series" }
+        - { id: par3, text: "Combine the R1–R2 total with R3, in parallel" }
+      answer: [add12, par3, add4]
+      topLabel: First
+      bottomLabel: Last
+      correct: |
+        **Right.** R1 and R2 are the innermost group: in series, inside one branch. Once they are a single resistor, that resistor and R3 sit between the same two nodes, in parallel. What is left is in series with R4.
+      recognized:
+        - order: [add4, add12, par3]
+          misconception: starts-at-the-battery
+          feedback: |
+            **Not quite.** R4 is joined straight to the battery, so it looks like the place to begin. But R4 has nothing to be added to yet. It is in series with the whole group to its right, and that group has to be boiled down to one resistor first.
+
+            **R1 + R2 first, then that total in parallel with R3, then R4.**
+        - order: [add4, par3, add12]
+          misconception: starts-at-the-battery
+          feedback: |
+            **Not quite.** That works from the battery outward, which is back to front. The innermost group goes first, and here that is R1 and R2, tucked inside the right-hand branch.
+
+            **R1 + R2 first, then that total in parallel with R3, then R4.**
+        - order: [par3, add12, add4]
+          misconception: parallel-before-its-branch-is-ready
+          feedback: |
+            **Not quite.** R3 can't be combined in parallel yet. What it is in parallel with is R1 and R2 together, so their total has to exist first.
+
+            **R1 + R2 first, then that total in parallel with R3, then R4.**
+      fallback: |
+        **Not quite. Look for the innermost group.**
+
+        1. R1 and R2 have no junction between them, so they are in series. Add them.
+        2. That total and R3 are now joined between the same two nodes. Combine them in parallel.
+        3. One resistor is left where the group was, in series with R4. Add R4.
+
+        **R1 + R2, then in parallel with R3, then R4.**
+      simpler: |
+        Innermost first: R1 + R2, then beside R3, then add R4.
+      deeper: |
+        With R1 = 20 Ω, R2 = 40 Ω, R3 = 30 Ω and R4 = 25 Ω, the steps give 60 Ω, then 20 Ω, then 45 Ω. A 9 V battery would supply 9 ÷ 45 = 0.20 A.
+    variants:
+      - kind: order
+        figure:
+          scene: schematic
+          config:
+            cols: 6
+            rows: 4
+            wires: [[0, 0, 5, 0], [4, 2, 6, 2], [0, 4, 6, 4]]
+            dots: [[2, 0], [2, 4], [5, 2], [4, 4]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9 }
+              - { id: r4, kind: resistor, at: [2, 0, 2, 4], ohms: 60, label: R4 }
+              - { id: r3, kind: resistor, at: [5, 0, 5, 2], ohms: 10, label: R3 }
+              - { id: r1, kind: resistor, at: [4, 2, 4, 4], ohms: 40, label: R1 }
+              - { id: r2, kind: resistor, at: [6, 2, 6, 4], ohms: 40, label: R2 }
+            checks:
+              - { amps: { b: 0.45, r4: 0.15, r3: 0.3, r1: 0.15, r2: 0.15 } }
+        prompt: |
+          This circuit is to be reduced to one resistor.
+
+          **Put the three steps in the order they have to be done.**
+        hints:
+          - "Which resistors form a pure series or parallel group right now?"
+          - "R1 and R2 are joined between the same two nodes."
+        items:
+          - { id: par4, text: "Combine with R4, in parallel" }
+          - { id: add3, text: "Add R3, in series" }
+          - { id: par12, text: "Combine R1 and R2, in parallel" }
+        answer: [par12, add3, par4]
+        topLabel: First
+        bottomLabel: Last
+        correct: |
+          **Right.** R1 and R2 are the innermost group, in parallel. Their equivalent is in series with R3. That whole branch then sits between the same two nodes as R4, in parallel.
+        recognized:
+          - order: [par4, add3, par12]
+            misconception: starts-at-the-battery
+            feedback: |
+              **Not quite.** That works from the battery outward. R4 is in parallel with the whole right-hand branch, and that branch has to be boiled down to one resistor first.
+
+              **R1 with R2 first, then add R3, then combine with R4.**
+          - order: [add3, par12, par4]
+            misconception: series-before-its-group-is-ready
+            feedback: |
+              **Not quite.** R3 is in series with the R1–R2 pair as a whole, and with neither resistor alone. The pair has to become one resistor before R3 can be added to it.
+
+              **R1 with R2 first, then add R3, then combine with R4.**
+        fallback: |
+          **Not quite. Look for the innermost group.**
+
+          1. R1 and R2 are joined between the same two nodes. Combine them in parallel.
+          2. That equivalent is in series with R3. Add R3.
+          3. The branch is now one resistor, between the same two nodes as R4. Combine them in parallel.
+
+          **R1 with R2, then add R3, then combine with R4.**
+        simpler: |
+          Innermost first: R1 beside R2, then add R3, then beside R4.
+        deeper: |
+          With R1 = R2 = 40 Ω, R3 = 10 Ω and R4 = 60 Ω, the steps give 20 Ω, then 30 Ω, then 20 Ω. A 9 V battery would supply 9 ÷ 20 = 0.45 A.
+
+  - type: question
+    id: find-the-equivalent
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 4
+          rows: 2
+          wires: [[2, 0, 4, 0], [0, 2, 4, 2]]
+          dots: [[2, 0], [2, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 10 }
+            - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 20, label: "20 Ω" }
+            - { id: r2, kind: resistor, at: [2, 0, 2, 2], ohms: 60, label: "60 Ω" }
+            - { id: r3, kind: resistor, at: [4, 0, 4, 2], ohms: 60, label: "60 Ω" }
+          checks:
+            - { amps: { b: 0.2 } }
+      prompt: |
+        A 20 Ω resistor leads to two 60 Ω resistors in parallel.
+
+        **What is the equivalent resistance of all three?**
+      template: "R total = {ohms}"
+      blanks:
+        - { id: ohms, answer: 50, unit: Ω }
+      hints:
+        - "Which group is purely series or purely parallel? Replace that first."
+        - "Two equal resistors in parallel give half of one. Half of 60 Ω is 30 Ω."
+        - "Now a 20 Ω and a 30 Ω are in series."
+      correct: |
+        **Right: 50 Ω.**
+
+        The two 60 Ω resistors in parallel make 30 Ω. That is in series with the 20 Ω: 20 + 30 = 50 Ω.
+      recognized:
+        - when: { ohms: 140 }
+          misconception: adds-everything
+          feedback: |
+            **Not quite.** That adds all three. Adding is for resistors in series, and the two 60 Ω resistors are in parallel.
+
+            Parallel pair first: two equal resistors give half, so 30 Ω. Then 20 + 30 = **50 Ω**.
+        - when: { ohms: 80 }
+          misconception: ignores-a-branch
+          feedback: |
+            **Not quite.** That is 20 + 60, which leaves out one of the branches. The second 60 Ω gives the current another way through, and that lowers the pair to 30 Ω.
+
+            20 + 30 = **50 Ω**.
+        - when: { ohms: 30 }
+          misconception: stops-a-step-early
+          feedback: |
+            **One step to go.** 30 Ω is right for the parallel pair. The 20 Ω is in series with that pair, and still has to be added.
+
+            20 + 30 = **50 Ω**.
+        - when: { ohms: 15 }
+          misconception: treats-all-as-parallel
+          feedback: |
+            **Not quite.** That is what the 20 Ω and one of the 60 Ω resistors would make in parallel. The 20 Ω is not in parallel with anything. All the current passes through it.
+
+            Parallel pair: 30 Ω. Then in series: 20 + 30 = **50 Ω**.
+      fallback: |
+        **Not quite. One group at a time.**
+
+        1. The two 60 Ω resistors are in parallel. Two equal resistors give half of one: 30 Ω.
+        2. That 30 Ω is in series with the 20 Ω: 20 + 30 = **50 Ω**.
+      simpler: |
+        Half of 60 is 30. Then 20 + 30 = 50.
+      deeper: |
+        A quick range check: the total must be more than 20 Ω, because everything passes through the 20 Ω. And it must be less than 20 + 60 = 80 Ω, because the parallel pair is less than either of its branches. 50 Ω fits.
+    variants:
+      - kind: numeric
+        figure:
+          scene: schematic
+          config:
+            cols: 4
+            rows: 2
+            wires: [[2, 0, 4, 0], [0, 2, 4, 2]]
+            dots: [[2, 0], [2, 2]]
+            parts:
+              - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 7 }
+              - { id: r1, kind: resistor, at: [0, 0, 2, 0], ohms: 15, label: "15 Ω" }
+              - { id: r2, kind: resistor, at: [2, 0, 2, 2], ohms: 30, label: "30 Ω" }
+              - { id: r3, kind: resistor, at: [4, 0, 4, 2], ohms: 60, label: "60 Ω" }
+            checks:
+              - { amps: { b: 0.2 } }
+        prompt: |
+          A 15 Ω resistor leads to a parallel pair: 30 Ω and 60 Ω.
+
+          **What is the equivalent resistance of all three?**
+        template: "R total = {ohms}"
+        blanks:
+          - { id: ohms, answer: 35, unit: Ω }
+        hints:
+          - "Replace the parallel pair first."
+          - "Product over sum: (30 × 60) ÷ (30 + 60) = 1800 ÷ 90."
+          - "The pair is 20 Ω. It is in series with the 15 Ω."
+        correct: |
+          **Right: 35 Ω.**
+
+          The parallel pair is (30 × 60) ÷ (30 + 60) = 20 Ω. In series with the 15 Ω, that makes 35 Ω.
+        recognized:
+          - when: { ohms: 105 }
+            misconception: adds-everything
+            feedback: |
+              **Not quite.** That adds all three. The 30 Ω and the 60 Ω are in parallel, so they combine by product over sum: 1800 ÷ 90 = 20 Ω.
+
+              Then 15 + 20 = **35 Ω**.
+          - when: { ohms: 20 }
+            misconception: stops-a-step-early
+            feedback: |
+              **One step to go.** 20 Ω is right for the parallel pair. The 15 Ω is in series with it, and still has to be added.
+
+              15 + 20 = **35 Ω**.
+          - when: { ohms: 60 }
+            misconception: averages-the-parallel-pair
+            feedback: |
+              **Not quite.** That takes the pair as 45 Ω, the average of 30 and 60. A parallel pair always comes out below its smaller resistor: (30 × 60) ÷ (30 + 60) = 20 Ω.
+
+              Then 15 + 20 = **35 Ω**.
+        fallback: |
+          **Not quite. One group at a time.**
+
+          1. The 30 Ω and the 60 Ω are in parallel: (30 × 60) ÷ (30 + 60) = 1800 ÷ 90 = 20 Ω.
+          2. That 20 Ω is in series with the 15 Ω: 15 + 20 = **35 Ω**.
+        simpler: |
+          The pair makes 20. Then 15 + 20 = 35.
+        deeper: |
+          A quick range check: more than 15 Ω, and less than 15 + 30 = 45 Ω. 35 Ω fits.
+
+  - type: question
+    id: range-before-working
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A 100 Ω resistor is in series with a parallel pair: 50 Ω and 200 Ω.
+
+        Before doing any arithmetic, **what can you say about the equivalent resistance of all three?**
+      hints:
+        - "A parallel pair always comes out below its smaller resistor."
+        - "So the pair is somewhere between 0 and 50 Ω. What does adding 100 Ω make?"
+      options:
+        - id: a
+          text: "It is between 100 Ω and 150 Ω."
+          correct: true
+          short: "100 Ω plus a pair that is somewhere under 50 Ω."
+          feedback: |
+            **Right.** The pair must come out below its smaller resistor, 50 Ω. Adding the 100 Ω in series puts the total between 100 Ω and 150 Ω.
+
+            The exact figure is 140 Ω: the pair is (50 × 200) ÷ 250 = 40 Ω.
+        - id: b
+          text: "It is less than 50 Ω."
+          misconception: applies-parallel-rule-to-everything
+          short: "That rule covers the parallel pair only. The 100 Ω is in series."
+          feedback: |
+            **Not quite.** "Less than the smallest" is true of a parallel group, and here it applies to the pair. The 100 Ω is in series with the pair, so all the current must pass through it. The total can't be less than 100 Ω.
+
+            **Between 100 Ω and 150 Ω.**
+        - id: c
+          text: "It is exactly 350 Ω."
+          misconception: adds-everything
+          short: "That adds all three, as if they were all in series."
+          feedback: |
+            **Not quite.** That adds all three. The 50 Ω and the 200 Ω are in parallel, so together they are less than 50 Ω.
+
+            100 Ω plus something under 50 Ω: **between 100 Ω and 150 Ω.**
+        - id: d
+          text: "It is more than 200 Ω."
+          misconception: total-exceeds-the-largest
+          short: "Only a series string must exceed its largest part."
+          feedback: |
+            **Not quite.** A total larger than the largest resistor is the rule for a plain series string. Here the 200 Ω has a 50 Ω beside it, and the pair comes out under 50 Ω.
+
+            100 Ω plus something under 50 Ω: **between 100 Ω and 150 Ω.**
+      simpler: |
+        The pair is under 50 Ω. Add 100 Ω. The total is between 100 and 150 Ω.
+      deeper: |
+        Estimating a range first takes a few seconds, and it catches most arithmetic slips. Engineers do it out of habit, before reaching for a calculator.
+    variants:
+      - kind: choice
+        prompt: |
+          A 10 Ω resistor is in parallel with a series pair: 100 Ω and 200 Ω.
+
+          Before doing any arithmetic, **what can you say about the equivalent resistance of all three?**
+        hints:
+          - "The series pair makes 300 Ω. What happens when 10 Ω goes in parallel with that?"
+        options:
+          - id: a
+            text: "It is a little under 10 Ω."
+            correct: true
+            short: "A parallel total is always below its smallest branch."
+            feedback: |
+              **Right.** The series pair is one 300 Ω branch. A parallel total is always below its smallest branch, which is the 10 Ω. And because the other branch is so large, it lowers the total only slightly.
+
+              The exact figure is about 9.7 Ω.
+          - id: b
+            text: "It is 310 Ω."
+            misconception: adds-everything
+            short: "That adds all three. The 10 Ω is in parallel, not in series."
+            feedback: |
+              **Not quite.** That adds all three. The 10 Ω is in parallel with the other two, so it gives the current an easy way past them.
+
+              The total is **a little under 10 Ω**.
+          - id: c
+            text: "It is about 155 Ω, halfway between 10 Ω and 300 Ω."
+            misconception: averages-the-parallel-pair
+            short: "A parallel total isn't the average. It is below the smallest."
+            feedback: |
+              **Not quite.** Averaging is tempting, and lesson 3.2.4 showed why it fails: a second path can only make things easier, never harder than the easier branch.
+
+              The total is **a little under 10 Ω**.
+          - id: d
+            text: "It is more than 300 Ω."
+            misconception: total-exceeds-the-largest
+            short: "The 10 Ω branch lets current past the 300 Ω."
+            feedback: |
+              **Not quite.** The 100 Ω and 200 Ω do make 300 Ω. But the 10 Ω sits beside them, in parallel, and most of the current takes that easier branch.
+
+              The total is **a little under 10 Ω**.
+        simpler: |
+          A parallel total is below its smallest branch. The smallest branch is 10 Ω.
+        deeper: |
+          Worked out: (10 × 300) ÷ (10 + 300) = 3000 ÷ 310 ≈ 9.7 Ω. When one branch is far larger than the other, the total sits just under the smaller one.
+
+  - type: question
+    id: not-a-group
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        In a circuit, R1 leads to a junction. From there, R2 and R3 run in parallel. A student starts simplifying by writing "R1 + R2".
+
+        **What is wrong with that first step?**
+      hints:
+        - "Adding is the rule for which kind of pair?"
+      options:
+        - id: a
+          text: "R1 and R2 are not in series. A junction lies between them, so they can't be replaced by one resistor."
+          correct: true
+          short: "Adding is for a series pair, and this pair isn't one."
+          feedback: |
+            **Right.** Adding is the rule for two resistors that carry the same current. Part of R1's current goes down R3 and never enters R2. The pair is neither series nor parallel, so no rule combines them.
+
+            The proper first step is R2 with R3, in parallel.
+        - id: b
+          text: "Nothing. The order doesn't matter, as long as every resistor gets used once."
+          misconception: order-doesnt-matter
+          short: "Only a true series or parallel group can be replaced."
+          feedback: |
+            **Not quite.** The order matters whenever one group sits inside another. More to the point, R1 and R2 are not a group at all. A junction lies between them, so they are not in series and there is nothing to add.
+
+            The proper first step is R2 with R3, in parallel.
+        - id: c
+          text: "Series resistors should be multiplied, not added."
+          misconception: wrong-series-rule
+          short: "Adding is right for series. The trouble is that this pair isn't in series."
+          feedback: |
+            **Not quite.** Adding is the right rule for resistors in series, as lesson 3.1.2 showed. The trouble is that R1 and R2 are not in series. A junction lies between them.
+
+            The proper first step is R2 with R3, in parallel.
+        - id: d
+          text: "You must always start with the resistor farthest from the battery."
+          misconception: rule-by-position
+          short: "Position isn't the rule. Start with a pure series or parallel group."
+          feedback: |
+            **Not quite.** Distance from the battery isn't the rule, though the innermost group often happens to be far from it. The rule is to start with a group that is purely series or purely parallel.
+
+            R1 and R2 are neither. The proper first step is R2 with R3, in parallel.
+      simpler: |
+        You can only add resistors that are in series. R1 and R2 have a junction between them.
+      deeper: |
+        After R2 and R3 are replaced by their equivalent, that single resistor really is in series with R1. Then adding is correct.
+    variants:
+      - kind: choice
+        prompt: |
+          An engineer says a group of five resistors has an **equivalent resistance** of 220 Ω.
+
+          **What does that mean?**
+        hints:
+          - "Equivalent means 'does the same job'."
+        options:
+          - id: a
+            text: "One 220 Ω resistor could replace the group, and the rest of the circuit couldn't tell."
+            correct: true
+            short: "One resistor that does the same job as the whole group."
+            feedback: |
+              **Right.** Swap the five for a single 220 Ω resistor, and every current and voltage outside the group stays exactly as it was.
+          - id: b
+            text: "The five resistors add up to 220 Ω."
+            misconception: equivalent-means-sum
+            short: "Only if all five are in series. Otherwise it isn't the sum."
+            feedback: |
+              **Not quite.** The equivalent is the sum only when every resistor is in series. With any parallel parts in the group, it comes out lower than the sum.
+
+              It means **one 220 Ω resistor could replace the group**.
+          - id: c
+            text: "Each of the five resistors is 220 Ω."
+            misconception: equivalent-means-each
+            short: "It describes the group as a whole, not its members."
+            feedback: |
+              **Not quite.** The figure describes the group as a whole. The resistors inside could be any mix of values.
+
+              It means **one 220 Ω resistor could replace the group**.
+          - id: d
+            text: "The average of the five is 220 Ω."
+            misconception: equivalent-means-average
+            short: "It isn't an average. It is the single resistor that does the same job."
+            feedback: |
+              **Not quite.** Averages don't come into it. The equivalent depends on how the five are wired, as well as on their values.
+
+              It means **one 220 Ω resistor could replace the group**.
+        simpler: |
+          Equivalent resistance: the one resistor that could stand in for the whole group.
+        deeper: |
+          This is what lets a designer think about a complicated circuit in pieces. A piece with two ends can be treated as a single resistor while the rest is worked out.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Simplify a mixed circuit one group at a time.** Replace a pure series or parallel group with its equivalent resistance, redraw, and repeat until one resistor is left.
+    points:
+      - Start with the innermost group, wherever it is. The battery's position doesn't set the order.
+      - Only combine resistors that pass the series test or the parallel test.
+      - Check the answer against a quick range before trusting it.

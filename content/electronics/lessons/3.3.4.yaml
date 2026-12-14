@@ -1,0 +1,625 @@
+id: "3.3.4"
+title: "Loading: why a divider sags"
+minutes: 6
+goal: Predict that a voltage divider's output falls when something is connected to it, and say why.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: schematic
+      config:
+        cols: 6
+        rows: 4
+        wires: [[0, 0, 2, 0], [0, 4, 6, 4], [2, 2, 4, 2]]
+        dots: [[2, 2], [4, 2], [2, 4], [4, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 1000, label: "R1 1 kΩ", flip: true }
+          - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "R2 1 kΩ", flip: true }
+          - { id: v, kind: voltmeter, at: [4, 2, 4, 4] }
+          - { id: sw, kind: switch, at: [4, 2, 6, 2] }
+          - { id: gadget, kind: resistor, at: [6, 2, 6, 4], ohms: 1000, label: "1 kΩ" }
+        checks:
+          - { volts: { v: 4.5 } }
+    prompt: |
+      This is the voltage divider from lesson 3.1.5. Two equal resistors split 9 V, and the voltmeter on the output reads 4.50 V.
+
+      You want to run a small gadget from that 4.5 V. To the circuit, the gadget is a 1 kΩ resistor. It is the one on the right, waiting behind an open switch.
+
+      **You close the switch. What does the voltmeter read now?**
+    options:
+      - { id: b, text: "Still 4.50 V. The two resistors set the output, and they haven't changed." }
+      - { id: a, text: "Less than 4.50 V." }
+      - { id: c, text: "More than 4.50 V. The gadget adds resistance." }
+      - { id: d, text: "0 V. The gadget takes all of it." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: schematic
+      config:
+        cols: 6
+        rows: 4
+        wires: [[0, 0, 2, 0], [0, 4, 6, 4], [2, 2, 4, 2]]
+        dots: [[2, 2], [4, 2], [2, 4], [4, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 1000, label: "R1 1 kΩ", flip: true }
+          - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "R2 1 kΩ", flip: true }
+          - { id: v, kind: voltmeter, at: [4, 2, 4, 4] }
+          - { id: sw, kind: switch, at: [4, 2, 6, 2] }
+          - { id: load, kind: resistor, at: [6, 2, 6, 4], ohms: 1000 }
+        sliders:
+          - { part: load, label: The gadget's resistance, values: [100, 1000, 10000, 100000] }
+        checks:
+          - { volts: { v: 4.5 } }
+          - { closed: { sw: true }, volts: { v: 3 } }
+          - { closed: { sw: true }, set: { load: 100 }, volts: { v: 0.75 } }
+          - { closed: { sw: true }, set: { load: 10000 }, volts: { v: 4.29 } }
+          - { closed: { sw: true }, set: { load: 100000 }, volts: { v: 4.48 } }
+    intro: |
+      **Connect the gadget and watch the voltmeter.** Tap the switch to close it. The resistor on the far right is the gadget.
+
+      The slider under the drawing swaps the gadget for one with a different resistance.
+    tasks:
+      - id: connect
+        text: Close the switch to connect the 1 kΩ gadget
+        event: switch-sw-closed
+        caption: "3.00 V. The output fell by a third the moment something was connected to it."
+      - id: heavy
+        text: Leave it connected, and slide the gadget's resistance down to 100 Ω
+        event: slide-load-100
+        caption: "0.75 V. A gadget that draws more current drags the output down much further."
+      - id: light
+        text: Now slide it all the way up to 100 kΩ
+        event: slide-load-100000
+        caption: "4.48 V. A gadget that draws almost nothing leaves the output almost alone."
+      - id: disconnect
+        text: Open the switch again
+        event: switch-sw-open
+        caption: "Back to 4.50 V. Nothing in the divider was harmed. It only sags while something draws current from it."
+    responses:
+      a: |
+        **Your guess: less than 4.50 V. Correct.**
+
+        With the 1 kΩ gadget connected, the output fell from 4.50 V to 3.00 V. A 100 Ω gadget pulled it down to 0.75 V. Only the 100 kΩ gadget left it nearly alone, at 4.48 V.
+
+        Whatever is connected to an output and draws current from it is called a **load**. A divider's output is only what the formula says while nothing is loading it. Connect a load, and the output **sags**.
+      b: |
+        **Your guess: still 4.50 V, because the two resistors haven't changed.**
+
+        The two resistors are the same as before. But they are no longer the whole circuit. The gadget is joined to it now, and current flows through the gadget too.
+
+        The voltmeter showed the result. With the 1 kΩ gadget connected, the output fell from 4.50 V to 3.00 V. A 100 Ω gadget pulled it down to 0.75 V.
+
+        Whatever is connected to an output and draws current from it is called a **load**. A divider's output is only what the formula says while nothing is loading it. Connect a load, and the output **sags**.
+      c: |
+        **Your guess: more than 4.50 V, because the gadget adds resistance.**
+
+        The gadget does add a resistor. But look where it goes: side by side with R2, between the same two points. Lesson 3.2.3 showed what a resistor in parallel does. It opens one more way through, so the resistance between those points goes **down**.
+
+        The voltmeter showed the result. With the 1 kΩ gadget connected, the output fell from 4.50 V to 3.00 V. A 100 Ω gadget pulled it down to 0.75 V.
+
+        Whatever is connected to an output and draws current from it is called a **load**. Connect a load to a divider, and its output **sags**.
+      d: |
+        **Your guess: 0 V, because the gadget takes all of it.**
+
+        You had the direction right: the output falls. It doesn't fall all the way. With the 1 kΩ gadget connected, the voltmeter read 3.00 V. Even the 100 Ω gadget left 0.75 V.
+
+        How far it falls depends on the gadget. One that draws a lot of current pulls the output a long way down. The 100 kΩ gadget, which draws almost nothing, left it at 4.48 V.
+
+        Whatever is connected to an output and draws current from it is called a **load**. Connect a load to a divider, and its output **sags**.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The load joins the divider
+    figure:
+      scene: schematic
+      config:
+        cols: 6
+        rows: 4
+        total: true
+        milli: true
+        wires: [[0, 0, 2, 0], [0, 4, 6, 4], [2, 2, 4, 2]]
+        dots: [[2, 2], [4, 2], [2, 4], [4, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 1000, label: "R1 1 kΩ", flip: true }
+          - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "R2 1 kΩ", flip: true }
+          - { id: v, kind: voltmeter, at: [4, 2, 4, 4] }
+          - { id: sw, kind: switch, at: [4, 2, 6, 2], closed: true }
+          - { id: load, kind: resistor, at: [6, 2, 6, 4], ohms: 1000, label: "load 1 kΩ" }
+        checks:
+          - { volts: { v: 3 }, amps: { b: 0.006, r2: 0.003, load: 0.003 } }
+          - { closed: { sw: false }, volts: { v: 4.5 }, amps: { b: 0.0045 } }
+    body: |
+      **Think of a faucet at the end of a long, thin hose.** With the faucet shut, a pressure gauge at the end shows full pressure. Open the faucet, and the pressure there drops. Water is now rushing through the thin hose, and the hose takes a bigger share of the pressure to push it through.
+
+      A divider behaves the same way, and you already have the tools to see why.
+
+      **The load is in parallel with R2.** It is joined between the same two points: the output and the bottom wire. So the bottom half of the divider is no longer R2 alone. It is R2 and the load side by side.
+
+      Lesson 3.2.4 gives the resistance of that pair. Two equal 1 kΩ resistors in parallel make half of one:
+
+      1 kΩ and 1 kΩ in parallel = **500 Ω**
+
+      Now it is an ordinary divider again, with 1 kΩ on top and 500 Ω below:
+
+      V out = 9 × 500 ÷ (1000 + 500) = **3 V**
+
+      The formula from lesson 3.1.5 was never wrong. The circuit changed. **Connecting a load changes the bottom resistance, and that changes the ratio.**
+
+      Tap the switch in the drawing to take the load away and bring it back. The line under the drawing shows what the battery sees each time.
+    breaks: |
+      A shut faucet lets no water through at all. A divider with no load still carries current, down through R1 and R2, all the time. The load adds to that current. It doesn't start it.
+    simpler: |
+      The load sits side by side with R2. Two paths have less resistance than one, so the bottom half takes a smaller share of the voltage.
+    deeper: |
+      You can check the 3 V by working back out, the way lesson 3.3.3 did. The whole circuit is 1.5 kΩ, so the battery supplies 9 ÷ 1500 = 6 mA. All of it passes through R1, which drops 6 mA × 1 kΩ = 6 V. That leaves 9 − 6 = 3 V for the pair at the bottom.
+
+      Before the load was connected, only 4.5 mA flowed, and R1 dropped 4.5 V. The extra current through R1 is the thin hose taking a bigger share.
+    another: |
+      Picture a seesaw balanced with one child on each end. A second child climbs on one side. Neither of the first two got heavier, but the balance point has moved all the same.
+
+  - type: teach
+    title: A divider is not a power supply
+    figure:
+      scene: schematic
+      config:
+        cols: 6
+        rows: 4
+        wires: [[0, 0, 2, 0], [0, 4, 6, 4], [2, 2, 4, 2]]
+        dots: [[2, 2], [4, 2], [2, 4], [4, 4]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 9, label: "9 V" }
+          - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 1000, label: "R1 1 kΩ", flip: true }
+          - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 1000, label: "R2 1 kΩ", flip: true }
+          - { id: v, kind: voltmeter, at: [4, 2, 4, 4] }
+          - { id: sw, kind: switch, at: [4, 2, 6, 2], closed: true }
+          - { id: load, kind: resistor, at: [6, 2, 6, 4], ohms: 10000 }
+        sliders:
+          - { part: load, label: Load, values: [100, 1000, 10000, 100000] }
+        checks:
+          - { volts: { v: 4.29 } }
+          - { set: { load: 100000 }, volts: { v: 4.48 } }
+          - { set: { load: 1000 }, volts: { v: 3 } }
+          - { set: { load: 100 }, volts: { v: 0.75 } }
+    body: |
+      How much the output sags depends on how the load compares with R2. Here are the four loads you tried, on a divider whose R2 is 1 kΩ:
+
+      - **100 kΩ**, a hundred times R2: 4.48 V. Hardly a dent.
+      - **10 kΩ**, ten times R2: 4.29 V. Down by about a twentieth.
+      - **1 kΩ**, equal to R2: 3.00 V. Down by a third.
+      - **100 Ω**, a tenth of R2: 0.75 V. The output has collapsed.
+
+      The slider under the drawing lets you see them again.
+
+      **A handy rule: a load of at least ten times R2 changes the output very little.** A load that is small next to R2 takes over the bottom half of the divider, and the output follows the load instead of the formula.
+
+      Notice which way round the words go. A **heavy** load is one that draws a lot of current, so it has a **low** resistance. A **light** load has a high resistance.
+
+      So a divider is the wrong tool for running a motor, a lamp or anything else that needs real current. It is the right tool for making a voltage that something will only **look at**. A voltmeter is a light load: lesson 2.2.4 put its resistance at about ten million ohms. The inputs of many chips are lighter still.
+
+      **A divider sets a voltage. It doesn't supply power.**
+    simpler: |
+      Light loads (high resistance) barely change the output. Heavy loads (low resistance) pull it down. Keep the load at least ten times R2.
+    deeper: |
+      Why not build every divider from tiny resistors, so that any load looks large beside R2? Because the divider itself would then draw a large current from the battery the whole time, load or no load. Two 10 Ω resistors across 9 V would pass 0.45 A and run hot. Choosing divider resistors is a trade: low enough to ignore the load, high enough not to waste the battery.
+
+      When something does need steady voltage at real current, a part called a voltage regulator does the job. Regulators come later in the course.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: why-the-output-falls
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 6
+          rows: 4
+          blank: [v]
+          wires: [[0, 0, 2, 0], [0, 4, 6, 4], [2, 2, 6, 2]]
+          dots: [[2, 2], [4, 2], [2, 4], [4, 4]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 12, label: "12 V" }
+            - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 2000, label: "R1", flip: true }
+            - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 2000, label: "R2", flip: true }
+            - { id: v, kind: voltmeter, at: [4, 2, 4, 4] }
+            - { id: load, kind: lamp, at: [6, 2, 6, 4], ohms: 500, label: lamp }
+      prompt: |
+        With nothing connected, this divider's output is 6 V. A lamp has now been connected across the output, and the voltmeter shows less than 6 V.
+
+        **Why did the output fall?**
+      hints:
+        - "Which resistor is the lamp side by side with?"
+        - "What happens to the resistance between two points when a second path is added?"
+      options:
+        - id: a
+          text: "The lamp is in parallel with R2, so the bottom half of the divider now has less resistance and takes a smaller share."
+          correct: true
+          short: "R2 and the lamp side by side have less resistance than R2 alone."
+          feedback: |
+            **Right.** The lamp is joined between the same two points as R2. Together they have less resistance than R2 alone, so the bottom half takes a smaller share of the 12 V.
+        - id: b
+          text: "The lamp uses up some of the voltage before the meter can measure it."
+          misconception: voltage-used-up-by-load
+          short: "The meter and the lamp are across the same two points. They see the same voltage."
+          feedback: |
+            **Not quite.** It feels as if the lamp must be taking something away. But the lamp and the voltmeter are joined to the same two points, so they have exactly the same voltage across them. Neither gets there first.
+
+            The output fell because **the lamp is in parallel with R2**. The pair has less resistance than R2 alone, so the bottom half takes a smaller share.
+        - id: c
+          text: "The battery can't keep up, so its voltage has dropped."
+          misconception: blames-the-battery
+          short: "The battery is still giving 12 V. The split has changed."
+          feedback: |
+            **Not quite.** A real battery does sag a little under a heavy load, and lesson 3.3.6 looks at that. It isn't what happened here. The battery is still giving its 12 V.
+
+            What changed is how the 12 V is split. **The lamp is in parallel with R2**, so the bottom half has less resistance and takes a smaller share.
+        - id: d
+          text: "The lamp is in series with R2, so it adds resistance below the output."
+          misconception: load-taken-for-series
+          short: "More resistance below would raise the output. And the lamp isn't in series."
+          feedback: |
+            **Not quite.** If the lamp were in series with R2, the bottom half would have more resistance, and the output would go up. It went down.
+
+            Follow the wires: the lamp is joined between the output and the bottom wire, the same two points as R2. **It is in parallel with R2**, and the pair has less resistance than R2 alone.
+      simpler: |
+        The lamp is a second path beside R2. Two paths, less resistance, smaller share of the voltage.
+      deeper: |
+        With the values in this drawing, R2 is 2 kΩ and the lamp is 500 Ω. Side by side they make 400 Ω. The output is 12 × 400 ÷ 2400 = 2 V, a third of what the formula gave for the bare divider.
+    variants:
+      - kind: choice
+        prompt: |
+          A divider's output reads 5 V with nothing connected. A buzzer is connected across the output, and the reading falls to 2 V. The buzzer is then unplugged again.
+
+          **What does the output read now?**
+        hints:
+          - "Did connecting the buzzer change R1 or R2?"
+        options:
+          - id: a
+            text: "5 V again."
+            correct: true
+            short: "With the load gone, the divider is back to its two resistors."
+            feedback: |
+              **Right.** The buzzer never changed R1 or R2. It sat beside R2 and changed the bottom half while it was there. Take it away, and the divider is back to its own two resistors.
+          - id: b
+            text: "It stays at 2 V. The divider has been drained."
+            misconception: divider-gets-used-up
+            short: "A divider stores nothing, so there is nothing to drain."
+            feedback: |
+              **Not quite.** A divider isn't a tank that empties. It is two resistors splitting the battery's voltage, moment by moment.
+
+              With the buzzer gone, the split goes back to what it was: **5 V**.
+          - id: c
+            text: "Somewhere between 2 V and 5 V, until it recovers."
+            misconception: divider-gets-used-up
+            short: "Resistors have nothing to recover. The output returns at once."
+            feedback: |
+              **Not quite.** There is nothing to recover. The output depends only on what is connected at that moment.
+
+              With the buzzer gone, it reads **5 V** straight away.
+        simpler: |
+          No load, no sag. Back to 5 V.
+        deeper: |
+          This is also a quick test on a real bench. If an output reads low, unplug whatever it feeds. If the reading jumps back up, the circuit was being loaded.
+
+  - type: question
+    id: loaded-output
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 6
+          rows: 4
+          blank: [v]
+          wires: [[0, 0, 2, 0], [0, 4, 6, 4], [2, 2, 6, 2]]
+          dots: [[2, 2], [4, 2], [2, 4], [4, 4]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 12, label: "12 V" }
+            - { id: r1, kind: resistor, at: [2, 0, 2, 2], ohms: 2000, label: "R1 2 kΩ", flip: true }
+            - { id: r2, kind: resistor, at: [2, 2, 2, 4], ohms: 2000, label: "R2 2 kΩ", flip: true }
+            - { id: v, kind: voltmeter, at: [4, 2, 4, 4] }
+            - { id: load, kind: resistor, at: [6, 2, 6, 4], ohms: 2000, label: "load 2 kΩ" }
+          checks:
+            - { volts: { v: 4 } }
+      prompt: |
+        A 12 V battery feeds a divider made of two 2 kΩ resistors. A 2 kΩ load is connected across the output.
+
+        **Find the resistance of R2 and the load together, and then the output voltage.**
+      template: "R2 with the load = {pair}\nV out = {volts}"
+      blanks:
+        - { id: pair, answer: 1, unit: kΩ }
+        - { id: volts, answer: 4, unit: V }
+      hints:
+        - "R2 and the load are equal resistors in parallel. Two equal resistors side by side make half of one."
+        - "Now it is a plain divider: 2 kΩ on top, and your answer below. V out = 12 × bottom ÷ (top + bottom)."
+      correct: |
+        **Right: 1 kΩ, and 4 V.**
+
+        Two 2 kΩ resistors in parallel make 1 kΩ. The divider is now 2 kΩ over 1 kΩ:
+
+        V out = 12 × 1 ÷ (2 + 1) = 4 V.
+
+        Without the load it gave 6 V.
+      recognized:
+        - when: { pair: 1, volts: 6 }
+          misconception: divider-is-a-supply
+          feedback: |
+            **The first box is right. The second is the output with no load.**
+
+            6 V is what two 2 kΩ resistors give on their own. With the load connected, the bottom half is the 1 kΩ you found.
+
+            V out = 12 × 1 ÷ (2 + 1) = **4 V**.
+        - when: { pair: 4 }
+          misconception: adds-parallel-resistances
+          feedback: |
+            **Not quite.** 4 kΩ is the two added together, which is the rule for series. R2 and the load are side by side, between the same two points. Two equal resistors in parallel make half of one: **1 kΩ**.
+
+            Then V out = 12 × 1 ÷ (2 + 1) = **4 V**.
+        - when: { pair: 2 }
+          misconception: load-changes-nothing
+          feedback: |
+            **Not quite.** 2 kΩ is R2 alone. The load gives the current a second path beside it, so the pair has less resistance: half of 2 kΩ, which is **1 kΩ**.
+
+            Then V out = 12 × 1 ÷ (2 + 1) = **4 V**.
+        - when: { pair: 1, volts: 8 }
+          misconception: divider-upside-down
+          feedback: |
+            **The first box is right. The second is the voltage across R1.**
+
+            The output is taken across the bottom half, so the bottom resistance goes on top of the fraction.
+
+            V out = 12 × 1 ÷ (2 + 1) = **4 V**.
+      fallback: |
+        **Not quite.** Take it in two steps.
+
+        R2 and the load are equal resistors in parallel: 2 kΩ ÷ 2 = **1 kΩ**.
+
+        That leaves a divider with 2 kΩ on top and 1 kΩ below: V out = 12 × 1 ÷ (2 + 1) = **4 V**.
+      simpler: |
+        Bottom half: two 2 kΩ side by side = 1 kΩ. Then 12 × 1 ÷ 3 = 4 V.
+      deeper: |
+        The resistances can stay in kΩ inside the divider formula, because the fraction only compares them. The units cancel as long as the top and the bottom use the same one.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 9 V battery feeds a divider. R1, on top, is 3 kΩ. R2, below, is 6 kΩ. A 6 kΩ load is connected across R2.
+
+          **Find the resistance of R2 and the load together, and then the output voltage.**
+        template: "R2 with the load = {pair}\nV out = {volts}"
+        blanks:
+          - { id: pair, answer: 3, unit: kΩ }
+          - { id: volts, answer: 4.5, unit: V }
+        hints:
+          - "Two equal resistors in parallel make half of one."
+          - "V out = 9 × bottom ÷ (top + bottom), with your new bottom value."
+        correct: |
+          **Right: 3 kΩ, and 4.5 V.**
+
+          Two 6 kΩ resistors in parallel make 3 kΩ. The divider is now 3 kΩ over 3 kΩ, so it splits the 9 V in half.
+
+          Without the load it gave 9 × 6 ÷ 9 = 6 V.
+        recognized:
+          - when: { pair: 3, volts: 6 }
+            misconception: divider-is-a-supply
+            feedback: |
+              **The first box is right. The second is the output with no load.**
+
+              With the load connected, the bottom half is the 3 kΩ you found: V out = 9 × 3 ÷ (3 + 3) = **4.5 V**.
+          - when: { pair: 12 }
+            misconception: adds-parallel-resistances
+            feedback: |
+              **Not quite.** 12 kΩ is the two added, which is the rule for series. Side by side, two equal resistors make half of one: **3 kΩ**.
+
+              Then V out = 9 × 3 ÷ (3 + 3) = **4.5 V**.
+          - when: { pair: 6 }
+            misconception: load-changes-nothing
+            feedback: |
+              **Not quite.** 6 kΩ is R2 alone. With the load beside it, the pair is half of that: **3 kΩ**.
+
+              Then V out = 9 × 3 ÷ (3 + 3) = **4.5 V**.
+        fallback: |
+          **Not quite.** R2 and the load are equal resistors in parallel: 6 kΩ ÷ 2 = **3 kΩ**.
+
+          That leaves 3 kΩ over 3 kΩ: V out = 9 × 3 ÷ (3 + 3) = **4.5 V**.
+        simpler: |
+          Bottom half: two 6 kΩ side by side = 3 kΩ. Then 9 × 3 ÷ 6 = 4.5 V.
+        deeper: |
+          A load equal to R2 always halves the bottom resistance. How much that hurts the output depends on R1 as well, which is why the answer has to be worked out each time.
+
+  - type: question
+    id: same-ratio-different-sag
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        Two dividers run from the same 10 V supply. Each uses two equal resistors, so each gives 5 V with nothing connected.
+
+        - **Divider 1** uses two 100 Ω resistors.
+        - **Divider 2** uses two 100 kΩ resistors.
+
+        The same 10 kΩ load is connected to each in turn.
+
+        **Which output sags more?**
+      hints:
+        - "Compare the load with each divider's R2. For which one is the load large by comparison?"
+        - "A load of at least ten times R2 changes the output very little."
+      options:
+        - id: a
+          text: "Divider 2, the one made from 100 kΩ resistors."
+          correct: true
+          short: "Next to 100 kΩ, a 10 kΩ load is heavy. Next to 100 Ω, it is nothing."
+          feedback: |
+            **Right.** The 10 kΩ load is a hundred times divider 1's R2, so divider 1 barely notices: its output stays at about 4.98 V.
+
+            The same load is only a tenth of divider 2's R2. It takes over the bottom half, and the output falls to about 0.8 V.
+        - id: b
+          text: "Divider 1, the one made from 100 Ω resistors."
+          misconception: small-resistors-sag-more
+          short: "Small divider resistors make the load look light, so they sag less."
+          feedback: |
+            **The other way round.** It is tempting to think small resistors have less to hold the voltage up with. What matters is the comparison. Beside a 100 Ω R2, a 10 kΩ load is a hundred times bigger, and it changes almost nothing.
+
+            **Divider 2** sags more. Its R2 is 100 kΩ, and the 10 kΩ load beside it takes over.
+        - id: c
+          text: "They sag by the same amount. Both have the same ratio."
+          misconception: ratio-is-everything
+          short: "The ratio sets the output with no load. The sizes decide how it copes with one."
+          feedback: |
+            **Not quite.** Lesson 3.1.5 showed that only the ratio matters, and that is true for a divider with nothing connected. Once a load is in parallel with R2, the actual sizes matter a great deal.
+
+            **Divider 2** sags more. A 10 kΩ load is tiny beside its 100 kΩ R2, and takes over the bottom half.
+        - id: d
+          text: "Neither sags. A 10 kΩ load is too light to matter."
+          misconception: load-size-is-absolute
+          short: "Light or heavy only means something next to R2."
+          feedback: |
+            **Not quite.** No load is light or heavy on its own. It depends what it is beside. 10 kΩ is a light load for divider 1 and a heavy one for divider 2.
+
+            **Divider 2** sags more: its output falls from 5 V to about 0.8 V.
+      simpler: |
+        Compare the load with R2. 10 kΩ is huge beside 100 Ω and small beside 100 kΩ. The 100 kΩ divider sags.
+      deeper: |
+        The working for divider 2: 100 kΩ and 10 kΩ in parallel make about 9.1 kΩ. Then 10 × 9.1 ÷ (100 + 9.1) is about 0.83 V.
+
+        Divider 1 pays for its steadiness. It draws 10 ÷ 200 = 50 mA from the supply all the time, a thousand times more than divider 2.
+    variants:
+      - kind: choice
+        prompt: |
+          A divider gives 5 V with nothing connected. A load will be connected to it, and the output must stay as close to 5 V as possible. The load can't be changed.
+
+          **Which change to the divider helps?**
+        hints:
+          - "The load matters less when it is large compared with R2."
+        options:
+          - id: a
+            text: "Make both divider resistors ten times smaller."
+            correct: true
+            short: "Smaller R2 makes the same load look lighter. The ratio is unchanged."
+            feedback: |
+              **Right.** Making both resistors smaller keeps the ratio, so the unloaded output is still 5 V. And the load is now ten times larger compared with R2, so it disturbs the output far less.
+
+              The price is that the divider draws ten times the current from its supply.
+          - id: b
+            text: "Make both divider resistors ten times larger."
+            misconception: small-resistors-sag-more
+            short: "That makes the load look ten times heavier."
+            feedback: |
+              **The other way round.** Larger divider resistors make the same load smaller by comparison, so it takes over the bottom half more easily.
+
+              **Smaller** divider resistors help.
+          - id: c
+            text: "Nothing helps. With the same ratio, the output is the same."
+            misconception: ratio-is-everything
+            short: "Same ratio, same unloaded output. Under load the sizes matter."
+            feedback: |
+              **Not quite.** The ratio fixes the output only while nothing is connected. Under load, the sizes of the resistors decide how far it sags.
+
+              **Smaller** divider resistors help.
+        simpler: |
+          Make the divider's resistors smaller. The load then looks lighter.
+        deeper: |
+          Designers usually aim for the current through the divider itself to be at least ten times the current the load will take. That is the ten-times rule seen from the current's side.
+
+  - type: question
+    id: lightest-load
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A divider's bottom resistor, R2, is 1 kΩ. One of these loads will be connected across the output.
+
+        **Which load changes the output voltage the least?**
+      hints:
+        - "A light load draws very little current. Does that mean a high resistance or a low one?"
+      options:
+        - id: a
+          text: "A 100 kΩ load."
+          correct: true
+          short: "High resistance draws little current: a light load."
+          feedback: |
+            **Right.** A 100 kΩ load draws very little current. Beside a 1 kΩ R2 it barely changes the bottom half of the divider, so the output hardly moves.
+        - id: b
+          text: "A 10 Ω load."
+          misconception: small-resistance-is-light-load
+          short: "A small resistance draws a large current. That is a heavy load."
+          feedback: |
+            **The other way round.** A small number of ohms sounds like a small load. But a low resistance draws a large current, which makes it a heavy load. Beside a 1 kΩ R2, 10 Ω takes over completely and the output collapses.
+
+            The **100 kΩ** load changes the output least.
+        - id: c
+          text: "A 1 kΩ load."
+          misconception: matched-load-is-harmless
+          short: "A load equal to R2 halves the bottom resistance."
+          feedback: |
+            **Not quite.** Matching R2 looks tidy, but a load equal to R2 halves the resistance of the bottom half. That is a large change.
+
+            The **100 kΩ** load changes the output least.
+        - id: d
+          text: "It makes no difference. The divider's resistors set the output."
+          misconception: divider-is-a-supply
+          short: "The load is part of the circuit too, in parallel with R2."
+          feedback: |
+            **Not quite.** The divider's resistors set the output only while nothing is connected. A load sits in parallel with R2 and changes the split.
+
+            The **100 kΩ** load changes it least.
+      simpler: |
+        The load with the most ohms draws the least current and disturbs the output least.
+      deeper: |
+        This is why a voltmeter can measure a divider's output honestly. On its V setting it has about ten million ohms, which is a very light load for most circuits.
+    variants:
+      - kind: choice
+        prompt: |
+          Someone builds a divider to get 3 V from a 9 V battery, and connects a small motor to its output. The motor doesn't turn, and a voltmeter across it shows only a fraction of a volt.
+
+          **What went wrong?**
+        hints:
+          - "A motor needs a lot of current. Is it a heavy load or a light one?"
+        options:
+          - id: a
+            text: "The motor is a heavy load. In parallel with R2, it pulled the output far below 3 V."
+            correct: true
+            short: "A divider sets a voltage. It can't supply real current."
+            feedback: |
+              **Right.** A motor has a low resistance and wants a lot of current. Beside R2 it takes over the bottom half of the divider, and the output collapses. A divider sets a voltage for light loads. It doesn't supply power.
+          - id: b
+            text: "The divider formula was worked out wrongly."
+            misconception: divider-is-a-supply
+            short: "The formula is right for no load. The motor changed the circuit."
+            feedback: |
+              **Not quite.** The formula may well be right: with nothing connected, the output would read 3 V. It stops applying once a heavy load is in parallel with R2.
+
+              **The motor pulled the output down.**
+          - id: c
+            text: "The motor must be broken."
+            misconception: blames-the-load
+            short: "It is doing what any heavy load does to a divider."
+            feedback: |
+              **Not quite.** Nothing needs to be broken. Any part with a low resistance would do the same to this divider.
+
+              **The motor is a heavy load, and it pulled the output down.**
+        simpler: |
+          Motors need lots of current. Dividers can't give it. The output collapsed.
+        deeper: |
+          The usual fix is to give the motor a supply of the right voltage in the first place, such as two 1.5 V cells. The next lesson is about combining cells to get the voltage you need.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A load connected to a divider sits in parallel with the bottom resistor, so the output sags.** The heavier the load, the further it falls.
+    points:
+      - A load is whatever is connected to an output and draws current from it.
+      - A heavy load has a low resistance. A light load has a high one.
+      - A load of at least ten times R2 changes the output very little.
+      - A divider sets a voltage for something to look at. It doesn't supply power.
+    bench:
+      text: |
+        Build a divider from two 1 kΩ resistors across a 9 V battery, and measure the output with a multimeter on V. It should read about 4.5 V.
+
+        Now connect a third 1 kΩ resistor across the bottom one, as a load, and measure again. The reading should fall to about 3 V. Try a 10 kΩ load if you have one, and watch how much less it sags.
+
+        No parts? The experiment in this lesson does the same job.

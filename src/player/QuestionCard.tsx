@@ -205,7 +205,7 @@ const inputLook = 'w-20 rounded-xl border-2 border-mist bg-card px-2 py-1.5 text
 function NumericAnswer({ q, typed, onType, locked, onEnter }: { q: NumericQuestion; typed: Record<string, string>; onType: (v: Record<string, string>) => void; locked: boolean; onEnter: () => void }) {
   const pieces = q.template.split(/(\{\w+\})/g);
   return (
-    <div className="rounded-2xl border border-mist bg-card p-4 text-[1.05rem] leading-[2.6]">
+    <div className="rounded-2xl border border-mist bg-card p-4 text-[1.05rem] leading-[2.6] whitespace-pre-line">
       {pieces.map((piece, i) => {
         const m = /^\{(\w+)\}$/.exec(piece);
         if (!m) return <span key={i}>{piece}</span>;

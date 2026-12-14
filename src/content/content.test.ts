@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { bandsFor, readBands } from '../sim/bands';
 import { JUMPER_OHMS, solveLoop, type LoopPartInput } from '../sim/loop';
 import { MATERIALS } from '../sim/materials';
-import { analyze, drawingsOf, litParts } from '../sim/schematic';
+import { analyze, drawingsOf, litParts, type Changes } from '../sim/schematic';
 import { analyzeBoard, netOf, parseHole, type BoardPart } from '../sim/breadboard';
 import { allFigures, course, lessonOrder, lessons, loopConfigOf, questionScreens } from './load';
 import type { Figure, LoopConfig, QuestionBody } from './schema';
@@ -14,6 +14,7 @@ import type { Figure, LoopConfig, QuestionBody } from './schema';
 /** The current in a loop figure as it first appears, before the learner touches anything. */
 function startingCurrent(config: LoopConfig): number {
   const inputs: LoopPartInput[] = config.parts.map((p) => {
+    if (p.broken) return { id: p.id, ohms: 0, open: true };
     if (p.kind === 'switch') return { id: p.id, ohms: 0, open: p.closed === false };
     if (p.kind === 'gap') return p.material ? { id: p.id, ohms: MATERIALS[p.material].ohms } : { id: p.id, ohms: 0, open: true };
     if (config.short?.on && config.short.part === p.id) return { id: p.id, ohms: JUMPER_OHMS };
@@ -27,15 +28,16 @@ const KNOWN_EVENTS = [
   'meterMoved', 'switchOpened', 'switchClosed', 'swapped', 'swappedBack', 'conductor', 'insulator', 'cut', 'mended',
   'view-electron', 'view-conventional', 'strength', 'pushed', 'same', 'opposite', 'zone-A', 'zone-mA', 'zone-uA',
   'probes-placed', 'probes-same-wire', 'across-battery', 'across-battery-flipped', 'measured', 'locked', 'short-on', 'short-off',
+  'slide', 'turn', 'cell-flipped', 'shorted',
   'hole', 'hole-row', 'hole-rail', 'xray-on', 'xray-off', 'placed', 'mismatch', 'unsafe', 'ohms-live', 'ohms-safe', 'beep', 'no-beep', 'found', 'sorted',
 ];
-const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/, /^node(-\w+)?$/, /^switch-\w+-(closed|open)$/, /^button-\w+$/, /^(lit|dark)-\w+$/, /^drawing-\d$/, /^symbol(-\w+)?$/, /^board-(short|same-row|over|lit|backward)$/, /^dial-(off|volts|ohms|beep|amps)$/, /^lead-[va]$/, /^ready-(volts|ohms|beep|amps)$/];
+const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/, /^node(-\w+)?$/, /^switch-\w+-(closed|open)$/, /^button-\w+$/, /^(lit|dark)-\w+$/, /^drawing-\d$/, /^symbol(-\w+)?$/, /^board-(short|same-row|over|lit|backward)$/, /^dial-(off|volts|ohms|beep|amps)$/, /^lead-[va]$/, /^ready-(volts|ohms|beep|amps)$/, /^slide-\w+-\d+(\.\d+)?$/, /^fault-\w+-(open|short|off)$/, /^reading-\w+-\d+(\.\d+)?$/, /^step-\d$/, /^turn-\d+$/, /^pack-\d+(\.\d+)?$/, /^cells-\d$/, /^mode-(series|parallel)$/];
 
 /** What the voltmeter in a loop figure reads at the start (red probe compared with black). */
 function startingVolts(config: LoopConfig): number | undefined {
   const vm = config.voltmeter;
   if (!vm || vm.red === undefined || vm.black === undefined) return undefined;
-  const inputs: LoopPartInput[] = config.parts.map((p) => (p.kind === 'switch' ? { id: p.id, ohms: 0, open: p.closed === false } : { id: p.id, ohms: p.kind === 'wire' ? 0 : (p.ohms as number) }));
+  const inputs: LoopPartInput[] = config.parts.map((p) => (p.broken ? { id: p.id, ohms: 0, open: true } : p.kind === 'switch' ? { id: p.id, ohms: 0, open: p.closed === false } : { id: p.id, ohms: p.kind === 'wire' ? 0 : (p.ohms as number) }));
   const volts = solveLoop(config.volts, inputs).volts;
   return volts[vm.red] - volts[vm.black];
 }
@@ -154,7 +156,52 @@ describe.each(written)('lesson %s', (id) => {
         expect(new Set(d.parts.map((p) => p.id)).size, 'part ids must be different').toBe(d.parts.length);
         expect(() => analyze(d)).not.toThrow();
       }
-      if (config.expectLit !== undefined) expect(litParts(drawings[0]), 'the lamps lit at the start').toEqual([...(config.expectLit as string[])].sort());
+      if (config.expectLit !== undefined) expect(litParts(drawings[0], {}, { fault: config.fault as Changes['fault'] }), 'the lamps lit at the start').toEqual([...(config.expectLit as string[])].sort());
+
+      // A tag has to sit on a wire or at the end of a part, or tapping there never reports the tag.
+      for (const d of drawings) {
+        const nets = analyze(d);
+        for (const t of d.tags ?? []) expect(nets.netAt(t.at[0], t.at[1]), `tag "${t.text}" at ${t.at.join(', ')} is not on a wire or a part's end`).toBeDefined();
+      }
+
+      // Sliders must be able to return to where they started, and faults must name real parts.
+      const ids = drawings[0].parts.map((p) => p.id);
+      for (const sl of (config.sliders as { part: string; values: number[] }[] | undefined) ?? []) {
+        const part = drawings[0].parts.find((p) => p.id === sl.part);
+        expect(part, `slider for "${sl.part}", which is not in the drawing`).toBeDefined();
+        expect(sl.values, `the slider for "${sl.part}" must include its starting value`).toContain(part?.ohms);
+      }
+      for (const f of (config.faults as { part: string }[] | undefined) ?? []) expect(ids, `fault for "${f.part}", which is not in the drawing`).toContain(f.part);
+      for (const id of Object.keys((config.fault as object | undefined) ?? {})) expect(ids, `"${id}" has failed, but is not in the drawing`).toContain(id);
+      for (const id of (config.blank as string[] | undefined) ?? []) expect(ids).toContain(id);
+
+      /**
+       * Readings the lesson quotes. Each check may first change things (`set` a resistance, open or close
+       * a switch, `fault` a part, or look at a later `drawing`), then lists what the meters must show.
+       */
+      interface Check { drawing?: number; set?: Record<string, number>; closed?: Record<string, boolean>; fault?: Record<string, 'open' | 'short'>; amps?: Record<string, number>; volts?: Record<string, number>; lit?: string[]; short?: boolean }
+      for (const c of (config.checks as Check[] | undefined) ?? []) {
+        const d = drawings[(c.drawing ?? 1) - 1];
+        expect(d, 'a check names a drawing that is not there').toBeDefined();
+        const changes: Changes = { ohms: c.set, fault: { ...(config.fault as Changes['fault']), ...c.fault } };
+        const result = analyze(d, c.closed ?? {}, changes);
+        const near = (got: number, want: number, what: string) => expect(Math.abs(got - want) <= Math.abs(want) * 0.005 + 1e-6, `${what}: the lesson says ${want}, the solver says ${Number(got.toPrecision(5))}`).toBe(true);
+        for (const [id, want] of Object.entries(c.amps ?? {})) {
+          expect(result.amps[id], `no part called "${id}"`).toBeDefined();
+          near(result.amps[id], want, `current through "${id}"`);
+        }
+        for (const [id, want] of Object.entries(c.volts ?? {})) {
+          expect(result.across[id], `no part called "${id}"`).toBeDefined();
+          near(result.across[id], want, `voltage across "${id}"`);
+        }
+        if (c.lit !== undefined) expect(litParts(d, c.closed ?? {}, changes), 'the lamps lit').toEqual([...c.lit].sort());
+        if (c.short !== undefined) expect(result.short).toBe(c.short);
+      }
+      if (config.sameTotal === true) {
+        // Every stage of a simplification must look the same to the battery.
+        const totals = drawings.map((d) => analyze(d).amps[d.parts.find((p) => p.kind === 'battery')?.id ?? '']);
+        for (const t of totals) expect(Math.abs(t - totals[0]) <= totals[0] * 0.005, `the stages draw different currents: ${totals.map((x) => Number(x.toPrecision(4))).join(', ')}`).toBe(true);
+      }
       if (config.equivalent === true) {
         // Drawings said to be the same circuit must give every part the same current.
         const currents = drawings.map((d) => {
@@ -199,7 +246,8 @@ describe.each(written)('lesson %s', (id) => {
       }
       if (figure.scene === 'sort') {
         const buckets = (config.buckets as { id: string }[] | undefined) ?? [];
-        const items = (config.items as { id: string; bucket: string; why: string }[] | undefined) ?? [];
+        const items = (config.items as { id: string; bucket: string; why: string; figure?: Record<string, unknown> }[] | undefined) ?? [];
+        for (const i of items) if (i.figure) for (const d of drawingsOf(i.figure)) expect(() => analyze(d), `the drawing on card "${i.id}"`).not.toThrow();
         expect(buckets.length).toBeGreaterThan(1);
         expect(items.length).toBeGreaterThan(2);
         expect(new Set(items.map((i) => i.id)).size).toBe(items.length);

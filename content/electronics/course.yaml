@@ -29,4 +29,19 @@ chapters:
       - id: "2.2"
         title: At the bench
         lessons: ["2.2.1", "2.2.2", "2.2.3", "2.2.4", "2.2.5", "2.2.6", "2.2.7"]
-comingNext: Chapter 3 (Series and Parallel) is next, followed by the rest of the course.
+  - id: 3
+    title: Series and Parallel
+    sections:
+      - id: "3.1"
+        title: Series circuits
+        lessons: ["3.1.1", "3.1.2", "3.1.3", "3.1.4", "3.1.5", "3.1.6"]
+      - id: "3.2"
+        title: Parallel circuits
+        lessons: ["3.2.1", "3.2.2", "3.2.3", "3.2.4", "3.2.5"]
+      - id: "3.3"
+        title: Mixed circuits and real batteries
+        lessons: ["3.3.1", "3.3.2", "3.3.3", "3.3.4", "3.3.5", "3.3.6"]
+      - id: "3.4"
+        title: Troubleshooting
+        lessons: ["3.4.1", "3.4.2"]
+comingNext: Chapter 4 (Power and Energy) is next, followed by the rest of the course.

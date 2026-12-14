@@ -3,7 +3,9 @@
  * What is joined to what is worked out in sim/schematic.ts.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { analyze, drawingsOf, type SchematicKind, type SchematicPart, type SchematicSpec } from '../sim/schematic';
+import { analyze, drawingsOf, ohmsOf, type Changes, type SchematicKind, type SchematicPart, type SchematicSpec } from '../sim/schematic';
+import { formatOhms } from '../sim/bands';
+import { formatVolts } from '../sim/loop';
 import type { SceneEvent } from './LoopScene';
 
 const INK = 'var(--fig-ink)';
@@ -106,7 +108,7 @@ export function SymbolShape({ kind, length, closed = false, glow = 0, k = 1 }: {
       </>
     );
   }
-  if (kind === 'meter')
+  if (kind === 'meter' || kind === 'voltmeter')
     return (
       <>
         {leads(13)}
@@ -137,17 +139,35 @@ interface DrawingProps {
   dense?: boolean;
   /** Draw every lamp dark, so a picture doesn't answer the question printed under it. */
   unlit?: boolean;
+  /** Slider settings and failed parts. */
+  changes?: Changes;
+  /** Parts whose label is their resistance as it stands (they have a slider). */
+  live?: string[];
+  /** Show currents in milliamps. */
+  milli?: boolean;
+  /** Hide what the meters read, for a question that asks for it. */
+  blank?: string[];
   label: string;
 }
 
-function Drawing({ spec, closed, selected, onNet, onPart, dense = false, unlit = false, label }: DrawingProps) {
-  const result = useMemo(() => analyze(spec, closed), [spec, closed]);
+const NONE: Changes = {};
+const NO_IDS: string[] = [];
+
+/** A current the way a meter in these drawings shows it. */
+export function ampsText(amps: number, milli: boolean): string {
+  return milli ? `${Number((amps * 1000).toFixed(1))} mA` : `${amps.toFixed(2)} A`;
+}
+
+function Drawing({ spec, closed, selected, onNet, onPart, dense = false, unlit = false, changes = NONE, live = NO_IDS, milli = false, blank = NO_IDS, label }: DrawingProps) {
+  const result = useMemo(() => analyze(spec, closed, changes), [spec, closed, changes]);
   const k = dense ? 1.35 : 1;
   const sw = 2.5 * k;
   const px = (x: number) => PAD_X + x * U;
-  const py = (y: number) => PAD_Y + y * U;
+  // A labeled box round the top of the drawing needs room above it for its label.
+  const lift = (spec.boxes ?? []).some((b) => b.label && Math.min(b.at[1], b.at[3]) < 0) ? 16 : 0;
+  const py = (y: number) => PAD_Y + lift + y * U;
   const width = spec.cols * U + PAD_X * 2;
-  const height = spec.rows * U + PAD_Y * 2;
+  const height = spec.rows * U + PAD_Y * 2 + lift;
   const font = 13 * (dense ? 1.3 : 1);
 
   return (
@@ -169,6 +189,20 @@ function Drawing({ spec, closed, selected, onNet, onPart, dense = false, unlit =
             </g>
           );
         })}
+
+      {(spec.boxes ?? []).map((b, i) => {
+        const [x1, y1, x2, y2] = b.at;
+        return (
+          <g key={`b${i}`}>
+            <rect x={px(Math.min(x1, x2))} y={py(Math.min(y1, y2))} width={Math.abs(x2 - x1) * U} height={Math.abs(y2 - y1) * U} rx={12} fill="none" stroke={INK} strokeWidth={1.4 * k} strokeDasharray="6 5" opacity={0.6} />
+            {b.label && (
+              <text x={px(Math.min(x1, x2)) + 6} y={py(Math.min(y1, y2)) - 6} fontSize={font * 0.9} fill={INK} opacity={0.8}>
+                {b.label}
+              </text>
+            )}
+          </g>
+        );
+      })}
 
       {spec.wires.map(([x1, y1, x2, y2], i) => (
         <g key={`w${i}`}>
@@ -214,12 +248,19 @@ function Drawing({ spec, closed, selected, onNet, onPart, dense = false, unlit =
         const isClosed = closed[p.id] ?? p.closed ?? false;
         const tappable = onPart && (p.kind === 'switch' || p.kind === 'button');
         // The label goes on whichever side of the part faces the middle of the drawing, unless the lesson flips it.
-        const reach = p.kind === 'lamp' || p.kind === 'meter' || p.kind === 'led' ? 30 : 26;
+        const reach = p.kind === 'lamp' || p.kind === 'meter' || p.kind === 'voltmeter' || p.kind === 'led' ? 30 : 26;
         const far = (q: { x: number; y: number }) => Math.hypot(q.x - width / 2, q.y - height / 2);
         const inner = far(at(length / 2, reach)) <= far(at(length / 2, -reach)) ? 1 : -1;
-        const spot = at(length / 2, (p.flip ? -inner : inner) * reach);
+        const side = p.flip ? -inner : inner;
+        const spot = at(length / 2, side * reach);
         const upright = Math.abs(cos) < 0.5;
-        const text = p.kind === 'meter' ? `${result.amps[p.id].toFixed(2)} A` : p.label;
+        const hidden = blank.includes(p.id);
+        const reading = p.kind === 'meter' ? (hidden ? '? A' : ampsText(result.amps[p.id], milli)) : p.kind === 'voltmeter' ? (hidden ? '? V' : formatVolts(result.across[p.id])) : undefined;
+        const text = reading !== undefined ? (p.label ? `${p.label}: ${reading}` : reading) : live.includes(p.id) ? (p.label ? `${p.label}: ${formatOhms(ohmsOf(p, changes))}` : formatOhms(ohmsOf(p, changes))) : p.label;
+        const fault = changes.fault?.[p.id];
+        const bowStart = at(8, 0);
+        const bowMid = at(length / 2, -side * 46);
+        const bowEnd = at(length - 8, 0);
         const plus = at(length / 2 - 16, -16);
         const middle = at(length / 2, 0);
         return (
@@ -227,18 +268,20 @@ function Drawing({ spec, closed, selected, onNet, onPart, dense = false, unlit =
             <g transform={`translate(${ax} ${ay}) rotate(${(angle * 180) / Math.PI})`}>
               <SymbolShape kind={p.kind} length={length} closed={isClosed} glow={unlit ? 0 : (result.glow[p.id] ?? 0)} k={k} />
             </g>
+            {fault === 'open' && <path d={`M${middle.x - 11} ${middle.y - 11} l22 22 m0 -22 l-22 22`} stroke={RED} strokeWidth={sw * 1.5} strokeLinecap="round" />}
+            {fault === 'short' && <path d={`M${bowStart.x} ${bowStart.y} Q ${bowMid.x} ${bowMid.y} ${bowEnd.x} ${bowEnd.y}`} fill="none" stroke={RED} strokeWidth={sw * 1.2} strokeLinecap="round" />}
             {p.kind === 'battery' && (
               <text x={plus.x} y={plus.y + 5} textAnchor="middle" fontSize={font * 1.15} fontWeight={700} fill={INK}>
                 +
               </text>
             )}
-            {p.kind === 'meter' && (
+            {(p.kind === 'meter' || p.kind === 'voltmeter') && (
               <text x={middle.x} y={middle.y + 5} textAnchor="middle" fontSize={font} fontWeight={700} fill={INK}>
-                A
+                {p.kind === 'meter' ? 'A' : 'V'}
               </text>
             )}
             {text && (
-              <text x={spot.x} y={spot.y + (upright ? 4 : spot.y > middle.y ? 9 : 0)} textAnchor={upright ? (spot.x > middle.x ? 'start' : 'end') : 'middle'} fontSize={font} fontWeight={p.kind === 'meter' ? 700 : 500} fill={INK}>
+              <text x={spot.x} y={spot.y + (upright ? 4 : spot.y > middle.y ? 9 : 0)} textAnchor={upright ? (spot.x > middle.x ? 'start' : 'end') : 'middle'} fontSize={font} fontWeight={reading !== undefined ? 700 : 500} fill={INK}>
                 {text}
               </text>
             )}
@@ -277,7 +320,7 @@ function Drawing({ spec, closed, selected, onNet, onPart, dense = false, unlit =
   );
 }
 
-const NAMES: Record<SchematicKind, string> = { battery: 'battery', resistor: 'resistor', lamp: 'lamp', switch: 'switch', button: 'push-button', led: 'LED', ground: 'ground', meter: 'ammeter' };
+const NAMES: Record<SchematicKind, string> = { battery: 'battery', resistor: 'resistor', lamp: 'lamp', switch: 'switch', button: 'push-button', led: 'LED', ground: 'ground', meter: 'ammeter', voltmeter: 'voltmeter' };
 
 /** A sentence describing a drawing, for screen readers. */
 function describe(spec: SchematicSpec): string {
@@ -286,13 +329,33 @@ function describe(spec: SchematicSpec): string {
   return `${spec.label ? `${spec.label}: a` : 'A'} circuit diagram with ${parts.join(', ')}.`;
 }
 
+interface SliderSpec {
+  part: string;
+  label: string;
+  values: number[];
+}
+interface FaultSpec {
+  part: string;
+  kind: 'open' | 'short';
+  /** The button's words before and after: "Unscrew lamp 1" / "Screw lamp 1 back in". */
+  label: string;
+  undo: string;
+}
+
 /**
- * config: one drawing (cols, rows, wires, dots, parts, tags), or `drawings`: a list of them.
- * config.view: 'tabs' shows one drawing at a time with buttons to switch; 'all' shows them side by side.
+ * config: one drawing (cols, rows, wires, dots, parts, tags, boxes), or `drawings`: a list of them.
+ * config.view: 'tabs' shows one drawing at a time with buttons to switch; 'all' shows them side by side;
+ *   'steps' walks through them in order with one button (each drawing gives its `action` and `note`).
  * config.tap: 'nodes' lets the learner tap a wire to light up everything joined to it.
  * config.showVolts: say what voltage the tapped wire is at.
  * config.status: list which lamps are lit under the drawing.
+ * config.total: say what current the battery supplies, and what single resistance the circuit amounts to.
+ * config.sliders: resistors the learner can change ({ part, label, values }).
+ * config.faults: parts the learner can break or bridge ({ part, kind: open | short, label, undo }).
+ * config.fault: parts that have already failed ({ id: open | short }), for pictures in questions.
+ * config.milli: show currents in milliamps.  config.blank: meters whose reading is hidden.
  * config.expectLit: the lamps the lesson says are lit at the start (checked by the tests).
+ * config.checks: readings the lesson text quotes, each checked against the solver (see content.test.ts).
  * config.unlit: draw every lamp dark, for a question that asks which lamps are lit.
  */
 export function SchematicFigure({ config, interactive, onEvent }: FigureProps) {
@@ -300,26 +363,41 @@ export function SchematicFigure({ config, interactive, onEvent }: FigureProps) {
   const view = (config?.view as string | undefined) ?? (drawings.length > 1 ? 'all' : 'one');
   const tapNodes = interactive && config?.tap === 'nodes';
   const unlit = config?.unlit === true;
-  const [shown, setShown] = useState(0);
+  const milli = config?.milli === true;
+  const blank = useMemo(() => (config?.blank as string[] | undefined) ?? NO_IDS, [config]);
+  const sliders = useMemo(() => (config?.sliders as SliderSpec[] | undefined) ?? [], [config]);
+  const faults = useMemo(() => (config?.faults as FaultSpec[] | undefined) ?? [], [config]);
+  const live = useMemo(() => sliders.map((sl) => sl.part), [sliders]);
+  const [shown, setShown] = useState((config?.stage as number | undefined) ?? 0);
   const [selected, setSelected] = useState<number | null>(null);
   const [closed, setClosed] = useState<Record<string, boolean>>({});
+  const [ohms, setOhms] = useState<Record<string, number>>({});
+  const [fault, setFault] = useState<Record<string, 'open' | 'short'>>(() => (config?.fault as Record<string, 'open' | 'short'> | undefined) ?? {});
+  const changes = useMemo<Changes>(() => ({ ohms, fault }), [ohms, fault]);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const spec = drawings[view === 'tabs' ? shown : 0];
-  const result = useMemo(() => analyze(spec, closed), [spec, closed]);
+  const paged = view === 'tabs' || view === 'steps';
+  const spec = drawings[paged ? Math.min(shown, drawings.length - 1) : 0];
+  const result = useMemo(() => analyze(spec, closed, changes), [spec, closed, changes]);
 
-  /** Tell the lesson which lamps are lit with the switches set this way. */
-  const report = (next: Record<string, boolean>) => {
-    const { glow } = analyze(spec, next);
-    for (const id of Object.keys(glow)) onEvent?.(glow[id] > 0 ? `lit-${id}` : `dark-${id}`);
+  /** Tell the lesson which lamps are lit with everything set this way. */
+  const report = (nextClosed: Record<string, boolean>, nextChanges: Changes) => {
+    const now = analyze(spec, nextClosed, nextChanges);
+    for (const id of Object.keys(now.glow)) onEvent?.(now.glow[id] > 0 ? `lit-${id}` : `dark-${id}`);
+    // What each meter now shows, so a task can ask for a reading ("get the output to 9 V").
+    for (const p of spec.parts) {
+      if (p.kind === 'voltmeter') onEvent?.(`reading-${p.id}-${Number(Math.abs(now.across[p.id]).toFixed(1))}`);
+      if (p.kind === 'meter') onEvent?.(`reading-${p.id}-${Number((now.amps[p.id] * (milli ? 1000 : 1)).toFixed(2))}`);
+    }
+    if (now.short) onEvent?.('shorted');
   };
   const pressPart = (p: SchematicPart) => {
     if (p.kind === 'button') {
       const down = { ...closed, [p.id]: true };
       setClosed(down);
       onEvent?.(`button-${p.id}`);
-      report(down);
+      report(down, changes);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setClosed((now) => ({ ...now, [p.id]: false })), 1500);
       return;
@@ -328,15 +406,37 @@ export function SchematicFigure({ config, interactive, onEvent }: FigureProps) {
     const next = { ...closed, [p.id]: now };
     setClosed(next);
     onEvent?.(`switch-${p.id}-${now ? 'closed' : 'open'}`);
-    report(next);
+    report(next, changes);
   };
   const pickNet = (net: number) => {
     setSelected(net);
     onEvent?.('node', String(net));
     for (const t of spec.tags ?? []) if (result.netAt(t.at[0], t.at[1]) === net) onEvent?.(`node-${t.text}`);
   };
+  const slide = (part: string, value: number) => {
+    const next = { ...ohms, [part]: value };
+    setOhms(next);
+    onEvent?.('slide', `${part}=${value}`);
+    onEvent?.(`slide-${part}-${value}`);
+    report(closed, { ohms: next, fault });
+  };
+  const toggleFault = (f: FaultSpec) => {
+    const next = { ...fault };
+    const on = next[f.part] !== f.kind;
+    if (on) next[f.part] = f.kind;
+    else delete next[f.part];
+    setFault(next);
+    onEvent?.(`fault-${f.part}-${on ? f.kind : 'off'}`);
+    report(closed, { ohms, fault: next });
+  };
+  const goTo = (i: number) => {
+    setShown(i);
+    setSelected(null);
+    onEvent?.(view === 'steps' ? `step-${i + 1}` : `drawing-${i + 1}`);
+  };
 
   const lamps = spec.parts.filter((p) => p.kind === 'lamp' || p.kind === 'led');
+  const battery = spec.parts.find((p) => p.kind === 'battery');
   let note: ReactNode = null;
   if (result.short) note = <span style={{ color: RED }}>Short circuit: the battery's + end is joined straight to its − end.</span>;
   else if (tapNodes && selected !== null)
@@ -346,7 +446,21 @@ export function SchematicFigure({ config, interactive, onEvent }: FigureProps) {
       </>
     );
   else if (tapNodes) note = 'Tap any wire to light up everything joined to it.';
+  else if (view === 'steps' && spec.note) note = spec.note;
   else if (config?.status === true && lamps.length > 0) note = lamps.map((p) => `${p.label ?? 'Lamp'}: ${result.glow[p.id] > 0 ? 'lit' : 'dark'}`).join(' · ');
+
+  let total: ReactNode = null;
+  if (config?.total === true && battery && !result.short) {
+    const amps = result.amps[battery.id];
+    total =
+      amps > 0 ? (
+        <>
+          The battery supplies <strong>{ampsText(amps, milli)}</strong>. To the battery, everything joined to it looks like <strong>one {formatOhms(Number(((battery.volts ?? 9) / amps).toPrecision(3)))} resistor</strong>.
+        </>
+      ) : (
+        'No current flows.'
+      );
+  }
 
   if (view === 'all')
     return (
@@ -354,7 +468,7 @@ export function SchematicFigure({ config, interactive, onEvent }: FigureProps) {
         {drawings.map((d, i) => (
           <div key={i} className="rounded-2xl border border-mist bg-card px-1 pt-1.5 pb-1">
             {d.label && <p className="m-0 text-center text-sm font-semibold">{d.label}</p>}
-            <Drawing spec={d} closed={closed} selected={null} dense unlit={unlit} label={describe(d)} />
+            <Drawing spec={d} closed={closed} selected={null} dense unlit={unlit} changes={changes} milli={milli} blank={blank} label={describe(d)} />
           </div>
         ))}
       </div>
@@ -366,29 +480,61 @@ export function SchematicFigure({ config, interactive, onEvent }: FigureProps) {
         <div className="mb-1 flex justify-center">
           <div className="inline-flex overflow-hidden rounded-full border border-mist text-sm font-medium" role="radiogroup" aria-label="Which drawing to show">
             {drawings.map((d, i) => (
-              <button
-                key={i}
-                role="radio"
-                aria-checked={shown === i}
-                disabled={!interactive}
-                className={`px-3.5 py-1.5 ${shown === i ? 'bg-ink text-on-ink' : 'bg-card'}`}
-                onClick={() => {
-                  setShown(i);
-                  setSelected(null);
-                  onEvent?.(`drawing-${i + 1}`);
-                }}
-              >
+              <button key={i} role="radio" aria-checked={shown === i} disabled={!interactive} className={`px-3.5 py-1.5 ${shown === i ? 'bg-ink text-on-ink' : 'bg-card'}`} onClick={() => goTo(i)}>
                 {d.label ?? `Drawing ${i + 1}`}
               </button>
             ))}
           </div>
         </div>
       )}
-      <Drawing spec={spec} closed={closed} selected={selected} onNet={tapNodes ? pickNet : undefined} onPart={interactive ? pressPart : undefined} unlit={unlit} label={describe(spec)} />
+      {view === 'steps' && (
+        <p className="mt-0 mb-1 text-center text-sm text-ink-soft">
+          {spec.label ?? `Step ${shown + 1}`} · {shown + 1} of {drawings.length}
+        </p>
+      )}
+      <Drawing spec={spec} closed={closed} selected={selected} onNet={tapNodes ? pickNet : undefined} onPart={interactive ? pressPart : undefined} unlit={unlit} changes={changes} live={live} milli={milli} blank={blank} label={describe(spec)} />
       {note && (
         <p className="mt-0 mb-0 text-center text-sm" role="status">
           {note}
         </p>
+      )}
+      {total && (
+        <p className="mt-1 mb-0 text-center text-sm" role="status">
+          {total}
+        </p>
+      )}
+      {interactive && view === 'steps' && (
+        <div className="mt-2 flex justify-center">
+          <button className="rounded-full border border-ink bg-ink px-4 py-2 text-sm font-medium text-on-ink" onClick={() => goTo(shown + 1 < drawings.length ? shown + 1 : 0)}>
+            {shown + 1 < drawings.length ? (drawings[shown + 1].action ?? 'Next step') : 'Start again'}
+          </button>
+        </div>
+      )}
+      {interactive && sliders.length > 0 && (
+        <div className="mt-2 flex flex-col items-center gap-2">
+          {sliders.map((sl) => {
+            const part = spec.parts.find((p) => p.id === sl.part);
+            const value = ohms[sl.part] ?? part?.ohms ?? sl.values[0];
+            return (
+              <label key={sl.part} className="flex w-full max-w-xs flex-col items-center gap-1 text-sm font-medium">
+                {`${sl.label}: ${formatOhms(value)}`}
+                <input type="range" className="w-full accent-ink" min={0} max={sl.values.length - 1} step={1} value={Math.max(0, sl.values.indexOf(value))} onChange={(e) => slide(sl.part, sl.values[Number(e.target.value)])} />
+              </label>
+            );
+          })}
+        </div>
+      )}
+      {interactive && faults.length > 0 && (
+        <div className="mt-2 flex flex-wrap justify-center gap-2">
+          {faults.map((f) => {
+            const on = fault[f.part] === f.kind;
+            return (
+              <button key={`${f.part}-${f.kind}`} aria-pressed={on} className={`rounded-full border px-4 py-2 text-sm font-medium ${on ? 'border-ink bg-ink text-on-ink' : 'border-mist bg-card'}`} onClick={() => toggleFault(f)}>
+                {on ? f.undo : f.label}
+              </button>
+            );
+          })}
+        </div>
       )}
     </div>
   );
@@ -405,6 +551,7 @@ const JOBS: Record<SchematicKind, { name: string; job: string }> = {
   led: { name: 'LED', job: 'Gives out light, and passes current one way only. The triangle points the way the current can go.' },
   ground: { name: 'Ground', job: 'Marks the point the circuit calls 0 V. No part to hold: it is a label on the wire.' },
   meter: { name: 'Ammeter', job: 'Measures the current passing through it.' },
+  voltmeter: { name: 'Voltmeter', job: 'Measures the voltage between the two points it is joined to.' },
 };
 
 /** A small sketch of the real part. */
@@ -462,7 +609,7 @@ function Pictorial({ kind }: { kind: SchematicKind }) {
           <line x1={67} y1={38} x2={67} y2={52} stroke={lead} strokeWidth={2.5} />
         </>
       )}
-      {kind === 'meter' && (
+      {(kind === 'meter' || kind === 'voltmeter') && (
         <>
           <rect x={34} y={8} width={52} height={44} rx={6} fill={AMBER} stroke={INK} strokeWidth={1.5} />
           <rect x={41} y={14} width={38} height={15} rx={2} fill={FACE} stroke={INK} strokeWidth={1.2} />

@@ -1,0 +1,503 @@
+id: "3.1.3"
+title: "Sharing the voltage"
+minutes: 6
+goal: Find the voltage across each resistor in a series circuit, and say why the larger resistor takes the larger share.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 12
+        showVolts: true
+        expectCurrent: 0.2
+        parts:
+          - { id: r1, kind: resistor, label: "10 Ω", ohms: 10 }
+          - { id: r2, kind: resistor, label: "20 Ω", ohms: 20 }
+          - { id: r3, kind: resistor, label: "30 Ω", ohms: 30 }
+    prompt: |
+      Three resistors are in series on a 12 V battery. They total 60 Ω, so 0.20 A flows through all of them.
+
+      You put a voltmeter across the **30 Ω** resistor, the largest of the three.
+
+      **What does it read?**
+    options:
+      - { id: b, text: "12 V. Every part is connected to the battery, so every part gets its full voltage." }
+      - { id: c, text: "4 V. Three parts share 12 V equally." }
+      - { id: a, text: "6 V" }
+      - { id: d, text: "2 V. The largest resistor lets the least through, so it gets the least." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 12
+        showVolts: true
+        voltmeter: { near: parts }
+        meters:
+          - { id: a, label: A, segment: 0 }
+        parts:
+          - { id: r1, kind: resistor, label: "10 Ω", ohms: 10 }
+          - { id: r2, kind: resistor, label: "20 Ω", ohms: 20 }
+          - { id: r3, kind: resistor, label: "30 Ω", ohms: 30 }
+    intro: |
+      **Measure the voltage across each resistor.** Tap a ring to touch a probe to the wire there. The first tap places the red probe, and the second places the black one.
+
+      Go round the loop in order. For each new resistor, choose **Red probe** under the picture, then tap the wire before the resistor and the wire after it. Keep a note of the three readings.
+    tasks:
+      - id: first
+        text: One probe on each side of the 10 Ω resistor
+        event: across-r1
+        caption: "2.00 V across the 10 Ω."
+      - id: second
+        text: Now across the 20 Ω resistor
+        event: across-r2
+        caption: "4.00 V. Twice the resistance, and twice the voltage."
+      - id: third
+        text: Now across the 30 Ω resistor
+        event: across-r3
+        caption: "6.00 V. Add the three readings: 2 + 4 + 6 = 12 V, the battery's voltage."
+    responses:
+      a: |
+        **Your guess: 6 V. Correct.**
+
+        The three readings were 2 V, 4 V and 6 V. They are different from one another, and together they come to the battery's 12 V.
+
+        **The resistors share the battery's voltage, and the shares follow the resistances.** The 30 Ω is half of the 60 Ω total, so it takes half of the 12 V.
+      b: |
+        **Your guess: 12 V, because every part gets the battery's full voltage.**
+
+        A part does get the full voltage when it is alone on the battery, with one end joined to each terminal. Here only the first resistor touches the + end and only the last touches the − end. Each one spans just a section of the way from + to −.
+
+        The three readings were 2 V, 4 V and 6 V. Together they come to 12 V.
+
+        **The resistors share the battery's voltage, and the shares follow the resistances.** The 30 Ω is half of the 60 Ω total, so it takes half of the 12 V: 6 V.
+      c: |
+        **Your guess: 4 V, an equal share for each of three parts.**
+
+        Sharing is the right idea, and with three identical resistors each would get exactly 4 V. These three are not identical, and the shares turned out unequal: 2 V, 4 V and 6 V.
+
+        **The resistors share the battery's voltage, and the shares follow the resistances.** The 30 Ω is half of the 60 Ω total, so it takes half of the 12 V: 6 V.
+      d: |
+        **Your guess: 2 V, because the largest resistor lets the least through.**
+
+        A large resistor does let less current through. But in series, all three carry the same 0.20 A, so none of them is getting less current than the others. The question is how much voltage it takes to push that current through each one, and the largest needs the most.
+
+        The readings were 2 V, 4 V and 6 V, with the 6 V across the 30 Ω.
+
+        **The resistors share the battery's voltage, and the shares follow the resistances.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Down the hill in stages
+    figure:
+      scene: loop
+      config:
+        volts: 12
+        showVolts: true
+        ground: 3
+        parts:
+          - { id: r1, kind: resistor, label: "10 Ω", ohms: 10 }
+          - { id: r2, kind: resistor, label: "20 Ω", ohms: 20 }
+          - { id: r3, kind: resistor, label: "30 Ω", ohms: 30 }
+    body: |
+      **Picture a ski run that drops 120 meters from the top lift to the base, in three slopes.** A gentle one loses 20 m, a steeper one 40 m, and the last one 60 m. Every skier comes down all three. The whole 120 m is lost along the way, split between the slopes, with the biggest slope taking the most.
+
+      Voltage in a series circuit comes down the same way. The picture above marks each wire with its voltage, measured from the battery's − end: **12 V, then 10 V, then 6 V, then 0 V.**
+
+      The fall in voltage from one side of a part to the other is called its **voltage drop**. It is what your voltmeter read across each resistor: 2 V, 4 V and 6 V.
+
+      **Ohm's law gives each drop.** One current, 0.20 A, flows through every resistor. So for each one, V = I × R:
+
+      - 10 Ω: 0.20 × 10 = **2 V**
+      - 20 Ω: 0.20 × 20 = **4 V**
+      - 30 Ω: 0.20 × 30 = **6 V**
+
+      The current is the same in all three, so the only thing that differs is R. **The larger the resistance, the larger its drop.**
+    breaks: |
+      A skier chooses how fast to take each slope. Charge has no such freedom: the current is the same on every stretch, and the drops are whatever that current requires.
+    simpler: |
+      The voltage falls in steps on its way round, one step at each resistor. A bigger resistor makes a bigger step.
+    deeper: |
+      "Drop" is the engineer's everyday word for the voltage across a part that current is being pushed through. A battery does the opposite: it lifts the voltage, as the lift carries skiers back up. Lesson 3.1.4 sets the lifts against the drops.
+
+      Notice that Ohm's law is being used on one resistor at a time here, with that resistor's own R and its own V. In lesson 3.1.2 it was used on the whole loop, with the total R and the battery's V. Both are correct. The rule holds for any part, and for any group of parts, as long as V, I and R all belong to the same thing.
+    another: |
+      Think of a staircase with steps of different heights. Climb down it and you lose the whole height of the staircase, a little at the small steps and a lot at the tall ones.
+
+  - type: teach
+    title: The shares follow the resistances
+    body: |
+      There is a shortcut that skips the current altogether.
+
+      Each resistor's share of the voltage is the same as its share of the total resistance:
+
+      **V across a resistor = V battery × (that resistor ÷ R total)**
+
+      For the 30 Ω resistor: it is 30 out of 60, which is half. Half of 12 V is **6 V**.
+
+      For the 10 Ω: it is 10 out of 60, one sixth. One sixth of 12 V is **2 V**.
+
+      Three things to carry away:
+
+      - **Unequal resistors get unequal shares.** The voltage does not simply split evenly between the parts.
+      - **Equal resistors do get equal shares.** Two identical bulbs in series on 6 V have 3 V each. That special case is why "it always splits equally" is so tempting.
+      - **No part gets the full battery voltage**, unless it is the only part in the loop.
+
+      A quick check on any answer: the largest resistor must have the largest drop, and the drops must add up to the battery's voltage.
+    simpler: |
+      A resistor that is half the total resistance gets half the voltage. One that is a tenth of the total gets a tenth.
+    deeper: |
+      The shortcut is Ohm's law used twice. The current is I = V battery ÷ R total. The drop across one resistor is I × R. Put the first into the second and you get V battery × R ÷ R total.
+
+      This one line is the whole idea behind the voltage divider, a two-resistor circuit that lesson 3.1.5 builds. It is one of the most used circuits in electronics.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: drop-across-the-larger
+    question:
+      kind: numeric
+      prompt: |
+        A 12 V battery is connected to a **20 Ω** resistor and a **40 Ω** resistor in series.
+
+        **What is the voltage across the 40 Ω resistor?**
+      template: "V = {volts}"
+      blanks:
+        - { id: volts, answer: 8, unit: V }
+      hints:
+        - "Find the current first: add the resistances, then I = V ÷ R."
+        - "I = 12 ÷ 60 = 0.2 A. Now V = I × R for the 40 Ω."
+      correct: |
+        **Right: 8 V.**
+
+        The current is 12 ÷ 60 = 0.2 A, and 0.2 × 40 = 8 V. Or by shares: 40 is two thirds of 60, and two thirds of 12 V is 8 V.
+      recognized:
+        - when: { volts: 4 }
+          misconception: swaps-the-shares
+          feedback: |
+            **Not quite.** 4 V is the drop across the 20 Ω. The question asks about the 40 Ω, which is the larger resistor and takes the larger share.
+
+            0.2 A × 40 Ω = **8 V**.
+        - when: { volts: 12 }
+          misconception: every-part-gets-full-voltage
+          feedback: |
+            **Not quite.** A part gets the full 12 V only when it is alone on the battery. Here two resistors share it.
+
+            The current is 12 ÷ 60 = 0.2 A, and 0.2 × 40 = **8 V**.
+        - when: { volts: 6 }
+          misconception: voltage-splits-equally
+          feedback: |
+            **Not quite.** An even split is right only for equal resistors. These are unequal, so the larger one takes more.
+
+            40 is two thirds of the 60 Ω total. Two thirds of 12 V is **8 V**.
+        - when: { volts: 0.3 }
+          misconception: uses-one-resistor-for-current
+          feedback: |
+            **Not quite.** That is 12 ÷ 40, which treats the 40 Ω as if it were alone, and it is a current, not a voltage.
+
+            The current is 12 ÷ 60 = 0.2 A. Then 0.2 × 40 = **8 V**.
+      fallback: |
+        **Not quite.** Find the one current first, then use V = I × R on the resistor you are asked about.
+
+        I = 12 ÷ 60 = 0.2 A, and 0.2 × 40 = **8 V**.
+      simpler: |
+        The 40 Ω is two thirds of the total, so it gets two thirds of 12 V: 8 V.
+      deeper: |
+        The 20 Ω gets the other 4 V. The two drops come to 12 V, as they must.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 9 V battery is connected to a **100 Ω** resistor and a **200 Ω** resistor in series.
+
+          **What is the voltage across the 100 Ω resistor?**
+        template: "V = {volts}"
+        blanks:
+          - { id: volts, answer: 3, unit: V }
+        hints:
+          - "What fraction of the total resistance is the 100 Ω?"
+          - "100 out of 300 is one third."
+        correct: |
+          **Right: 3 V.** The 100 Ω is one third of the 300 Ω total, so it takes one third of 9 V.
+        recognized:
+          - when: { volts: 6 }
+            misconception: swaps-the-shares
+            feedback: |
+              **Not quite.** 6 V is across the 200 Ω. The 100 Ω is the smaller resistor, so it takes the smaller share.
+
+              One third of 9 V is **3 V**.
+          - when: { volts: 4.5 }
+            misconception: voltage-splits-equally
+            feedback: |
+              **Not quite.** An even split is right only for equal resistors.
+
+              The 100 Ω is one third of the total, so it gets one third of 9 V: **3 V**.
+          - when: { volts: 9 }
+            misconception: every-part-gets-full-voltage
+            feedback: |
+              **Not quite.** The two resistors share the 9 V between them.
+
+              The 100 Ω is one third of the total, so it gets **3 V**.
+        fallback: |
+          **Not quite.** The 100 Ω is one third of the 300 Ω total, so it gets one third of 9 V: **3 V**.
+        simpler: |
+          One third of the resistance, one third of the voltage. 3 V.
+        deeper: |
+          The current here is 9 ÷ 300 = 0.03 A, or 30 mA. Check: 0.03 × 100 = 3 V.
+
+  - type: question
+    id: which-resistor-is-larger
+    question:
+      kind: choice
+      prompt: |
+        Two resistors are in series on a 10 V supply. A voltmeter reads **7 V** across the first and **3 V** across the second.
+
+        **What does that tell you about the two resistors?**
+      hints:
+        - "The same current flows through both. Which one needs more voltage to push it through?"
+      options:
+        - id: a
+          text: "The first has the larger resistance."
+          correct: true
+          short: "Same current, bigger drop: bigger resistance."
+          feedback: |
+            **Right.** Both carry the same current, and V = I × R. The one with the larger drop must have the larger resistance. In fact it is 7 parts in 10 of the total.
+        - id: b
+          text: "The first has the smaller resistance, so more voltage gets through it."
+          misconception: voltage-flows-through
+          short: "Voltage doesn't pass through a part. It is the push needed across it."
+          feedback: |
+            **Not quite.** Voltage isn't something that gets through a part. It is the push needed across the part to drive the current through, and a larger resistance needs a larger push.
+
+            **The first has the larger resistance.**
+        - id: c
+          text: "The first is nearer the battery, so it gets first pick of the voltage."
+          misconception: first-resistor-matters-most
+          short: "Position doesn't decide the shares. Resistance does."
+          feedback: |
+            **Not quite.** Swap the two resistors over and the 7 V goes with the same resistor to its new place. The shares follow the resistances, not the positions.
+
+            **The first has the larger resistance.**
+        - id: d
+          text: "Nothing. The voltages across parts in series are unrelated to their resistances."
+          misconception: drops-unrelated-to-resistance
+          short: "With one current through both, each drop is I × R."
+          feedback: |
+            **Not quite.** They are tied together by Ohm's law. The current is the same in both, so each drop is that current times the resistance.
+
+            **The first has the larger resistance.**
+      simpler: |
+        The bigger drop belongs to the bigger resistor.
+      deeper: |
+        You can go further without knowing the current. The resistances are in the ratio 7 to 3. If the second were 300 Ω, the first would be 700 Ω.
+    variants:
+      - kind: choice
+        prompt: |
+          A lamp and a resistor are in series on a 6 V battery. A voltmeter reads **1 V** across the lamp and **5 V** across the resistor.
+
+          **Which has the larger resistance?**
+        hints:
+          - "The same current flows through both."
+        options:
+          - id: a
+            text: "The resistor."
+            correct: true
+            short: "Same current, bigger drop: bigger resistance."
+            feedback: |
+              **Right.** With the same current through both, the larger drop marks the larger resistance. The resistor has five times the lamp's.
+          - id: b
+            text: "The lamp. It is leaving most of the voltage for the resistor."
+            misconception: voltage-flows-through
+            short: "A part doesn't pass voltage along. A small drop means a small resistance."
+            feedback: |
+              **Not quite.** A part doesn't pass voltage on to the next one. Each drop is the push that part itself needs, and a small drop means a small resistance.
+
+              **The resistor** has the larger resistance.
+          - id: c
+            text: "Neither. In series they must be the same."
+            misconception: series-means-everything-equal
+            short: "In series the current is the same. The resistances needn't be."
+            feedback: |
+              **Not quite.** What is the same in series is the current. The resistances can be anything.
+
+              **The resistor** has the larger resistance.
+        simpler: |
+          5 V against 1 V: the resistor has the larger resistance.
+        deeper: |
+          This is why the lamp would be dim. Most of the battery's voltage is being spent in the resistor.
+
+  - type: question
+    id: tiny-and-huge
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A **1 Ω** resistor and a **999 Ω** resistor are in series on a 10 V battery.
+
+        **Roughly what is the voltage across the 999 Ω resistor?**
+      hints:
+        - "What fraction of the total resistance is the 999 Ω?"
+      options:
+        - id: a
+          text: "Almost all of it: just under 10 V."
+          correct: true
+          short: "999 parts in 1,000 of the resistance, so 999 in 1,000 of the voltage."
+          feedback: |
+            **Right.** The 999 Ω is 999 parts in 1,000 of the total, so it takes 9.99 V. The 1 Ω is left with a hundredth of a volt.
+        - id: b
+          text: "About 5 V. Two parts share the voltage."
+          misconception: voltage-splits-equally
+          short: "Equal shares need equal resistors. These are far from equal."
+          feedback: |
+            **Not quite.** The voltage splits evenly only between equal resistors. Here one resistor is nearly the whole of the total.
+
+            The 999 Ω takes **almost all of the 10 V**.
+        - id: c
+          text: "Almost none. So large a resistor lets hardly anything through."
+          misconception: voltage-flows-through
+          short: "It needs nearly all the push precisely because it resists so much."
+          feedback: |
+            **Not quite.** A large resistor does keep the current small. But whatever current flows, nearly all of the battery's push is spent getting it through that one resistor.
+
+            The 999 Ω takes **almost all of the 10 V**.
+        - id: d
+          text: "10 V exactly, and the 1 Ω resistor gets 10 V too."
+          misconception: every-part-gets-full-voltage
+          short: "The drops must add up to 10 V, not to 20 V."
+          feedback: |
+            **Not quite.** If each had 10 V, the two drops would come to 20 V, on a 10 V battery.
+
+            They share the 10 V, and the 999 Ω takes **almost all of it**.
+      simpler: |
+        The big resistor is nearly all of the resistance, so it gets nearly all of the voltage.
+      deeper: |
+        This is why ordinary wires can be left out of the sums. A wire has a tiny resistance compared with the parts it joins, so its share of the voltage is tiny too.
+
+        It is also why the voltmeter in lesson 2.2.4 read the whole battery voltage when it was put in line with a bulb. The meter's ten million ohms dwarfed everything else in the loop.
+    variants:
+      - kind: choice
+        prompt: |
+          A thin connecting wire with **0.1 Ω** of resistance is in series with a **100 Ω** heater on a 12 V supply.
+
+          **Roughly how much of the 12 V is dropped along the wire?**
+        hints:
+          - "What fraction of the total resistance is the wire?"
+        options:
+          - id: a
+            text: "Almost none: about a hundredth of a volt."
+            correct: true
+            short: "A thousandth of the resistance, a thousandth of the voltage."
+            feedback: |
+              **Right.** The wire is about one part in 1,000 of the total, so it drops about one thousandth of 12 V. The heater gets practically everything.
+          - id: b
+            text: "About 6 V. The wire and the heater share equally."
+            misconception: voltage-splits-equally
+            short: "Equal shares need equal resistances."
+            feedback: |
+              **Not quite.** The shares follow the resistances, and the wire's is tiny beside the heater's.
+
+              The wire drops **almost nothing**.
+          - id: c
+            text: "All 12 V. The current reaches the wire first."
+            misconception: first-resistor-matters-most
+            short: "Position doesn't matter. The share follows the resistance."
+            feedback: |
+              **Not quite.** Nothing is reached first, and position doesn't decide the shares.
+
+              The wire is a tiny part of the total resistance, so it drops **almost nothing**.
+        simpler: |
+          Tiny resistance, tiny share of the voltage.
+        deeper: |
+          If the wire were long and thin enough to reach a few ohms, its share would start to matter. That is why long extension cords for heavy tools are made thick.
+
+  - type: question
+    id: two-identical-bulbs
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Two identical bulbs are in series on a **6 V** battery.
+
+        **What is the voltage across each bulb?**
+      hints:
+        - "Identical bulbs have the same resistance. What share does each take?"
+      options:
+        - id: a
+          text: "3 V each."
+          correct: true
+          short: "Equal resistances take equal shares: half of 6 V each."
+          feedback: |
+            **Right.** The bulbs have the same resistance, so each is half of the total and takes half of the voltage.
+        - id: b
+          text: "6 V each."
+          misconception: every-part-gets-full-voltage
+          short: "That would add up to 12 V on a 6 V battery."
+          feedback: |
+            **Not quite.** A bulb alone on the battery would have 6 V. Two in series have to share it, or the drops would add up to more than the battery gives.
+
+            **3 V each.**
+        - id: c
+          text: "More across the first bulb, and less across the second."
+          misconception: first-resistor-matters-most
+          short: "Identical bulbs, identical shares. Position doesn't count."
+          feedback: |
+            **Not quite.** The shares follow the resistances, and these are equal. Which bulb comes first makes no difference.
+
+            **3 V each.**
+        - id: d
+          text: "It can't be worked out without knowing the current."
+          misconception: needs-more-information
+          short: "Equal resistors split the voltage in half, whatever the current."
+          feedback: |
+            **Not quite.** With unequal parts you would need more to go on. With identical ones, each must take the same share, and two equal shares of 6 V are 3 V.
+
+            **3 V each.**
+      simpler: |
+        Two the same: half each. 3 V.
+      deeper: |
+        Each bulb is running on half the voltage it would have alone, which is why two bulbs in series are each much dimmer than one.
+    variants:
+      - kind: choice
+        prompt: |
+          Three identical resistors are in series on a **9 V** battery.
+
+          **What is the voltage across each one?**
+        hints:
+          - "Identical resistors take equal shares."
+        options:
+          - id: a
+            text: "3 V each."
+            correct: true
+            short: "Three equal shares of 9 V."
+            feedback: |
+              **Right.** Each resistor is one third of the total, so each takes one third of 9 V.
+          - id: b
+            text: "9 V each."
+            misconception: every-part-gets-full-voltage
+            short: "Three drops of 9 V would come to 27 V."
+            feedback: |
+              **Not quite.** The three drops have to add up to 9 V between them.
+
+              **3 V each.**
+          - id: c
+            text: "4.5 V, 3 V and 1.5 V, falling along the chain."
+            misconception: first-resistor-matters-most
+            short: "Identical resistors get identical shares."
+            feedback: |
+              **Not quite.** Those do add up to 9 V, but nothing makes the first resistor special. Identical resistors carrying the same current have identical drops.
+
+              **3 V each.**
+        simpler: |
+          Three the same: a third each. 3 V.
+        deeper: |
+          The even split is a special case of the general rule. Each share is R ÷ R total, and here that is one third for all of them.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Resistors in series share the battery's voltage, and the larger resistor takes the larger share.**
+    points:
+      - The voltage across a part is called its voltage drop. For a resistor it is V = I × R.
+      - A resistor's share of the voltage equals its share of the total resistance.
+      - The split is equal only when the resistors are equal.

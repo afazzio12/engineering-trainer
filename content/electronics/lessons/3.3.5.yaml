@@ -1,0 +1,511 @@
+id: "3.3.5"
+title: "Batteries in series and parallel"
+minutes: 5
+goal: Combine cells to reach a target voltage, and say what joining cells in parallel is for.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: cells
+      config: { count: 2, mode: parallel, reading: false, flips: false }
+    prompt: |
+      An AA battery is a single **cell**. It gives 1.5 V.
+
+      Here two cells have been joined side by side: + end to + end, and − end to − end. A voltmeter is connected across the pair.
+
+      **What does the voltmeter read?**
+    options:
+      - { id: b, text: "3 V. Two cells give twice the voltage." }
+      - { id: a, text: "1.5 V. The same as one cell." }
+      - { id: c, text: "0.75 V. The two cells share the 1.5 V between them." }
+      - { id: d, text: "0 V. Joined like that, they cancel." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: cells
+      config: { count: 1, max: 4, modes: true }
+    intro: |
+      **Build a battery pack and watch its voltage.** You start with one 1.5 V cell. The buttons add cells and take them out.
+
+      The two buttons at the top change how the cells are joined: end to end, or side by side.
+    tasks:
+      - id: six-volts
+        text: Add cells end to end until the pack gives 6 V
+        event: pack-6
+        caption: "Four cells: 1.5 + 1.5 + 1.5 + 1.5 = 6 V. End to end, every cell adds its push."
+      - id: flip
+        text: Tap one of the cells to turn it round
+        event: cell-flipped
+        caption: "The pack's voltage dropped by 3 V, not 1.5 V. A backward cell pushes against the others. Tap it again to put it right."
+      - id: side-by-side
+        text: Now choose "Side by side"
+        event: mode-parallel
+        caption: "1.5 V. Add cells or take them out: side by side, the voltage stays that of one cell."
+    responses:
+      a: |
+        **Your guess: 1.5 V, the same as one cell. Correct.**
+
+        End to end, the cells added up: four of them made 6 V. Side by side, the pack stayed at 1.5 V however many cells it had.
+
+        Two cells in parallel are joined to the same two points. There is only one voltage between two points, and each cell agrees it should be 1.5 V.
+
+        The extra cells aren't wasted. They share the work, so the pack lasts longer.
+      b: |
+        **Your guess: 3 V, because two cells give twice the voltage.**
+
+        Two cells do give 3 V when they are joined **end to end**. You built that: each cell you added in a row put another 1.5 V on the pack, up to 6 V for four.
+
+        Side by side is different. The pack stayed at 1.5 V however many cells it had.
+
+        Two cells in parallel are joined to the same two points. There is only one voltage between two points, and each cell agrees it should be 1.5 V. The extra cells share the work, so the pack lasts longer.
+      c: |
+        **Your guess: 0.75 V, with the two cells sharing the 1.5 V.**
+
+        Parts in series do share a voltage, and resistors in a divider split it. But a cell isn't given a voltage to share. It makes its own 1.5 V.
+
+        Side by side, the pack stayed at 1.5 V however many cells it had. End to end, the cells added: four made 6 V.
+
+        Two cells in parallel are joined to the same two points, and each one holds those points 1.5 V apart. What they share is the **current**, so the pack lasts longer.
+      d: |
+        **Your guess: 0 V, because they cancel.**
+
+        Cells can cancel. You saw it when you turned one round in the row: it pushed against the others, and the pack lost 3 V.
+
+        These two aren't opposing each other. Both + ends are joined together, and both − ends. They push the same way, and the pack reads 1.5 V.
+
+        Two cells in parallel are joined to the same two points, and each one holds those points 1.5 V apart. The extra cell shares the work, so the pack lasts longer.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Pumps in a row, pumps side by side
+    figure:
+      scene: cells
+      config: { count: 2, max: 4, modes: true, flips: false }
+    body: |
+      **Go back to the pump from lesson 1.3.1, and add a second one.** There are two ways to plumb it in.
+
+      **One after the other.** The first pump raises the pressure and passes the water on. The second raises it again. The two pressure rises add up.
+
+      That is cells **in series**: the + end of one touching the − end of the next. Each cell lifts the charge another 1.5 V, so the voltages add.
+
+      1.5 + 1.5 = **3 V**
+
+      **Side by side.** Both pumps draw from the same low pipe and feed the same high pipe. The pressure difference is no bigger than one pump would make. But each pump now moves only half the water.
+
+      That is cells **in parallel**: + ends joined together, − ends joined together. Lesson 3.2.1 showed that parts joined between the same two points have the same voltage. So the pair gives **1.5 V**, and each cell supplies half the current.
+
+      Here is what each arrangement buys you:
+
+      - **Series: more voltage.** Every cell carries the full current, so the pack runs only as long as one cell would.
+      - **Parallel: more running time.** The voltage is that of one cell, and the cells share the current, so two last about twice as long as one.
+
+      Switch between the two in the drawing above, and add cells to each.
+    breaks: |
+      A pump can be run faster to make more pressure. A cell can't. Its 1.5 V is fixed by the chemicals inside it, which is why the only way to more voltage is more cells in series.
+    simpler: |
+      End to end: the voltages add. Side by side: same voltage, lasts longer.
+    deeper: |
+      Strictly, a **battery** is a group of cells, and a single AA is one cell. A 9 V battery has six small 1.5 V cells in series inside its case: 6 × 1.5 = 9. A car battery has six 2 V cells, for 12 V.
+
+      In everyday speech an AA gets called a battery too, and this course does the same when it doesn't matter.
+    another: |
+      Think of people lifting boxes onto a truck. Stand them on a staircase, each passing the box up one step, and together they lift it higher than any one of them could. Stand them side by side at ground level, and the truck is no higher than before, but nobody tires as fast.
+
+  - type: teach
+    title: One cell in backward
+    figure:
+      scene: cells
+      config: { count: 4, max: 4, backward: [3] }
+    body: |
+      **Series only adds up if every cell pushes the same way.**
+
+      The pack above has four cells, and the third one is in backward. Three cells push one way and one pushes the other:
+
+      1.5 + 1.5 − 1.5 + 1.5 = **3 V**
+
+      A pack that should give 6 V gives 3 V. That is less than the 4.5 V you might expect from "one cell isn't helping". A backward cell does two things at once. It fails to add its own 1.5 V, and it takes 1.5 V away from the rest.
+
+      Lesson 3.1.4 had the picture for this: a walk in the hills. Three stretches climb, and one goes back down by the same amount.
+
+      Tap the red cell to turn it the right way, and the pack returns to 6 V.
+
+      Battery holders are marked to prevent this. Look for the + and − signs molded into the plastic. In most holders, the spring touches the flat − end of the cell.
+
+      Two more rules keep a pack healthy:
+
+      - **Use cells of the same kind and the same age.** A tired cell in a series pack is pushed along by the fresh ones, and it can leak.
+      - **Never join cells of different voltages in parallel.** The stronger one drives current backward through the weaker one.
+    simpler: |
+      A backward cell in a series pack costs twice its voltage. Check the + and − marks on the holder.
+    deeper: |
+      A backward cell in a **parallel** pack is worse. The + end of one cell is then wired straight to the − end of the other, at both ends. That is a short circuit through the two cells, like the ones in lesson 1.5.5. A large current circulates, and both cells heat up and run down quickly.
+
+      The drawing in this lesson only turns cells round in series, for that reason.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: cells-for-nine-volts
+    question:
+      kind: numeric
+      prompt: |
+        A radio needs 9 V. You have a box of 1.5 V cells, and a long holder that joins them in series.
+
+        **How many cells does the radio need?**
+      template: "The radio needs {count}"
+      blanks:
+        - { id: count, answer: 6, unit: cells }
+      hints:
+        - "In series, the voltages add. Each cell adds 1.5 V."
+        - "How many 1.5s make 9?"
+      correct: |
+        **Right: 6 cells.**
+
+        In series, each cell adds 1.5 V. 9 ÷ 1.5 = 6, and 6 × 1.5 = 9 V.
+      recognized:
+        - when: { count: 13.5 }
+          misconception: multiplies-instead-of-divides
+          feedback: |
+            **Not quite.** That multiplies 9 by 1.5. A quick check catches it: thirteen cells would give nearly 20 V.
+
+            Each cell adds 1.5 V, so the number of cells is 9 ÷ 1.5 = **6**.
+        - when: { count: 7.5 }
+          misconception: subtracts-instead-of-divides
+          feedback: |
+            **Not quite.** That takes 1.5 away from 9. The question is how many 1.5s fit into 9.
+
+            9 ÷ 1.5 = **6 cells**.
+        - when: { count: 1 }
+          misconception: one-cell-is-enough
+          feedback: |
+            **Not quite.** One cell gives 1.5 V, however it is connected. To reach 9 V, the pushes of several cells have to add up, end to end.
+
+            9 ÷ 1.5 = **6 cells**.
+      fallback: |
+        **Not quite.** In series, each cell adds 1.5 V.
+
+        9 ÷ 1.5 = **6 cells**. Check: 6 × 1.5 = 9 V.
+      simpler: |
+        1.5, 3, 4.5, 6, 7.5, 9. That is six cells.
+      deeper: |
+        A rectangular 9 V battery is built exactly this way. Inside its case are six tiny 1.5 V cells in series.
+    variants:
+      - kind: numeric
+        prompt: |
+          A flashlight holds three 1.5 V cells, end to end in its handle.
+
+          **What voltage does the bulb get?**
+        template: "Pack voltage = {volts}"
+        blanks:
+          - { id: volts, answer: 4.5, unit: V }
+        hints:
+          - "End to end means in series. In series, the voltages add."
+        correct: |
+          **Right: 4.5 V.** In series the voltages add: 1.5 + 1.5 + 1.5 = 4.5 V.
+        recognized:
+          - when: { volts: 1.5 }
+            misconception: series-cells-dont-add
+            feedback: |
+              **Not quite.** 1.5 V is what the cells would give side by side, in parallel. End to end, each cell lifts the voltage another 1.5 V.
+
+              1.5 + 1.5 + 1.5 = **4.5 V**.
+          - when: { volts: 0.5 }
+            misconception: cells-share-voltage
+            feedback: |
+              **Not quite.** That divides 1.5 V between the three cells. Cells don't share a voltage. Each one makes its own 1.5 V, and in series they add.
+
+              1.5 + 1.5 + 1.5 = **4.5 V**.
+        fallback: |
+          **Not quite.** In series the voltages add: 1.5 + 1.5 + 1.5 = **4.5 V**.
+        simpler: |
+          Three lots of 1.5 is 4.5.
+        deeper: |
+          The cells in a flashlight handle sit nose to tail for this reason. The bump on one cell's + end presses on the flat − end of the next.
+
+  - type: question
+    id: one-cell-backward
+    question:
+      kind: choice
+      figure:
+        scene: cells
+        config: { count: 4, max: 4, backward: [2], reading: false, flips: false }
+      prompt: |
+        A toy takes four 1.5 V cells in series. One of them has been put in backward. It is outlined in red.
+
+        **What voltage does the toy get?**
+      hints:
+        - "Three cells push one way. Which way does the fourth push?"
+        - "Add the three, then take the backward one away."
+      options:
+        - id: a
+          text: "3 V"
+          correct: true
+          short: "Three push forward, one pushes back: 4.5 − 1.5 = 3 V."
+          feedback: |
+            **Right.** Three cells push one way, for 4.5 V. The backward cell pushes against them with its own 1.5 V. That leaves 4.5 − 1.5 = 3 V, half of what the toy expects.
+        - id: b
+          text: "4.5 V"
+          misconception: backward-cell-just-missing
+          short: "The backward cell isn't just missing. It pushes the other way."
+          feedback: |
+            **Not quite.** 4.5 V would be right if the fourth cell did nothing at all. It does something worse: it pushes the opposite way, and cancels one of the good cells.
+
+            4.5 − 1.5 = **3 V**.
+        - id: c
+          text: "6 V"
+          misconception: direction-doesnt-matter
+          short: "A cell pushes in one direction only. Turned round, it subtracts."
+          feedback: |
+            **Not quite.** 6 V is what four cells give when they all face the same way. A cell pushes charge in one direction only. Turned round, its 1.5 V comes off the total.
+
+            1.5 + 1.5 + 1.5 − 1.5 = **3 V**.
+        - id: d
+          text: "0 V"
+          misconception: one-bad-cell-kills-all
+          short: "One backward cell cancels one good cell, not all three."
+          feedback: |
+            **Not quite.** One backward cell can cancel only one good one. The other two are still pushing.
+
+            1.5 + 1.5 + 1.5 − 1.5 = **3 V**.
+      simpler: |
+        Three forward, one back. 4.5 − 1.5 = 3 V.
+      deeper: |
+        At 3 V instead of 6 V, most toys run feebly or not at all. If something with fresh cells seems half dead, the direction of each cell is the first thing to check.
+    variants:
+      - kind: choice
+        figure:
+          scene: cells
+          config: { count: 3, max: 4, backward: [1], reading: false, flips: false }
+        prompt: |
+          A remote control takes three 1.5 V cells in series. One of them has been put in backward. It is outlined in red.
+
+          **What voltage does the remote get?**
+        hints:
+          - "Two cells push one way. The third pushes back."
+        options:
+          - id: a
+            text: "1.5 V"
+            correct: true
+            short: "Two forward, one back: 3 − 1.5 = 1.5 V."
+            feedback: |
+              **Right.** Two cells push one way, for 3 V. The backward one takes 1.5 V off. That leaves 1.5 V, a third of what the remote expects.
+          - id: b
+            text: "3 V"
+            misconception: backward-cell-just-missing
+            short: "The backward cell doesn't just sit out. It subtracts."
+            feedback: |
+              **Not quite.** 3 V would be right if the third cell did nothing. Backward, it pushes against the other two.
+
+              1.5 + 1.5 − 1.5 = **1.5 V**.
+          - id: c
+            text: "4.5 V"
+            misconception: direction-doesnt-matter
+            short: "Turned round, a cell's voltage comes off the total."
+            feedback: |
+              **Not quite.** 4.5 V needs all three cells facing the same way. The backward one subtracts.
+
+              1.5 + 1.5 − 1.5 = **1.5 V**.
+          - id: d
+            text: "0 V"
+            misconception: one-bad-cell-kills-all
+            short: "One backward cell cancels one good cell. One is left over."
+            feedback: |
+              **Not quite.** The backward cell cancels one of the good ones. The other is still pushing.
+
+              1.5 + 1.5 − 1.5 = **1.5 V**.
+        simpler: |
+          Two forward, one back. 3 − 1.5 = 1.5 V.
+        deeper: |
+          Two cells with one backward would give exactly 0 V. That is the only pack size where a single backward cell cancels everything.
+
+  - type: question
+    id: three-volts-long-life
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        You have four 1.5 V cells. A lamp needs **3 V**, and you want it to stay lit for as long as possible on one set of cells.
+
+        **How should the four cells be joined?**
+      hints:
+        - "What gets you from 1.5 V to 3 V? What makes a pack last longer?"
+        - "You can use series and parallel in the same pack."
+      options:
+        - id: a
+          text: "Make two pairs, each pair in series. Then join the two pairs in parallel."
+          correct: true
+          short: "Series inside each pair for 3 V. Two pairs in parallel for twice the time."
+          feedback: |
+            **Right.** Each series pair gives 1.5 + 1.5 = 3 V. Joining the two pairs in parallel keeps the voltage at 3 V, and the pairs share the current, so the lamp runs about twice as long.
+        - id: b
+          text: "All four in series."
+          misconception: more-cells-more-voltage-is-fine
+          short: "That gives 6 V, twice what the lamp is built for."
+          feedback: |
+            **Not quite.** Four cells in series give 6 V. That is double what the lamp needs, and it would probably burn the lamp out.
+
+            **Two series pairs, joined in parallel,** give 3 V and twice the running time.
+        - id: c
+          text: "All four in parallel."
+          misconception: parallel-fixes-everything
+          short: "Long-lasting, but only 1.5 V. The lamp needs 3 V."
+          feedback: |
+            **Not quite.** Four cells in parallel would last a long time, but the pack would give only 1.5 V. The lamp would barely glow.
+
+            **Two series pairs, joined in parallel,** give 3 V and twice the running time.
+        - id: d
+          text: "It can't be done. Using more cells always means more voltage."
+          misconception: more-cells-always-more-voltage
+          short: "Only cells in series add voltage. Cells in parallel add running time."
+          feedback: |
+            **Not quite.** More cells mean more voltage only when they are added in series. Added in parallel, they leave the voltage alone and add running time.
+
+            **Two series pairs, joined in parallel,** give 3 V and twice the running time.
+      simpler: |
+        Series gets the voltage. Parallel gets the running time. Do both: two 3 V pairs, side by side.
+      deeper: |
+        Laptop and power-tool packs are built this way, on a larger scale. Cells go in series until the voltage is right, and then several of those strings go in parallel for running time.
+    variants:
+      - kind: choice
+        prompt: |
+          A lantern's pack uses six 1.5 V cells. Three are joined in series. The other three are joined in series the same way. The two strings of three are then joined in parallel.
+
+          **What voltage does the pack give?**
+        hints:
+          - "First find the voltage of one string of three."
+          - "What does joining two equal strings in parallel do to the voltage?"
+        options:
+          - id: a
+            text: "4.5 V"
+            correct: true
+            short: "Each string gives 4.5 V. In parallel, the voltage stays at 4.5 V."
+            feedback: |
+              **Right.** Each string gives 1.5 + 1.5 + 1.5 = 4.5 V. Two equal strings in parallel still give 4.5 V, and last about twice as long as one string.
+          - id: b
+            text: "9 V"
+            misconception: adds-every-cell
+            short: "9 V would need all six in one series string."
+            feedback: |
+              **Not quite.** 9 V adds up all six cells, which is right only if they are all in one series string. Here the two strings are side by side, and parallel doesn't add voltage.
+
+              Each string gives 4.5 V, so the pack gives **4.5 V**.
+          - id: c
+            text: "1.5 V"
+            misconception: parallel-means-one-cell
+            short: "Parallel keeps the voltage of one string, and a string here is 4.5 V."
+            feedback: |
+              **Not quite.** Parallel keeps the voltage of whatever is being paralleled. Here that is a whole string of three cells, not a single cell.
+
+              Each string gives 4.5 V, so the pack gives **4.5 V**.
+          - id: d
+            text: "2.25 V"
+            misconception: cells-share-voltage
+            short: "Parallel strings don't split the voltage between them."
+            feedback: |
+              **Not quite.** That halves the 4.5 V between the two strings. Parallel strings don't share a voltage. Each one holds the same two points 4.5 V apart.
+
+              The pack gives **4.5 V**.
+        simpler: |
+          One string: 4.5 V. Two strings side by side: still 4.5 V.
+        deeper: |
+          This is the simplifying method of lesson 3.3.2 used on cells. Deal with each series string first, then with the parallel pair.
+
+  - type: question
+    id: two-batteries-side-by-side
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Two 9 V batteries are joined in parallel: + to +, and − to −.
+
+        **What voltage does the pair give?**
+      hints:
+        - "In parallel, both batteries are joined to the same two points."
+      options:
+        - id: a
+          text: "9 V"
+          correct: true
+          short: "Parallel keeps the voltage of one. The pair lasts longer."
+          feedback: |
+            **Right.** In parallel, both batteries are joined to the same two points, and each holds them 9 V apart. The pair gives 9 V and lasts about twice as long as one.
+        - id: b
+          text: "18 V"
+          misconception: parallel-doubles-voltage
+          short: "Voltages add in series. In parallel they don't."
+          feedback: |
+            **Not quite.** 18 V is what the two would give in **series**, + of one to − of the other. In parallel they are joined to the same two points, and there is only one voltage between two points.
+
+            The pair gives **9 V**.
+        - id: c
+          text: "4.5 V"
+          misconception: cells-share-voltage
+          short: "Batteries don't share a voltage. They share the current."
+          feedback: |
+            **Not quite.** That splits the 9 V between them. A battery isn't handed a voltage to share. Each one makes its own 9 V. What two batteries in parallel share is the current.
+
+            The pair gives **9 V**.
+        - id: d
+          text: "0 V"
+          misconception: parallel-cells-cancel
+          short: "They push the same way, so nothing cancels."
+          feedback: |
+            **Not quite.** With + joined to + and − joined to −, both batteries push the same way. Nothing cancels.
+
+            The pair gives **9 V**.
+      simpler: |
+        Side by side: the voltage of one. 9 V.
+      deeper: |
+        Batteries cancel only when one opposes the other in the same series path. In parallel, the dangerous mistake is different: connecting one backward makes a short circuit through both.
+    variants:
+      - kind: choice
+        prompt: |
+          A camping light runs on one 1.5 V cell. A second, identical cell is added **in parallel** with the first.
+
+          **What changes?**
+        hints:
+          - "Does a parallel cell change the voltage? What does it share?"
+        options:
+          - id: a
+            text: "The light is just as bright, and runs about twice as long."
+            correct: true
+            short: "Same voltage, shared current, about double the running time."
+            feedback: |
+              **Right.** The voltage is still 1.5 V, so the lamp is as bright as before. Each cell now supplies half the current, so the pair lasts about twice as long.
+          - id: b
+            text: "The light is twice as bright, and runs for the same time."
+            misconception: parallel-doubles-voltage
+            short: "More brightness needs more voltage, and parallel adds none."
+            feedback: |
+              **Not quite.** Twice the brightness would need more voltage across the lamp. A cell in parallel adds none: the pair still gives 1.5 V.
+
+              **The light is just as bright, and runs about twice as long.**
+          - id: c
+            text: "Nothing changes. The second cell isn't doing anything."
+            misconception: parallel-cell-is-idle
+            short: "It supplies half the current, so both cells drain half as fast."
+            feedback: |
+              **Not quite.** The lamp looks the same, so it seems as if nothing happened. But the second cell is supplying half the current, and each cell drains half as fast.
+
+              **The light is just as bright, and runs about twice as long.**
+        simpler: |
+          Parallel cells: same brightness, longer life.
+        deeper: |
+          There is a second benefit. A cell asked for less current sags less, as the next lesson shows, so a parallel pack copes better with a load that draws a lot.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Cells in series add their voltages. Cells in parallel keep the voltage of one cell and last longer.**
+    points:
+      - To reach a target voltage, add cells in series until their voltages sum to it.
+      - Cells in parallel share the current, so the pack runs longer.
+      - A backward cell in a series pack costs twice its own voltage.
+      - Use matching cells, and check the + and − marks on the holder.
+    bench:
+      text: |
+        Set a multimeter to V and measure one AA cell: about 1.5 V.
+
+        Now hold two cells end to end, the + bump of one against the flat − end of the other, and measure from one free end to the other. You should read about 3 V. Turn one cell round and measure again: close to 0 V.
+
+        Don't join cells side by side with one of them backward. That is a short circuit.

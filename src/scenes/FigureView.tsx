@@ -4,6 +4,7 @@ import { LoopScene, type SceneEvent } from './LoopScene';
 import { LegendFigure, SchematicFigure } from './schematic';
 import { BreadboardFigure } from './breadboard';
 import { MultimeterFigure, OhmsFigure, SortFigure } from './bench';
+import { CellsFigure, PotFigure } from './divider';
 import { ChainFigure, ChargesFigure, ColorsFigure, FamilyFigure, GraphFigure, HeightsFigure, LadderFigure, LanesFigure, MarblesFigure, OhmLabFigure, PumpFigure, ResistorFigure, SeatsFigure, SeriesFigure, StrawsFigure, SymbolsFigure, ToleranceFigure, WireFigure } from './figures';
 
 /** Draws whichever picture or simulation a lesson screen asks for. */
@@ -36,6 +37,8 @@ export function FigureView({ figure, interactive = false, onEvent }: { figure: F
       {figure.scene === 'multimeter' && <MultimeterFigure {...props} />}
       {figure.scene === 'ohms' && <OhmsFigure {...props} />}
       {figure.scene === 'sort' && <SortFigure {...props} />}
+      {figure.scene === 'pot' && <PotFigure {...props} />}
+      {figure.scene === 'cells' && <CellsFigure {...props} />}
       {figure.caption && <figcaption className="mt-1 text-center text-sm text-ink-soft">{figure.caption}</figcaption>}
     </figure>
   );
