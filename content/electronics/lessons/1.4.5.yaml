@@ -1,0 +1,487 @@
+id: "1.4.5"
+title: "Tolerance and standard values"
+minutes: 5
+goal: Explain why real resistors differ from their labels, and why only certain values are sold.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: resistor
+      config:
+        bands: [yellow, violet, brown, gold]
+    prompt: |
+      The bands on this resistor say **470 Ω**.
+
+      You measure it with a good meter, and the meter reads **465 Ω**.
+
+      **What is going on?**
+    options:
+      - { id: a, text: "The resistor is faulty. It should be replaced." }
+      - { id: c, text: "The meter must be wrong. A 470 Ω resistor measures 470 Ω." }
+      - { id: b, text: "Nothing is wrong. Resistors are allowed to be a little off their marked value." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: tolerance
+      config:
+        ohms: 470
+        percent: 5
+        options: [1]
+    intro: |
+      **Here is a bag of resistors, all marked 470 Ω with a gold band.** They came off the same production line.
+
+      Take them out one at a time and measure them. Each dot is one resistor.
+    tasks:
+      - id: four
+        text: Measure four resistors from the bag
+        event: measured
+        count: 4
+        caption: "465, 481, 453 and 472 Ω. Not one is exactly 470, and every one is inside the green zone."
+      - id: tight
+        text: Switch to the bag with brown bands
+        event: tolerance-1
+        caption: "The green zone shrank to a fifth of its width. Measure a few of these too."
+    responses:
+      b: |
+        **Your guess: nothing is wrong. Correct.**
+
+        The first four resistors measured 465, 481, 453 and 472 Ω. None was exactly 470 Ω, and none was faulty.
+
+        The gold band is a promise from the maker: the real value is within 5% of the marked one. That is the green zone, and every resistor landed inside it.
+      a: |
+        **Your guess: the resistor is faulty.**
+
+        If 465 Ω were a fault, the whole bag would be faulty. The first four measured 465, 481, 453 and 472 Ω, and not one was exactly 470 Ω.
+
+        No factory can make every resistor identical. So instead of promising an exact value, the maker promises a *range*, and marks it with the fourth band. Gold means within 5%, which is the green zone. Every resistor landed inside it.
+      c: |
+        **Your guess: the meter must be wrong.**
+
+        The meter is fine. It gave a different reading for every resistor: 465, 481, 453 and 472 Ω. The resistors really are that different from each other.
+
+        No factory can make every resistor identical. So the maker promises a *range* instead of an exact value, and marks it with the fourth band. Gold means within 5%, which is the green zone.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Give or take a little
+    figure:
+      scene: tolerance
+      config:
+        ohms: 470
+        percent: 5
+        shown: 8
+    body: |
+      **A bag of flour marked 1 kg never holds exactly 1 kg.** It holds 1 kg give or take a few grams, and nobody calls that a fault.
+
+      Resistors are the same. The value in the bands is the *target*. The **tolerance** says how far from the target a real one is allowed to be, as a percentage of the marked value.
+
+      The fourth band tells you the tolerance:
+
+      - **silver**: within 10%
+      - **gold**: within 5%
+      - **red**: within 2%
+      - **brown**: within 1%
+
+      To find the range, work out the percentage, then go that far each way.
+
+      For 470 Ω with a gold band: 5% of 470 is 23.5. So the resistor may be anywhere from 470 − 23.5 = **446.5 Ω** to 470 + 23.5 = **493.5 Ω**.
+
+      A resistor measuring 465 Ω is well inside that range. **It is a good resistor.**
+
+      A handy way to find a percentage: for 10%, move the decimal point one place to the left (470 → 47). For 5%, halve that (23.5). For 1%, move the point two places (4.7).
+    breaks: |
+      A short bag of flour cheats the shopper, so flour has rules about how far under it may be.
+
+      A resistor's tolerance is even-handed. It may be above or below its marked value by the same amount.
+    simpler: |
+      The bands give the target. The last band says how close a real one must be.
+    deeper: |
+      Why not make them all exact? It can be done, and it costs more. Most circuits work just as well with a resistor that is a few percent off, so it would be money wasted.
+
+      Where precision does matter, as in measuring instruments, designers pay for 1% or even 0.1% parts.
+
+      Notice that 465 Ω would *not* pass for a 470 Ω resistor with a brown band. Its range is only 465.3 to 474.7 Ω. The same reading can be fine for one resistor and a reject for another.
+    another: |
+      A carpenter cutting a shelf "to 80 cm" doesn't expect exactly 80. A millimeter either way still fits.
+
+      How big a miss still counts as fitting depends on the job. That allowance is the tolerance.
+
+  - type: teach
+    title: Why you can't buy a 500 Ω resistor
+    figure:
+      scene: series
+    body: |
+      **Shoes come in sizes.** Nobody makes a size 9.37. You find the nearest size, and it fits well enough.
+
+      Resistors come in sizes too. The most common set has just twelve values:
+
+      **10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82**
+
+      The same twelve then repeat ten times bigger (100, 120, 150 and so on), then ten times bigger again (1 k, 1.2 k, 1.5 k), all the way up to the megohms.
+
+      The gaps look uneven, but they follow a rule: each value is about 20% bigger than the one before.
+
+      The picture shows why that rule makes sense. Each bar is one value with its 10% tolerance. **The bars just about touch.** A resistor of any value in between would overlap its neighbors, so there would be no point in making it.
+
+      That is why resistors are 470 Ω and 560 Ω, and never 500 Ω. If a calculation asks for 500 Ω, you pick the nearest standard value, and the circuit almost always works just as well.
+    simpler: |
+      Resistors come in set sizes, like shoes. Pick the nearest one.
+    deeper: |
+      This set of twelve is called the **E12 series**. It was designed around 10% resistors.
+
+      More precise resistors come in finer sets. E24 has twenty-four values in each run, and fits 5% parts. E96 has ninety-six, for 1% parts.
+
+      Most beginner kits contain E12 values, which is why the same numbers, 22, 33, 47 and 68, keep turning up.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: lowest
+    question:
+      kind: numeric
+      prompt: |
+        A resistor is marked **1,000 Ω** with a **gold** band, so it is within 5%.
+
+        **What is the lowest value it could have and still be within tolerance?**
+      template: "Lowest = {ohms}"
+      blanks:
+        - { id: ohms, answer: 950, unit: Ω }
+      hints:
+        - "First find 5% of 1,000."
+        - "10% of 1,000 is 100, so 5% is half of that. Take it away from 1,000."
+      correct: |
+        **Right: 950 Ω.**
+
+        5% of 1,000 is 50, and 1,000 − 50 = 950. At the other end, it could be as high as 1,050 Ω.
+      recognized:
+        - when: { ohms: 995 }
+          misconception: percent-as-ohms
+          feedback: |
+            **Not quite.** That takes away 5 *ohms*. The tolerance is 5 *percent*, a share of the marked value.
+
+            5% of 1,000 is 50. So the lowest is 1,000 − 50 = **950 Ω**.
+        - when: { ohms: 1050 }
+          misconception: wrong-end-of-range
+          feedback: |
+            **That's the other end of the range.** 1,050 Ω is the *highest* it could be.
+
+            The lowest is 1,000 − 50 = **950 Ω**.
+        - when: { ohms: 50 }
+          misconception: gives-the-allowance
+          feedback: |
+            **Halfway there.** 50 Ω is how far off the resistor is allowed to be. The question asks for the lowest value itself.
+
+            1,000 − 50 = **950 Ω**.
+        - when: { ohms: 900 }
+          misconception: wrong-tolerance-band
+          feedback: |
+            **Not quite.** That is 10% below, which would be right for a silver band. Gold means 5%.
+
+            5% of 1,000 is 50. So the lowest is 1,000 − 50 = **950 Ω**.
+      fallback: |
+        **Not quite.** Find 5% of the marked value, then go that far below it.
+
+        5% of 1,000 is 50. So the lowest is 1,000 − 50 = **950 Ω**.
+      simpler: |
+        5% of 1,000 is 50. Fifty below 1,000 is 950.
+      deeper: |
+        Tolerance is a share of the value, so bigger resistors are allowed to be off by more ohms. A 5% 1 MΩ resistor can be 50,000 Ω away from its marking and still be fine.
+    variants:
+      - kind: numeric
+        prompt: |
+          A resistor is marked **220 Ω** with a **silver** band, so it is within 10%.
+
+          **What is the highest value it could have and still be within tolerance?**
+        template: "Highest = {ohms}"
+        blanks:
+          - { id: ohms, answer: 242, unit: Ω }
+        hints:
+          - "For 10%, move the decimal point one place to the left."
+          - "10% of 220 is 22. Add it on."
+        correct: |
+          **Right: 242 Ω.** 10% of 220 is 22, and 220 + 22 = 242.
+        recognized:
+          - when: { ohms: 198 }
+            misconception: wrong-end-of-range
+            feedback: |
+              **That's the other end of the range.** 198 Ω is the *lowest* it could be.
+
+              The highest is 220 + 22 = **242 Ω**.
+          - when: { ohms: 230 }
+            misconception: percent-as-ohms
+            feedback: |
+              **Not quite.** That adds 10 *ohms*. The tolerance is 10 *percent* of the marked value.
+
+              10% of 220 is 22. So the highest is 220 + 22 = **242 Ω**.
+          - when: { ohms: 22 }
+            misconception: gives-the-allowance
+            feedback: |
+              **Halfway there.** 22 Ω is how far off it is allowed to be. The question asks for the highest value itself.
+
+              220 + 22 = **242 Ω**.
+        fallback: |
+          **Not quite.** 10% of 220 is 22. The highest value is 220 + 22 = **242 Ω**.
+        simpler: |
+          A tenth of 220 is 22. Add it on: 242.
+        deeper: |
+          The full range for this resistor is 198 Ω to 242 Ω. That is a spread of 44 Ω, from parts that all carry the same bands.
+
+  - type: question
+    id: which-is-out
+    question:
+      kind: choice
+      prompt: |
+        Four resistors are all marked **100 Ω** with a **silver** band, so each should be within 10%.
+
+        They measure 93 Ω, 99 Ω, 108 Ω and 112 Ω.
+
+        **Which of them is out of tolerance?**
+      hints:
+        - "10% of 100 is 10. What range does that allow?"
+      options:
+        - id: a
+          text: "Only the one that measures 112 Ω."
+          correct: true
+          short: "The allowed range is 90 to 110 Ω. Only 112 Ω is outside it."
+          feedback: |
+            **Right.** 10% of 100 is 10, so anything from 90 Ω to 110 Ω passes. Only 112 Ω falls outside.
+        - id: b
+          text: "All four. None of them measures exactly 100 Ω."
+          misconception: marked-value-is-exact
+          short: "No resistor is exact. Anything from 90 to 110 Ω is within tolerance."
+          feedback: |
+            **Not quite.** The marked value is a target, not a promise of the exact figure. The promise is the tolerance.
+
+            10% of 100 is 10, so anything from 90 Ω to 110 Ω passes. **Only 112 Ω** is outside.
+        - id: c
+          text: "None. They are all close enough to 100 Ω."
+          misconception: tolerance-is-vague
+          short: "Tolerance is an exact limit: 90 to 110 Ω here. 112 Ω is over it."
+          feedback: |
+            **Not quite.** "Close enough" has an exact meaning here. 10% of 100 is 10, so the limits are 90 Ω and 110 Ω.
+
+            **112 Ω** is past the upper limit, so that one is out.
+        - id: d
+          text: "The 93 Ω one and the 112 Ω one. They are the furthest off."
+          misconception: tolerance-is-vague
+          short: "93 Ω is 7 below, and up to 10 below is allowed."
+          feedback: |
+            **Not quite.** 93 Ω is 7 Ω below the marked value, and the tolerance allows up to 10 Ω either way.
+
+            The range is 90 Ω to 110 Ω, so **only 112 Ω** is out.
+      simpler: |
+        Work out the range first. Then see which reading is outside it.
+      deeper: |
+        In practice an out-of-tolerance resistor is rare. Makers test them, and most land far closer to the target than the band promises. A reading that is well outside usually means the resistor has been overheated, or that the bands were misread.
+    variants:
+      - kind: choice
+        prompt: |
+          A resistor marked **330 Ω** with a **gold** band (within 5%) measures **338 Ω**.
+
+          A friend wants to throw it away as faulty.
+
+          **Are they right?**
+        hints:
+          - "5% of 330 is 16.5. What range does that allow?"
+        options:
+          - id: a
+            text: "No. Anything from 313.5 Ω to 346.5 Ω is within tolerance, and 338 Ω is inside that."
+            correct: true
+            short: "338 Ω is only 8 Ω off, and 16.5 Ω either way is allowed."
+            feedback: |
+              **Right.** 5% of 330 is 16.5, so the range is 313.5 Ω to 346.5 Ω. A reading of 338 Ω is comfortably inside.
+          - id: b
+            text: "Yes. A 330 Ω resistor should measure 330 Ω."
+            misconception: marked-value-is-exact
+            short: "The marking is a target. The tolerance is what's promised."
+            feedback: |
+              **Not quite.** The marked value is a target. What the maker promises is the tolerance: within 5%.
+
+              5% of 330 is 16.5, so anything from 313.5 Ω to 346.5 Ω is fine. **338 Ω is a good resistor.**
+          - id: c
+            text: "Yes. Gold allows 5 Ω either way, and this one is 8 Ω off."
+            misconception: percent-as-ohms
+            short: "Gold means 5 percent, not 5 ohms. 5% of 330 is 16.5 Ω."
+            feedback: |
+              **Not quite.** Gold means 5 *percent*, not 5 ohms.
+
+              5% of 330 is 16.5, so anything from 313.5 Ω to 346.5 Ω is fine. **338 Ω is a good resistor.**
+        simpler: |
+          338 is inside the allowed range, so keep it.
+        deeper: |
+          Your friend's 8 Ω is about 2.4% of 330. It would fail a brown-band (1%) part, but it is well inside what gold allows.
+
+  - type: question
+    id: nearest
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: series
+      prompt: |
+        A calculation says a circuit needs a **50 Ω** resistor. Nobody sells one.
+
+        **Which standard value should you use instead?**
+      hints:
+        - "Which two standard values is 50 between?"
+        - "Which of those two is closer?"
+      options:
+        - id: a
+          text: "47 Ω. It is the nearest standard value."
+          correct: true
+          short: "50 lies between 47 and 56, and 47 is closer."
+          feedback: |
+            **Right.** 50 falls between 47 and 56. It is 3 away from 47 and 6 away from 56, so 47 Ω is the one to use.
+        - id: b
+          text: "56 Ω. Always go up to the next size."
+          misconception: always-round-up
+          short: "There's no rule to round up. 47 is closer than 56."
+          feedback: |
+            **Not quite.** There is no general rule to go up. 56 is 6 away from 50, and 47 is only 3 away.
+
+            Use the nearest one: **47 Ω**.
+        - id: c
+          text: "None. The circuit needs exactly 50 Ω, so it can't be built."
+          misconception: exact-value-needed
+          short: "Even a '50 Ω' resistor wouldn't be exactly 50. The nearest value does the job."
+          feedback: |
+            **Not quite.** Even if a 50 Ω resistor were sold, its tolerance would let it be 47 Ω or 53 Ω anyway. Circuits are designed to cope with that.
+
+            Use the nearest standard value: **47 Ω**.
+        - id: d
+          text: "68 Ω. A bigger resistor is always the safer choice."
+          misconception: always-round-up
+          short: "68 is 18 away. The aim is the closest value, and that's 47."
+          feedback: |
+            **Not quite.** 68 Ω is a long way from what the calculation asked for, and the circuit might not behave as designed.
+
+            Use the nearest standard value: **47 Ω**.
+      simpler: |
+        Like shoes: take the nearest size.
+      deeper: |
+        Nearest is the general rule. There is one sensible exception. When a resistor's job is to protect a part from too much current, designers often take the next value *up*, because a little less current is safer than a little more.
+    variants:
+      - kind: choice
+        prompt: |
+          A calculation calls for a **6 kΩ** resistor. The standard values near it are 4.7 kΩ, 5.6 kΩ, 6.8 kΩ and 8.2 kΩ.
+
+          **Which should you use?**
+        hints:
+          - "Which two is 6 between, and which of them is closer?"
+        options:
+          - id: a
+            text: "5.6 kΩ"
+            correct: true
+            short: "6 is 0.4 from 5.6 and 0.8 from 6.8."
+            feedback: |
+              **Right.** 6 kΩ lies between 5.6 kΩ and 6.8 kΩ. It is 0.4 from the first and 0.8 from the second, so 5.6 kΩ is nearest.
+          - id: b
+            text: "6.8 kΩ"
+            misconception: always-round-up
+            short: "6.8 starts with a 6, but 5.6 is closer."
+            feedback: |
+              **Not quite.** 6.8 looks closer because it starts with a 6. But it is 0.8 away, and 5.6 is only 0.4 away.
+
+              The nearest is **5.6 kΩ**.
+          - id: c
+            text: "4.7 kΩ"
+            misconception: picks-a-distant-value
+            short: "4.7 is 1.3 away. 5.6 is much closer."
+            feedback: |
+              **Not quite.** 4.7 kΩ is 1.3 kΩ away from the target. 5.6 kΩ is only 0.4 kΩ away.
+
+              The nearest is **5.6 kΩ**.
+        simpler: |
+          Find the two neighbors. Take the closer one.
+        deeper: |
+          If a circuit truly needed 6 kΩ, two standard resistors could be combined to make it. Chapter 3 shows how resistors add up.
+
+  - type: question
+    id: gold-or-brown
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Two resistors are both marked **10 kΩ**. One has a **gold** fourth band, and the other has a **brown** one.
+
+        **What is the difference between them?**
+      hints:
+        - "Gold is 5%. Brown is 1%."
+      options:
+        - id: a
+          text: "The brown one is promised to be within 100 Ω of 10 kΩ. The gold one only within 500 Ω."
+          correct: true
+          short: "Brown is 1%, gold is 5%: the brown one is held closer to its marking."
+          feedback: |
+            **Right.** 1% of 10,000 is 100, and 5% is 500. The brown-band resistor is held five times closer to its marked value.
+        - id: b
+          text: "The gold one is more exact. Gold marks the better part."
+          misconception: gold-means-best
+          short: "Gold is 5%, the looser of the two. Brown is 1%."
+          feedback: |
+            **Not quite.** Gold sounds like the premium choice, but as a tolerance band it means 5%, and brown means 1%.
+
+            **The brown one is held closer**: within 100 Ω, against 500 Ω for the gold.
+        - id: c
+          text: "Nothing. The same marked value means the same resistor."
+          misconception: tolerance-ignored
+          short: "Same target, different promise about how close to it they are."
+          feedback: |
+            **Not quite.** They share a target, 10 kΩ. They differ in how close to it each is promised to be.
+
+            **The brown one is held within 100 Ω**, and the gold one within 500 Ω.
+      simpler: |
+        Brown band: within 1%. Gold band: within 5%.
+      deeper: |
+        The tighter promise costs a little more. For most hobby circuits the gold-band part is all you need.
+    variants:
+      - kind: choice
+        prompt: |
+          A circuit needs a resistor that is certain to be between **98 Ω and 102 Ω**.
+
+          **Which 100 Ω resistor is sure to be good enough?**
+        hints:
+          - "What is 1% of 100? And 5%?"
+        options:
+          - id: a
+            text: "One with a brown band (within 1%)."
+            correct: true
+            short: "1% of 100 is 1, so it lies between 99 and 101 Ω."
+            feedback: |
+              **Right.** A 1% part is promised to be between 99 Ω and 101 Ω, which is inside what the circuit needs.
+          - id: b
+            text: "One with a gold band (within 5%)."
+            misconception: gold-means-best
+            short: "Gold allows 95 to 105 Ω, which is wider than the circuit can accept."
+            feedback: |
+              **Not quite.** Gold means within 5%, so the resistor could be anywhere from 95 Ω to 105 Ω. That is wider than the circuit can accept.
+
+              **Brown (1%)** gives 99 Ω to 101 Ω, which is safe.
+          - id: c
+            text: "Any of them. 100 Ω is 100 Ω."
+            misconception: tolerance-ignored
+            short: "A silver-band one could be anything from 90 to 110 Ω."
+            feedback: |
+              **Not quite.** The marking is only the target. A silver-band part could be as far off as 90 Ω or 110 Ω.
+
+              Only **brown (1%)**, at 99 Ω to 101 Ω, is sure to fit.
+        simpler: |
+          Need it close? Pick the smaller percentage.
+        deeper: |
+          A gold-band resistor might well measure 100.3 Ω. The point is that it isn't *promised* to, and a design has to work with any part the bands allow.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      A resistor's marked value is a target. Its **tolerance** says how far from the target a real one may be.
+    points:
+      - Gold means within 5%, silver 10%, brown 1%. A 470 Ω gold-band resistor that measures 465 Ω is fine.
+      - Resistors are sold in standard values, such as 10, 22, 47 and 68, repeated at every size.
+      - When a calculation gives an in-between value, use the nearest standard one.
+    bench:
+      unlocksAfter: "2.2.3"
+      text: |
+        Take five resistors with the same bands from a kit and work out their tolerance range.
+
+        Measure each one with a multimeter set to ohms. Are they all inside the range? How far apart are the highest and the lowest?

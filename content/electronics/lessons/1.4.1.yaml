@@ -1,0 +1,484 @@
+id: "1.4.1"
+title: "Resistance: how hard it is to push through"
+minutes: 5
+goal: Describe resistance as opposition to current, measured in ohms.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        expectCurrent: 0.6
+        parts:
+          - { id: r, kind: resistor, ohms: 10 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+          - { id: b, label: B, segment: 1, hidden: true }
+    prompt: |
+      This loop has one part in it, and that part is hard to push charge through.
+
+      Meter A, **before** the part, reads **0.60 A**. Meter B, **after** the part, is covered up.
+
+      Now the part is swapped for one that is *even harder* to push charge through. Same battery.
+
+      **What happens to the two meters?**
+    options:
+      - { id: b, text: "A stays at 0.60 A. Only B, after the part, drops." }
+      - { id: c, text: "A goes up, as charge piles up in front of the part. B drops." }
+      - { id: a, text: "Both drop, and they still match each other." }
+      - { id: d, text: "Neither changes. A 6 V battery always drives the same current." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        expectCurrent: 0.6
+        controls: [resistance]
+        resistance: { part: r, label: Resistance, min: 10, max: 60, step: 10 }
+        parts:
+          - { id: r, kind: resistor, ohms: 10 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+          - { id: b, label: B, segment: 1 }
+    intro: |
+      **The striped part is a resistor:** a part made to be hard to push charge through.
+
+      The slider changes *how* hard. That is called its **resistance**. Watch both meters as you slide.
+    tasks:
+      - id: up
+        text: Turn the resistance up to 60 Ω
+        event: ohms-60
+        caption: "Both meters read 0.10 A. The whole loop slowed down, not only the wire after the resistor."
+      - id: mid
+        text: Set it to 20 Ω
+        event: ohms-20
+        caption: "0.30 A, again on both meters."
+    responses:
+      a: |
+        **Your guess: both drop, and they still match. Correct.**
+
+        At 60 Ω both meters read 0.10 A. At 20 Ω both read 0.30 A. Whatever you set, A and B agreed.
+
+        Making the part harder to push through doesn't just thin out the flow after it. It slows the flow round the whole loop.
+      b: |
+        **Your guess: A stays at 0.60 A, and only B drops.**
+
+        This is the most natural guess there is: the current arrives at full strength, and the part cuts it down on the way through.
+
+        But both meters fell together. At 60 Ω, A read 0.10 A and so did B.
+
+        It has to be that way. If 0.60 A kept arriving while only 0.10 A left, charge would pile up inside the part without end. It can't, so the flow before the part slows to match the flow after it.
+      c: |
+        **Your guess: A goes up as charge piles up, and B drops.**
+
+        Meter A went *down*, exactly as far as B did. At 60 Ω both read 0.10 A.
+
+        Charge doesn't pile up in front of a part. The wire is already full of charges (lesson 1.1.1), and they all push on each other. When the ones at the front are held back, the ones behind are held back too, all the way round to the battery.
+      d: |
+        **Your guess: neither changes, because the battery sets the current.**
+
+        Both meters changed a lot: 0.60 A at 10 Ω, and 0.10 A at 60 Ω, on the same 6 V battery.
+
+        A battery fixes the voltage, the push (lesson 1.3.3). The current depends on the push *and* on how hard the loop is to push charge through. That second thing is what the slider changed.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Resistance is how hard it is to push through
+    figure:
+      scene: pump
+      config:
+        pinch: true
+    body: |
+      **Pinch a garden hose and the water slows to a trickle.** Try it above.
+
+      The pump is pushing exactly as hard as before. What changed is how hard the hose is to push water through. And notice *where* the flow drops: all the way round, not only after the pinch.
+
+      A circuit behaves the same way. Every part resists the flow of charge to some degree, and how strongly it resists has a name:
+
+      **Resistance is how hard it is to push current through something.**
+
+      It is measured in **ohms**. The symbol is **Ω**, the Greek letter omega. In formulas, resistance is written **R**.
+
+      For the same push, **more resistance means less current**. You saw it on the 6 V battery: 10 Ω let 0.60 A flow, 20 Ω let 0.30 A flow, and 60 Ω let only 0.10 A flow.
+
+      There is a tidy pattern hiding in those numbers. Section 1.5 is about it.
+    breaks: |
+      Water squirts out of a pinched hose *faster*, and that can look as if the pinch speeds things up.
+
+      Speed isn't the thing to watch. What matters is how much passes each second, and pinching always makes that smaller.
+    simpler: |
+      Resistance is how hard something is to push current through. More ohms, less current.
+    deeper: |
+      Where does resistance come from? As charges move through a material they keep bumping into its atoms. Each bump hands a little energy to the material, which warms up.
+
+      So resistance is really a kind of friction for charge. It is why a phone charger gets warm, and why a toaster's wires glow.
+
+      The ohm is named after Georg Ohm, a German schoolteacher who worked out in the 1820s how voltage, current and resistance fit together.
+    another: |
+      Think of a crowd leaving a stadium through one narrow gate.
+
+      The gate doesn't only slow the people who have just passed through it. The whole queue behind shuffles at the gate's pace, right back to the seats. A narrower gate means a slower crowd everywhere.
+
+  - type: teach
+    title: The whole loop slows, not just one side
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        parts:
+          - { id: r, kind: resistor, ohms: 20 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+          - { id: b, label: B, segment: 1 }
+    body: |
+      It is tempting to picture current setting off from the battery at full strength and being cut down as it passes through a resistor. That isn't what happens.
+
+      **The current is the same before a resistor as after it.** Both meters above read 0.30 A.
+
+      You already know one half of this. Current isn't used up (lesson 1.2.2), so what goes into a part must come out.
+
+      The other half is new. The current going *in* is not decided somewhere upstream and then delivered. It is decided by the whole loop at once: the battery's push, working against all the resistance in its way.
+
+      So a resistor doesn't take a bite out of the current as it goes past. **It limits the current everywhere in the loop.**
+    simpler: |
+      A resistor doesn't filter current. It slows the whole loop, like a stiff link slows a whole bicycle chain.
+    deeper: |
+      If the current isn't reduced on the way through a resistor, what is?
+
+      The energy each charge carries. Charges arrive with energy from the battery and leave with less, having warmed the resistor. The voltage is higher on one side of the resistor than on the other, and a voltmeter across it would show the difference (lesson 1.3.2).
+
+      Same current on both sides, different voltage on each side. That pairing comes back in Chapter 3.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: both-sides
+    question:
+      kind: choice
+      figure:
+        scene: loop
+        config:
+          volts: 9
+          showVolts: true
+          expectCurrent: 0.3
+          parts:
+            - { id: r, kind: resistor, ohms: 30 }
+          meters:
+            - { id: a, label: A, segment: 0 }
+            - { id: b, label: B, segment: 1, hidden: true }
+      prompt: |
+        Meter A, before the resistor, reads **0.30 A**.
+
+        **What does meter B read, after the resistor?**
+      hints:
+        - "In the experiment, did the two meters ever disagree?"
+      options:
+        - id: a
+          text: "0.30 A, the same as A."
+          correct: true
+          short: "One loop, one current. A resistor limits it everywhere."
+          feedback: |
+            **Right.** The current is the same on both sides of a resistor. The resistor sets how much flows in the whole loop.
+        - id: b
+          text: "Less than 0.30 A. The resistor holds some of the current back."
+          misconception: resistor-reduces-current-after
+          short: "Nothing is held back inside. The whole loop is already slowed to 0.30 A."
+          feedback: |
+            **Not quite.** If less came out than went in, charge would build up inside the resistor without end. It doesn't.
+
+            The resistor has already done its work by limiting the whole loop to 0.30 A. So B reads **0.30 A, the same as A**.
+        - id: c
+          text: "0.00 A. A resistor stops the current."
+          misconception: resistor-blocks-current
+          short: "A resistor limits current. It doesn't stop it."
+          feedback: |
+            **Not quite.** A resistor makes the flow smaller. It doesn't stop it. If it did, meter A would read zero as well, because nothing flows in a loop that is blocked anywhere.
+
+            B reads **0.30 A, the same as A**.
+        - id: d
+          text: "More than 0.30 A. The charge speeds up once it is through."
+          misconception: current-recovers-after
+          short: "The flow can't be bigger after the resistor than before. It's one loop."
+          feedback: |
+            **Not quite.** More can't come out than goes in, or charge would be appearing from nowhere.
+
+            In a single loop the current is the same everywhere: **0.30 A, the same as A**.
+      simpler: |
+        Same loop, same current, on both sides of every part.
+      deeper: |
+        This is the idea from lesson 1.2.2, tested on the part where people doubt it most. A bulb, a motor and a resistor all behave alike here: what flows in flows out.
+    variants:
+      - kind: choice
+        prompt: |
+          A loop has a battery, a resistor and a meter. The meter sits *before* the resistor and reads 0.05 A.
+
+          You move the meter to the wire *after* the resistor.
+
+          **What does it read now?**
+        hints:
+          - "Does a resistor use current up?"
+        options:
+          - id: a
+            text: "0.05 A, as before."
+            correct: true
+            short: "The current is the same all the way round a single loop."
+            feedback: |
+              **Right.** Moving the meter round a single loop never changes its reading.
+          - id: b
+            text: "Less than 0.05 A."
+            misconception: resistor-reduces-current-after
+            short: "The resistor doesn't remove current on the way past. The loop is already limited."
+            feedback: |
+              **Not quite.** A resistor doesn't take current out of the flow as it passes. It limits the whole loop, and the meter was already showing that limit.
+
+              It still reads **0.05 A**.
+          - id: c
+            text: "Nothing. Current can't get past a resistor."
+            misconception: resistor-blocks-current
+            short: "If nothing got past, nothing would flow before it either."
+            feedback: |
+              **Not quite.** The meter read 0.05 A before the resistor, so charge is flowing, and it has nowhere to go but through.
+
+              It still reads **0.05 A**.
+        simpler: |
+          Before or after, the meter reads the same.
+        deeper: |
+          This is useful on a real bench. To measure the current in a loop you can break into it at whichever point is easiest to reach.
+
+  - type: question
+    id: rank
+    question:
+      kind: order
+      prompt: |
+        Three loops use identical batteries. Each loop has a single resistor in it.
+
+        **Put them in order of current, biggest first.**
+      hints:
+        - "Same push each time. What does more resistance do to the current?"
+      items:
+        - { id: r47, text: "The loop with a 47 Ω resistor" }
+        - { id: r100, text: "The loop with a 100 Ω resistor" }
+        - { id: r10, text: "The loop with a 10 Ω resistor" }
+      answer: [r10, r47, r100]
+      topLabel: Biggest current
+      bottomLabel: Smallest current
+      correct: |
+        **Right.** The batteries push equally hard, so the loop that is easiest to push through gets the most current: 10 Ω, then 47 Ω, then 100 Ω.
+      recognized:
+        - order: [r100, r47, r10]
+          misconception: more-resistance-more-current
+          feedback: |
+            **This is the right order, upside down.** It runs from the smallest current to the biggest.
+
+            More ohms means *harder* to push through, so less current. The 10 Ω loop has the biggest current and goes at the top.
+      fallback: |
+        **Not quite.** The three batteries push equally hard. Resistance is how hard each loop is to push through, so the smallest resistance gets the biggest current.
+
+        **10 Ω**, then **47 Ω**, then **100 Ω**.
+      simpler: |
+        Fewer ohms, more current.
+      deeper: |
+        Voltage and resistance pull the current in opposite directions. More volts, more current. More ohms, less current. Ohm's law in section 1.5 puts numbers on both at once.
+    variants:
+      - kind: order
+        prompt: |
+          Three identical batteries each light a bulb through a resistor. The bulbs are identical too.
+
+          **Put them in order, dimmest bulb first.**
+        hints:
+          - "Which loop is hardest to push current through?"
+        items:
+          - { id: r22, text: "The bulb with a 22 Ω resistor" }
+          - { id: r330, text: "The bulb with a 330 Ω resistor" }
+          - { id: r68, text: "The bulb with a 68 Ω resistor" }
+        answer: [r330, r68, r22]
+        topLabel: Dimmest
+        bottomLabel: Brightest
+        correct: |
+          **Right.** The most resistance leaves the least current, so the 330 Ω bulb is dimmest. Then 68 Ω, then 22 Ω.
+        recognized:
+          - order: [r22, r68, r330]
+            misconception: more-resistance-more-current
+            feedback: |
+              **Upside down.** That order runs from brightest to dimmest.
+
+              More resistance means less current and a dimmer bulb, so 330 Ω goes at the top.
+        fallback: |
+          **Not quite.** More resistance means less current, and less current means a dimmer bulb: **330 Ω**, then **68 Ω**, then **22 Ω**.
+        simpler: |
+          More ohms, dimmer bulb.
+        deeper: |
+          A simple light dimmer works this way: turning the knob adds resistance to the loop.
+
+  - type: question
+    id: position
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: loop
+        config:
+          volts: 6
+          showVolts: true
+          expectCurrent: 0.2
+          parts:
+            - { id: r, kind: resistor, ohms: 20 }
+            - { id: bulb, kind: bulb, label: bulb, ohms: 10 }
+          meters:
+            - { id: a, label: A, segment: 2 }
+      prompt: |
+        In this loop the charge passes through the resistor first and the bulb second. The current is **0.20 A**.
+
+        A friend wants the bulb brighter. Their plan: move the resistor to the *other* side of the bulb, "so the bulb gets the current before the resistor cuts it down".
+
+        **What would that do?**
+      hints:
+        - "Is the current any different on the two sides of the resistor?"
+        - "The loop would still have the same battery, the same resistor and the same bulb."
+      options:
+        - id: a
+          text: "Nothing. The current stays at 0.20 A and the bulb looks the same."
+          correct: true
+          short: "A resistor limits the whole loop, wherever in the loop it sits."
+          feedback: |
+            **Right.** The resistor limits the current in the whole loop, and it does that just as well from either side of the bulb. Same battery, same parts, same 0.20 A.
+        - id: b
+          text: "The bulb gets brighter. It now receives the full current first."
+          misconception: resistor-reduces-current-after
+          short: "There is no 'full current' before the resistor. The whole loop carries 0.20 A."
+          feedback: |
+            **Not quite.** There is no stretch of wire carrying a "full" current that the resistor then reduces. The whole loop carries 0.20 A, before and after every part.
+
+            Moving the resistor changes **nothing**.
+        - id: c
+          text: "The bulb gets dimmer. The resistor now blocks the return path."
+          misconception: order-of-parts-matters
+          short: "The order of parts in a single loop makes no difference to the current."
+          feedback: |
+            **Not quite.** The way out of the bulb is no more important than the way in. A single loop has one current, set by the battery and by everything in the loop together.
+
+            Moving the resistor changes **nothing**.
+      simpler: |
+        In a single loop, it doesn't matter what order the parts are in.
+      deeper: |
+        To make the bulb brighter, the friend would need to change something that sets the current: a battery with more volts, or a resistor with fewer ohms.
+    variants:
+      - kind: choice
+        prompt: |
+          A loop has a battery, a resistor and a small motor. The resistor comes just after the battery's + end.
+
+          You rebuild it with the resistor just before the battery's − end instead. Same parts.
+
+          **What happens to the motor's speed?**
+        hints:
+          - "Has anything changed that sets the current?"
+        options:
+          - id: a
+            text: "Nothing. The current is the same, so the motor runs as before."
+            correct: true
+            short: "Same battery, same parts, same current, in any order."
+            feedback: |
+              **Right.** The current depends on the battery and on what is in the loop, not on the order the parts come in.
+          - id: b
+            text: "It speeds up, because the current reaches it before the resistor."
+            misconception: resistor-reduces-current-after
+            short: "The current isn't bigger before the resistor. It's the same all round."
+            feedback: |
+              **Not quite.** The current is the same all the way round, so there is no "before the resistor" advantage to be had.
+
+              The motor runs **as before**.
+          - id: c
+            text: "It slows down, because the resistor is now nearer the − end."
+            misconception: order-of-parts-matters
+            short: "Neither end of the battery is special. Order doesn't matter."
+            feedback: |
+              **Not quite.** Being near one end of the battery or the other makes no difference in a single loop.
+
+              The motor runs **as before**.
+        simpler: |
+          Shuffle the parts round a single loop and nothing changes.
+        deeper: |
+          Order starts to matter once a circuit has branches, where the current can split. That is Chapter 3.
+
+  - type: question
+    id: ohms-mean
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A part is marked **100 Ω**.
+
+        **What does that number tell you?**
+      hints:
+        - "What does the slider in the experiment change?"
+      options:
+        - id: a
+          text: "How hard the part is to push current through."
+          correct: true
+          short: "Ohms measure resistance: opposition to current."
+          feedback: |
+            **Right.** Ohms measure resistance, which is how strongly the part opposes current.
+        - id: b
+          text: "How much current the part lets through, whatever the battery."
+          misconception: resistance-is-current
+          short: "Current is in amps, and it depends on the battery as well as the part."
+          feedback: |
+            **Not quite.** Current is measured in amps, and the same part passes different currents on different batteries.
+
+            Ohms tell you **how hard the part is to push current through**.
+        - id: c
+          text: "How hard the part pushes."
+          misconception: resistance-is-voltage
+          short: "The push is voltage, in volts. Resistance is what the push works against."
+          feedback: |
+            **Not quite.** The push is voltage, measured in volts, and it comes from the battery.
+
+            Ohms tell you **how hard the part is to push current through**.
+      simpler: |
+        Volts push. Ohms resist. Amps are what flows.
+      deeper: |
+        Three quantities, three units, three letters: voltage V in volts, current I in amps, resistance R in ohms. Nearly every calculation in this course uses those three.
+    variants:
+      - kind: choice
+        prompt: |
+          **Which of these is measured in ohms?**
+        hints:
+          - "The symbol is Ω."
+        options:
+          - id: a
+            text: "Resistance: how hard something is to push current through."
+            correct: true
+            short: "Ohms (Ω) are the unit of resistance."
+            feedback: |
+              **Right.** Resistance is measured in ohms, written Ω.
+          - id: b
+            text: "Current: how much charge flows each second."
+            misconception: resistance-is-current
+            short: "Current is measured in amps."
+            feedback: |
+              **Not quite.** Current is measured in amps (lesson 1.2.1). Ohms measure **resistance**.
+          - id: c
+            text: "Voltage: how hard a battery pushes."
+            misconception: resistance-is-voltage
+            short: "Voltage is measured in volts."
+            feedback: |
+              **Not quite.** Voltage is measured in volts (lesson 1.3.1). Ohms measure **resistance**.
+        simpler: |
+          Volts push. Ohms resist. Amps are what flows.
+        deeper: |
+          The Ω symbol was chosen because "omega" sounds a little like "ohm", and because a plain letter O would be mistaken for a zero.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Resistance** is how hard it is to push current through something. It is measured in **ohms (Ω)**.
+    points:
+      - For the same battery, more resistance means less current.
+      - A resistor limits the current in the whole loop, not just in the wire after it.
+      - The order of the parts in a single loop makes no difference.

@@ -269,7 +269,7 @@ screens:
       simpler: |
         Same bulb, bigger voltage, brighter light.
       deeper: |
-        There is a limit. Every bulb is built for a particular voltage, and well above it the filament overheats and burns out. A torch bulb made for 3 V would give a bright flash on 9 V and then fail. Chapter 4 explains why.
+        There is a limit. Every bulb is built for a particular voltage, and well above it the filament overheats and burns out. A flashlight bulb made for 3 V would give a bright flash on 9 V and then fail. Chapter 4 explains why.
     variants:
       - kind: order
         prompt: |

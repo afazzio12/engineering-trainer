@@ -15,10 +15,13 @@ const text = z.string().min(1);
 export const loopPartSchema = z
   .object({
     id: z.string(),
-    kind: z.enum(['bulb', 'motor', 'buzzer', 'heater', 'switch', 'gap']),
+    /** `wire` is a plain piece of wire: a place where a part can be clipped in later. */
+    kind: z.enum(['bulb', 'motor', 'buzzer', 'heater', 'resistor', 'wire', 'switch', 'gap']),
     label: z.string().optional(),
-    /** Resistance in ohms. Needed for everything except a switch or a gap. */
+    /** Resistance in ohms. Needed for everything except a switch, a gap or a plain wire. */
     ohms: z.number().positive().optional(),
+    /** Bulb only: the most current it can take. Above this the picture warns that it would burn out. */
+    maxAmps: z.number().positive().optional(),
     /** Switch only: does it start closed? */
     closed: z.boolean().optional(),
     /** Bulb only: a second bulb the learner can swap in. */
@@ -30,7 +33,7 @@ export const loopPartSchema = z
      * the part as it starts out (same kind and ohms).
      */
     choices: z
-      .array(z.object({ id: z.string(), label: z.string(), kind: z.enum(['bulb', 'motor', 'buzzer', 'heater']), ohms: z.number().positive() }).strict())
+      .array(z.object({ id: z.string(), label: z.string(), kind: z.enum(['bulb', 'motor', 'buzzer', 'heater', 'resistor', 'wire']), ohms: z.number().positive().optional() }).strict())
       .min(2)
       .optional(),
   })
@@ -53,7 +56,9 @@ export const loopConfigSchema = z
     /** Wire segments that are missing from the start. */
     cut: z.array(z.number().int().min(0)).optional(),
     /** Interactive extras: let the learner cut wires, switch the flow view, change battery strength. */
-    controls: z.array(z.enum(['cut', 'direction', 'strength', 'ground'])).optional(),
+    controls: z.array(z.enum(['cut', 'direction', 'strength', 'ground', 'resistance'])).optional(),
+    /** Settings for the resistance slider: which part it changes, and over what range (in ohms). */
+    resistance: z.object({ part: z.string(), label: z.string(), min: z.number().positive(), max: z.number().positive(), step: z.number().positive() }).strict().optional(),
     /**
      * A voltmeter. `red` and `black` say which wire segment each probe starts on
      * (numbered like meters: 0 is the wire from the battery's + end). Leave one out
@@ -87,7 +92,7 @@ export const loopConfigSchema = z
 
 export const figureSchema = z
   .object({
-    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights']),
+    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights', 'wire', 'straws', 'symbols', 'colors', 'tolerance', 'series']),
     config: z.record(z.string(), z.unknown()).optional(),
     caption: z.string().optional(),
   })
@@ -174,7 +179,19 @@ const bandsSchema = z
   })
   .strict();
 
-export const questionBodySchema = z.union([choiceSchema, numericSchema, orderSchema, bandsSchema]);
+/** The other direction: given a value, the learner picks the first three band colors. */
+const paintSchema = z
+  .object({
+    kind: z.literal('paint'),
+    ...extras,
+    /** The value to show with bands. Must be one that two digits and a multiplier can make. */
+    ohms: z.number().positive(),
+    /** The fourth band, already painted on. Default: gold. */
+    tolerance: z.enum(['silver', 'gold', 'red', 'brown']).optional(),
+  })
+  .strict();
+
+export const questionBodySchema = z.union([choiceSchema, numericSchema, orderSchema, bandsSchema, paintSchema]);
 
 // ---------- Screens ----------
 
@@ -293,6 +310,7 @@ export type ChoiceQuestion = z.infer<typeof choiceSchema>;
 export type NumericQuestion = z.infer<typeof numericSchema>;
 export type OrderQuestion = z.infer<typeof orderSchema>;
 export type BandsQuestion = z.infer<typeof bandsSchema>;
+export type PaintQuestion = z.infer<typeof paintSchema>;
 export type Screen = z.infer<typeof screenSchema>;
 export type PredictScreen = z.infer<typeof predictSchema>;
 export type ExperimentScreen = z.infer<typeof experimentSchema>;

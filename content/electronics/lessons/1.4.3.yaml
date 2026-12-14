@@ -1,0 +1,472 @@
+id: "1.4.3"
+title: "Resistors: resistance on purpose"
+minutes: 5
+goal: Recognize a resistor and its symbol, and say why circuits include them.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 9
+        showVolts: true
+        expectCurrent: 0.6
+        parts:
+          - { id: slot, kind: wire }
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15, maxAmps: 0.2 }
+        meters:
+          - { id: a, label: A, segment: 2 }
+    prompt: |
+      This small bulb is built for about 0.20 A. On a 9 V battery it is getting **0.60 A**, three times too much, and it will soon burn out.
+
+      A 9 V battery is all you have.
+
+      **What could you add to the loop to save the bulb?**
+    options:
+      - { id: b, text: "Nothing will help. The battery decides the current, so only a different battery can fix it." }
+      - { id: a, text: "A part that is hard to push current through, to bring the current down." }
+      - { id: c, text: "A switch. It lets less current through than plain wire." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 9
+        showVolts: true
+        expectCurrent: 0.6
+        parts:
+          - id: slot
+            kind: wire
+            choices:
+              - { id: none, label: No resistor, kind: wire }
+              - { id: r30, label: 30 Ω resistor, kind: resistor, ohms: 30 }
+              - { id: r75, label: 75 Ω resistor, kind: resistor, ohms: 75 }
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15, maxAmps: 0.2 }
+        meters:
+          - { id: a, label: A, segment: 2 }
+    intro: |
+      **Two resistors are on the bench.** Tap one to clip it into the loop, in the top wire.
+
+      Watch the meter and the bulb.
+    tasks:
+      - id: r30
+        text: Clip in the 30 Ω resistor
+        event: load-r30
+        caption: "0.20 A: exactly what the bulb is built for."
+      - id: r75
+        text: Try the 75 Ω resistor instead
+        event: load-r75
+        caption: "0.10 A. The bulb is safe, but dimmer than it needs to be."
+    responses:
+      a: |
+        **Your guess: add something that is hard to push current through. Correct.**
+
+        The 30 Ω resistor brought the current down from 0.60 A to 0.20 A, exactly what the bulb wants. The 75 Ω one brought it down further, to 0.10 A, and the bulb went dim.
+
+        So a resistor doesn't only protect. By choosing its value, you choose the current.
+      b: |
+        **Your guess: nothing will help, because the battery decides the current.**
+
+        The battery never changed, and the current still came down: 0.60 A with no resistor, 0.20 A with 30 Ω, 0.10 A with 75 Ω.
+
+        A battery decides the *voltage* (lesson 1.3.3). The current depends on the voltage and on how much resistance is in the loop. Add resistance, and the same battery drives less current.
+      c: |
+        **Your guess: a switch.**
+
+        A closed switch is just a piece of metal joining two wires, so it lets current through as easily as the wire does. An open switch stops the current completely. Neither one gives you "a bit less".
+
+        What worked was a resistor. The 30 Ω one brought the current down to 0.20 A, exactly what the bulb wants.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A part whose only job is to resist
+    figure:
+      scene: symbols
+    body: |
+      **A faucet left partly open gives you the flow you want.** Wide open is a flood, shut is nothing, and anywhere in between is your choice.
+
+      A **resistor** does that job in a circuit. It is a small part with a known, fixed resistance, put in a loop to set how much current flows.
+
+      That is what happened to the bulb. With no resistor, the 9 V battery drove three times the current the bulb could take. A 30 Ω resistor set the current to the right amount.
+
+      **Resistors are there to set a current, not to waste it.** Almost every circuit has them: beside each indicator light to keep it from burning out, and around every chip to set the currents it works with.
+
+      A real resistor is a small cylinder with colored stripes. In a circuit diagram it is drawn as a symbol, and there are two in use. You will see both, and they mean exactly the same thing.
+
+      On a diagram each resistor gets a name such as **R1** or **R2**, with its value written beside it.
+    breaks: |
+      A faucet can be turned whenever you like. An ordinary resistor can't: its value is fixed when it is made.
+
+      There are adjustable resistors too, with a knob or a slider. A volume control is one. Chapter 3 covers them.
+    simpler: |
+      A resistor is a part you add to get the current you want.
+    deeper: |
+      A resistor sets the current by turning some of the battery's energy into heat. In the bulb circuit, the 30 Ω resistor got warm.
+
+      That is a cost, and designers keep it small where they can. But it is a price paid for control, in the same way that a car's brakes turn motion into heat on purpose.
+
+      The bulb circuit also hides a small puzzle. Adding 30 Ω cut the current to a third, not to zero. The reason is that the bulb has resistance of its own, 15 Ω, and the two add up. Chapter 3 shows how.
+
+  - type: teach
+    title: Thousands and millions of ohms
+    body: |
+      Resistors come in a huge range of values, from under 1 Ω to many millions. Writing all those zeros gets tiresome, so the prefixes from lesson 1.2.4 come back, this time going *up*:
+
+      - **1 kΩ** (one kilohm) = 1,000 Ω
+      - **1 MΩ** (one megohm) = 1,000,000 Ω
+
+      So 4.7 kΩ is 4,700 Ω, and 2.2 MΩ is 2,200,000 Ω.
+
+      To go from kilohms to ohms, multiply by 1,000. To go from megohms to ohms, multiply by 1,000,000.
+
+      Watch the capital letter. A small **m** is milli, a thousandth. A capital **M** is mega, a million. With resistors you will almost always want the capital.
+
+      Values in the kilohms are the most common of all. A part marked 10 kΩ lets through very little current on a small battery, and that is often exactly what a circuit needs.
+    simpler: |
+      k means thousand. M means million. 4.7 kΩ is 4,700 Ω.
+    deeper: |
+      On diagrams the Ω sign is often left off, so a resistor is marked just "10k" or "1M".
+
+      Some diagrams go further and put the letter where the decimal point would be: **4k7** means 4.7 kΩ, and **2M2** means 2.2 MΩ. A tiny dot is easy to lose when a diagram is copied, and a letter isn't.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: why-resistors
+    question:
+      kind: choice
+      prompt: |
+        A friend says: *"Resistors just waste electricity. A well-designed circuit wouldn't have any."*
+
+        **What is the best reply?**
+      hints:
+        - "What happened to the bulb with no resistor in the loop?"
+      options:
+        - id: a
+          text: "Resistors set the current to a level the other parts can take. Without them, many parts would burn out."
+          correct: true
+          short: "A resistor is how a designer chooses the current."
+          feedback: |
+            **Right.** A resistor is the simplest way to choose how much current flows. The bulb on the 9 V battery needed one to survive.
+        - id: b
+          text: "That's true, but nobody has found a way to avoid them yet."
+          misconception: resistors-are-waste
+          short: "They're put in on purpose, to set currents. They aren't a flaw."
+          feedback: |
+            **Not quite.** Resistors aren't a flaw waiting to be fixed. Designers add them deliberately, because a circuit needs its currents set to particular values.
+
+            **They set the current to a level the other parts can take.**
+        - id: c
+          text: "Resistors store up current, then release it when the circuit needs more."
+          misconception: resistor-stores-charge
+          short: "A resistor stores nothing. It limits the current flowing through it."
+          feedback: |
+            **Not quite.** A resistor doesn't store anything. What goes in comes straight out, at whatever rate the loop allows.
+
+            Its job is to **set the current to a level the other parts can take**.
+        - id: d
+          text: "Resistors add extra push, to help the battery."
+          misconception: resistor-is-a-source
+          short: "Only a battery or other supply pushes. A resistor opposes."
+          feedback: |
+            **Not quite.** A resistor never pushes. It does the opposite: it makes the loop harder to push current through.
+
+            That is useful, because it **sets the current to a level the other parts can take**.
+      simpler: |
+        No resistor, too much current. Right resistor, right current.
+      deeper: |
+        Your friend has half a point. A resistor does turn some energy into heat, and in battery-powered gadgets designers work hard to keep that small. But "as little as possible" is a long way from "none".
+    variants:
+      - kind: choice
+        prompt: |
+          A tiny indicator light on a gadget always has a resistor next to it in the circuit.
+
+          **What is that resistor most likely for?**
+        hints:
+          - "Think of the bulb on the 9 V battery."
+        options:
+          - id: a
+            text: "To keep the current through the light down to what it can take."
+            correct: true
+            short: "It limits the current so the light isn't burned out."
+            feedback: |
+              **Right.** Without the resistor, the light would get far too much current and fail. The resistor sets a safe amount.
+          - id: b
+            text: "To make the light brighter by giving it extra push."
+            misconception: resistor-is-a-source
+            short: "A resistor can't push. It reduces the current."
+            feedback: |
+              **Not quite.** A resistor never adds push. It reduces the current.
+
+              Here it **keeps the current down to what the light can take**.
+          - id: c
+            text: "No reason. It could be removed and nothing would change."
+            misconception: resistors-are-waste
+            short: "Remove it and the light would get too much current."
+            feedback: |
+              **Not quite.** Take it out and the light would get far more current than it is built for, and it would soon fail.
+
+              The resistor **keeps the current down to what the light can take**.
+        simpler: |
+          The resistor is the light's bodyguard.
+        deeper: |
+          Those indicator lights are LEDs. Chapter 6 is about them, and shows how to work out the right resistor value.
+
+  - type: question
+    id: kilohms
+    question:
+      kind: numeric
+      prompt: |
+        A resistor is marked **4.7 kΩ**.
+
+        **What is that in ohms?**
+      template: "4.7 kΩ = {ohms}"
+      blanks:
+        - { id: ohms, answer: 4700, unit: Ω }
+      hints:
+        - "k stands for a thousand."
+        - "4.7 × 1,000 = ?"
+      correct: |
+        **Right: 4,700 Ω.**
+
+        k means a thousand, and 4.7 × 1,000 = 4,700.
+      recognized:
+        - when: { ohms: 47000 }
+          misconception: prefix-slip
+          feedback: |
+            **Close, but one zero too many.** 4.7 × 1,000 moves the decimal point three places: 4.7 → 47 → 470 → 4,700.
+
+            **4,700 Ω.**
+        - when: { ohms: 470 }
+          misconception: prefix-slip
+          feedback: |
+            **Close, but one zero short.** 4.7 × 1,000 moves the decimal point three places: 4.7 → 47 → 470 → 4,700.
+
+            **4,700 Ω.**
+        - when: { ohms: 0.0047 }
+          misconception: prefix-wrong-direction
+          feedback: |
+            **Wrong direction.** That divides by 1,000. A kilohm is *bigger* than an ohm, so the number of ohms must be bigger than the number of kilohms.
+
+            4.7 × 1,000 = **4,700 Ω**.
+        - when: { ohms: 4.7 }
+          misconception: ignores-the-unit
+          feedback: |
+            **Not quite.** That leaves the number as it was, but the unit changed. A kilohm is a thousand ohms.
+
+            4.7 × 1,000 = **4,700 Ω**.
+      fallback: |
+        **Not quite.** k stands for a thousand, so multiply by 1,000.
+
+        4.7 × 1,000 = **4,700 Ω**.
+      simpler: |
+        Kilo is a thousand. 4.7 thousand is 4,700.
+      deeper: |
+        4.7 is a value you'll meet again and again: 47 Ω, 470 Ω, 4.7 kΩ, 47 kΩ. Resistors are made in a fixed set of values that repeats every factor of ten. Lesson 1.4.5 explains why.
+    variants:
+      - kind: numeric
+        prompt: |
+          A resistor is marked **2.2 MΩ**.
+
+          **What is that in kilohms?**
+        template: "2.2 MΩ = {kilohms}"
+        blanks:
+          - { id: kilohms, answer: 2200, unit: kΩ }
+        hints:
+          - "A megohm is a million ohms, and a kilohm is a thousand. How many kilohms in a megohm?"
+        correct: |
+          **Right: 2,200 kΩ.** There are a thousand kilohms in a megohm, and 2.2 × 1,000 = 2,200.
+        recognized:
+          - when: { kilohms: 2200000 }
+            misconception: prefix-slip
+            feedback: |
+              **Not quite.** 2,200,000 is the value in *ohms*. The question asks for kilohms, which are a thousand times bigger, so the number is a thousand times smaller.
+
+              **2,200 kΩ.**
+          - when: { kilohms: 0.0022 }
+            misconception: prefix-wrong-direction
+            feedback: |
+              **Wrong direction.** A megohm is bigger than a kilohm, so the number of kilohms must be bigger than the number of megohms.
+
+              2.2 × 1,000 = **2,200 kΩ**.
+        fallback: |
+          **Not quite.** One megohm is a thousand kilohms. So 2.2 MΩ is 2.2 × 1,000 = **2,200 kΩ**.
+        simpler: |
+          Mega to kilo: multiply by a thousand.
+        deeper: |
+          Each step along the ladder, from Ω to kΩ to MΩ, is a factor of a thousand. That is the same ladder as µA, mA, A in lesson 1.2.4.
+
+  - type: question
+    id: sort-values
+    stretch: true
+    question:
+      kind: order
+      prompt: |
+        Four resistors from a parts drawer.
+
+        **Put them in order, smallest resistance first.**
+      hints:
+        - "Sort by unit before you look at the numbers."
+        - "Ω, then kΩ, then MΩ."
+      items:
+        - { id: k47, text: "4.7 kΩ" }
+        - { id: m1, text: "1 MΩ" }
+        - { id: r680, text: "680 Ω" }
+        - { id: k22, text: "22 kΩ" }
+      answer: [r680, k47, k22, m1]
+      topLabel: Smallest resistance
+      bottomLabel: Biggest resistance
+      correct: |
+        **Right.** In ohms they are 680, then 4,700, then 22,000, then 1,000,000. The unit matters far more than the number in front of it.
+      recognized:
+        - order: [m1, k47, k22, r680]
+          misconception: ignores-the-unit
+          feedback: |
+            **That's the order of the numbers alone:** 1, 4.7, 22, 680. The units turn it almost upside down.
+
+            In ohms: 680 Ω, then 4,700 Ω, then 22,000 Ω, then 1,000,000 Ω.
+        - order: [m1, k22, k47, r680]
+          misconception: reversed-order
+          feedback: |
+            **Right order, upside down.** That runs from biggest to smallest.
+
+            680 Ω is the smallest and goes at the top. 1 MΩ, a million ohms, goes at the bottom.
+      fallback: |
+        **Not quite.** Put them all in ohms first.
+
+        680 Ω stays 680. 4.7 kΩ is 4,700. 22 kΩ is 22,000. 1 MΩ is 1,000,000.
+
+        So: **680 Ω, 4.7 kΩ, 22 kΩ, 1 MΩ.**
+      simpler: |
+        Ω first, then kΩ, then MΩ.
+      deeper: |
+        On the same battery, the 680 Ω resistor would pass about fifteen hundred times as much current as the 1 MΩ one. The range of resistor values in everyday use is enormous.
+    variants:
+      - kind: order
+        prompt: |
+          Three resistors.
+
+          **Put them in order, biggest resistance first.**
+        hints:
+          - "Change them all into ohms."
+        items:
+          - { id: r900, text: "900 Ω" }
+          - { id: m05, text: "0.5 MΩ" }
+          - { id: k10, text: "10 kΩ" }
+        answer: [m05, k10, r900]
+        topLabel: Biggest resistance
+        bottomLabel: Smallest resistance
+        correct: |
+          **Right.** 0.5 MΩ is 500,000 Ω. 10 kΩ is 10,000 Ω. And 900 Ω is the smallest of the three.
+        recognized:
+          - order: [r900, k10, m05]
+            misconception: ignores-the-unit
+            feedback: |
+              **That's the order of the numbers alone:** 900, 10, 0.5. The units turn it upside down.
+
+              In ohms: 500,000, then 10,000, then 900.
+        fallback: |
+          **Not quite.** In ohms: 0.5 MΩ is 500,000. 10 kΩ is 10,000. 900 Ω is 900.
+
+          So: **0.5 MΩ, 10 kΩ, 900 Ω.**
+        simpler: |
+          Change everything to ohms, then compare.
+        deeper: |
+          "Half a megohm" would normally be written 500 kΩ. Engineers pick whichever prefix gives a number between 1 and 1,000.
+
+  - type: question
+    id: swap-resistor
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: loop
+        config:
+          volts: 9
+          showVolts: true
+          expectCurrent: 0.2
+          parts:
+            - { id: r, kind: resistor, ohms: 30 }
+            - { id: bulb, kind: bulb, label: bulb, ohms: 15, maxAmps: 0.2 }
+          meters:
+            - { id: a, label: A, segment: 2 }
+      prompt: |
+        With a 30 Ω resistor, the current is **0.20 A** and the bulb glows as it should.
+
+        You swap the resistor for a **75 Ω** one.
+
+        **What happens?**
+      hints:
+        - "More resistance in the loop does what to the current?"
+      options:
+        - id: a
+          text: "The current falls, and the bulb gets dimmer."
+          correct: true
+          short: "More resistance, less current, less light."
+          feedback: |
+            **Right.** More resistance in the loop means less current on the same battery, so the bulb is dimmer.
+        - id: b
+          text: "The current rises, and the bulb may burn out."
+          misconception: more-resistance-more-current
+          short: "More ohms means less current, not more."
+          feedback: |
+            **Not quite.** A bigger number of ohms means the loop is *harder* to push current through.
+
+            So **the current falls, and the bulb gets dimmer**.
+        - id: c
+          text: "Nothing changes. A resistor is a resistor."
+          misconception: resistor-value-does-not-matter
+          short: "The value is the whole point. Different ohms, different current."
+          feedback: |
+            **Not quite.** The value is what matters about a resistor. 75 Ω opposes the current more strongly than 30 Ω does.
+
+            So **the current falls, and the bulb gets dimmer**.
+      simpler: |
+        Bigger resistor, smaller current, dimmer bulb.
+      deeper: |
+        In the experiment, the 75 Ω resistor gave 0.10 A: half the current the bulb is built for. Picking a resistor is a balance between protecting a part and starving it.
+    variants:
+      - kind: choice
+        prompt: |
+          A resistor keeps the current through a small light at a safe level. You replace it with a resistor that has only a tenth of the resistance.
+
+          **What should you expect?**
+        hints:
+          - "Less resistance does what to the current?"
+        options:
+          - id: a
+            text: "Much more current. The light may burn out."
+            correct: true
+            short: "Less resistance, more current, on the same supply."
+            feedback: |
+              **Right.** Far less resistance lets far more current flow, and that may be more than the light can take.
+          - id: b
+            text: "Much less current. The light goes dim."
+            misconception: more-resistance-more-current
+            short: "Less resistance makes the loop easier to push through: more current."
+            feedback: |
+              **Not quite.** Lowering the resistance makes the loop *easier* to push current through.
+
+              Expect **much more current**, and perhaps a burned-out light.
+          - id: c
+            text: "No change. The light takes only what it needs."
+            misconception: part-takes-what-it-needs
+            short: "A simple light can't limit its own current. The resistor does that."
+            feedback: |
+              **Not quite.** A simple light has no way to limit its own current. The battery pushes, and the loop's resistance is all that holds the current back.
+
+              Expect **much more current**, and perhaps a burned-out light.
+        simpler: |
+          Smaller resistor, bigger current.
+        deeper: |
+          A mix-up between a 1 kΩ and a 100 Ω resistor is one of the classic ways to destroy a part. The two look almost identical, which is why the next lesson is about reading their color bands.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      A **resistor** is a part with a fixed, known resistance, added to a circuit to set the current.
+    points:
+      - Resistors protect other parts by keeping the current down to what they can take.
+      - A resistor has two symbols on diagrams, a zigzag and a box. Both mean the same.
+      - 1 kΩ is 1,000 Ω. 1 MΩ is 1,000,000 Ω.

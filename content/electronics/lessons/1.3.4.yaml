@@ -112,7 +112,7 @@ screens:
     breaks: |
       Sea level is one shared zero for the whole planet. Ground isn't like that.
 
-      Every circuit picks its own. The ground in a torch has nothing to do with the ground in your phone. Each is just the zero for its own circuit.
+      Every circuit picks its own. The ground in a flashlight has nothing to do with the ground in your phone. Each is just the zero for its own circuit.
     simpler: |
       Ground is the circuit's sea level: the place every voltage is measured from.
     deeper: |
@@ -140,13 +140,13 @@ screens:
 
       **Ground is not a drain.** Nothing pours away there. Charge passes through the ground wire and on round the loop, like any other wire. The current is the same there as everywhere else in the loop (lesson 1.2.3).
 
-      **Ground doesn't have to touch the earth.** A torch, a phone and a satellite all have a ground, and none is wired to the soil. The name is left over from early telegraph systems, which did use the earth itself as one of their wires.
+      **Ground doesn't have to touch the earth.** A flashlight, a phone and a satellite all have a ground, and none is wired to the soil. The name is left over from early telegraph systems, which did use the earth itself as one of their wires.
     simpler: |
       Ground is a label that says "count from here". It isn't a place where anything goes.
     deeper: |
-      Why do the two identical bulbs get 3 V each? The battery's 6 V is shared out across the parts in the loop, and two identical parts take equal shares. Chapter 2 covers how the sharing works when the parts are different.
+      Why do the two identical bulbs get 3 V each? The battery's 6 V is shared out across the parts in the loop, and two identical parts take equal shares. Chapter 3 covers how the sharing works when the parts are different.
 
-      One more meaning of the word, for later. The third pin on a mains plug connects to a real rod in the real earth. That is a *safety* connection, and it is a different idea from the "zero point" in this lesson. In British English it has its own name, "earth". Chapter 2's safety lesson covers it.
+      One more meaning of the word, for later. The third pin on a wall plug connects to a real rod in the real earth. That is a *safety* connection, and it is a different idea from the "zero point" in this lesson. In British English it has its own name, "earth". Chapter 2's safety lesson covers it.
 
   # ------------------------------------------------------------ Practice
   - type: question
@@ -312,7 +312,7 @@ screens:
     question:
       kind: choice
       prompt: |
-        A torch is lying on a wooden table. No part of it is connected to the earth.
+        A flashlight is lying on a wooden table. No part of it is connected to the earth.
 
         **Does its circuit have a ground?**
       hints:
@@ -323,7 +323,7 @@ screens:
           correct: true
           short: "Ground is a choice of zero. Any circuit can have one."
           feedback: |
-            **Right.** Ground is a choice of where to count from. In a torch the natural choice is the battery's − end.
+            **Right.** Ground is a choice of where to count from. In a flashlight the natural choice is the battery's − end.
         - id: b
           text: "No. Ground means a connection to the actual earth."
           misconception: ground-is-earth
@@ -331,15 +331,15 @@ screens:
           feedback: |
             **Not quite.** The name comes from old telegraph systems that really did use the earth. Today, ground only means the point a circuit's voltages are measured from.
 
-            So **yes**, the torch has a ground: whichever point we call 0 V.
+            So **yes**, the flashlight has a ground: whichever point we call 0 V.
         - id: c
-          text: "No. That is why a torch battery never drains away."
+          text: "No. That is why a flashlight battery never drains away."
           misconception: ground-is-a-drain
           short: "Ground isn't a drain, so no circuit needs one for that. It's a zero point."
           feedback: |
             **Not quite.** Ground doesn't drain anything away in any circuit. It is the point chosen as zero.
 
-            So **yes**, the torch has one: whichever point we call 0 V.
+            So **yes**, the flashlight has one: whichever point we call 0 V.
         - id: d
           text: "Only while you are holding it, because your body connects it to the earth."
           misconception: ground-is-earth
@@ -347,7 +347,7 @@ screens:
           feedback: |
             **Not quite.** Whether anything touches the earth makes no difference. Ground is the point we choose to count voltages from.
 
-            So **yes**, on the table or in your hand, the torch has a ground.
+            So **yes**, on the table or in your hand, the flashlight has a ground.
       simpler: |
         Ground is a choice, so every circuit can have one.
       deeper: |

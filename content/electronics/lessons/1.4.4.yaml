@@ -1,0 +1,390 @@
+id: "1.4.4"
+title: "Reading resistor color bands"
+minutes: 5
+goal: Decode a four-band resistor's value from its colors.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: resistor
+      config:
+        bands: [yellow, violet, red, gold]
+    prompt: |
+      Resistors are too small to print numbers on, so their value is written in colored bands.
+
+      Each color stands for a number. **Yellow is 4, violet is 7, and red is 2.** The gold band, set apart at the end, says something separate.
+
+      **Take a guess: what is this resistor's value?**
+    options:
+      - { id: b, text: "472 Ω. The three colors are three digits." }
+      - { id: c, text: "13 Ω. The three numbers are added up: 4 + 7 + 2." }
+      - { id: a, text: "4,700 Ω. It is 47, followed by two zeros." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: resistor
+      config:
+        explore: true
+        bands: [yellow, violet, red, gold]
+    intro: |
+      **Here is the same resistor, with its value worked out underneath.**
+
+      Tap a band on the resistor, then tap a color to repaint it. Watch what each band does to the value.
+    tasks:
+      - id: third
+        text: Tap the third band and try two other colors
+        event: band-3
+        count: 2
+        caption: "The 47 never changes. The third band only decides what the 47 is multiplied by."
+      - id: first
+        text: Now repaint the first band
+        event: band-1
+        caption: "That changes the first digit, and nothing else."
+      - id: make
+        text: Make a resistor that reads 1 kΩ
+        event: ohms-1000
+        caption: "Brown, black, red: 1, then 0, then two zeros. 1,000 Ω."
+    responses:
+      a: |
+        **Your guess: 4,700 Ω, which is 47 followed by two zeros. Correct.**
+
+        The first two bands are digits. The third band is different: it tells you how many zeros to write after them.
+
+        You saw it when you repainted the third band. The 47 stayed put, and the value jumped by a factor of ten with each step.
+      b: |
+        **Your guess: 472 Ω, reading the three colors as three digits.**
+
+        That is the natural way to read it, and the first two bands do work like that: 4, then 7.
+
+        The third band is the odd one out. When you repainted it, the 47 stayed put and the value jumped by a factor of ten each time. It isn't a third digit. It tells you **how many zeros to write after the first two**.
+
+        Red is 2, so this one is 47 followed by two zeros: **4,700 Ω**.
+      c: |
+        **Your guess: 13 Ω, adding the three numbers.**
+
+        The colors aren't added. The first two bands are read as digits, side by side: 4, then 7, making 47.
+
+        The third band then tells you **how many zeros to write after them**. Red is 2, so this one is 47 followed by two zeros: **4,700 Ω**.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Two digits, then a number of zeros
+    figure:
+      scene: colors
+      config:
+        multipliers: true
+    body: |
+      **"Four, seven, then add two zeros."** That is the whole method for reading a resistor.
+
+      Each color stands for a digit from 0 to 9, as in the chart above. On a resistor with four bands:
+
+      - **Band 1** is the first digit.
+      - **Band 2** is the second digit.
+      - **Band 3** is the **multiplier**. It says how many zeros to add.
+      - **Band 4**, set a little apart, is the **tolerance**. That is how exact the value is, and the next lesson is about it.
+
+      So yellow, violet, red reads as 4, then 7, then two zeros: 4,700 Ω, or 4.7 kΩ.
+
+      Adding two zeros is the same as multiplying by 100, which is where the name multiplier comes from. The blue figures in the chart show what each color multiplies by.
+
+      **The trap is the third band.** It uses the same colors as the digits, so it is easy to read it as a third digit. It never is.
+
+      The colors are easier to remember than they look. The middle six run in rainbow order: red, orange, yellow, green, blue, violet. Before them come the two dark colors, black and brown. After them come the two pale ones, gray and white.
+    breaks: |
+      "Add zeros" covers nearly every resistor you'll meet, but not values under 10 Ω.
+
+      For those, the third band is gold or silver, which mean "divide by 10" and "divide by 100". Red, red, gold is 22 ÷ 10 = 2.2 Ω.
+    simpler: |
+      First two bands: digits. Third band: how many zeros. Fourth band: how exact.
+    deeper: |
+      Why colors instead of printed numbers? A band goes all the way round, so it can be read whichever way the resistor happens to be lying, and it survives being very small.
+
+      More precise resistors have **five** bands: three digits, then the multiplier, then the tolerance. The method is the same, with one extra digit at the start.
+
+      The tiny flat resistors inside phones have no bands at all. They carry a printed code such as **472**, which is read the same way: 47, then two zeros.
+    another: |
+      It's a little like saying a big number aloud. "Forty-seven hundred" names two digits and then a size.
+
+      A resistor's first two bands are the "forty-seven". The third band is the "hundred".
+
+  - type: teach
+    title: Which end to start from
+    figure:
+      scene: resistor
+      config:
+        bands: [brown, black, orange, gold]
+    body: |
+      A resistor has no front or back, so before reading it you need to know which end is band 1.
+
+      **Find the band that sits apart from the others.** That is the tolerance band, and it goes on the *right*. Then read the other three from left to right.
+
+      There's a second clue. The tolerance band is usually **gold** or **silver**, and those two colors are never digits. So if gold or silver is at one end, start from the other end.
+
+      The resistor above reads brown, black, orange:
+
+      - brown is **1**
+      - black is **0**
+      - orange means **three zeros**
+
+      That is 10 followed by three zeros: 10,000 Ω, or **10 kΩ**.
+
+      Notice the black band. As a digit, black is a perfectly ordinary zero. As a third band, black means "add no zeros", so brown, black, black is just 10 Ω.
+    simpler: |
+      The band on its own goes on the right. Read the other three from the left.
+    deeper: |
+      On some resistors the gap is hard to see, and a brown or red tolerance band could pass for a digit. When you can't tell, read it both ways.
+
+      Usually only one direction gives a value that resistors are actually sold in. The next lesson explains which values those are. And when it really matters, measure the resistor with a meter.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: read-220
+    question:
+      kind: bands
+      bands: [red, red, brown, gold]
+      prompt: |
+        **What is this resistor's value?**
+
+        Type the number, then choose the unit.
+      hints:
+        - "The first two bands are digits. Red is 2."
+        - "The third band is brown, which is 1: add one zero."
+      simpler: |
+        Two digits, then the number of zeros.
+      deeper: |
+        220 Ω is one of the most common values in beginner kits. It is often the resistor that goes beside an LED.
+    variants:
+      - kind: bands
+        bands: [orange, orange, red, gold]
+        prompt: |
+          **What is this resistor's value?**
+
+          Type the number, then choose the unit.
+        hints:
+          - "Orange is 3. The first two bands give 33."
+          - "The third band is red, which is 2: add two zeros."
+        simpler: |
+          Two digits, then the number of zeros.
+        deeper: |
+          3,300 Ω would normally be written 3.3 kΩ. Either way of typing it is marked right.
+
+  - type: question
+    id: third-band
+    question:
+      kind: choice
+      figure:
+        scene: resistor
+        config:
+          bands: [brown, black, orange, gold]
+      prompt: |
+        A friend reads this resistor as **103 Ω**: "brown is 1, black is 0, orange is 3."
+
+        **What went wrong?**
+      hints:
+        - "Which of the three bands isn't a digit?"
+      options:
+        - id: a
+          text: "The third band isn't a digit. Orange means three zeros, so the value is 10,000 Ω."
+          correct: true
+          short: "Two digits, then the multiplier: 10 and three zeros."
+          feedback: |
+            **Right.** Brown and black give 10. Orange, as a third band, means three zeros: 10,000 Ω, or 10 kΩ. Your friend's answer was about a hundred times too small.
+        - id: b
+          text: "Nothing. 103 Ω is correct."
+          misconception: third-band-is-a-digit
+          short: "The third band is a multiplier, never a third digit."
+          feedback: |
+            **Not quite.** Your friend named all three colors correctly, and that is what makes this slip so easy. But on a four-band resistor only the first two bands are digits.
+
+            The third says how many zeros to add. **10 and three zeros: 10,000 Ω.**
+        - id: c
+          text: "They started from the wrong end. It should be read as 301 Ω."
+          misconception: reads-from-wrong-end
+          short: "The end was right: gold sits on the right. The third band was misread."
+          feedback: |
+            **Not quite.** They started from the correct end. The gold band sits apart on the right, so brown is band 1.
+
+            The slip was treating the third band as a digit. It means three zeros: **10,000 Ω.**
+        - id: d
+          text: "The digits should be added. 1 + 0 + 3 = 4 Ω."
+          misconception: adds-the-bands
+          short: "Bands are never added. Two digits side by side, then zeros."
+          feedback: |
+            **Not quite.** The bands are never added together. The first two are written side by side, making 10.
+
+            The third says how many zeros follow. **10 and three zeros: 10,000 Ω.**
+      simpler: |
+        The third band counts zeros. It is never a digit.
+      deeper: |
+        Mixing up 100 Ω and 10 kΩ is a real hazard. On the same battery, the 100 Ω resistor passes a hundred times the current. That is plenty to destroy a part the 10 kΩ one would have protected.
+    variants:
+      - kind: choice
+        figure:
+          scene: resistor
+          config:
+            bands: [red, violet, yellow, gold]
+        prompt: |
+          A friend reads this resistor as **274 Ω**: "red is 2, violet is 7, yellow is 4."
+
+          **What is its real value?**
+        hints:
+          - "The third band says how many zeros to add."
+        options:
+          - id: a
+            text: "270,000 Ω. That is 27 followed by four zeros."
+            correct: true
+            short: "Two digits (27), then yellow: four zeros."
+            feedback: |
+              **Right.** Red and violet give 27. Yellow, as a third band, means four zeros: 270,000 Ω, or 270 kΩ.
+          - id: b
+            text: "274 Ω. Your friend is right."
+            misconception: third-band-is-a-digit
+            short: "The third band is a multiplier, never a third digit."
+            feedback: |
+              **Not quite.** Only the first two bands are digits. The third says how many zeros to add.
+
+              27 and four zeros: **270,000 Ω**.
+          - id: c
+            text: "2,740 Ω. Three digits, then a zero for the gold band."
+            misconception: third-band-is-a-digit
+            short: "Gold is the tolerance, not a zero. And the third band isn't a digit."
+            feedback: |
+              **Not quite.** The gold band is the tolerance. It adds nothing to the value. And the third band isn't a digit: it says how many zeros to add.
+
+              27 and four zeros: **270,000 Ω**.
+        simpler: |
+          27, then four zeros.
+        deeper: |
+          The friend's answer was about a thousand times too small. Misreading the third band never gives a small error.
+
+  - type: question
+    id: paint-5k6
+    stretch: true
+    question:
+      kind: paint
+      ohms: 5600
+      prompt: |
+        Now the other way round. You need a **5.6 kΩ** resistor.
+
+        **Choose its first three bands.** Tap a color for each one. The gold band is already there.
+      hints:
+        - "Write it out in ohms first: 5,600."
+        - "The digits are 5 and 6. How many zeros follow them?"
+      simpler: |
+        5.6 kΩ is 5,600 Ω: a 5, a 6, and two zeros.
+      deeper: |
+        Going from a value to its colors is what you do when hunting through a drawer of loose resistors. Work out the three colors first, then look for that pattern.
+    variants:
+      - kind: paint
+        ohms: 150
+        prompt: |
+          You need a **150 Ω** resistor.
+
+          **Choose its first three bands.** Tap a color for each one. The gold band is already there.
+        hints:
+          - "The digits are 1 and 5. How many zeros follow them?"
+        simpler: |
+          150 is a 1, a 5, and one zero.
+        deeper: |
+          The first and third bands come out the same color here. That is normal: the same color means a digit in one place and a number of zeros in another.
+
+  - type: question
+    id: which-end
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: resistor
+        config:
+          flipped: true
+          bands: [gold, red, violet, yellow]
+      prompt: |
+        This resistor is lying the other way round. From left to right its bands are gold, red, violet, yellow.
+
+        **What is its value?**
+      hints:
+        - "Gold is never a digit. Which end should you start from?"
+      options:
+        - id: a
+          text: "4,700 Ω. Start from the yellow end: 4, 7, then two zeros."
+          correct: true
+          short: "Gold goes on the right, so read from the yellow end."
+          feedback: |
+            **Right.** The gold band is the tolerance, so it belongs on the right. Read from the other end: yellow 4, violet 7, red two zeros. 4,700 Ω.
+        - id: b
+          text: "270,000 Ω. Skip the gold: red 2, violet 7, then four zeros."
+          misconception: reads-from-wrong-end
+          short: "That reads it backward. Start from the end away from the gold band."
+          feedback: |
+            **Not quite.** That reads the bands from the gold end. The gold band is the tolerance and always comes *last*, so the reading starts at the far end.
+
+            Yellow 4, violet 7, red two zeros: **4,700 Ω**.
+        - id: c
+          text: "It can't be read. Gold isn't one of the digit colors."
+          misconception: reads-from-wrong-end
+          short: "Gold not being a digit is the clue: turn the resistor round."
+          feedback: |
+            **Not quite.** Gold isn't a digit, and that is exactly the clue. It tells you this end is the *last* band, so the reading starts at the other end.
+
+            Yellow 4, violet 7, red two zeros: **4,700 Ω**.
+      simpler: |
+        Gold or silver at one end? Start from the other.
+      deeper: |
+        Read the wrong way, this resistor would be fifty-seven times too big. Checking for the gold band first takes a second and saves that mistake.
+    variants:
+      - kind: choice
+        figure:
+          scene: resistor
+          config:
+            flipped: true
+            bands: [silver, orange, black, brown]
+        prompt: |
+          From left to right, this resistor's bands are silver, orange, black, brown.
+
+          **What is its value?**
+        hints:
+          - "Silver is never a digit. Start from the other end."
+        options:
+          - id: a
+            text: "10,000 Ω. Start from the brown end: 1, 0, then three zeros."
+            correct: true
+            short: "Silver goes on the right, so read from the brown end."
+            feedback: |
+              **Right.** Silver is the tolerance band, so the reading starts at the other end: brown 1, black 0, orange three zeros. 10,000 Ω, or 10 kΩ.
+          - id: b
+            text: "30 Ω. Skip the silver: orange 3, black 0, then one zero for brown."
+            misconception: reads-from-wrong-end
+            short: "That reads it backward. Start from the end away from the silver band."
+            feedback: |
+              **Not quite.** That starts from the silver end. Silver is the tolerance and always comes last.
+
+              From the other end: brown 1, black 0, orange three zeros. **10,000 Ω**.
+          - id: c
+            text: "301 Ω. Orange 3, black 0, brown 1."
+            misconception: third-band-is-a-digit
+            short: "Wrong end, and the third band is never a digit."
+            feedback: |
+              **Not quite.** Two slips here. The reading should start from the end away from the silver band. And the third band is a number of zeros, not a digit.
+
+              Brown 1, black 0, orange three zeros: **10,000 Ω**.
+        simpler: |
+          Gold or silver at one end? Start from the other.
+        deeper: |
+          Silver as a tolerance band means "give or take 10%". The next lesson explains what that allows.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      On a four-band resistor, the first two bands are **digits** and the third is the **number of zeros** to add.
+    points:
+      - The third band is a multiplier, never a third digit.
+      - The band that sits apart is the tolerance. Put it on the right and read from the left.
+      - Black, brown, then the rainbow (red to violet), then gray and white stand for 0 to 9.
+    bench:
+      unlocksAfter: "2.2.3"
+      text: |
+        Pick five resistors from a kit without looking at the labels on the strips. Read each one's bands and write down the value.
+
+        Then measure each with a multimeter set to ohms. Each reading should land close to what you wrote, though rarely exactly on it. The next lesson is about that gap.

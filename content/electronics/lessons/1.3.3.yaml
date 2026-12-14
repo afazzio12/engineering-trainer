@@ -120,7 +120,7 @@ screens:
     breaks: |
       A real battery can't keep this up without limit. Ask a small one for a very large current and its voltage sags a little, like a pump struggling to keep the pressure up.
 
-      For the gentle loads in these lessons the sag is too small to notice. Chapter 4 returns to it.
+      For the gentle loads in these lessons the sag is too small to notice. Chapter 3 returns to it.
     simpler: |
       Same battery, same push. Easy path, big current. Hard path, small current.
     deeper: |

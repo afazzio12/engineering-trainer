@@ -3,14 +3,14 @@
  * panel. Used in lessons, in the "second look", and in review.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { ChoiceQuestion, NumericQuestion, OrderQuestion, QuestionBody } from '../content/schema';
+import type { ChoiceQuestion, NumericQuestion, OrderQuestion, PaintQuestion, QuestionBody } from '../content/schema';
 import { FigureView } from '../scenes/FigureView';
-import { ResistorFigure } from '../scenes/figures';
-import { OHM_UNITS } from '../sim/bands';
+import { BandPicker, ResistorFigure } from '../scenes/figures';
+import { OHM_UNITS, bandsFor } from '../sim/bands';
 import type { Outcome } from '../state/progress';
 import { Button, ConfusedButton, DepthControls, Panel } from '../ui/common';
 import { RichText } from '../ui/RichText';
-import { evaluateBands, evaluateChoice, evaluateNumeric, evaluateOrder, parseNumber, shuffled, type Verdict } from './evaluate';
+import { evaluateBands, evaluateChoice, evaluateNumeric, evaluateOrder, evaluatePaint, parseNumber, shuffled, type Verdict } from './evaluate';
 
 export interface QuestionResult {
   correct: boolean;
@@ -46,6 +46,8 @@ export function QuestionCard({ question: asked, lessonId, heading, where, contin
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [order, setOrder] = useState<string[]>(q.kind === 'order' ? q.items.map((i) => i.id) : []);
   const [unit, setUnit] = useState(1);
+  const [painted, setPainted] = useState<(string | null)[]>([null, null, null]);
+  const [slot, setSlot] = useState(0);
 
   const answered = verdict !== null;
 
@@ -56,13 +58,14 @@ export function QuestionCard({ question: asked, lessonId, heading, where, contin
   }, [verdict]);
 
   const ready =
-    q.kind === 'choice' ? choice !== null : q.kind === 'numeric' ? q.blanks.every((b) => parseNumber(typed[b.id] ?? '') !== null) : q.kind === 'bands' ? parseNumber(typed.value ?? '') !== null : true;
+    q.kind === 'choice' ? choice !== null : q.kind === 'numeric' ? q.blanks.every((b) => parseNumber(typed[b.id] ?? '') !== null) : q.kind === 'bands' ? parseNumber(typed.value ?? '') !== null : q.kind === 'paint' ? painted.every((c) => c !== null) : true;
 
   const check = () => {
     if (!ready) return;
     if (q.kind === 'choice') setVerdict(evaluateChoice(q, choice as string));
     else if (q.kind === 'numeric') setVerdict(evaluateNumeric(q, Object.fromEntries(q.blanks.map((b) => [b.id, parseNumber(typed[b.id]) as number]))));
     else if (q.kind === 'order') setVerdict(evaluateOrder(q, order));
+    else if (q.kind === 'paint') setVerdict(evaluatePaint(q, painted as string[]));
     else setVerdict(evaluateBands(q, (parseNumber(typed.value) as number) * unit));
   };
 
@@ -82,6 +85,22 @@ export function QuestionCard({ question: asked, lessonId, heading, where, contin
       {q.kind === 'choice' && <ChoiceAnswer q={q} chosen={choice} onChoose={setChoice} locked={answered} />}
       {q.kind === 'numeric' && <NumericAnswer q={q} typed={typed} onType={setTyped} locked={answered} onEnter={check} />}
       {q.kind === 'order' && <OrderAnswer q={q} order={order} onOrder={setOrder} locked={answered} verdict={verdict} />}
+      {q.kind === 'paint' && (
+        <PaintAnswer
+          q={q}
+          painted={painted}
+          slot={slot}
+          onSlot={setSlot}
+          locked={answered}
+          wrong={verdict !== null && !verdict.correct}
+          onPick={(color) => {
+            setPainted(painted.map((c, i) => (i === slot ? color : c)));
+            // Move on to the next empty band, so three taps fill the resistor.
+            const nextEmpty = painted.findIndex((c, i) => c === null && i !== slot);
+            if (nextEmpty >= 0) setSlot(nextEmpty);
+          }}
+        />
+      )}
       {q.kind === 'bands' && <BandsAnswer typed={typed.value ?? ''} unit={unit} onType={(v) => setTyped({ value: v })} onUnit={setUnit} locked={answered} onEnter={check} />}
 
       {!answered && q.hints && hints > 0 && (
@@ -245,6 +264,21 @@ function OrderAnswer({ q, order, onOrder, locked, verdict }: { q: OrderQuestion;
         })}
       </ol>
       <div className="mt-1 text-center text-xs font-bold uppercase tracking-wide text-ink-soft">▼ {q.bottomLabel}</div>
+    </div>
+  );
+}
+
+function PaintAnswer({ q, painted, slot, onSlot, onPick, locked, wrong }: { q: PaintQuestion; painted: (string | null)[]; slot: number; onSlot: (i: number) => void; onPick: (color: string) => void; locked: boolean; wrong: boolean }) {
+  const tolerance = q.tolerance ?? 'gold';
+  return (
+    <div>
+      <BandPicker bands={[...painted, tolerance]} slot={slot} editable={[0, 1, 2]} onSlot={onSlot} onPick={onPick} locked={locked} />
+      {wrong && (
+        <div className="mt-2">
+          <div className="text-center text-sm font-semibold text-ink-soft">The bands it should have:</div>
+          <ResistorFigure config={{ bands: [...(bandsFor(q.ohms) ?? []), tolerance] }} interactive={false} />
+        </div>
+      )}
     </div>
   );
 }

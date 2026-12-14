@@ -3,7 +3,7 @@
  * disagrees with the simulator or is put together wrongly.
  */
 import { describe, expect, it } from 'vitest';
-import { readBands } from '../sim/bands';
+import { bandsFor, readBands } from '../sim/bands';
 import { solveLoop, type LoopPartInput } from '../sim/loop';
 import { MATERIALS } from '../sim/materials';
 import { allFigures, course, lessonOrder, lessons, loopConfigOf, questionScreens } from './load';
@@ -14,7 +14,7 @@ function startingCurrent(config: LoopConfig): number {
   const inputs: LoopPartInput[] = config.parts.map((p) => {
     if (p.kind === 'switch') return { id: p.id, ohms: 0, open: p.closed === false };
     if (p.kind === 'gap') return p.material ? { id: p.id, ohms: MATERIALS[p.material].ohms } : { id: p.id, ohms: 0, open: true };
-    return { id: p.id, ohms: p.ohms as number };
+    return { id: p.id, ohms: p.kind === 'wire' ? 0 : (p.ohms as number) };
   });
   if (config.cut?.length) inputs.push({ id: '_break', ohms: 0, open: true });
   return solveLoop(config.volts, inputs).current;
@@ -23,15 +23,15 @@ function startingCurrent(config: LoopConfig): number {
 const KNOWN_EVENTS = [
   'meterMoved', 'switchOpened', 'switchClosed', 'swapped', 'swappedBack', 'conductor', 'insulator', 'cut', 'mended',
   'view-electron', 'view-conventional', 'strength', 'pushed', 'same', 'opposite', 'zone-A', 'zone-mA', 'zone-uA',
-  'probes-placed', 'probes-same-wire', 'across-battery', 'across-battery-flipped',
+  'probes-placed', 'probes-same-wire', 'across-battery', 'across-battery-flipped', 'measured',
 ];
-const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/];
+const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/];
 
 /** What the voltmeter in a loop figure reads at the start (red probe compared with black). */
 function startingVolts(config: LoopConfig): number | undefined {
   const vm = config.voltmeter;
   if (!vm || vm.red === undefined || vm.black === undefined) return undefined;
-  const inputs: LoopPartInput[] = config.parts.map((p) => (p.kind === 'switch' ? { id: p.id, ohms: 0, open: p.closed === false } : { id: p.id, ohms: p.ohms as number }));
+  const inputs: LoopPartInput[] = config.parts.map((p) => (p.kind === 'switch' ? { id: p.id, ohms: 0, open: p.closed === false } : { id: p.id, ohms: p.kind === 'wire' ? 0 : (p.ohms as number) }));
   const volts = solveLoop(config.volts, inputs).volts;
   return volts[vm.red] - volts[vm.black];
 }
@@ -85,13 +85,18 @@ describe.each(written)('lesson %s', (id) => {
       if (figure.scene !== 'loop') return;
       const config = loopConfigOf(figure);
       for (const p of config.parts) {
-        if (p.kind !== 'switch' && p.kind !== 'gap') expect(p.ohms, `part "${p.id}" needs a resistance`).toBeGreaterThan(0);
+        if (p.kind !== 'switch' && p.kind !== 'gap' && p.kind !== 'wire') expect(p.ohms, `part "${p.id}" needs a resistance`).toBeGreaterThan(0);
+        for (const c of p.choices ?? []) if (c.kind !== 'wire') expect(c.ohms, `choice "${c.id}" needs a resistance`).toBeGreaterThan(0);
         if (p.kind === 'gap' && p.material) expect(MATERIALS[p.material], `unknown material "${p.material}"`).toBeDefined();
       }
       for (const m of config.meters ?? []) expect(m.segment).toBeLessThanOrEqual(config.parts.length);
       for (const c of config.cut ?? []) expect(c).toBeLessThanOrEqual(config.parts.length);
       if (config.gate !== undefined) expect(config.gate).toBeLessThanOrEqual(config.parts.length);
       if (config.controls?.includes('strength')) expect(config.strength, 'a strength control needs its settings').toBeDefined();
+      if (config.controls?.includes('resistance')) {
+        expect(config.resistance, 'a resistance slider needs its settings').toBeDefined();
+        expect(config.parts.some((p) => p.id === config.resistance?.part && p.kind === 'resistor'), 'the resistance slider must point at a resistor in the loop').toBe(true);
+      }
       for (const p of config.parts) {
         if (!p.choices) continue;
         expect({ kind: p.choices[0].kind, ohms: p.choices[0].ohms }, `the first choice for "${p.id}" must be the part as it starts`).toEqual({ kind: p.kind, ohms: p.ohms });
@@ -141,6 +146,7 @@ describe.each(written)('lesson %s', (id) => {
         expect(q.items.map((i) => i.id), 'the starting order must not already be the answer').not.toEqual(q.answer);
       }
       if (q.kind === 'bands') expect(() => readBands(q.bands)).not.toThrow();
+      if (q.kind === 'paint') expect(bandsFor(q.ohms), `${q.ohms} Ω cannot be shown with two digits and a multiplier`).not.toBeNull();
     }
   });
 });

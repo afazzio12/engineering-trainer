@@ -197,11 +197,11 @@ screens:
     variants:
       - kind: choice
         prompt: |
-          A hiker says: *"That mountain hut is at 800 metres."*
+          A hiker says: *"That mountain hut is at 800 meters."*
 
           A voltmeter reading and this sentence have something in common. **What is it?**
         hints:
-          - "800 metres above what?"
+          - "800 meters above what?"
         options:
           - id: a
             text: "Both are a difference from some other place, even when that place isn't named."
@@ -214,7 +214,7 @@ screens:
             misconception: voltage-at-a-point
             short: "Neither is stored. Height and voltage are both comparisons with another place."
             feedback: |
-              **Not quite.** The hut doesn't contain 800 metres, and a wire doesn't contain volts. Each number compares one place with another.
+              **Not quite.** The hut doesn't contain 800 meters, and a wire doesn't contain volts. Each number compares one place with another.
 
               **Both are a difference from some other place.**
           - id: c

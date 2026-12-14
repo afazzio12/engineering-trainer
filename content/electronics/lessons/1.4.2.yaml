@@ -1,0 +1,453 @@
+id: "1.4.2"
+title: "What gives a wire its resistance"
+minutes: 5
+goal: Predict how a wire's length, thickness and metal change its resistance.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: wire
+      config:
+        showOhms: false
+        wires:
+          - { label: A, length: 2, thickness: thin, metal: copper }
+          - { label: B, length: 2, thickness: thick, metal: copper }
+    prompt: |
+      Two copper wires, both 2 m long. Wire B is much thicker than wire A.
+
+      **Which wire has more resistance?** In other words, which is harder to push current through?
+    options:
+      - { id: b, text: "B, the thick one. There is more metal for the charge to get through." }
+      - { id: c, text: "Neither. Same metal and same length means the same resistance." }
+      - { id: a, text: "A, the thin one. There is less room for the charge to move." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: wire
+      config:
+        length: 1
+        thickness: thin
+        metal: copper
+    intro: |
+      **Here is one piece of wire, with its resistance shown above it.**
+
+      You can change three things about it. Change them one at a time, and watch the number.
+    tasks:
+      - id: long
+        text: Stretch the wire out to 4 m
+        event: length-4
+        caption: "Four times as long, and four times the resistance."
+      - id: thick
+        text: Make it thick
+        event: thick-thick
+        caption: "Thicker means less resistance. Each step thicker halves it."
+      - id: metal
+        text: Change the metal to nichrome
+        event: material-nichrome
+        caption: "Same size, different metal: fifty times the resistance of copper."
+    responses:
+      a: |
+        **Your guess: the thin wire has more resistance. Correct.**
+
+        Each step thicker cut the resistance in half. A thick wire gives the charge more room to move side by side, so it is easier to push current through.
+
+        Length and metal matter too, as you saw. The next screen puts the three together.
+      b: |
+        **Your guess: the thick wire, because there is more metal to get through.**
+
+        It went the other way. Each step thicker cut the resistance in half.
+
+        The idea of "more to get through" is a good one, but it belongs to *length*. A longer wire does give the charge further to go, and its resistance went up. Extra *thickness* is different: it adds room side by side, like extra lanes on a road, and that makes the going easier.
+      c: |
+        **Your guess: the same, because the metal and length are the same.**
+
+        Metal and length both matter, so that was two-thirds of the story. Thickness is the third part.
+
+        Each step thicker cut the resistance in half. A thick wire gives the charge more room to move side by side.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Long, thin, or the wrong metal
+    figure:
+      scene: straws
+    body: |
+      **Try drinking a thick milkshake through a long, thin straw.** It is hard work. A short, fat straw is easy.
+
+      A wire treats charge the same way. Three things decide its resistance:
+
+      - **Length.** A longer wire has more resistance. The charge has further to travel, bumping into atoms the whole way. Twice the length, twice the resistance.
+      - **Thickness.** A thicker wire has *less* resistance. There is more room for charge to flow side by side, like extra lanes on a road. Twice the cross-section, half the resistance.
+      - **Metal.** Some metals let charge through far more easily than others. Copper is one of the best, which is why nearly all wiring is copper.
+
+      So the wire with the most resistance is **long, thin, and made of a poor conductor**. The wire with the least is short, fat, and copper.
+    breaks: |
+      You can't suck charge through a wire the way you suck a drink through a straw. Charge is pushed round a complete loop by a voltage.
+
+      The straw picture is only about how the *shape* of the path makes the going easy or hard.
+    simpler: |
+      Longer: more resistance. Thicker: less. And copper beats most other metals.
+    deeper: |
+      Engineers give each material a number for how strongly it resists, called its **resistivity**. Then one short rule covers everything on this screen:
+
+      resistance = resistivity × length ÷ cross-section area
+
+      Length is on top, so more length means more resistance. Area is underneath, so more area means less.
+
+      The numbers in the experiment were rounded slightly to keep them tidy. Real copper is a little better than shown.
+    another: |
+      Think of a corridor full of people trying to get to the far end.
+
+      A longer corridor takes more effort to get through. A wider corridor lets more people walk side by side, so more get through each minute. And a corridor cluttered with furniture slows everyone down, whatever its size. Length, width, and what it's made of.
+
+  - type: teach
+    title: Why wires usually count as zero
+    figure:
+      scene: wire
+      config:
+        wires:
+          - { label: A, length: 1, thickness: thin, metal: copper }
+          - { label: B, length: 1, thickness: thin, metal: nichrome }
+    body: |
+      Look at wire A. A meter of thin copper has a resistance of about **0.2 Ω**.
+
+      Compare that with the parts in a circuit. The resistors in the last lesson were 10 Ω to 60 Ω, and many are thousands of ohms. Next to those, 0.2 Ω hardly registers.
+
+      **That is why these lessons treat connecting wires as if they had no resistance at all.** It isn't exactly true, but for short copper wires it is close enough that the error never shows.
+
+      Wire B shows the opposite choice. **Nichrome** is a metal chosen *because* it resists: the same size of wire has 10 Ω. A toaster, a hair dryer and an electric heater all contain a coil of it. Pushing current through all that resistance turns electrical energy into heat, which is the whole point.
+
+      Wire resistance does start to matter when a wire is very long, very thin, or carrying a lot of current. That is why the cord on a heater is thick, and why a long, skinny extension cord can get warm.
+    simpler: |
+      Copper wire: almost no resistance, so we ignore it. Nichrome wire: lots, so it's used for making heat.
+    deeper: |
+      Power lines carry electricity for hundreds of kilometers, so their resistance can't be ignored. Two tricks keep the loss down: very thick cables, and very high voltages, which let the same power travel as a much smaller current.
+
+      Chapter 4 explains why a smaller current wastes less.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: rank-wires
+    question:
+      kind: order
+      figure:
+        scene: wire
+        config:
+          showOhms: false
+          wires:
+            - { label: A, length: 4, thickness: thin, metal: copper }
+            - { label: B, length: 1, thickness: thick, metal: copper }
+            - { label: C, length: 1, thickness: thin, metal: copper }
+      prompt: |
+        Three copper wires.
+
+        **Put them in order of resistance, most first.**
+      hints:
+        - "Compare A with C first. They are the same thickness."
+        - "Then compare C with B. They are the same length."
+      items:
+        - { id: b, text: "B: thick, 1 m" }
+        - { id: a, text: "A: thin, 4 m" }
+        - { id: c, text: "C: thin, 1 m" }
+      answer: [a, c, b]
+      topLabel: Most resistance
+      bottomLabel: Least resistance
+      correct: |
+        **Right.** A and C are equally thin, and A is longer, so A has more resistance than C. B and C are equally long, and B is thicker, so B has less. Long and thin at the top, short and fat at the bottom.
+      recognized:
+        - order: [b, c, a]
+          misconception: reversed-order
+          feedback: |
+            **That's the right order, upside down.** It runs from least resistance to most.
+
+            Long and thin resists most, so A goes at the top. Short and fat resists least, so B goes at the bottom.
+        - order: [a, b, c]
+          misconception: thicker-means-more-resistance
+          feedback: |
+            **Nearly.** A is right at the top: it is the longest and it is thin.
+
+            But B and C are the wrong way round. They are the same length, and B is *thicker*, which gives charge more room and makes it easier to push through. So C has more resistance than B.
+
+            **A, then C, then B.**
+      fallback: |
+        **Not quite.** Take them two at a time.
+
+        A and C are equally thin, and A is four times as long, so A has more resistance. B and C are equally long, and B is thicker, so B has less.
+
+        **A, then C, then B.**
+      simpler: |
+        Long and thin resists most. Short and fat resists least.
+      deeper: |
+        With the experiment's numbers, A is 0.80 Ω, C is 0.20 Ω and B is 0.05 Ω. A has sixteen times the resistance of B, from the same metal.
+    variants:
+      - kind: order
+        prompt: |
+          Three wires are the same length and the same thickness. One is copper, one is iron, and one is nichrome.
+
+          **Put them in order of resistance, least first.**
+        hints:
+          - "Which metal is used for ordinary wiring? Which is used for heating?"
+        items:
+          - { id: iron, text: "The iron wire" }
+          - { id: nichrome, text: "The nichrome wire" }
+          - { id: copper, text: "The copper wire" }
+        answer: [copper, iron, nichrome]
+        topLabel: Least resistance
+        bottomLabel: Most resistance
+        correct: |
+          **Right.** Copper conducts best, which is why wiring is made of it. Iron resists about five times as much. Nichrome resists about fifty times as much, which is why heaters are made of it.
+        recognized:
+          - order: [nichrome, iron, copper]
+            misconception: reversed-order
+            feedback: |
+              **Upside down.** That runs from most resistance to least.
+
+              Copper is the easiest to push current through, so it goes at the top.
+        fallback: |
+          **Not quite.** Copper is one of the best conductors, so it has the least resistance. Nichrome is chosen for heaters because it has the most. Iron is in between.
+
+          **Copper, then iron, then nichrome.**
+        simpler: |
+          Copper for wiring. Nichrome for heating. Iron in between.
+        deeper: |
+          Silver conducts slightly better than copper, but it costs far too much for ordinary wire. Gold is a little worse than copper. It is used on connector pins because it never tarnishes.
+
+  - type: question
+    id: cord
+    question:
+      kind: choice
+      prompt: |
+        A powerful heater needs an extension cord. All the cords in the store are copper.
+
+        **Which cord will have the least resistance, and so waste the least energy as heat in the cord itself?**
+      hints:
+        - "Think of the straws. Which one is easy?"
+      options:
+        - id: a
+          text: "A short, thick cord."
+          correct: true
+          short: "Short and thick: the least resistance on both counts."
+          feedback: |
+            **Right.** Short keeps the resistance down, and thick keeps it down again. That is why cords for heaters and power tools are noticeably fat.
+        - id: b
+          text: "A short, thin cord. Thin wire has less metal to get through."
+          misconception: thicker-means-more-resistance
+          short: "Thin wire has less room, so more resistance. Thick is the easy one."
+          feedback: |
+            **Not quite.** Short is right. But thin wire gives charge less room, so it has *more* resistance, and with a heater's large current it would get warm.
+
+            The best choice is **short and thick**.
+        - id: c
+          text: "A long, thick cord. More copper carries the current better."
+          misconception: more-metal-is-better
+          short: "Thick helps, but extra length adds resistance."
+          feedback: |
+            **Not quite.** Thick is right. But making the cord longer gives the charge further to travel, which adds resistance.
+
+            The best choice is **short and thick**.
+        - id: d
+          text: "It makes no difference. Copper wire has no resistance."
+          misconception: wires-have-zero-resistance
+          short: "Copper's resistance is small, not zero. A heater's big current makes it count."
+          feedback: |
+            **Not quite.** Treating wires as zero is a handy shortcut for small circuits. With a heater's large current, even a small resistance in the cord turns a noticeable amount of energy into heat.
+
+            The best choice is **short and thick**.
+      simpler: |
+        For big currents: short, fat cords.
+      deeper: |
+        Extension cords carry a rating for the most current they can safely take. A thin cord on a big heater can get hot enough to be a fire risk, which is why the rating matters.
+    variants:
+      - kind: choice
+        prompt: |
+          A toaster's heating wire needs plenty of resistance, so that it gets hot.
+
+          **Which wire would have the most resistance?**
+        hints:
+          - "The opposite of what you'd want for ordinary wiring."
+        options:
+          - id: a
+            text: "A long, thin nichrome wire."
+            correct: true
+            short: "Long, thin, and a metal that resists: the most on all three counts."
+            feedback: |
+              **Right.** Long adds resistance, thin adds more, and nichrome resists far more than copper. Look inside a toaster and that is what you'll see, wound into ribbons.
+          - id: b
+            text: "A short, thick nichrome wire."
+            misconception: thicker-means-more-resistance
+            short: "Short and thick both lower resistance."
+            feedback: |
+              **Not quite.** Nichrome is the right metal. But short and thick both make a wire *easier* to push current through.
+
+              For the most resistance: **long, thin nichrome**.
+          - id: c
+            text: "A long, thin copper wire."
+            misconception: metal-does-not-matter
+            short: "The shape is right, but copper resists about fifty times less than nichrome."
+            feedback: |
+              **Not quite.** Long and thin is the right shape. But copper is such a good conductor that even then its resistance stays small.
+
+              For the most resistance: **long, thin nichrome**.
+        simpler: |
+          For heat: long, thin, and a metal that resists.
+        deeper: |
+          Nichrome is also chosen because it can glow red-hot for years without burning away. Copper at that temperature would soon crumble.
+
+  - type: question
+    id: cut-in-half
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        A piece of wire 2 m long has a resistance of **6 Ω**.
+
+        You cut it exactly in half and use one of the 1 m pieces.
+
+        **What is that piece's resistance?**
+      template: "Resistance = {ohms}"
+      blanks:
+        - { id: ohms, answer: 3, unit: Ω }
+      hints:
+        - "The metal and the thickness haven't changed. What has?"
+        - "Half the length gives how much of the resistance?"
+      correct: |
+        **Right: 3 Ω.**
+
+        Same metal, same thickness, half the length. So half the resistance.
+      recognized:
+        - when: { ohms: 6 }
+          misconception: resistance-belongs-to-the-metal
+          feedback: |
+            **Not quite.** 6 Ω was the resistance of the whole 2 m. Resistance isn't a fixed property of the metal. It depends on how much wire there is.
+
+            Half the length gives half the resistance: **3 Ω**.
+        - when: { ohms: 12 }
+          misconception: shorter-means-more-resistance
+          feedback: |
+            **Not quite.** That doubles the resistance, but the wire got *shorter*. A shorter wire gives the charge less far to travel, so it resists less.
+
+            Half the length gives half the resistance: **3 Ω**.
+      fallback: |
+        **Not quite.** Resistance goes up and down in step with length. The piece is half as long as the original, so it has half the resistance.
+
+        Half of 6 Ω is **3 Ω**.
+      simpler: |
+        Half the wire, half the resistance.
+      deeper: |
+        Now put the two halves side by side and twist their ends together. You've made a wire 1 m long with twice the cross-section. Each change halves the resistance, so the result is a quarter of the original: 1.5 Ω.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 5 m length of wire has a resistance of **10 Ω**.
+
+          **What is the resistance of 15 m of the same wire?**
+        template: "Resistance = {ohms}"
+        blanks:
+          - { id: ohms, answer: 30, unit: Ω }
+        hints:
+          - "How many times longer is 15 m than 5 m?"
+        correct: |
+          **Right: 30 Ω.** Three times the length, three times the resistance.
+        recognized:
+          - when: { ohms: 10 }
+            misconception: resistance-belongs-to-the-metal
+            feedback: |
+              **Not quite.** 10 Ω belongs to the 5 m piece. A longer piece of the same wire has more resistance.
+
+              Three times the length gives **30 Ω**.
+          - when: { ohms: 20 }
+            misconception: adds-instead-of-scales
+            feedback: |
+              **Not quite.** That adds 10 Ω for the extra 10 m. But 10 Ω is what each *5 m* has, so the extra 10 m adds 20 Ω.
+
+              10 + 20 = **30 Ω**, or simply three times the length.
+        fallback: |
+          **Not quite.** 15 m is three times 5 m. Resistance goes up in step with length, so it is three times 10 Ω: **30 Ω**.
+        simpler: |
+          Three times the wire, three times the resistance.
+        deeper: |
+          Wire is sold with this in mind. Its data sheet gives "ohms per meter", and you multiply by the length you plan to use.
+
+  - type: question
+    id: more-metal
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A friend says: *"A thicker wire must have more resistance. There's more metal for the electricity to get through."*
+
+        **What's the flaw?**
+      hints:
+        - "Which direction does the extra metal lie in: along the path, or beside it?"
+      options:
+        - id: a
+          text: "The extra metal lies side by side with the path, giving charge more room. That lowers resistance."
+          correct: true
+          short: "Thickness adds lanes, not distance."
+          feedback: |
+            **Right.** Extra thickness is extra room beside the path, like extra lanes on a road. More charge can flow at once, so the resistance is lower.
+        - id: b
+          text: "There isn't one. More metal always means more resistance."
+          misconception: thicker-means-more-resistance
+          short: "Only extra length adds resistance. Extra thickness lowers it."
+          feedback: |
+            **Not quite.** More metal *along* the path, meaning extra length, does add resistance. More metal *beside* the path does the opposite.
+
+            Thickness gives charge **more room side by side**, which lowers resistance.
+        - id: c
+          text: "Thickness makes no difference at all. Only the metal matters."
+          misconception: thickness-does-not-matter
+          short: "Thickness matters a lot: twice the cross-section, half the resistance."
+          feedback: |
+            **Not quite.** In the experiment, each step thicker halved the resistance. Thickness matters as much as length does.
+
+            Extra thickness gives charge **more room side by side**, which lowers resistance.
+      simpler: |
+        A thicker wire is a wider road, not a longer one.
+      deeper: |
+        A thick wire behaves exactly like several thin wires laid side by side and joined at the ends. Each one offers the charge another route, so more gets through in total.
+    variants:
+      - kind: choice
+        prompt: |
+          A four-lane highway and a one-lane road are the same length.
+
+          **Which is more like a thick wire, and why?**
+        hints:
+          - "Which lets more traffic through each minute?"
+        options:
+          - id: a
+            text: "The highway. More lanes side by side let more through."
+            correct: true
+            short: "Thickness is like lanes: more of them, more flow."
+            feedback: |
+              **Right.** A thick wire is a road with more lanes. More charge gets through each second, which is what low resistance means.
+          - id: b
+            text: "The one-lane road. With less road to cover, traffic gets through sooner."
+            misconception: thicker-means-more-resistance
+            short: "The trip is the same length on both. The highway carries more."
+            feedback: |
+              **Not quite.** Both roads are the same length, so no trip is shorter. What differs is how many cars can travel at once.
+
+              A thick wire is like **the highway**: more lanes, more flow.
+          - id: c
+            text: "Neither. The width of a road doesn't affect the traffic."
+            misconception: thickness-does-not-matter
+            short: "Width matters: more lanes carry more traffic."
+            feedback: |
+              **Not quite.** A wider road carries far more traffic each minute, and a thicker wire carries more charge each second.
+
+              A thick wire is like **the highway**.
+        simpler: |
+          Thick wire, wide road.
+        deeper: |
+          Lesson 1.2.1 used the same lanes picture to show that a thick wire can carry the same current with its charges moving more slowly.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      A wire's resistance depends on its **length**, its **thickness** and its **metal**.
+    points:
+      - Longer wire, more resistance. Thicker wire, less resistance.
+      - Copper conducts so well that short connecting wires count as zero.
+      - Metals such as nichrome are chosen when resistance is wanted, to make heat.

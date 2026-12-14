@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readBands, formatOhms } from '../sim/bands';
-import type { BandsQuestion, ChoiceQuestion, NumericQuestion, OrderQuestion } from '../content/schema';
-import { evaluateBands, evaluateChoice, evaluateNumeric, evaluateOrder, parseNumber, shuffled } from './evaluate';
+import type { BandsQuestion, ChoiceQuestion, NumericQuestion, OrderQuestion, PaintQuestion } from '../content/schema';
+import { evaluateBands, evaluateChoice, evaluateNumeric, evaluateOrder, evaluatePaint, parseNumber, shuffled } from './evaluate';
 
 const extras = { prompt: 'p', simpler: 's', deeper: 'd' };
 
@@ -131,6 +131,12 @@ describe('color bands', () => {
     const v = evaluateBands(q, 47000);
     expect(v.correct).toBe(false);
     expect(v.misconception).toBeTruthy();
+  });  it('does not accept a near miss as the right value', () => {
+    const r220: BandsQuestion = { kind: 'bands', ...extras, bands: ['red', 'red', 'brown', 'gold'] };
+    expect(evaluateBands(r220, 221).correct).toBe(false);
+    expect(evaluateBands(r220, 220).correct).toBe(true);
+    expect(evaluateBands(r220, 0.22 * 1000).correct).toBe(true); // typed as 0.22 kΩ
+    expect(evaluateBands(q, 4720).correct).toBe(false);
   });
 });
 
@@ -151,5 +157,46 @@ describe('mixing up the options', () => {
     const first: Record<string, number> = { a: 0, b: 0, c: 0 };
     for (let i = 0; i < 3000; i++) first[shuffled(['a', 'b', 'c'])[0]]++;
     for (const n of Object.values(first)) expect(n).toBeGreaterThan(800);
+  });
+});
+
+describe('choosing the bands for a value', () => {
+  const q: PaintQuestion = { kind: 'paint', prompt: 'Make 4.7 kΩ', ohms: 4700, simpler: 's', deeper: 'd' };
+
+  it('accepts the right three bands', () => {
+    const v = evaluatePaint(q, ['yellow', 'violet', 'red']);
+    expect(v.correct).toBe(true);
+    expect(v.feedback).toContain('yellow, violet, red');
+    expect(v.feedback).toContain('add two zeros');
+  });
+
+  it('spots the third band used as a third digit', () => {
+    const v = evaluatePaint(q, ['yellow', 'violet', 'black']);
+    expect(v.correct).toBe(false);
+    expect(v.misconception).toBe('third-band-is-a-digit');
+    const small = evaluatePaint({ ...q, ohms: 150 }, ['brown', 'green', 'black']);
+    expect(small.misconception).toBe('third-band-is-a-digit');
+  });
+
+  it('spots a wrong multiplier, and says what it would read', () => {
+    const v = evaluatePaint(q, ['yellow', 'violet', 'orange']);
+    expect(v.misconception).toBe('multiplier-slip');
+    expect(v.feedback).toContain('47 kΩ');
+  });
+
+  it('spots the two digits swapped', () => {
+    expect(evaluatePaint(q, ['violet', 'yellow', 'red']).misconception).toBe('bands-out-of-order');
+  });
+
+  it('gives the worked answer for anything else', () => {
+    const v = evaluatePaint(q, ['red', 'red', 'red']);
+    expect(v.correct).toBe(false);
+    expect(v.misconception).toBeUndefined();
+    expect(v.feedback).toContain('yellow, violet, red');
+  });
+
+  it('words small values sensibly', () => {
+    expect(evaluatePaint({ ...q, ohms: 47 }, ['yellow', 'violet', 'black']).feedback).toContain('nothing to add');
+    expect(evaluatePaint({ ...q, ohms: 470 }, ['yellow', 'violet', 'brown']).feedback).toContain('add one zero');
   });
 });

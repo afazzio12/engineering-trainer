@@ -2,8 +2,8 @@
  * Marks an answer and chooses the explanation to show.
  * Plain functions, so they can be tested without a screen.
  */
-import type { BandsQuestion, ChoiceQuestion, NumericQuestion, OrderQuestion } from '../content/schema';
-import { DIGIT_COLORS, formatOhms, readBands } from '../sim/bands';
+import type { BandsQuestion, ChoiceQuestion, NumericQuestion, OrderQuestion, PaintQuestion } from '../content/schema';
+import { DIGIT_COLORS, bandsFor, formatOhms, multiplierOf, readBands } from '../sim/bands';
 
 export interface Verdict {
   correct: boolean;
@@ -57,8 +57,16 @@ export function parseNumber(raw: string): number | null {
   return Number(cleaned);
 }
 
+/**
+ * Is the value close enough to the target to count as the same answer?
+ * By default: within half a percent, and never as much as one in the target's last written place.
+ * So 0.201 passes for 0.2 (a rounding difference), but 221 does not pass for 220.
+ */
 function near(value: number, target: number, tolerance?: number): boolean {
-  return Math.abs(value - target) <= (tolerance ?? Math.max(1e-9, Math.abs(target) * 0.005));
+  if (tolerance !== undefined) return Math.abs(value - target) <= tolerance;
+  const decimals = (String(target).split('.')[1] ?? '').length;
+  const lastPlace = 0.5 * 10 ** -decimals;
+  return Math.abs(value - target) <= Math.max(1e-9, Math.min(Math.abs(target) * 0.005, lastPlace));
 }
 
 function matches(value: number, rule: number | string, tolerance?: number): boolean {
@@ -107,7 +115,7 @@ export function evaluateBands(q: BandsQuestion, ohms: number): Verdict {
   const r = readBands(q.bands);
   const value = formatOhms(r.ohms);
   const times = `× ${r.multiplier.toLocaleString('en-US')}`;
-  const working = `**${c1}** is ${r.digits[0]} and **${c2}** is ${r.digits[1]}, which gives the digits ${r.digits[0]}${r.digits[1]}. The third band, **${c3}**, is the multiplier: ${times}.\n\n${r.digits[0]}${r.digits[1]} ${times} = **${value}**.\n\nThe last band, **${c4}**, is the tolerance: the real value is within ${r.tolerancePercent}% of that.`;
+  const working = `The first band, **${c1}**, is ${r.digits[0]}. The second, **${c2}**, is ${r.digits[1]}. That gives the digits ${r.digits[0]}${r.digits[1]}. The third band, **${c3}**, is the multiplier: ${times}.\n\n${r.digits[0]}${r.digits[1]} ${times} = **${value}**.\n\nThe last band, **${c4}**, is the tolerance: the real value is within ${r.tolerancePercent}% of that.`;
 
   if (near(ohms, r.ohms)) return { correct: true, feedback: `**Right: ${value}.**\n\n${working}` };
 
@@ -128,4 +136,55 @@ export function evaluateBands(q: BandsQuestion, ohms: number): Verdict {
     };
   }
   return { correct: false, feedback: `**Not quite. Here is the reading, step by step.**\n\n${working}` };
+}
+
+/** "× 100 (add two zeros)": a multiplier said the way the lessons say it. */
+function timesInWords(multiplier: number): string {
+  const zeros = Math.round(Math.log10(multiplier));
+  const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+  if (zeros === 0) return '× 1 (nothing to add)';
+  if (zeros > 0) return `× ${multiplier.toLocaleString('en-US')} (add ${words[zeros]} zero${zeros === 1 ? '' : 's'})`;
+  return `× ${multiplier}`;
+}
+
+/**
+ * Marks a "choose the bands" answer: the first three bands, left to right.
+ * As with reading bands, the explanation is built from the value itself.
+ */
+export function evaluatePaint(q: PaintQuestion, picked: string[]): Verdict {
+  const want = bandsFor(q.ohms);
+  if (!want) throw new Error(`${q.ohms} Ω cannot be shown with two digits and a multiplier.`);
+  const [d1, d2] = [DIGIT_COLORS.indexOf(want[0] as (typeof DIGIT_COLORS)[number]), DIGIT_COLORS.indexOf(want[1] as (typeof DIGIT_COLORS)[number])];
+  const multiplier = multiplierOf(want[2]) as number;
+  const value = formatOhms(q.ohms);
+  const inOhms = `${q.ohms.toLocaleString('en-US')} Ω`;
+  const working = `${value === inOhms ? '' : `**${value}** is ${inOhms}. `}The first two digits are ${d1} and ${d2}: **${want[0]}**, then **${want[1]}**.\n\nTo get from ${d1}${d2} to ${q.ohms.toLocaleString('en-US')} you need ${timesInWords(multiplier)}, and the color for that is **${want[2]}**.\n\nSo the bands are **${want.join(', ')}**.`;
+
+  if (picked.length === 3 && picked.every((c, i) => c === want[i])) return { correct: true, feedback: `**Right: ${want.join(', ')}.**\n\n${working}` };
+
+  const digitsRight = picked[0] === want[0] && picked[1] === want[1];
+  const written = String(Math.round(q.ohms));
+  const thirdDigitColor = written.length >= 3 ? DIGIT_COLORS[Number(written[2])] : undefined;
+  if (digitsRight && thirdDigitColor !== undefined && picked[2] === thirdDigitColor) {
+    return {
+      correct: false,
+      misconception: 'third-band-is-a-digit',
+      feedback: `**Not quite.** The first two bands are right. For the third you chose **${picked[2]}**, the color for the digit ${written[2]}, as if it were the third digit of ${written}.\n\nThe third band isn't a digit. It says how many times to multiply.\n\n${working}`,
+    };
+  }
+  if (digitsRight) {
+    return {
+      correct: false,
+      misconception: 'multiplier-slip',
+      feedback: `**Close: the two digit bands are right, but the third band is off.** With **${picked[2]}** there, the resistor would read ${formatOhms(readBands([...picked, 'gold']).ohms)}.\n\n${working}`,
+    };
+  }
+  if (picked[0] === want[1] && picked[1] === want[0] && want[0] !== want[1]) {
+    return {
+      correct: false,
+      misconception: 'bands-out-of-order',
+      feedback: `**Not quite.** You have the right two digit colors, in the wrong order. The first digit of the number goes on the first band.\n\n${working}`,
+    };
+  }
+  return { correct: false, feedback: `**Not quite. Here it is, step by step.**\n\n${working}` };
 }

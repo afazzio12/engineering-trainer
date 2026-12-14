@@ -34,6 +34,33 @@ const MULTIPLIER: Record<string, number> = {
 
 const TOLERANCE: Record<string, number> = { brown: 1, red: 2, gold: 5, silver: 10 };
 
+/** Colors that can be a third (multiplier) band, smallest multiplier first. */
+export const MULTIPLIER_COLORS = ['silver', 'gold', 'black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue'] as const;
+/** Colors that can be a fourth (tolerance) band, loosest first. */
+export const TOLERANCE_COLORS = ['silver', 'gold', 'red', 'brown'] as const;
+
+export function multiplierOf(color: string): number | undefined {
+  return MULTIPLIER[color];
+}
+
+export function toleranceOf(color: string): number | undefined {
+  return TOLERANCE[color];
+}
+
+/**
+ * The first three bands for a value: two digits and a multiplier.
+ * Returns null for a value that two digits cannot show, such as 123 Ω.
+ */
+export function bandsFor(ohms: number): [string, string, string] | null {
+  if (!(ohms > 0)) return null;
+  for (const color of MULTIPLIER_COLORS) {
+    const digits = ohms / MULTIPLIER[color];
+    const whole = Math.round(digits);
+    if (whole >= 10 && whole <= 99 && Math.abs(digits - whole) < 1e-6) return [DIGIT_COLORS[Math.floor(whole / 10)], DIGIT_COLORS[whole % 10], color];
+  }
+  return null;
+}
+
 export interface BandReading {
   ohms: number;
   tolerancePercent: number;

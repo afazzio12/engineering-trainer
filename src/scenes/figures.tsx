@@ -2,8 +2,9 @@
  * The smaller pictures and mini-simulations used by lessons:
  * the bicycle chain, the tube of marbles, the two charges, and so on.
  */
-import { useEffect, useState } from 'react';
-import { COLOR_HEX } from '../sim/bands';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { COLOR_HEX, DIGIT_COLORS, MULTIPLIER_COLORS, TOLERANCE_COLORS, formatOhms, multiplierOf, readBands, toleranceOf } from '../sim/bands';
+import { WIRE_METALS, WIRE_THICKNESS, formatWireOhms, wireOhms, type WireSpec } from '../sim/wire';
 import type { SceneEvent } from './LoopScene';
 
 // Theme colors (see index.css), so the pictures follow light and dark mode.
@@ -318,20 +319,424 @@ export function LadderFigure({ interactive, onEvent }: FigureProps) {
 
 // ---------- A resistor with color bands ----------
 
-export function ResistorFigure({ config }: FigureProps) {
-  const bands = (config?.bands as string[] | undefined) ?? [];
-  const showNames = config?.names !== false;
-  const xs = [128, 158, 188, 262];
+/** The resistor drawing itself. A band of null is an empty slot, still to be chosen. */
+function ResistorDrawing({ bands, names = true, selected, onSelect, editable, flipped = false }: { bands: (string | null)[]; names?: boolean; selected?: number; onSelect?: (i: number) => void; editable?: number[]; flipped?: boolean }) {
+  // Flipped: the resistor lies the other way round, so the band that sits apart comes first.
+  const xs = flipped ? [122, 196, 226, 256] : [128, 158, 188, 262];
   return (
-    <svg viewBox="0 0 400 130" className="mx-auto w-full max-w-md" role="img" aria-label={`A resistor with bands: ${bands.join(', ')}`}>
+    <svg viewBox="0 0 400 130" className="mx-auto w-full max-w-md" role="img" aria-label={`A resistor with bands: ${bands.map((b) => b ?? 'not chosen yet').join(', ')}`}>
       <line x1={20} y1={55} x2={380} y2={55} stroke="#9aa5b1" strokeWidth={5} strokeLinecap="round" />
       <rect x={100} y={25} width={200} height={60} rx={26} fill="#e9d8b4" stroke={INK} strokeWidth={2} />
-      {bands.map((color, i) => (
-        <g key={i}>
-          <rect x={xs[i]} y={26} width={16} height={58} fill={COLOR_HEX[color] ?? '#000'} stroke={INK} strokeWidth={0.75} />
-          {showNames && (
-            <text x={xs[i] + 8} y={104 + (i % 2) * 13} textAnchor="middle" fontSize={11} fill={INK}>{color}</text>
+      {bands.map((color, i) => {
+        const pick = onSelect && (!editable || editable.includes(i)) ? () => onSelect(i) : undefined;
+        return (
+          <g key={i} onClick={pick} onKeyDown={pick ? (e) => e.key === 'Enter' && pick() : undefined} role={pick ? 'button' : undefined} tabIndex={pick ? 0 : undefined} aria-label={pick ? `Band ${i + 1}: ${color ?? 'not chosen yet'}. Tap to change it.` : undefined} style={{ cursor: pick ? 'pointer' : undefined }}>
+            {pick && <rect x={xs[i] - 7} y={4} width={30} height={122} fill="transparent" />}
+            <rect x={xs[i]} y={26} width={16} height={58} fill={color ? (COLOR_HEX[color] ?? '#000') : '#f4ead2'} stroke={color ? INK : '#5b6472'} strokeWidth={color ? 0.75 : 1.5} strokeDasharray={color ? undefined : '4 3'} />
+            {!color && (
+              <text x={xs[i] + 8} y={60} textAnchor="middle" fontSize={13} fontWeight={700} fill="#5b6472">
+                ?
+              </text>
+            )}
+            {selected === i && <path d={`M${xs[i] + 8} 21 l-7 -11 h14 z`} fill={BLUE} />}
+            {names && color && (
+              <text x={xs[i] + 8} y={104 + (i % 2) * 14} textAnchor="middle" fontSize={12.5} fontWeight={selected === i ? 700 : 400} fill={INK}>
+                {color}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+const BAND_JOBS = ['first digit', 'second digit', 'multiplier', 'tolerance'];
+
+/** What a color means in a given band: "4", "× 100" or "± 5%". */
+function bandMeaning(slot: number, color: string): string {
+  if (slot < 2) return String(DIGIT_COLORS.indexOf(color as (typeof DIGIT_COLORS)[number]));
+  if (slot === 2) {
+    const m = multiplierOf(color) as number;
+    return `× ${m >= 1_000_000 ? `${m / 1_000_000}M` : m >= 1_000 ? `${m / 1_000}k` : m}`;
+  }
+  return `± ${toleranceOf(color)}%`;
+}
+
+/**
+ * A resistor whose bands can be chosen: tap a band, then tap a color.
+ * Used by the band explorer and by "choose the bands" questions.
+ * `showMeaning` prints what each color stands for (left off in questions).
+ */
+export function BandPicker({ bands, slot, editable, onSlot, onPick, locked = false, showMeaning = false, children }: { bands: (string | null)[]; slot: number; editable: number[]; onSlot: (i: number) => void; onPick: (color: string) => void; locked?: boolean; showMeaning?: boolean; children?: ReactNode }) {
+  // Multipliers are offered from × 1 upward, with the two fractions (gold, silver) last.
+  const palette: readonly string[] = slot < 2 ? DIGIT_COLORS : slot === 2 ? [...MULTIPLIER_COLORS.slice(2), 'gold', 'silver'] : [...TOLERANCE_COLORS].reverse();
+  return (
+    <div className="mx-auto w-full max-w-md">
+      <ResistorDrawing bands={bands} selected={locked ? undefined : slot} onSelect={locked ? undefined : onSlot} editable={editable} />
+      {children}
+      {!locked && (
+        <div className="mt-2 rounded-2xl border border-mist bg-card p-3">
+          <div className="mb-2 text-center text-sm font-semibold">
+            Band {slot + 1}: {BAND_JOBS[slot]}
+          </div>
+          <div className="grid grid-cols-5 gap-1.5">
+            {palette.map((color) => (
+              <button key={color} onClick={() => onPick(color)} aria-pressed={bands[slot] === color} aria-label={`${color}${showMeaning ? `, ${bandMeaning(slot, color)}` : ''}`} className={`flex flex-col items-center rounded-xl border-2 p-1 text-[11px] leading-tight ${bands[slot] === color ? 'border-ink' : 'border-transparent'}`}>
+                <span className="mb-0.5 block h-7 w-full rounded-md border border-mist" style={{ background: COLOR_HEX[color] }} />
+                <span>{color}</span>
+                {showMeaning && <span className="font-bold">{bandMeaning(slot, color)}</span>}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-center text-xs text-ink-soft">Tap a band on the resistor to change a different one.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * config.bands: the four colors, left to right.  config.names: false hides the color names.
+ * config.flipped: drawn the other way round, with the band that sits apart on the left.
+ * config.explore: the learner can change every band and see what the resistor then reads.
+ */
+export function ResistorFigure({ config, onEvent }: FigureProps) {
+  const start = (config?.bands as string[] | undefined) ?? [];
+  const [bands, setBands] = useState<string[]>(start);
+  const [slot, setSlot] = useState(0);
+  if (config?.explore !== true) return <ResistorDrawing bands={start} names={config?.names !== false} flipped={config?.flipped === true} />;
+
+  const r = readBands(bands);
+  const pick = (color: string) => {
+    const next = bands.map((b, i) => (i === slot ? color : b));
+    setBands(next);
+    onEvent?.(`band-${slot + 1}`, `${slot}-${color}`);
+    onEvent?.(`ohms-${Math.round(readBands(next).ohms)}`);
+  };
+  return (
+    <BandPicker bands={bands} slot={slot} editable={[0, 1, 2, 3]} onSlot={setSlot} onPick={pick} showMeaning>
+      <p className="text-center text-[1.05rem]" role="status">
+        {r.digits[0]}
+        {r.digits[1]} × {r.multiplier.toLocaleString('en-US')} = <strong>{formatOhms(r.ohms)}</strong>
+        <span className="text-ink-soft">, give or take {r.tolerancePercent}%</span>
+      </p>
+    </BandPicker>
+  );
+}
+
+// ---------- The color code as a chart ----------
+
+/** config.multipliers: also show what each color means as a third band. */
+export function ColorsFigure({ config }: FigureProps) {
+  const multipliers = config?.multipliers === true;
+  const rowHeight = multipliers ? 92 : 74;
+  // Two rows of five, so the names stay readable on a phone.
+  return (
+    <svg viewBox={`0 0 400 ${rowHeight * 2 + (multipliers ? 22 : 0)}`} className="mx-auto w-full max-w-md" role="img" aria-label={`The color code: ${DIGIT_COLORS.map((c, i) => `${c} is ${i}`).join(', ')}.${multipliers ? ' As a third band, each color means that many zeros.' : ''}`}>
+      {DIGIT_COLORS.map((color, i) => {
+        const x = 6 + (i % 5) * 78;
+        const y = Math.floor(i / 5) * rowHeight;
+        return (
+          <g key={color}>
+            <text x={x + 38} y={y + 20} textAnchor="middle" fontSize={19} fontWeight={700} fill={INK}>
+              {i}
+            </text>
+            <rect x={x + 6} y={y + 27} width={64} height={24} rx={6} fill={COLOR_HEX[color]} stroke={INK} strokeWidth={1} />
+            <text x={x + 38} y={y + 66} textAnchor="middle" fontSize={13} fill={INK}>
+              {color}
+            </text>
+            {multipliers && i <= 6 && (
+              <text x={x + 38} y={y + 83} textAnchor="middle" fontSize={13} fontWeight={700} fill={BLUE}>
+                {bandMeaning(2, color)}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      {multipliers && (
+        <text x={200} y={rowHeight * 2 + 12} textAnchor="middle" fontSize={12.5} fill={INK} opacity={0.8}>
+          <tspan fontWeight={700} fill={BLUE}>× …</tspan> is what the color means as a third band
+        </text>
+      )}
+    </svg>
+  );
+}
+
+// ---------- A resistor and its two schematic symbols ----------
+
+export function SymbolsFigure(_: FigureProps) {
+  const label = (x: number, top: string, bottom: string) => (
+    <>
+      <text x={x} y={84} textAnchor="middle" fontSize={13.5} fontWeight={700} fill={INK}>
+        {top}
+      </text>
+      <text x={x} y={100} textAnchor="middle" fontSize={11} fill={INK} opacity={0.75}>
+        {bottom}
+      </text>
+    </>
+  );
+  return (
+    <svg viewBox="0 0 400 110" className="mx-auto w-full max-w-md" role="img" aria-label="A resistor as a real part, and its two symbols in circuit diagrams: a zigzag line and a plain box.">
+      {/* the real part */}
+      <line x1={20} y1={40} x2={120} y2={40} stroke="#9aa5b1" strokeWidth={3.5} strokeLinecap="round" />
+      <rect x={42} y={28} width={56} height={24} rx={10} fill="#e9d8b4" stroke={INK} strokeWidth={1.75} />
+      {['yellow', 'violet', 'brown'].map((c, i) => (
+        <rect key={c} x={52 + i * 9} y={29} width={5.5} height={22} fill={COLOR_HEX[c]} />
+      ))}
+      <rect x={84} y={29} width={5} height={22} fill={COLOR_HEX.gold} />
+      {label(70, 'The part', 'as it looks')}
+      {/* zigzag */}
+      <path d="M150 40 H172 L177 28 L187 52 L197 28 L207 52 L217 28 L223 40 H250" fill="none" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+      {label(200, 'Symbol: zigzag', 'usual in North America')}
+      {/* box */}
+      <path d="M280 40 H304 M356 40 H380" stroke={INK} strokeWidth={2.5} strokeLinecap="round" />
+      <rect x={304} y={30} width={52} height={20} fill="none" stroke={INK} strokeWidth={2.5} />
+      {label(330, 'Symbol: box', 'usual in Europe')}
+    </svg>
+  );
+}
+
+// ---------- A wire whose length, thickness and metal can be changed ----------
+
+const TUBE_HEIGHT: Record<string, number> = { thin: 8, medium: 15, thick: 26 };
+const TUBE_LANES: Record<string, number> = { thin: 1, medium: 2, thick: 4 };
+const TUBE_X = 44;
+const TUBE_PER_METRE = 78;
+
+/**
+ * One tube with dots drifting along it: a wire, or a drinking straw.
+ * More lanes for a thicker tube; a slower drift for a longer one or a poorer conductor.
+ */
+function Tube({ x = TUBE_X, y, width, thickness, color, seconds, dot = '#14213d' }: { x?: number; y: number; width: number; thickness: string; color: string; seconds: number; dot?: string }) {
+  const id = useId().replace(/:/g, '');
+  const h = TUBE_HEIGHT[thickness];
+  const lanes = TUBE_LANES[thickness];
+  return (
+    <g>
+      <defs>
+        <clipPath id={`tube-${id}`}>
+          <rect x={x} y={y - h / 2} width={width} height={h} rx={Math.min(4, h / 2)} />
+        </clipPath>
+      </defs>
+      <rect x={x} y={y - h / 2} width={width} height={h} rx={Math.min(4, h / 2)} fill={color} stroke={INK} strokeWidth={1.5} style={{ transition: 'all 0.2s' }} />
+      <g clipPath={`url(#tube-${id})`}>
+        {Array.from({ length: lanes }, (_, lane) => (
+          <g key={`${lane}-${seconds}`} style={{ animation: `slide-row ${seconds}s linear infinite`, ['--slide' as string]: '24px' }}>
+            {Array.from({ length: Math.ceil(width / 24) + 2 }, (_, i) => (
+              <circle key={i} cx={x - 24 + i * 24 + (lane % 2) * 12} cy={y - h / 2 + (h * (lane + 0.5)) / lanes} r={Math.min(2.2, h / lanes / 2 - 0.8)} fill={dot} opacity={0.85} />
+            ))}
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+}
+
+/** How long a dot takes to drift one step: slower in a longer wire or a poorer conductor. */
+function driftSeconds(wire: WireSpec): number {
+  const metal: Record<string, number> = { copper: 0.3, iron: 0.55, nichrome: 1.2 };
+  return (metal[wire.metal] ?? 0.5) * wire.length;
+}
+
+function describeWire(wire: WireSpec): string {
+  return `${WIRE_METALS[wire.metal].name.toLowerCase()}, ${WIRE_THICKNESS[wire.thickness].name.toLowerCase()}, ${wire.length} m`;
+}
+
+/**
+ * config.length / thickness / metal: the wire to start with (the learner can change all three).
+ * config.wires: instead, a fixed list of wires to compare, each with a `label`.
+ * config.showOhms: false hides the resistance (for questions that ask about it).
+ */
+export function WireFigure({ config, interactive, onEvent }: FigureProps) {
+  const [wire, setWire] = useState<WireSpec>({ length: (config?.length as number | undefined) ?? 2, thickness: (config?.thickness as string | undefined) ?? 'thin', metal: (config?.metal as string | undefined) ?? 'copper' });
+  const showOhms = config?.showOhms !== false;
+  const list = config?.wires as (WireSpec & { label: string })[] | undefined;
+
+  if (list) {
+    const rowHeight = 62;
+    // The longest wire fills the width, so two short wires aren't drawn tiny.
+    const perMetre = 312 / Math.max(...list.map((w) => w.length));
+    return (
+      <svg viewBox={`0 0 400 ${list.length * rowHeight + 6}`} className="mx-auto w-full max-w-md" role="img" aria-label={`Wires to compare. ${list.map((w) => `${w.label}: ${describeWire(w)}${showOhms ? `, ${formatWireOhms(wireOhms(w))}` : ''}`).join('. ')}.`}>
+        {list.map((w, i) => {
+          const y = i * rowHeight + 42;
+          return (
+            <g key={w.label}>
+              <text x={TUBE_X} y={y - 22} fontSize={14} fill={INK}>
+                <tspan fontWeight={700}>{w.label}</tspan>: {describeWire(w)}
+                {showOhms && <tspan fontWeight={700}> = {formatWireOhms(wireOhms(w))}</tspan>}
+              </text>
+              <Tube y={y} width={w.length * perMetre} thickness={w.thickness} color={WIRE_METALS[w.metal].color} seconds={driftSeconds(w)} />
+            </g>
+          );
+        })}
+      </svg>
+    );
+  }
+
+  const change = (next: WireSpec, event: string) => {
+    setWire(next);
+    onEvent?.(event);
+  };
+  const segmented = (label: string, options: [string, string][], current: string, pick: (key: string) => void) => (
+    <div className="flex items-center gap-2 text-sm">
+      <span className="w-20 text-right text-ink-soft">{label}</span>
+      <div className="flex overflow-hidden rounded-full border border-mist font-medium" role="radiogroup" aria-label={label}>
+        {options.map(([key, name]) => (
+          <button key={key} role="radio" aria-checked={current === key} className={`px-3 py-1.5 ${current === key ? 'bg-ink text-on-ink' : 'bg-card'}`} onClick={() => pick(key)}>
+            {name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+  return (
+    <div className="mx-auto w-full max-w-md">
+      <svg viewBox="0 0 400 128" className="w-full" role="img" aria-label={`A wire: ${describeWire(wire)}.${showOhms ? ` Resistance: ${formatWireOhms(wireOhms(wire))}.` : ''}`}>
+        {showOhms && (
+          <text x={200} y={26} textAnchor="middle" fontSize={15} fill={INK}>
+            Resistance: <tspan fontWeight={700} fontSize={19}>{formatWireOhms(wireOhms(wire))}</tspan>
+          </text>
+        )}
+        <Tube y={68} width={wire.length * TUBE_PER_METRE} thickness={wire.thickness} color={WIRE_METALS[wire.metal].color} seconds={driftSeconds(wire)} />
+        <line x1={TUBE_X} y1={98} x2={TUBE_X + 4 * TUBE_PER_METRE} y2={98} stroke={INK} strokeWidth={1} opacity={0.5} />
+        {[0, 1, 2, 3, 4].map((m) => (
+          <g key={m}>
+            <line x1={TUBE_X + m * TUBE_PER_METRE} y1={94} x2={TUBE_X + m * TUBE_PER_METRE} y2={102} stroke={INK} strokeWidth={1} opacity={0.5} />
+            <text x={TUBE_X + m * TUBE_PER_METRE} y={116} textAnchor="middle" fontSize={10.5} fill={INK} opacity={0.75}>
+              {m} m
+            </text>
+          </g>
+        ))}
+      </svg>
+      {interactive && (
+        <div className="mt-1 mb-3 flex flex-col items-center gap-2">
+          <label className="flex w-full max-w-xs flex-col items-center gap-1 text-sm font-medium">
+            Length: {wire.length} m
+            <input type="range" className="w-full accent-ink" min={1} max={4} step={1} value={wire.length} onChange={(e) => change({ ...wire, length: Number(e.target.value) }, `length-${e.target.value}`)} />
+          </label>
+          {segmented('Thickness', Object.entries(WIRE_THICKNESS).map(([k, t]) => [k, t.name]), wire.thickness, (k) => change({ ...wire, thickness: k }, `thick-${k}`))}
+          {segmented('Metal', Object.entries(WIRE_METALS).map(([k, m]) => [k, m.name]), wire.metal, (k) => change({ ...wire, metal: k }, `material-${k}`))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Two drinking straws ----------
+
+export function StrawsFigure(_: FigureProps) {
+  return (
+    <svg viewBox="0 0 400 132" className="mx-auto w-full max-w-md" role="img" aria-label="Two drinking straws. A long thin one, which is hard to drink through, and a short fat one, which is easy.">
+      <text x={TUBE_X} y={20} fontSize={14} fontWeight={700} fill={INK}>
+        Long and thin: hard work
+      </text>
+      <Tube y={38} width={312} thickness="thin" color="#f2a7a5" seconds={2.4} dot="#1d4ed8" />
+      <text x={TUBE_X} y={84} fontSize={14} fontWeight={700} fill={INK}>
+        Short and fat: easy
+      </text>
+      <Tube y={108} width={120} thickness="thick" color="#f2a7a5" seconds={0.45} dot="#1d4ed8" />
+    </svg>
+  );
+}
+
+// ---------- Tolerance: a bag of resistors that all measure a little differently ----------
+
+/** How far each resistor in the bag is from its marked value, as a share of the tolerance. */
+const BAG = [-0.21, 0.47, -0.72, 0.08, 0.85, -0.45, 0.3, -0.04, 0.62, -0.88, 0.17, -0.58];
+
+/**
+ * config.ohms: the marked value.  config.percent: the tolerance.
+ * config.options: other tolerances the learner can switch to, e.g. [5, 1].
+ * config.shown: how many resistors have already been measured when the picture first appears.
+ */
+export function ToleranceFigure({ config, interactive, onEvent }: FigureProps) {
+  const ohms = (config?.ohms as number | undefined) ?? 470;
+  const options = (config?.options as number[] | undefined) ?? [];
+  const [percent, setPercent] = useState((config?.percent as number | undefined) ?? 5);
+  const [count, setCount] = useState((config?.shown as number | undefined) ?? 0);
+
+  const widest = Math.max(percent, ...options, (config?.percent as number | undefined) ?? 5);
+  const span = (ohms * widest * 1.5) / 100;
+  const x = (value: number) => 200 + ((value - ohms) / span) * 170;
+  const low = ohms * (1 - percent / 100);
+  const high = ohms * (1 + percent / 100);
+  const measured = BAG.slice(0, count).map((share) => Math.round(ohms * (1 + (share * percent) / 100)));
+  const latest = measured[measured.length - 1];
+  const show = (value: number) => `${Number(value.toFixed(1)).toLocaleString('en-US')} Ω`;
+  const bandColor: Record<number, string> = { 1: 'brown', 2: 'red', 5: 'gold', 10: 'silver' };
+  const narrow = x(high) - x(low) < 190;
+
+  return (
+    <div className="mx-auto w-full max-w-md">
+      <svg viewBox="0 0 400 150" className="w-full" role="img" aria-label={`Resistors marked ${show(ohms)}, give or take ${percent}%. Anything from ${show(low)} to ${show(high)} is within tolerance.${measured.length ? ` Measured so far: ${measured.map(show).join(', ')}.` : ''}`}>
+        <text x={200} y={20} textAnchor="middle" fontSize={15} fill={INK}>
+          Marked <tspan fontWeight={700}>{show(ohms)}</tspan>, give or take <tspan fontWeight={700}>{percent}%</tspan>
+        </text>
+        <rect x={x(low)} y={58} width={x(high) - x(low)} height={40} rx={6} fill="var(--color-leaf-soft)" stroke="var(--color-leaf)" strokeWidth={1.5} style={{ transition: 'all 0.2s' }} />
+        <text x={200} y={51} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="var(--color-leaf)">
+          within tolerance
+        </text>
+        <line x1={24} y1={78} x2={376} y2={78} stroke={INK} strokeWidth={1.5} opacity={0.6} />
+        {[low, ohms, high].map((value, i) => (
+          <g key={i}>
+            <line x1={x(value)} y1={i === 1 ? 62 : 70} x2={x(value)} y2={i === 1 ? 94 : 86} stroke={INK} strokeWidth={i === 1 ? 2 : 1.5} />
+            {/* When the zone is narrow, the two limits are written outside it so the three labels don't collide. */}
+            <text x={x(value) + (narrow ? (i - 1) * 8 : 0)} y={116} textAnchor={narrow && i !== 1 ? (i === 0 ? 'end' : 'start') : 'middle'} fontSize={13} fontWeight={i === 1 ? 700 : 400} fill={INK}>
+              {show(value)}
+            </text>
+          </g>
+        ))}
+        {measured.map((value, i) => (
+          <circle key={`${percent}-${i}`} cx={x(value)} cy={78} r={i === measured.length - 1 ? 6 : 4.5} fill={i === measured.length - 1 ? AMBER : BLUE} stroke={FACE} strokeWidth={1.5} />
+        ))}
+        <text x={200} y={143} textAnchor="middle" fontSize={15} fill={INK}>
+          {latest === undefined ? 'Nothing measured yet.' : (
+            <>
+              This one measures <tspan fontWeight={700}>{show(latest)}</tspan>
+            </>
           )}
+        </text>
+      </svg>
+      {interactive && (
+        <div className="mt-1 mb-3 flex flex-col items-center gap-2">
+          <button className="rounded-full border border-mist bg-card px-4 py-2 text-sm font-medium disabled:opacity-50" disabled={count >= BAG.length} onClick={() => { setCount(count + 1); onEvent?.('measured', `${percent}-${count}`); }}>
+            {count >= BAG.length ? 'The bag is empty' : count === 0 ? 'Take one from the bag and measure it' : 'Measure another one'}
+          </button>
+          {options.length > 0 && (
+            <div className="flex overflow-hidden rounded-full border border-mist text-sm font-medium" role="radiogroup" aria-label="Tolerance">
+              {[...new Set([(config?.percent as number | undefined) ?? 5, ...options])].map((pc) => (
+                <button key={pc} role="radio" aria-checked={percent === pc} className={`px-4 py-2 ${percent === pc ? 'bg-ink text-on-ink' : 'bg-card'}`} onClick={() => { setPercent(pc); setCount(0); onEvent?.(`tolerance-${pc}`); }}>
+                  ± {pc}% ({bandColor[pc] ?? 'other'} band)
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- The standard values, and how their tolerance ranges meet ----------
+
+const E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
+
+export function SeriesFigure(_: FigureProps) {
+  const x = (value: number) => 16 + (368 * Math.log10(value / 8.8)) / Math.log10(112 / 8.8);
+  return (
+    <svg viewBox="0 0 400 104" className="mx-auto w-full max-w-md" role="img" aria-label={`The twelve standard values: ${E12.join(', ')}, and then 100. Each one's 10% range reaches the ranges of its neighbors.`}>
+      <text x={16} y={16} fontSize={12} fill={INK}>
+        Each bar is one value, give or take 10%
+      </text>
+      {[...E12, 100].map((value, i) => (
+        <g key={value} opacity={value === 100 ? 0.45 : 1}>
+          <rect x={x(value * 0.9)} y={i % 2 ? 46 : 30} width={x(value * 1.1) - x(value * 0.9)} height={12} rx={3} fill="var(--color-leaf-soft)" stroke="var(--color-leaf)" strokeWidth={1.25} />
+          <line x1={x(value)} y1={i % 2 ? 46 : 30} x2={x(value)} y2={70} stroke={INK} strokeWidth={1} opacity={0.5} />
+          <text x={x(value)} y={86} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={INK}>
+            {value}
+          </text>
         </g>
       ))}
     </svg>
@@ -343,10 +748,12 @@ export function ResistorFigure({ config }: FigureProps) {
 /**
  * config.push: 'high' makes the pump push harder (faster flow).
  * config.compare: adds a narrow pipe / wide pipe switch. The pressure gauges stay put; the flow changes.
+ * config.pinch: the same switch, worded as a hose that is pinched or let go. The flow drops all the way round.
  */
 export function PumpFigure({ config }: FigureProps) {
-  const compare = config?.compare === true;
-  const [wide, setWide] = useState(false);
+  const pinch = config?.pinch === true;
+  const compare = config?.compare === true || pinch;
+  const [wide, setWide] = useState(pinch);
   const seconds = compare ? (wide ? 3 : 9) : config?.push === 'high' ? 3 : 6;
   // The pipe runs clockwise: up the left side from the pump, along the top, down through the narrow part, back along the bottom.
   const main = 'M330 132 V150 Q330 170 310 170 H90 Q70 170 70 150 V70 Q70 50 90 50 H310 Q330 50 330 70 V88';
@@ -383,21 +790,21 @@ export function PumpFigure({ config }: FigureProps) {
         <circle cx={70} cy={110} r={3} fill={INK} />
         <text x={100} y={96} fontSize={11.5} fill={INK} opacity={0.8}>pump</text>
         <text x={100} y={110} fontSize={11.5} fill={INK} opacity={0.8}>= battery</text>
-        <text x={312} y={96} textAnchor="end" fontSize={11.5} fill={INK} opacity={0.8}>{compare && wide ? 'wide pipe' : 'narrow pipe'}</text>
-        <text x={312} y={110} textAnchor="end" fontSize={11.5} fill={INK} opacity={0.8}>{compare ? '= what you connect' : '= bulb'}</text>
+        <text x={312} y={96} textAnchor="end" fontSize={11.5} fill={INK} opacity={0.8}>{pinch ? (wide ? 'open hose' : 'pinched here') : compare && wide ? 'wide pipe' : 'narrow pipe'}</text>
+        <text x={312} y={110} textAnchor="end" fontSize={11.5} fill={INK} opacity={0.8}>{pinch ? (wide ? 'low resistance' : 'high resistance') : compare ? '= what you connect' : '= bulb'}</text>
         {gauge(200, 26, true)}
         {gauge(200, 194, false)}
         <text x={220} y={30} fontSize={11.5} fontWeight={600} fill={INK}>high pressure</text>
         <text x={220} y={198} fontSize={11.5} fontWeight={600} fill={INK}>low pressure</text>
-        <text x={200} y={137} textAnchor="middle" fontSize={12} fontWeight={700} fill={INK}>{compare ? 'same pressure difference' : 'pressure difference = voltage'}</text>
-        <text x={200} y={153} textAnchor="middle" fontSize={12} fontWeight={700} fill={BLUE}>{compare ? (wide ? 'flow: a lot' : 'flow: a trickle') : 'flow = current'}</text>
+        <text x={200} y={137} textAnchor="middle" fontSize={12} fontWeight={700} fill={INK}>{pinch ? 'same pump, same push' : compare ? 'same pressure difference' : 'pressure difference = voltage'}</text>
+        <text x={200} y={153} textAnchor="middle" fontSize={12} fontWeight={700} fill={BLUE}>{pinch ? (wide ? 'flow: a lot' : 'flow: a trickle, all the way round') : compare ? (wide ? 'flow: a lot' : 'flow: a trickle') : 'flow = current'}</text>
       </svg>
       {compare && (
         <div className="mt-1 flex justify-center">
           <div className="flex overflow-hidden rounded-full border border-mist text-sm font-medium" role="radiogroup" aria-label="Which pipe is connected">
-            {[false, true].map((w) => (
+            {(pinch ? [true, false] : [false, true]).map((w) => (
               <button key={String(w)} role="radio" aria-checked={wide === w} className={`px-4 py-2 ${wide === w ? 'bg-ink text-on-ink' : 'bg-card'}`} onClick={() => setWide(w)}>
-                {w ? 'Wide pipe' : 'Narrow pipe'}
+                {pinch ? (w ? 'Hose open' : 'Pinch the hose') : w ? 'Wide pipe' : 'Narrow pipe'}
               </button>
             ))}
           </div>
@@ -424,8 +831,8 @@ export function HeightsFigure({ config }: FigureProps) {
   );
 
   if (config?.mode === 'zero') {
-    const metres = { summit: 600, hut: 300, beach: 0 };
-    const shown = (place: keyof typeof metres) => `${String(metres[place] - metres[zero]).replace('-', '−')} m`;
+    const meters = { summit: 600, hut: 300, beach: 0 };
+    const shown = (place: keyof typeof meters) => `${String(meters[place] - meters[zero]).replace('-', '−')} m`;
     const zeroY = zero === 'beach' ? 180 : 120;
     return (
       <div className="mx-auto w-full max-w-md">
@@ -456,7 +863,7 @@ export function HeightsFigure({ config }: FigureProps) {
   }
 
   return (
-    <svg viewBox="0 0 400 220" className="mx-auto w-full max-w-md" role="img" aria-label="Three levels: a valley floor, ledge B two metres above it, and ledge A five metres above it. Ledge A is three metres above ledge B.">
+    <svg viewBox="0 0 400 220" className="mx-auto w-full max-w-md" role="img" aria-label="Three levels: a valley floor, ledge B two meters above it, and ledge A five meters above it. Ledge A is three meters above ledge B.">
       <path d="M0 190 H150 V130 H260 V70 H400 V216 H0 Z" fill="var(--fig-land)" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
       <line x1={100} y1={70} x2={260} y2={70} stroke={INK} strokeWidth={1.2} strokeDasharray="4 4" opacity={0.6} />
       <line x1={48} y1={130} x2={150} y2={130} stroke={INK} strokeWidth={1.2} strokeDasharray="4 4" opacity={0.6} />

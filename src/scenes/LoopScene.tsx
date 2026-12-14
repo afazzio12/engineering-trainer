@@ -4,6 +4,7 @@
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { LoopConfig, LoopPart } from '../content/schema';
+import { COLOR_HEX, bandsFor, formatOhms } from '../sim/bands';
 import { formatAmps, formatVolts, labelVolts, solveLoop, type LoopPartInput } from '../sim/loop';
 import { MATERIALS } from '../sim/materials';
 
@@ -54,7 +55,7 @@ function wirePath(d1: number, d2: number): string {
   return 'M' + ds.map((d) => pointAt(d)).map((p) => `${p.x},${p.y}`).join(' L');
 }
 
-const HALF_WIDTH: Record<LoopPart['kind'], number> = { bulb: 20, motor: 20, buzzer: 20, heater: 28, switch: 22, gap: 26 };
+const HALF_WIDTH: Record<LoopPart['kind'], number> = { bulb: 20, motor: 20, buzzer: 20, heater: 28, resistor: 23, wire: 0, switch: 22, gap: 26 };
 
 /** Where the parts sit along the wire (distance from the battery's + end). */
 function partPositions(parts: LoopPart[]): number[] {
@@ -100,6 +101,8 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
   const [spot, setSpot] = useState<number | null>(null);
   /** Which of a part's swappable loads is clipped in (see `choices` in the lesson file). */
   const [choice, setChoice] = useState<Record<string, number>>({});
+  /** The resistance slider's setting, once the learner has moved it. */
+  const [slid, setSlid] = useState<number | undefined>(undefined);
 
   // Layout.
   const positions = useMemo(() => partPositions(config.parts), [config.parts]);
@@ -112,7 +115,12 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
   // Each part as it stands now, with any swapped-in load.
   const parts: LoopPart[] = config.parts.map((p) => {
     const c = p.choices?.[choice[p.id] ?? 0];
-    return c ? { ...p, kind: c.kind, label: c.label.toLowerCase(), ohms: c.ohms } : p;
+    const now: LoopPart = c ? { ...p, kind: c.kind, label: c.label.toLowerCase(), ohms: c.ohms } : { ...p };
+    if (slid !== undefined && config.resistance?.part === p.id) now.ohms = slid;
+    // A resistor is always labeled with its value, and a plain wire says what it is.
+    if (now.kind === 'resistor') now.label = `${formatOhms(now.ohms ?? 0)} resistor`;
+    if (now.kind === 'wire') now.label = p.choices ? 'no resistor' : undefined;
+    return now;
   });
 
   // Voltmeter probes, as distances along the wire. A probe set by the lesson sits near the battery end of its wire.
@@ -159,6 +167,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
       const m = material[p.id] ? MATERIALS[material[p.id] as string] : undefined;
       return m ? { id: p.id, ohms: m.ohms } : { id: p.id, ohms: 0, open: true };
     }
+    if (p.kind === 'wire') return { id: p.id, ohms: 0 };
     return { id: p.id, ohms: swapped[p.id] && p.alt ? p.alt.ohms : (p.ohms ?? 1) };
   });
   if (cuts.length > 0 || missing.length > 0) inputs.push({ id: '_break', ohms: 0, open: true });
@@ -217,6 +226,8 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
   const swappable = config.parts.find((p) => p.alt);
   const gap = config.parts.find((p) => p.kind === 'gap');
   const chooser = config.parts.find((p) => p.choices);
+  /** A bulb being pushed past the current it is built for. */
+  const overdriven = parts.filter((p) => p.kind === 'bulb' && p.maxAmps !== undefined && Math.abs(amps) > p.maxAmps * 1.05).map((p) => p.id);
 
   // Voltmeter: the reading is red compared with black.
   const bothPlaced = probes.red !== null && probes.black !== null;
@@ -312,7 +323,8 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
           return (
             <g key={part.id}>
               <g transform={`translate(${p.x} ${p.y}) rotate(${ANGLE[p.leg]})`}>
-                {part.kind === 'bulb' && <Bulb level={level} glowId={`glow-${uid}`} />}
+                {part.kind === 'bulb' && <Bulb level={overdriven.includes(part.id) ? 1 : level} glowId={`glow-${uid}`} over={overdriven.includes(part.id)} />}
+                {part.kind === 'resistor' && <Resistor ohms={part.ohms ?? 0} />}
                 {part.kind === 'heater' && <Heater level={level} />}
                 {part.kind === 'motor' && <Motor amps={amps} />}
                 {part.kind === 'buzzer' && <Buzzer on={amps > 0} />}
@@ -501,6 +513,14 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
             );
           })}
 
+        {/* A warning when a bulb is getting more current than it is built for */}
+        {overdriven.length > 0 && !vm && (
+          <g fill={COLORS.red} fontSize={12.5} fontWeight={700} textAnchor="middle">
+            <text x={228} y={128}>Too much current for this bulb.</text>
+            <text x={228} y={146}>It would soon burn out.</text>
+          </g>
+        )}
+
         {/* A plain-language note when nothing flows */}
         {result.open && !config.quiet && !vm && !(config.movableMeter && spot === null && interactive) && (
           <text x={200} y={204} textAnchor="middle" fontSize={12} fill={COLORS.red} fontWeight={600}>
@@ -509,7 +529,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
         )}
       </svg>
 
-      {interactive && (swappable || gap || chooser || (vm && !vm.fixed) || controls.includes('strength') || controls.includes('direction') || controls.includes('ground')) && (
+      {interactive && (swappable || gap || chooser || (vm && !vm.fixed) || controls.includes('resistance') || controls.includes('strength') || controls.includes('direction') || controls.includes('ground')) && (
         <div className="mt-1 mb-4 flex flex-col items-center gap-2">
           {vm && !vm.fixed && (
             <div className="flex items-center gap-2 text-sm">
@@ -592,6 +612,32 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
               />
             </label>
           )}
+          {controls.includes('resistance') &&
+            config.resistance &&
+            (() => {
+              const setting = config.resistance;
+              const target = parts.find((p) => p.id === setting.part);
+              return (
+                <label className="flex w-full max-w-xs flex-col items-center gap-1 text-sm font-medium">
+                  {`${setting.label}: ${formatOhms(target?.ohms ?? 0)}`}
+                  <input
+                    type="range"
+                    className="w-full accent-ink"
+                    min={setting.min}
+                    max={setting.max}
+                    step={setting.step}
+                    value={target?.ohms ?? setting.min}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setSlid(v);
+                      emit(`ohms-${v}`);
+                      const now = solveLoop(volts, inputs.map((i) => (i.id === setting.part ? { ...i, ohms: v } : i))).current;
+                      emit(`reads-${now.toFixed(2)}`);
+                    }}
+                  />
+                </label>
+              );
+            })()}
           {controls.includes('direction') && (
             <div className="flex overflow-hidden rounded-full border border-mist text-sm font-medium">
               {(['electron', 'conventional'] as const).map((v) => (
@@ -616,9 +662,25 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
 
 // ---------- Part drawings (each is drawn lying along a horizontal wire, then turned to fit) ----------
 
-function Bulb({ level, glowId }: { level: number; glowId: string }) {
+/** A small resistor lying along the wire. Its bands show its real value where two digits can. */
+function Resistor({ ohms }: { ohms: number }) {
+  const bands = bandsFor(ohms) ?? ['brown', 'black', 'black'];
   return (
     <g>
+      <rect x={-23} y={-9} width={46} height={18} rx={8} fill="#e9d8b4" stroke={COLORS.ink} strokeWidth={2} />
+      {bands.map((color, i) => (
+        <rect key={i} x={-15 + i * 8} y={-8} width={5} height={16} fill={COLOR_HEX[color]} />
+      ))}
+      <rect x={11} y={-8} width={4.5} height={16} fill={COLOR_HEX.gold} />
+    </g>
+  );
+}
+
+function Bulb({ level, glowId, over = false }: { level: number; glowId: string; over?: boolean }) {
+  return (
+    <g>
+      {over && <circle r={46} fill={`url(#${glowId})`} />}
+      {over && <circle r={24} fill="none" stroke={COLORS.red} strokeWidth={2.5} strokeDasharray="4 4" />}
       {level > 0.02 && <circle r={20 + 22 * level} fill={`url(#${glowId})`} opacity={0.25 + 0.75 * level} />}
       <circle r={18} fill={level > 0.02 ? `rgba(255, ${240 - 30 * level}, ${170 - 90 * level}, 1)` : 'var(--fig-part)'} stroke={COLORS.ink} strokeWidth={2} />
       <path d="M-18 0 H-9 L-5 -7 L0 6 L5 -7 L9 0 H18" fill="none" stroke={level > 0.02 ? '#b45309' : COLORS.ink} strokeWidth={1.8} strokeLinejoin="round" />
