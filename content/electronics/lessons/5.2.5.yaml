@@ -1,0 +1,647 @@
+id: "5.2.5"
+title: "Stored energy and staying safe"
+minutes: 7
+goal: Explain that a charged capacitor holds energy after the power is removed, work out how much, and know which capacitors to keep away from.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: rc
+      config:
+        volts: 10
+        ohms: 1000
+        farads: 1000e-6
+        lamp: true
+        hold: true
+        start: full
+        mode: hold
+        controls: false
+      caption: "A capacitor charged to 10 V. The switch has just been moved so that nothing is connected to it."
+    prompt: |
+      This capacitor was charged to 10 V from the battery. Then the switch was moved to the middle, so the capacitor is connected to nothing at all. The battery is out of the picture.
+
+      **One minute later, what is the voltage across the capacitor?**
+    options:
+      - { id: a, text: "0 V. With the battery disconnected, there is nothing to keep the voltage up." }
+      - { id: b, text: "Still very close to 10 V. The charge on its plates has nowhere to go." }
+      - { id: c, text: "About 5 V. It drains away steadily once the battery is gone." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: rc
+      config:
+        volts: 10
+        ohms: 1000
+        farads: 1000e-6
+        lamp: true
+        hold: true
+        energy: true
+        span: 5
+        expect: { tau: 1, energy: 0.05 }
+    intro: |
+      **Here is that circuit, with the capacitor empty.** The switch has three positions. **Charge** connects the capacitor to the battery through the lamp. **Hold** connects it to nothing. **Discharge** connects it to the lamp alone, with the battery left out.
+
+      Under the drawing you can read the capacitor's voltage, and a new number: the **energy stored** in it. That is counted in joules, as in lesson 4.1.1. The amounts here are small, so they are shown in **millijoules (mJ)**, thousandths of a joule.
+    tasks:
+      - id: fill
+        text: Tap Charge, and wait until the capacitor is full
+        event: charged
+        caption: "10 V across the capacitor, and 50 mJ of energy stored in it."
+      - id: hold
+        text: Now tap Hold, and watch the two numbers
+        event: mode-hold
+        caption: "Nothing is connected, and nothing changes. The voltage and the energy stay where they were, for as long as you care to wait."
+      - id: empty
+        text: Tap Discharge, and watch the lamp
+        event: discharged
+        caption: "The lamp lit with no battery in its loop. The stored energy came back out as light and heat, until the capacitor was empty."
+    responses:
+      b: |
+        **Your guess: still very close to 10 V, because the charge has nowhere to go. Correct.**
+
+        On Hold, the voltage and the stored energy did not move. Lesson 5.1.1 explains why: the charge sits on the plates, and nothing crosses the gap between them. With no wire joining one plate to the other, the charge is stuck there.
+
+        Then the lamp proved the energy was real. On Discharge it lit up, with the battery out of its loop.
+
+        **A charged capacitor keeps its charge and its energy after it is disconnected.**
+      a: |
+        **Your guess: 0 V, with nothing to keep the voltage up.**
+
+        It is a natural guess. A lamp goes dark the moment its battery is removed, so it seems a capacitor's voltage should vanish too.
+
+        But on Hold, the voltage stayed at 10 V and the stored energy stayed at 50 mJ. The battery put charge onto the plates. Taking the battery away does not take the charge away. It has no path to leave by.
+
+        Then, on Discharge, the lamp lit with no battery in its loop.
+
+        **A charged capacitor keeps its charge and its energy after it is disconnected.**
+      c: |
+        **Your guess: about 5 V, draining away steadily.**
+
+        A capacitor does drain when there is a path for the charge. That is what Discharge showed: the voltage fell as charge flowed round through the lamp.
+
+        On Hold there is no path. The voltage stayed at 10 V and the stored energy stayed at 50 mJ.
+
+        **A charged capacitor keeps its charge and its energy after it is disconnected.** It only empties when something connects one plate to the other.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A spring that stays compressed
+    body: |
+      **Squeeze a spring and latch it shut.** You can walk away. The spring holds its energy with nobody touching it, for as long as the latch stays on. Release the latch, and the energy comes back out all at once.
+
+      A charged capacitor is in the same state.
+
+      - **Charging is the squeeze.** The battery pushes charge onto the plates, and the voltage across the capacitor rises as it does.
+      - **Disconnecting is the latch.** With no path from one plate to the other, the charge stays put.
+      - **Connecting something across it is the release.** The charge flows through whatever you connected, and the energy comes out there. In the experiment that was the lamp.
+
+      This is the difference between a capacitor and almost every other part you have met. Disconnect a resistor or a lamp, and it is simply off. **Disconnect a capacitor, and it may still be loaded.**
+
+      It is also why a capacitor is not a small battery, even though both can light a lamp. A battery makes its energy from chemicals and holds its voltage steady for hours. A capacitor only hands back what was put into it, and its voltage falls the whole time it is being emptied. Lesson 5.1.5 followed that fall.
+    breaks: |
+      A latched spring stays compressed for years. A real capacitor slowly leaks: a tiny current creeps through its insulator, and the voltage sinks. For some capacitors that takes minutes. For others it takes days or longer. You can't tell which by looking.
+    simpler: |
+      A charged capacitor stays charged when you disconnect it. It lets go only when something connects its two leads together.
+    deeper: |
+      The energy is stored in the gap between the plates. Charge on one plate pulls on the opposite charge on the other, the way a stretched rubber sheet pulls back toward flat. The tank and rubber sheet of lesson 5.1.1 is a fair picture of it: the stretched sheet is where the energy sits.
+    another: |
+      Think of a mousetrap that has been set. It sits on the floor doing nothing, and it looks the same as one that has gone off. All the energy is still in it, waiting for something to touch the plate.
+
+  - type: teach
+    title: How much energy?
+    figure:
+      scene: rc
+      config:
+        volts: [5, 10, 20]
+        startVolts: 10
+        ohms: 1000
+        farads: 1000e-6
+        start: full
+        energy: true
+        expect: { energy: 0.05 }
+      caption: "The same 1,000 µF capacitor, fully charged. Slide the battery voltage and watch the stored energy."
+    body: |
+      The energy in a charged capacitor depends on two things: how big the capacitor is, and the voltage it is charged to.
+
+      **Energy = ½ × C × V²**
+
+      - **C** is the capacitance, in **farads**.
+      - **V** is the voltage across it, in volts.
+      - The answer is in **joules**.
+
+      **The step that catches people is the unit.** Capacitors are labeled in microfarads, and the formula needs farads. A microfarad is a millionth of a farad, so divide by 1,000,000.
+
+      **Take the experiment's capacitor: 1,000 µF charged to 10 V.**
+
+      1. Change the unit: 1,000 ÷ 1,000,000 = 0.001 F
+      2. Square the voltage: 10 × 10 = 100
+      3. Multiply: ½ × 0.001 × 100 = **0.05 J**
+
+      0.05 J is 50 mJ, which is what the experiment showed.
+
+      **The voltage counts twice.** Slide the battery in the picture to 20 V:
+
+      ½ × 0.001 × 20 × 20 = ½ × 0.001 × 400 = 0.2 J
+
+      That is 200 mJ. **Twice the voltage stores four times the energy.** At 5 V the same capacitor holds only 12.5 mJ, a quarter of what it holds at 10 V. Power in a resistor went up the same way in lesson 4.1.3: doubling the voltage gave four times the power.
+
+      **How much is 50 mJ?** Very little. Lesson 4.1.1 said that lifting an apple from the floor to a table takes about one joule. This capacitor holds a twentieth of that. It can light a small lamp for a moment, and that is all.
+
+      Now a different capacitor: the one that fires a camera flash. It is about 100 µF, charged to about 300 V.
+
+      1. 100 ÷ 1,000,000 = 0.0001 F
+      2. 300 × 300 = 90,000
+      3. ½ × 0.0001 × 90,000 = **4.5 J**
+
+      It is a tenth the capacitance of the one in the experiment, and it holds ninety times the energy. **The high voltage is what makes the difference.**
+    simpler: |
+      Half, times the farads, times the volts, times the volts again. Double the voltage and the energy goes up four times.
+    deeper: |
+      Why the half? The battery does not push every bit of charge against the full voltage. The first charge goes onto an empty capacitor, against no voltage at all. The last goes on against nearly the full voltage. On average the charge was pushed against half the final voltage, and that average is where the ½ comes from.
+
+      The charge itself is Q = C × V, from lesson 5.1.2. So the energy can also be written as ½ × Q × V.
+
+  - type: teach
+    title: Unplugged is not the same as safe
+    body: |
+      **First, the reassuring part.** The capacitors in this course are charged from small batteries, to a few volts. Lesson 2.2.7 showed that a 9 V battery can't push a current you could even feel through dry skin. The same is true of a capacitor charged to 9 V. You can handle the capacitors in a battery-powered kit freely.
+
+      **Capacitors inside equipment that plugs into the wall are a different matter.** They are charged to far higher voltages:
+
+      - **Power supplies** for computers, televisions and chargers: commonly a few hundred volts.
+      - **Camera flash units**, including the ones in cheap disposable cameras: around 300 V, made from a single small battery.
+      - **Microwave ovens:** around 2,000 V.
+      - **Old televisions and monitors** with a glass picture tube: many thousands of volts.
+
+      Lesson 2.2.7 gave the two conditions for a dangerous shock: enough voltage to push a harmful current through you, and a source that can keep that current going. A large capacitor at hundreds of volts meets both. **It can injure or kill.**
+
+      And it can do so with the plug pulled out. You have seen why: a capacitor holds its charge when it is disconnected. **Unplugging the equipment removes the supply. It does not empty the capacitors.** They can stay charged for minutes, for hours, and sometimes for much longer.
+
+      **How designers deal with it: the bleed resistor.** A resistor with a high value is wired permanently across the capacitor. While the equipment runs, it wastes only a trickle of current. Once the power is off, it is a discharge path, and the capacitor empties through it.
+
+      How fast? That is the time constant from lesson 5.1.4. Take a 100 µF capacitor with a 470 kΩ bleed resistor:
+
+      R × C = 470,000 × 0.0001 = 47 seconds
+
+      After five time constants, about four minutes, it is effectively empty.
+
+      **But a bleed resistor is not a promise.** Some equipment has none. And a resistor can fail, leaving the capacitor charged with nothing to drain it. That is why technicians who repair this equipment never assume. They are trained to make the capacitors safe, and they measure the voltage with a meter before they touch anything.
+
+      **For you, the rule is short:**
+
+      **Don't open anything that plugs into the wall, even when it is unplugged. That includes camera flash units, which run from a small battery and still charge a capacitor to hundreds of volts.**
+
+      Nothing in this course ever needs you to.
+    simpler: |
+      Small capacitors on a battery are harmless. Big ones inside wall-powered equipment can hold a deadly charge long after the plug is pulled. Leave that equipment closed.
+    deeper: |
+      There is one caution at low voltage too. A very large capacitor, thousands of microfarads or more, can't shock you at 9 V or 12 V. But if a piece of metal joins its two leads, all of its energy leaves in an instant. That can make a spark and heat the metal. Empty a large capacitor through a resistor or a lamp, as the experiment did, and never by bridging its leads.
+
+      A fuse is no help with any of this. Lesson 4.3.1 explained that fuses protect wiring, and not people. In any case, the capacitor's charge is already inside the equipment, past the fuse.
+    another: |
+      A pressure cooker stays dangerous after the stove is turned off. The heat source is gone, but the pressure is still inside, and it stays until it has been let out. Turning off the stove and unplugging the equipment are the same kind of step: necessary, and not enough.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: energy-in-a-capacitor
+    question:
+      kind: numeric
+      prompt: |
+        A **2,200 µF** capacitor is charged to **10 V**.
+
+        **How much energy is stored in it?**
+
+        Energy = ½ × C × V², with C in farads.
+      template: "C = {farads}\nEnergy = {joules}"
+      blanks:
+        - { id: farads, answer: 0.0022, unit: F }
+        - { id: joules, answer: 0.11, unit: J }
+      hints:
+        - "Microfarads to farads: divide by 1,000,000. So 2,200 µF = 0.0022 F."
+        - "10 × 10 = 100. Then ½ × 0.0022 × 100."
+      correct: |
+        **Right: 0.11 J.**
+
+        2,200 µF is 0.0022 F. The voltage squared is 10 × 10 = 100.
+
+        ½ × 0.0022 × 100 = 0.11 J, which is 110 mJ.
+      recognized:
+        - when: { farads: 0.0022, joules: 0.22 }
+          misconception: forgets-the-half
+          feedback: |
+            **Nearly.** 0.0022 × 100 = 0.22 is right as far as it goes, but the formula starts with a half.
+
+            ½ × 0.0022 × 100 = **0.11 J**.
+        - when: { farads: 0.0022, joules: 0.011 }
+          misconception: forgets-to-square-voltage
+          feedback: |
+            **Not quite.** That is ½ × 0.0022 × 10. The voltage has to be squared: 10 × 10 = 100.
+
+            ½ × 0.0022 × 100 = **0.11 J**.
+        - when: { farads: 0.0022, joules: 110 }
+          misconception: answers-in-millijoules
+          feedback: |
+            **Right amount, different unit.** 110 is the energy in millijoules. The blank asks for joules.
+
+            ½ × 0.0022 × 100 = **0.11 J**, and 0.11 J is 110 mJ.
+        - when: { farads: 2200 }
+          misconception: leaves-capacitance-in-microfarads
+          feedback: |
+            **Not quite.** 2,200 is the capacitance in microfarads. The formula needs farads, and a microfarad is a millionth of a farad.
+
+            2,200 ÷ 1,000,000 = 0.0022 F. Then ½ × 0.0022 × 100 = **0.11 J**.
+        - when: { farads: 2.2 }
+          misconception: divides-by-a-thousand
+          feedback: |
+            **Not quite.** Dividing by 1,000 gives millifarads. To reach farads from microfarads, divide by 1,000,000.
+
+            2,200 ÷ 1,000,000 = 0.0022 F. Then ½ × 0.0022 × 100 = **0.11 J**.
+      fallback: |
+        **Not quite.** Take it one step at a time.
+
+        1. Change the unit: 2,200 µF ÷ 1,000,000 = 0.0022 F
+        2. Square the voltage: 10 × 10 = 100
+        3. Multiply: ½ × 0.0022 × 100 = 0.11
+
+        The capacitor holds **0.11 J**.
+      simpler: |
+        2,200 µF is 0.0022 F. Half of 0.0022 is 0.0011. Times 100 is 0.11 J.
+      deeper: |
+        A capacitor this size is common across the power supply of an audio amplifier. A tenth of a joule sounds like nothing, but it is released in thousandths of a second when the music demands it. The smoothing capacitor of lesson 5.2.2 earns its place in exactly this way.
+    variants:
+      - kind: numeric
+        prompt: |
+          A **470 µF** capacitor is charged to **20 V**.
+
+          **How much energy is stored in it?**
+
+          Energy = ½ × C × V², with C in farads.
+        template: "C = {farads}\nEnergy = {joules}"
+        blanks:
+          - { id: farads, answer: 0.00047, unit: F }
+          - { id: joules, answer: 0.094, unit: J }
+        hints:
+          - "Microfarads to farads: divide by 1,000,000. So 470 µF = 0.00047 F."
+          - "20 × 20 = 400. Then ½ × 0.00047 × 400."
+        correct: |
+          **Right: 0.094 J.**
+
+          470 µF is 0.00047 F. The voltage squared is 20 × 20 = 400.
+
+          ½ × 0.00047 × 400 = 0.094 J, which is 94 mJ.
+        recognized:
+          - when: { farads: 0.00047, joules: 0.188 }
+            misconception: forgets-the-half
+            feedback: |
+              **Nearly.** 0.00047 × 400 = 0.188 is right as far as it goes, but the formula starts with a half.
+
+              ½ × 0.00047 × 400 = **0.094 J**.
+          - when: { farads: 0.00047, joules: 0.0047 }
+            misconception: forgets-to-square-voltage
+            feedback: |
+              **Not quite.** That is ½ × 0.00047 × 20. The voltage has to be squared: 20 × 20 = 400.
+
+              ½ × 0.00047 × 400 = **0.094 J**.
+          - when: { farads: 0.00047, joules: 94 }
+            misconception: answers-in-millijoules
+            feedback: |
+              **Right amount, different unit.** 94 is the energy in millijoules. The blank asks for joules.
+
+              ½ × 0.00047 × 400 = **0.094 J**, and 0.094 J is 94 mJ.
+          - when: { farads: 470 }
+            misconception: leaves-capacitance-in-microfarads
+            feedback: |
+              **Not quite.** 470 is the capacitance in microfarads. The formula needs farads, and a microfarad is a millionth of a farad.
+
+              470 ÷ 1,000,000 = 0.00047 F. Then ½ × 0.00047 × 400 = **0.094 J**.
+          - when: { farads: 0.47 }
+            misconception: divides-by-a-thousand
+            feedback: |
+              **Not quite.** Dividing by 1,000 gives millifarads. To reach farads from microfarads, divide by 1,000,000.
+
+              470 ÷ 1,000,000 = 0.00047 F. Then ½ × 0.00047 × 400 = **0.094 J**.
+        fallback: |
+          **Not quite.** Take it one step at a time.
+
+          1. Change the unit: 470 µF ÷ 1,000,000 = 0.00047 F
+          2. Square the voltage: 20 × 20 = 400
+          3. Multiply: ½ × 0.00047 × 400 = 0.094
+
+          The capacitor holds **0.094 J**.
+        simpler: |
+          470 µF is 0.00047 F. Half of 400 is 200. And 0.00047 × 200 = 0.094 J.
+        deeper: |
+          Compare this with the 2,200 µF capacitor at 10 V, which holds 0.11 J. This one has about a fifth of the capacitance and nearly the same energy. Doubling the voltage made up almost all of the difference.
+
+  - type: question
+    id: double-the-voltage
+    question:
+      kind: choice
+      prompt: |
+        A capacitor charged to **5 V** holds **10 mJ** of energy.
+
+        The same capacitor is now charged to **10 V**.
+
+        **How much energy does it hold?**
+      hints:
+        - "Look at the formula: ½ × C × V². Which part changed, and what happens to it when it is squared?"
+        - "The voltage doubled. Two squared is four."
+      options:
+        - id: a
+          text: "40 mJ"
+          correct: true
+          short: "Twice the voltage, squared, is four times the energy."
+          feedback: |
+            **Right.** The energy goes with the voltage squared. The voltage doubled, and 2 × 2 = 4, so the energy is four times as much: 4 × 10 = 40 mJ.
+        - id: b
+          text: "20 mJ"
+          misconception: energy-proportional-to-voltage
+          short: "The voltage is squared, so doubling it gives four times."
+          feedback: |
+            **Not quite.** Double the voltage, double the energy sounds fair. But the formula has V², so the voltage counts twice.
+
+            2 × 2 = 4, and 4 × 10 mJ = **40 mJ**.
+        - id: c
+          text: "10 mJ. It is the same capacitor, so it holds the same energy."
+          misconception: energy-fixed-by-capacitance
+          short: "The capacitance is fixed. The energy also depends on the voltage."
+          feedback: |
+            **Not quite.** The capacitance hasn't changed, but the capacitance is only how much the capacitor holds for each volt. Charge it to a higher voltage and more goes in.
+
+            The energy goes with V². Twice the voltage is four times the energy: **40 mJ**.
+        - id: d
+          text: "100 mJ"
+          misconception: squares-the-wrong-number
+          short: "Square the change in voltage, not the energy."
+          feedback: |
+            **Not quite.** 100 is 10 squared, but the 10 mJ isn't the thing to square. Square how much the voltage changed.
+
+            The voltage doubled, 2 × 2 = 4, and 4 × 10 mJ = **40 mJ**.
+      simpler: |
+        Double the volts, four times the energy. 10 mJ becomes 40 mJ.
+      deeper: |
+        You can find the capacitance from these numbers. 10 mJ is 0.01 J, and 0.01 = ½ × C × 25, so C = 0.0008 F, which is 800 µF. Check it at 10 V: ½ × 0.0008 × 100 = 0.04 J. That is 40 mJ.
+    variants:
+      - kind: choice
+        prompt: |
+          A capacitor charged to **4 V** holds **2 mJ** of energy.
+
+          The same capacitor is now charged to **12 V**.
+
+          **How much energy does it hold?**
+        hints:
+          - "How many times bigger is the new voltage?"
+          - "The voltage went up three times. Three squared is nine."
+        options:
+          - id: a
+            text: "18 mJ"
+            correct: true
+            short: "Three times the voltage, squared, is nine times the energy."
+            feedback: |
+              **Right.** The voltage went up three times, and the energy goes with the voltage squared. 3 × 3 = 9, and 9 × 2 mJ = 18 mJ.
+          - id: b
+            text: "6 mJ"
+            misconception: energy-proportional-to-voltage
+            short: "The voltage is squared, so three times gives nine times."
+            feedback: |
+              **Not quite.** Three times the voltage, three times the energy sounds fair. But the formula has V², so the voltage counts twice.
+
+              3 × 3 = 9, and 9 × 2 mJ = **18 mJ**.
+          - id: c
+            text: "2 mJ. It is the same capacitor, so it holds the same energy."
+            misconception: energy-fixed-by-capacitance
+            short: "The capacitance is fixed. The energy also depends on the voltage."
+            feedback: |
+              **Not quite.** The capacitance hasn't changed, but a capacitor charged to a higher voltage has more in it.
+
+              The energy goes with V². Three times the voltage is nine times the energy: **18 mJ**.
+          - id: d
+            text: "10 mJ"
+            misconception: adds-the-voltage-difference
+            short: "The energy doesn't go up by the extra volts. It multiplies."
+            feedback: |
+              **Not quite.** Adding the 8 extra volts to the 2 mJ mixes two different things. The energy changes by multiplying.
+
+              The voltage went up three times, 3 × 3 = 9, and 9 × 2 mJ = **18 mJ**.
+        simpler: |
+          Three times the volts, nine times the energy. 2 mJ becomes 18 mJ.
+        deeper: |
+          This is why high-voltage capacitors deserve so much more respect than low-voltage ones. Going from 12 V to 300 V is 25 times the voltage, and 625 times the energy in the same capacitance.
+
+  - type: question
+    id: unplugged-means-safe
+    question:
+      kind: choice
+      prompt: |
+        A friend's microwave oven has stopped working. They pull out the plug and reach for a screwdriver.
+
+        "It's unplugged," they say. "There's no electricity in it now."
+
+        **What is wrong with that?**
+      hints:
+        - "What did the capacitor do in the experiment when it was switched to Hold?"
+        - "Unplugging removes the supply. Does it empty a charged capacitor?"
+      options:
+        - id: a
+          text: "A capacitor inside can still be charged to a dangerous voltage."
+          correct: true
+          short: "Unplugging removes the supply. It doesn't empty the capacitor."
+          feedback: |
+            **Right.** A capacitor keeps its charge when it is disconnected, and the one in a microwave oven is charged to around 2,000 V. It can hold a deadly charge long after the plug is out.
+
+            The right move is to leave the oven closed and take it to someone trained to repair it.
+        - id: b
+          text: "Nothing. With no supply connected, there can be no voltage inside."
+          misconception: unplugged-means-safe
+          short: "A capacitor is a store. It stays charged with the supply gone."
+          feedback: |
+            **Not quite.** That holds for a lamp or a heater. It does not hold for a capacitor, which stores what was put into it. In the experiment, the capacitor on Hold kept its full voltage with nothing connected.
+
+            **A capacitor inside the oven can still be charged to a dangerous voltage.** The oven should stay closed.
+        - id: c
+          text: "Only that they should wait a few seconds first, since a capacitor empties almost at once."
+          misconception: capacitor-empties-by-itself
+          short: "With no path, it doesn't empty. It can stay charged for a long time."
+          feedback: |
+            **Not quite.** A capacitor empties quickly only when something gives its charge a path. Left alone, it can stay charged for minutes, hours or longer. A bleed resistor is meant to drain it, but bleed resistors can fail, and nobody can see that from outside.
+
+            **A capacitor inside can still be charged to a dangerous voltage.** The oven should stay closed.
+        - id: d
+          text: "Nothing, as long as the oven's fuse is still good. The fuse protects them."
+          misconception: fuse-protects-people
+          short: "A fuse protects wiring, and the charge is already past it."
+          feedback: |
+            **Not quite.** Lesson 4.3.1 explained that a fuse protects wires and equipment, and does not protect people. Here it is even less help: the charge is already inside, in the capacitor.
+
+            **A capacitor inside can still be charged to a dangerous voltage.** The oven should stay closed.
+      simpler: |
+        Unplugged, the capacitor inside can still be full. The oven stays shut.
+      deeper: |
+        A microwave oven's capacitor normally has a bleed resistor built into it. That is good design, and it is the reason most of them are empty a minute after the oven stops. The danger is the one that isn't, and from the outside it looks the same.
+    variants:
+      - kind: choice
+        prompt: |
+          Four things a beginner might do. Only one of them is sensible.
+
+          **Which one?**
+        hints:
+          - "Two things decide the danger: the voltage a capacitor is charged to, and whether it could still be charged."
+          - "Which of these involves only a small battery's voltage?"
+        options:
+          - id: a
+            text: "Build a circuit with a 1,000 µF capacitor on a 9 V battery, and handle it freely."
+            correct: true
+            short: "9 V can't push a harmful current through you."
+            feedback: |
+              **Right.** A capacitor charged from a 9 V battery is at 9 V, and that is far too little to push a harmful current through skin. This is ordinary bench work.
+
+              The other three all involve capacitors charged to hundreds of volts, which can stay charged after the power is gone.
+          - id: b
+            text: "Open a computer power supply, because it has been unplugged since yesterday."
+            misconception: time-makes-it-safe
+            short: "It may have drained. Nobody can tell that by looking."
+            feedback: |
+              **Not quite.** A day is usually long enough for a working bleed resistor to do its job. But a bleed resistor can fail, and a capacitor with no drain path can stay charged far longer. From outside, a full one and an empty one look the same.
+
+              The sensible one is **the 9 V battery circuit**. A capacitor at 9 V can't hurt you.
+          - id: c
+            text: "Take apart a disposable camera's flash, because it only has a 1.5 V battery."
+            misconception: small-battery-means-low-voltage-inside
+            short: "The flash circuit steps 1.5 V up to about 300 V."
+            feedback: |
+              **Not quite.** The battery is 1.5 V, but the flash circuit steps that up and charges its capacitor to about 300 V. That capacitor holds several joules, and it can stay charged long after the battery is removed.
+
+              The sensible one is **the 9 V battery circuit**. A capacitor at 9 V can't hurt you.
+          - id: d
+            text: "Open an old picture-tube television, after switching it off at its own power button."
+            misconception: unplugged-means-safe
+            short: "It holds thousands of volts, switched off or unplugged."
+            feedback: |
+              **Not quite.** An old picture-tube set holds many thousands of volts, and it can keep them with the power off. Switching off, or unplugging, removes the supply. It doesn't empty what is already stored.
+
+              The sensible one is **the 9 V battery circuit**. A capacitor at 9 V can't hurt you.
+        simpler: |
+          Battery circuits are fine. Anything with hundreds of volts inside stays closed.
+        deeper: |
+          The camera is the one that surprises people most. It is small, it is cheap, and its battery is harmless. The capacitor is what matters: voltage is what pushes current through a person, and that circuit exists to make a high voltage.
+
+  - type: question
+    id: what-a-bleed-resistor-does
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Inside a power supply, a 470 kΩ resistor is wired permanently across the large capacitor.
+
+        **What is that resistor for?**
+      hints:
+        - "Think about what happens after the supply is switched off."
+        - "Without it, the capacitor's charge would have no path to leave by."
+      options:
+        - id: a
+          text: "It gives the capacitor a path to empty through once the power is off."
+          correct: true
+          short: "It drains the stored charge, so the capacitor doesn't stay loaded."
+          feedback: |
+            **Right.** This is a bleed resistor. While the supply runs, it wastes only a trickle of current. Once the power is off, the capacitor discharges through it, with a time constant of R × C.
+        - id: b
+          text: "It slows down how fast the capacitor charges."
+          misconception: confuses-parallel-with-series-resistor
+          short: "That takes a resistor in series. This one is across the capacitor."
+          feedback: |
+            **Not quite.** A resistor slows charging when the charging current has to pass through it, which means it is in series with the capacitor. This one is across the capacitor, so the charging current doesn't go through it.
+
+            **It is there to give the capacitor a path to empty through** once the power is off.
+        - id: c
+          text: "It lets the capacitor store more energy."
+          misconception: resistor-adds-storage
+          short: "A resistor stores nothing. It only turns energy into heat."
+          feedback: |
+            **Not quite.** A resistor can't store energy. It turns electrical energy into heat. The stored energy depends only on the capacitance and the voltage: ½ × C × V².
+
+            **The resistor is there to give the capacitor a path to empty through** once the power is off.
+        - id: d
+          text: "It makes the supply safe to touch while it is running."
+          misconception: bleed-resistor-protects-live-circuit
+          short: "While it runs, the capacitor is at full voltage."
+          feedback: |
+            **Not quite.** While the supply is running, the capacitor is kept at its full voltage, and the resistor changes nothing about that. Its job starts when the power stops.
+
+            **It gives the capacitor a path to empty through** once the power is off.
+      simpler: |
+        It is a slow drain. When the power goes off, the capacitor empties through it.
+      deeper: |
+        Choosing the value is a trade. A small resistance empties the capacitor quickly, and wastes more power as heat the whole time the supply is on. A large one wastes almost nothing, and takes longer to make the equipment safe. Designers pick the largest value that still drains the capacitor in a reasonable time.
+    variants:
+      - kind: choice
+        prompt: |
+          A 100 µF capacitor has a 100 kΩ bleed resistor across it. The time constant is
+
+          R × C = 100,000 × 0.0001 = 10 seconds.
+
+          The power is switched off, and the bleed resistor is working properly.
+
+          **About how long until the capacitor is effectively empty?**
+        hints:
+          - "What fraction is still there after one time constant?"
+          - "Lesson 5.1.4: effectively finished after about five time constants."
+        options:
+          - id: a
+            text: "About 50 seconds."
+            correct: true
+            short: "Five time constants: 5 × 10 s."
+            feedback: |
+              **Right.** A capacitor is effectively empty after about five time constants, and 5 × 10 = 50 seconds. By then less than a hundredth of the voltage is left.
+          - id: b
+            text: "About 10 seconds."
+            misconception: one-time-constant-finishes-it
+            short: "After one time constant, more than a third is still there."
+            feedback: |
+              **Not quite.** One time constant takes away about 63% of the voltage. About 37% is still there, which on a high-voltage capacitor is still dangerous.
+
+              It takes about five time constants to empty it: 5 × 10 = **50 seconds**.
+          - id: c
+            text: "At once. A resistor across it empties it immediately."
+            misconception: capacitor-dumps-instantly
+            short: "It drains through the resistor at a pace set by R × C."
+            feedback: |
+              **Not quite.** A capacitor empties through a resistor gradually: fast at first, then ever more slowly. The time constant, 10 seconds here, sets the pace.
+
+              It is effectively empty after about five time constants: **50 seconds**.
+          - id: d
+            text: "Never. A capacitor keeps its charge once the power is off."
+            misconception: ignores-discharge-path
+            short: "It keeps its charge only when there is no path. The resistor is a path."
+            feedback: |
+              **Not quite.** A capacitor holds its charge when nothing connects its plates. Here the bleed resistor does connect them, so the charge drains through it.
+
+              It is effectively empty after about five time constants: 5 × 10 = **50 seconds**.
+        simpler: |
+          Five time constants. Five times 10 seconds is 50 seconds.
+        deeper: |
+          "Working properly" is doing a lot of work in that question. The sum tells a technician how long to wait. It does not tell them the resistor is still intact, which is why they measure the voltage as well.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A charged capacitor keeps its energy after it is disconnected. At a few volts that is harmless. At hundreds of volts it can kill, so equipment that plugs into the wall stays closed.**
+
+      That completes Chapter 5: what a capacitor is, how it charges and discharges, and how it is used to smooth, to time and to store. Chapter 6 is next: diodes and LEDs.
+    points:
+      - "Energy = ½ × C × V², with C in farads. Twice the voltage stores four times the energy."
+      - Unplugging removes the supply. It does not empty a charged capacitor.
+      - A bleed resistor drains a capacitor after the power goes off, at a pace set by R × C. It can fail.
+      - Capacitors on small batteries are safe to handle. Leave wall-powered equipment and camera flashes unopened.
+    bench:
+      text: |
+        You need a 9 V battery, a 1,000 µF electrolytic capacitor rated for 16 V or more, an LED and a 470 Ω resistor.
+
+        Touch the capacitor's leads to the battery's terminals for a couple of seconds: the longer lead to +, and the striped side to −. Then take the battery away and put it down.
+
+        Wait a full minute. Now connect the LED and the resistor in a chain across the capacitor, with the LED's long leg toward the capacitor's longer lead. The LED flashes and fades. It ran on energy that sat in the capacitor for that minute.
+
+        Work out how much that was: ½ × 0.001 × 9 × 9. You should get about 0.04 J.
+
+        Do this only with a small battery, and get the capacitor the right way round. Never charge a capacitor from anything that plugs into the wall.

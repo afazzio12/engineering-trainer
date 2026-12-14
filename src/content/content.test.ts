@@ -9,6 +9,9 @@ import { MATERIALS } from '../sim/materials';
 import { analyze, blownFuses, drawingsOf, hotParts, litParts, settle, type Changes } from '../sim/schematic';
 import { analyzeBoard, netOf, parseHole, type BoardPart } from '../sim/breadboard';
 import { efficiency, joules, runHours, wattHours, wireHeat, type TimeUnit } from '../sim/power';
+import { CAPS_EVENTS, checkBucket, checkCapSum, checkRipple } from '../sim/caps';
+import { CAPPARTS_EVENTS, checkCapCode, checkCapFit } from '../sim/capcode';
+import { RC_EVENTS, checkCurves, checkRc } from '../sim/rc';
 import { allFigures, course, lessonOrder, lessons, loopConfigOf, questionScreens } from './load';
 import type { Figure, LoopConfig, QuestionBody } from './schema';
 
@@ -32,7 +35,7 @@ const KNOWN_EVENTS = [
   'slide', 'turn', 'cell-flipped', 'shorted', 'revealed-all',
   'hole', 'hole-row', 'hole-rail', 'xray-on', 'xray-off', 'placed', 'mismatch', 'unsafe', 'ohms-live', 'ohms-safe', 'beep', 'no-beep', 'found', 'sorted',
 ];
-const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/, /^node(-\w+)?$/, /^switch-\w+-(closed|open)$/, /^button-\w+$/, /^(lit|dark)-\w+$/, /^drawing-\d$/, /^symbol(-\w+)?$/, /^board-(short|same-row|over|lit|backward)$/, /^dial-(off|volts|ohms|beep|amps)$/, /^lead-[va]$/, /^ready-(volts|ohms|beep|amps)$/, /^slide-\w+-\d+(\.\d+)?$/, /^fault-\w+-(open|short|off)$/, /^reading-\w+-\d+(\.\d+)?$/, /^step-\d$/, /^turn-\d+$/, /^pack-\d+(\.\d+)?$/, /^cells-\d$/, /^mode-(series|parallel)$/, /^watts-\w+-\d+(\.\d+)?$/, /^(hot|cool|blown|replaced)-\w+$/, /^joules-\w+-\d+$/, /^pv-\d+(\.\d+)?-\d+(\.\d+)?$/, /^power-\d+(\.\d+)?$/, /^hours-\d+(\.\d+)?$/, /^drain-\d+-\d+(\.\d+)?$/, /^reveal-\w+$/, /^wire-\d+(\.\d+)?-\d+(\.\d+)?$/, /^temp-(cool|warm|hot|danger)$/, /^device-\w+$/];
+const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/, /^node(-\w+)?$/, /^switch-\w+-(closed|open)$/, /^button-\w+$/, /^(lit|dark)-\w+$/, /^drawing-\d$/, /^symbol(-\w+)?$/, /^board-(short|same-row|over|lit|backward)$/, /^dial-(off|volts|ohms|beep|amps)$/, /^lead-[va]$/, /^ready-(volts|ohms|beep|amps)$/, /^slide-\w+-\d+(\.\d+)?$/, /^fault-\w+-(open|short|off)$/, /^reading-\w+-\d+(\.\d+)?$/, /^step-\d$/, /^turn-\d+$/, /^pack-\d+(\.\d+)?$/, /^cells-\d$/, /^mode-(series|parallel)$/, /^watts-\w+-\d+(\.\d+)?$/, /^(hot|cool|blown|replaced)-\w+$/, /^joules-\w+-\d+$/, /^pv-\d+(\.\d+)?-\d+(\.\d+)?$/, /^power-\d+(\.\d+)?$/, /^hours-\d+(\.\d+)?$/, /^drain-\d+-\d+(\.\d+)?$/, /^reveal-\w+$/, /^wire-\d+(\.\d+)?-\d+(\.\d+)?$/, /^temp-(cool|warm|hot|danger)$/, /^device-\w+$/, ...CAPS_EVENTS, ...CAPPARTS_EVENTS, ...RC_EVENTS];
 
 /** What the voltmeter in a loop figure reads at the start (red probe compared with black). */
 function startingVolts(config: LoopConfig): number | undefined {
@@ -357,6 +360,22 @@ describe.each(written)('lesson %s', (id) => {
         expect([...ratings].sort((a, b) => a - b), 'ratings go smallest first').toEqual(ratings);
         if (config.highlight !== undefined) expect(ratings, 'the highlighted rating is not one of those drawn').toContain(config.highlight);
       }
+    }
+  });
+
+  it('has capacitor pictures that are set up properly and match the text', () => {
+    const checkers: Record<string, (config: Record<string, unknown>) => string[]> = {
+      bucket: checkBucket,
+      capsum: checkCapSum,
+      ripple: checkRipple,
+      capcode: checkCapCode,
+      capfit: checkCapFit,
+      rc: checkRc,
+      curves: checkCurves,
+    };
+    for (const figure of allFigures(lesson)) {
+      const check = checkers[figure.scene];
+      if (check) expect(check((figure.config ?? {}) as Record<string, unknown>), `${figure.scene} picture`).toEqual([]);
     }
   });
 

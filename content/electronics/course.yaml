@@ -56,4 +56,13 @@ chapters:
       - id: "4.3"
         title: Protection and efficiency
         lessons: ["4.3.1", "4.3.2", "4.3.3"]
-comingNext: Chapter 5 (Capacitors) is next, followed by the rest of the course.
+  - id: 5
+    title: Capacitors
+    sections:
+      - id: "5.1"
+        title: What a capacitor does
+        lessons: ["5.1.1", "5.1.2", "5.1.3", "5.1.4", "5.1.5", "5.1.6"]
+      - id: "5.2"
+        title: Using capacitors
+        lessons: ["5.2.1", "5.2.2", "5.2.3", "5.2.4", "5.2.5"]
+comingNext: Chapter 6 (Diodes and LEDs) is next, followed by the rest of the course.

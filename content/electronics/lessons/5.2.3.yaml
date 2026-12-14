@@ -1,0 +1,606 @@
+id: "5.2.3"
+title: "Timing with R and C"
+minutes: 6
+goal: Choose a resistor and a capacitor to produce a wanted delay, using delay = R × C.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: rc
+      config:
+        volts: 10
+        ohms: 10000
+        farads: 100e-6
+        threshold: 6.32
+        graph: true
+        span: 5
+        controls: false
+        mode: charge
+        at: 0
+        expect: { tau: 1, reach: 1 }
+    prompt: |
+      This circuit is a timer. When the switch moves to "charge", the capacitor starts to fill through the resistor. A dashed line is marked at 6.32 V. When the capacitor's voltage crosses that line, a buzzer sounds.
+
+      With a 10 kΩ resistor and a 100 µF capacitor, that takes 1 second.
+
+      **You want a longer delay. Which part would you change?**
+    options:
+      - { id: a, text: "Only the capacitor. A bigger one takes longer to fill. The resistor makes no difference to the time." }
+      - { id: b, text: "Only the resistor. A bigger one slows the charge down. The capacitor just holds whatever arrives." }
+      - { id: c, text: "Either one. A bigger capacitor or a bigger resistor would both make the delay longer." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: rc
+      config:
+        volts: 10
+        ohms: [10000, 22000, 47000, 100000]
+        farads: [47e-6, 100e-6, 220e-6]
+        startFarads: 100e-6
+        threshold: 6.32
+        target: 4.7
+        tolerance: 0.05
+        graph: true
+        span: 10
+        expect: { tau: 1, reach: 1 }
+    intro: |
+      **Here is the timer, ready to run.** Tap "Charge" to start it. The graph draws the capacitor's voltage as it climbs, and the line under the graph tells you how long it took to cross the dashed line.
+
+      Two sliders set the resistor and the capacitor. Moving a slider empties the capacitor, so tap "Charge" again after each change.
+
+      Your aim, in the end, is a delay of **4.7 seconds**.
+    tasks:
+      - id: first
+        text: Tap "Charge" and wait for the voltage to cross the dashed line
+        event: reached-1
+        caption: "1 second, with 10 kΩ and 100 µF."
+      - id: resistor
+        text: Slide the resistor up to 22 kΩ, leave the capacitor alone, and tap "Charge"
+        event: reached-2.2
+        caption: "2.2 seconds. The capacitor wasn't touched. A bigger resistor alone made the delay longer."
+      - id: aim
+        text: Now find a resistor and a capacitor that hit the 4.7 second aim
+        event: on-target
+        caption: "On target. Two pairs do it: 47 kΩ with 100 µF, and 100 kΩ with 47 µF."
+    responses:
+      c: |
+        **Your guess: either one would make the delay longer. Correct.**
+
+        With the capacitor left at 100 µF, changing only the resistor from 10 kΩ to 22 kΩ took the delay from 1 s to 2.2 s. Changing the capacitor shifts it too.
+
+        And two different pairs hit 4.7 s: 47 kΩ with 100 µF, and 100 kΩ with 47 µF. **The delay depends on the resistor and the capacitor together.**
+      a: |
+        **Your guess: only the capacitor matters.**
+
+        A bigger capacitor does take longer to fill. But the second task changed only the resistor, from 10 kΩ to 22 kΩ, and the delay went from 1 s to 2.2 s.
+
+        The resistor sets how fast charge can flow in. A bigger resistor means a smaller current, and a slower fill.
+
+        Two different pairs hit 4.7 s: 47 kΩ with 100 µF, and 100 kΩ with 47 µF. **The delay depends on the resistor and the capacitor together.**
+      b: |
+        **Your guess: only the resistor matters.**
+
+        A bigger resistor does slow things down. Changing it from 10 kΩ to 22 kΩ took the delay from 1 s to 2.2 s. But the capacitor counts just as much. A bigger capacitor needs more charge to reach the same voltage, so it takes longer at the same current.
+
+        Two different pairs hit 4.7 s: 47 kΩ with 100 µF, and 100 kΩ with 47 µF. One has the bigger resistor, and the other has the bigger capacitor.
+
+        **The delay depends on the resistor and the capacitor together.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A sand timer made of two parts
+    figure:
+      scene: rc
+      config:
+        volts: 10
+        ohms: 10000
+        farads: 100e-6
+        threshold: 6.32
+        graph: true
+        span: 5
+        controls: false
+        mode: charge
+        at: 1
+        expect: { tau: 1, reach: 1, at: { 1: 6.32 } }
+    body: |
+      **Think of a sand timer.** How long it runs depends on two things: how much sand there is, and how narrow the neck is. More sand takes longer. A narrower neck takes longer too.
+
+      An RC timer has the same two parts.
+
+      - **The capacitor is the amount of sand.** A bigger capacitor needs more charge to reach the same voltage.
+      - **The resistor is the neck.** A bigger resistor lets the charge through more slowly.
+
+      Lesson 5.1.4 gave the two a single number, the **time constant**: R × C. After one time constant, a charging capacitor has reached about 63% of the battery voltage.
+
+      That is why the dashed line sits at 6.32 V. It is 63% of this 10 V battery. So the delay is one time constant:
+
+      **Delay = R × C**
+
+      Put the resistance in ohms and the capacitance in farads, and the answer comes out in seconds. With the parts you usually meet, there is an easier way:
+
+      **kΩ × µF = milliseconds**
+
+      For the first timer: 10 kΩ × 100 µF = 1,000 ms = **1 second**.
+
+      For the one that hit the aim: 47 kΩ × 100 µF = 4,700 ms = **4.7 seconds**. And 100 kΩ × 47 µF is 4,700 ms as well. **Only the product matters.** Double one part and halve the other, and the delay doesn't change.
+    breaks: |
+      Sand runs at a steady rate, and then stops all at once. A capacitor doesn't. Lesson 5.1.3 showed that it fills quickly at first and then ever more slowly. That is why the line is set partway up, where the voltage is still climbing briskly. Near the top the curve is almost flat, and the crossing moment would be vague.
+    simpler: |
+      Bigger resistor, longer delay. Bigger capacitor, longer delay. Multiply them to get the time.
+    deeper: |
+      Why does kΩ × µF give milliseconds? A kilohm is a thousand ohms, and a microfarad is a millionth of a farad. A thousand times a millionth is a thousandth. So the answer is in thousandths of a second.
+
+      The battery voltage doesn't appear in the formula. If the line is set at 63% of whatever the battery gives, a 5 V battery and a 10 V battery produce the same delay. A higher voltage pushes charge in faster, but the line is higher too, and the two cancel.
+    another: |
+      Filling a bathtub to a mark on the side takes longer if the tub is bigger, and longer if the tap is only half open. The time depends on both.
+
+  - type: teach
+    title: Designing a delay
+    figure:
+      scene: rc
+      config:
+        volts: 10
+        ohms: 22000
+        farads: 100e-6
+        threshold: 6.32
+        graph: true
+        span: 10
+        controls: false
+        mode: charge
+        at: 2.2
+        expect: { tau: 2.2, reach: 2.2 }
+    body: |
+      Designing a timer means running the formula backward. You know the delay you want. You need the parts.
+
+      **Step 1: pick the capacitor.** Capacitors come in fewer values than resistors, so start with one you have.
+
+      **Step 2: work out the resistor.**
+
+      **R = delay ÷ C**
+
+      Or with the easy units: **kΩ = milliseconds ÷ µF**.
+
+      Say you want 2 seconds, and you have a 100 µF capacitor.
+
+      1. The delay in milliseconds: 2,000 ms
+      2. Divide by the capacitor: 2,000 ÷ 100 = **20 kΩ**
+
+      **Step 3: pick the nearest real resistor.** Resistors are sold in set values, and 20 kΩ is not a common one. The nearest common value is 22 kΩ. That gives 22 × 100 = 2,200 ms, or 2.2 seconds, which is the timer in the picture.
+
+      Is 2.2 seconds close enough to 2? For an RC timer, usually yes. The capacitor's real value can easily be 20% away from the number printed on it, so **an RC timer is a rough timer.** It is fine for "wait about two seconds before switching on". It is no good for a clock.
+
+      **What if the line is somewhere else?** A lower line is crossed sooner. A higher line is crossed later. Either way, the delay still scales with R × C: double the product, and you double the delay.
+    simpler: |
+      Choose a capacitor. Divide the delay you want by it to get the resistor. Use the nearest resistor you can buy.
+    deeper: |
+      Something has to watch the capacitor's voltage and act when it crosses the line. That is the job of a chip, and later chapters introduce the kinds that do it. One famous timer chip does little more than watch a capacitor charge through a resistor.
+
+      There are practical limits at both ends. A very small resistor fills the capacitor with a large current and wastes power. A very large one, in the millions of ohms, passes such a tiny current that leakage inside the capacitor starts to spoil the timing. Values from about 1 kΩ to 1 MΩ are the comfortable range.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: delay-from-parts
+    question:
+      kind: numeric
+      prompt: |
+        A timer uses a 33 kΩ resistor and a 100 µF capacitor. Its buzzer sounds when the capacitor reaches 63% of the battery voltage.
+
+        **How long is the delay, in seconds?**
+      template: "Delay = {seconds}"
+      blanks:
+        - { id: seconds, answer: 3.3, unit: s }
+      hints:
+        - "Reaching 63% takes one time constant: R × C."
+        - "kΩ × µF gives milliseconds. 33 × 100 = 3,300 ms. Now turn that into seconds."
+      correct: |
+        **Right: 3.3 seconds.**
+
+        Delay = R × C. In easy units, 33 kΩ × 100 µF = 3,300 ms, and 3,300 ms is 3.3 s.
+      recognized:
+        - when: { seconds: 3300 }
+          misconception: milliseconds-left-as-seconds
+          feedback: |
+            **Almost.** 3,300 is right, but it is in **milliseconds**. kΩ × µF gives thousandths of a second.
+
+            3,300 ms ÷ 1,000 = **3.3 seconds**.
+        - when: { seconds: 133 }
+          misconception: adds-r-and-c
+          feedback: |
+            **Not quite.** 133 is the two numbers added. A resistance and a capacitance can't be added. The delay is their **product**.
+
+            33 kΩ × 100 µF = 3,300 ms = **3.3 seconds**.
+        - when: { seconds: 0.33 }
+          misconception: decimal-point-slip
+          feedback: |
+            **Close.** The method is right, and the decimal point has slipped one place. 33 × 100 = 3,300 ms.
+
+            3,300 ms ÷ 1,000 = **3.3 seconds**.
+      fallback: |
+        **Not quite.** Reaching 63% takes one time constant, and the time constant is R × C.
+
+        1. Multiply in easy units: 33 kΩ × 100 µF = 3,300 ms
+        2. Turn milliseconds into seconds: 3,300 ÷ 1,000 = **3.3 seconds**
+      simpler: |
+        Multiply the two parts. 33 × 100 = 3,300 ms, which is 3.3 s.
+      deeper: |
+        The long way gives the same answer: 33,000 Ω × 0.0001 F = 3.3 s. The easy units just save counting zeros.
+    variants:
+      - kind: numeric
+        prompt: |
+          A timer uses a 4.7 kΩ resistor and a 1,000 µF capacitor. Its buzzer sounds when the capacitor reaches 63% of the battery voltage.
+
+          **How long is the delay, in seconds?**
+        template: "Delay = {seconds}"
+        blanks:
+          - { id: seconds, answer: 4.7, unit: s }
+        hints:
+          - "Reaching 63% takes one time constant: R × C."
+          - "kΩ × µF gives milliseconds. 4.7 × 1,000 = 4,700 ms. Now turn that into seconds."
+        correct: |
+          **Right: 4.7 seconds.**
+
+          4.7 kΩ × 1,000 µF = 4,700 ms, and 4,700 ms is 4.7 s. It is the same delay as 47 kΩ with 100 µF, because the product is the same.
+        recognized:
+          - when: { seconds: 4700 }
+            misconception: milliseconds-left-as-seconds
+            feedback: |
+              **Almost.** 4,700 is right, but it is in **milliseconds**. kΩ × µF gives thousandths of a second.
+
+              4,700 ms ÷ 1,000 = **4.7 seconds**.
+        fallback: |
+          **Not quite.** Reaching 63% takes one time constant, and the time constant is R × C.
+
+          1. Multiply in easy units: 4.7 kΩ × 1,000 µF = 4,700 ms
+          2. Turn milliseconds into seconds: 4,700 ÷ 1,000 = **4.7 seconds**
+        simpler: |
+          Multiply the two parts. 4.7 × 1,000 = 4,700 ms, which is 4.7 s.
+        deeper: |
+          A small resistor with a big capacitor, or a big resistor with a small capacitor: the timer can't tell the difference. The small resistor version does draw a larger current while it charges.
+
+  - type: question
+    id: both-set-the-time
+    question:
+      kind: choice
+      prompt: |
+        A friend's RC timer has too short a delay. They look in their parts box and say: "I'm stuck. The capacitor sets the time, and I don't have a bigger one."
+
+        **What is the best reply?**
+      hints:
+        - "Delay = R × C. How many parts are in that formula?"
+      options:
+        - id: a
+          text: "Swap the resistor for a bigger one. The delay depends on R × C, so either part can lengthen it."
+          correct: true
+          short: "A bigger resistor lengthens the delay just as well."
+          feedback: |
+            **Right.** A bigger resistor lets charge into the capacitor more slowly, so it takes longer to reach the line. Double the resistor, and the delay doubles, with the same capacitor.
+        - id: b
+          text: "You're right. Only the capacitor sets the timing, so you need a bigger one."
+          misconception: only-capacitor-sets-timing
+          short: "The resistor counts just as much as the capacitor."
+          feedback: |
+            **Not quite.** The capacitor is half of it. The resistor decides how fast charge flows in, and that changes the time just as much.
+
+            **Swap in a bigger resistor.** The delay is R × C, so doubling R doubles it.
+        - id: c
+          text: "Use a smaller resistor. With less in the way, the capacitor can take its time."
+          misconception: smaller-resistor-slower
+          short: "A smaller resistor fills the capacitor faster."
+          feedback: |
+            **Not quite.** A smaller resistor lets **more** current through, so the capacitor fills faster and the delay gets shorter.
+
+            **Swap in a bigger resistor.** The delay is R × C, so doubling R doubles it.
+        - id: d
+          text: "Add a second capacitor of the same size, end to end with the first."
+          misconception: capacitors-combine-like-resistors
+          short: "End to end halves the capacitance, and the delay with it."
+          feedback: |
+            **Not quite.** Lesson 5.2.1 showed that two equal capacitors in series come to half of one. That would halve the delay. Side by side would have doubled it.
+
+            The simplest fix is a **bigger resistor**. The delay is R × C, so doubling R doubles it.
+      simpler: |
+        Two parts set the time. If you can't change one, change the other.
+      deeper: |
+        This is the usual way to make a timer adjustable. A capacitor can't easily be varied, but a resistor can: use the potentiometer from lesson 3.1.6 as the R, and turning the knob sets the delay.
+    variants:
+      - kind: choice
+        prompt: |
+          Two timers each sound a buzzer when the capacitor reaches 63% of the battery voltage.
+
+          - **Timer 1:** 100 kΩ and 10 µF
+          - **Timer 2:** 10 kΩ and 100 µF
+
+          **Which one has the longer delay?**
+        hints:
+          - "Work out R × C for each one."
+        options:
+          - id: a
+            text: "Neither. Both take 1 second."
+            correct: true
+            short: "Same product, same delay."
+            feedback: |
+              **Right.** Timer 1: 100 × 10 = 1,000 ms. Timer 2: 10 × 100 = 1,000 ms. The products are equal, so the delays are equal.
+          - id: b
+            text: "Timer 2. It has the bigger capacitor, and the capacitor sets the time."
+            misconception: only-capacitor-sets-timing
+            short: "Its resistor is ten times smaller, which cancels the bigger capacitor."
+            feedback: |
+              **Not quite.** Timer 2's capacitor is ten times bigger, but its resistor is ten times smaller, so charge flows in ten times faster.
+
+              Both products come to 1,000 ms. **Both take 1 second.**
+          - id: c
+            text: "Timer 1. It has the bigger resistor, and the resistor sets the time."
+            misconception: only-resistor-sets-timing
+            short: "Its capacitor is ten times smaller, which cancels the bigger resistor."
+            feedback: |
+              **Not quite.** Timer 1's resistor is ten times bigger, but its capacitor is ten times smaller, so it needs only a tenth of the charge.
+
+              Both products come to 1,000 ms. **Both take 1 second.**
+        simpler: |
+          100 × 10 and 10 × 100 are the same number. So are the delays.
+        deeper: |
+          The two timers are not the same in every way. Timer 2 charges with ten times the current, so it takes more from the battery each time it runs.
+
+  - type: question
+    id: pick-the-resistor
+    question:
+      kind: numeric
+      prompt: |
+        You want a delay of 5 seconds before a capacitor reaches 63% of the battery voltage. You have a 100 µF capacitor.
+
+        **What resistor do you need, in kilohms?**
+      template: "R = {kilohms}"
+      blanks:
+        - { id: kilohms, answer: 50, unit: kΩ }
+      hints:
+        - "Run the formula backward: R = delay ÷ C."
+        - "In easy units, kΩ = milliseconds ÷ µF. 5 seconds is 5,000 ms."
+      correct: |
+        **Right: 50 kΩ.**
+
+        5 seconds is 5,000 ms, and 5,000 ÷ 100 = 50 kΩ. Check it forward: 50 kΩ × 100 µF = 5,000 ms.
+      recognized:
+        - when: { kilohms: 50000 }
+          misconception: ohms-given-as-kilohms
+          feedback: |
+            **Almost.** 50,000 is the answer in **ohms**. The question asks for kilohms.
+
+            50,000 Ω ÷ 1,000 = **50 kΩ**.
+        - when: { kilohms: 500 }
+          misconception: multiplies-instead-of-divides
+          feedback: |
+            **Not quite.** 500 is 5 × 100. To go from a delay back to a resistor, you **divide** by the capacitor, with the delay in milliseconds.
+
+            5,000 ms ÷ 100 µF = **50 kΩ**.
+        - when: { kilohms: 0.05 }
+          misconception: seconds-not-converted
+          feedback: |
+            **Not quite.** 0.05 is 5 ÷ 100, with the delay left in seconds. The easy units need the delay in **milliseconds**.
+
+            5 s = 5,000 ms, and 5,000 ÷ 100 = **50 kΩ**.
+      fallback: |
+        **Not quite.** The delay is R × C, so R is the delay divided by C.
+
+        1. The delay in milliseconds: 5 s = 5,000 ms
+        2. Divide by the capacitor in µF: 5,000 ÷ 100 = **50 kΩ**
+
+        Check: 50 kΩ × 100 µF = 5,000 ms = 5 s.
+      simpler: |
+        Milliseconds ÷ µF = kΩ. 5,000 ÷ 100 = 50.
+      deeper: |
+        50 kΩ is not a common resistor value. The nearest are 47 kΩ, giving 4.7 s, and 51 kΩ, giving 5.1 s. Either is well inside the error the capacitor brings.
+    variants:
+      - kind: numeric
+        prompt: |
+          You want a delay of 2 seconds before a capacitor reaches 63% of the battery voltage. You have a 1,000 µF capacitor.
+
+          **What resistor do you need, in kilohms?**
+        template: "R = {kilohms}"
+        blanks:
+          - { id: kilohms, answer: 2, unit: kΩ }
+        hints:
+          - "Run the formula backward: R = delay ÷ C."
+          - "In easy units, kΩ = milliseconds ÷ µF. 2 seconds is 2,000 ms."
+        correct: |
+          **Right: 2 kΩ.**
+
+          2 seconds is 2,000 ms, and 2,000 ÷ 1,000 = 2 kΩ. Check it forward: 2 kΩ × 1,000 µF = 2,000 ms.
+        recognized:
+          - when: { kilohms: 2000 }
+            misconception: ohms-given-as-kilohms
+            feedback: |
+              **Almost.** 2,000 is the answer in **ohms**. The question asks for kilohms.
+
+              2,000 Ω ÷ 1,000 = **2 kΩ**.
+          - when: { kilohms: 0.002 }
+            misconception: seconds-not-converted
+            feedback: |
+              **Not quite.** 0.002 is 2 ÷ 1,000, with the delay left in seconds. The easy units need the delay in **milliseconds**.
+
+              2 s = 2,000 ms, and 2,000 ÷ 1,000 = **2 kΩ**.
+        fallback: |
+          **Not quite.** The delay is R × C, so R is the delay divided by C.
+
+          1. The delay in milliseconds: 2 s = 2,000 ms
+          2. Divide by the capacitor in µF: 2,000 ÷ 1,000 = **2 kΩ**
+
+          Check: 2 kΩ × 1,000 µF = 2,000 ms = 2 s.
+        simpler: |
+          Milliseconds ÷ µF = kΩ. 2,000 ÷ 1,000 = 2.
+        deeper: |
+          A big capacitor needs only a small resistor for the same delay. The price is a larger charging current: with a 10 V battery, 2 kΩ lets up to 5 mA flow at the start.
+
+  - type: question
+    id: double-both
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A timer has a delay of 3 seconds. Its resistor is swapped for one with **twice** the resistance, and its capacitor for one with **twice** the capacitance.
+
+        **What is the new delay, in seconds?**
+      template: "New delay = {seconds}"
+      blanks:
+        - { id: seconds, answer: 12, unit: s }
+      hints:
+        - "The delay is R × C. What happens to a product when both numbers double?"
+        - "Twice R doubles the delay. Twice C doubles it again."
+      correct: |
+        **Right: 12 seconds.**
+
+        The delay is R × C. Doubling R doubles it, and doubling C doubles it again: 3 × 2 × 2 = 12 s.
+      recognized:
+        - when: { seconds: 6 }
+          misconception: doubles-only-once
+          feedback: |
+            **Not quite.** 6 seconds is what one doubling gives. Two parts doubled, and each doubling counts.
+
+            3 s × 2 × 2 = **12 seconds**.
+        - when: { seconds: 3 }
+          misconception: changes-cancel
+          feedback: |
+            **Not quite.** The changes would cancel if one part doubled and the other **halved**. Here both got bigger, so both push the delay up.
+
+            3 s × 2 × 2 = **12 seconds**.
+      fallback: |
+        **Not quite.** The delay is the product R × C.
+
+        Doubling the resistor doubles the delay: 3 s becomes 6 s. Doubling the capacitor doubles it again: 6 s becomes **12 seconds**.
+      simpler: |
+        Double one part: twice the delay. Double both: four times the delay.
+      deeper: |
+        In sand-timer terms, you have doubled the sand **and** halved the width of the neck. Each change alone would double the time.
+    variants:
+      - kind: numeric
+        prompt: |
+          A timer has a delay of 4 seconds. Its resistor is swapped for one with **three times** the resistance, and its capacitor for one with **half** the capacitance.
+
+          **What is the new delay, in seconds?**
+        template: "New delay = {seconds}"
+        blanks:
+          - { id: seconds, answer: 6, unit: s }
+        hints:
+          - "The delay is R × C. Take the two changes one at a time."
+          - "Three times R makes the delay three times as long. Half of C halves it."
+        correct: |
+          **Right: 6 seconds.**
+
+          Three times the resistance takes 4 s to 12 s. Half the capacitance brings that down to 6 s.
+        recognized:
+          - when: { seconds: 12 }
+            misconception: ignores-the-capacitor
+            feedback: |
+              **Not quite.** 12 seconds allows for the bigger resistor only. The capacitor was halved as well, and that halves the delay.
+
+              4 s × 3 ÷ 2 = **6 seconds**.
+          - when: { seconds: 2 }
+            misconception: ignores-the-resistor
+            feedback: |
+              **Not quite.** 2 seconds allows for the smaller capacitor only. The resistor was tripled as well, and that triples the delay.
+
+              4 s × 3 ÷ 2 = **6 seconds**.
+        fallback: |
+          **Not quite.** The delay is the product R × C, so take the changes one at a time.
+
+          Three times the resistor: 4 s becomes 12 s. Half the capacitor: 12 s becomes **6 seconds**.
+        simpler: |
+          Times three, then halved. 4 → 12 → 6.
+        deeper: |
+          Overall the product R × C went up by 3 × ½ = 1.5 times, and 4 s × 1.5 is 6 s. Any pair of changes can be folded into one number this way.
+
+  - type: question
+    id: move-the-line
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        An RC timer sounds its buzzer when the capacitor reaches 63% of the battery voltage. The line is then moved **down**, to 30% of the battery voltage. The resistor and capacitor are not changed.
+
+        **What happens to the delay?**
+      hints:
+        - "The capacitor's voltage climbs from zero. Which line does it get to first?"
+      options:
+        - id: a
+          text: "It gets shorter. The rising voltage reaches a lower line sooner."
+          correct: true
+          short: "A lower line is crossed earlier."
+          feedback: |
+            **Right.** The capacitor's voltage starts at zero and climbs. It has to pass 30% on its way to 63%, so it reaches the lower line first.
+        - id: b
+          text: "It stays the same. R × C sets the delay, and neither part changed."
+          misconception: rc-is-the-whole-delay
+          short: "R × C is the delay to the 63% line only."
+          feedback: |
+            **Not quite.** R × C is the time to reach about 63%. Move the line, and the time to reach it changes, even with the same parts.
+
+            **The delay gets shorter,** because the climbing voltage reaches a lower line sooner.
+        - id: c
+          text: "It gets longer. A lower voltage takes more time to build."
+          misconception: lower-threshold-takes-longer
+          short: "The voltage passes the low values first."
+          feedback: |
+            **Not quite.** The capacitor starts empty, at 0 V, and its voltage only goes up. The low voltages come first.
+
+            **The delay gets shorter,** because the climbing voltage reaches a lower line sooner.
+      simpler: |
+        The voltage climbs from the bottom. A lower line is reached first.
+      deeper: |
+        With these parts, the 30% line is crossed after only about a third of a time constant. The curve is at its steepest there, as lesson 5.1.3 showed, so the early part of the climb goes by quickly.
+    variants:
+      - kind: choice
+        prompt: |
+          An RC timer sounds its buzzer when the capacitor reaches 63% of the battery voltage. To get a longer delay, someone moves the line **up**, to 95%, and leaves the parts alone.
+
+          **What should they expect?**
+        hints:
+          - "Lesson 5.1.3: how fast is the voltage climbing when the capacitor is nearly full?"
+        options:
+          - id: a
+            text: "A longer delay, but a less exact one. Near the top, the voltage creeps up very slowly."
+            correct: true
+            short: "Later, and vaguer, because the curve is nearly flat up there."
+            feedback: |
+              **Right.** The voltage reaches a higher line later. But near full, the curve is almost flat, so a tiny error in the line's height shifts the crossing time a lot. That is why timers put the line partway up.
+          - id: b
+            text: "The same delay. Only R and C can change the timing."
+            misconception: rc-is-the-whole-delay
+            short: "R × C is the delay to the 63% line only."
+            feedback: |
+              **Not quite.** R × C is the time to reach about 63%. A line at 95% is reached later, with the very same parts.
+
+              **The delay is longer, and less exact,** because the voltage creeps up so slowly near the top.
+          - id: c
+            text: "A shorter delay. A capacitor charges fastest when it is nearly full."
+            misconception: charges-fastest-when-full
+            short: "It charges fastest when empty, and slowest when nearly full."
+            feedback: |
+              **Not quite.** It is the other way round. Lesson 5.1.3 showed that a capacitor charges fast at first, then ever more slowly.
+
+              **The delay is longer, and less exact,** because the voltage creeps up so slowly near the top.
+        simpler: |
+          A higher line is reached later. Up near the top, it is also reached less reliably.
+        deeper: |
+          Reaching 95% takes about three time constants. For a long delay it is usually better to keep the line near 63% and make R × C bigger.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **An RC timer's delay is set by the resistor and the capacitor together: delay = R × C.**
+    points:
+      - "The time to reach about 63% of the battery voltage is R × C. In easy units, kΩ × µF = milliseconds."
+      - "To design a delay, pick a capacitor and work out R = delay ÷ C. Then use the nearest real resistor."
+      - Only the product matters. A bigger resistor with a smaller capacitor can give the same delay.
+      - "An RC timer is rough. Real capacitors can be 20% away from their printed value."
+    bench:
+      text: |
+        You need a 9 V battery, a 100 kΩ resistor, a 100 µF capacitor and a multimeter.
+
+        First work out the delay: 100 kΩ × 100 µF. You should get 10 seconds.
+
+        A 100 µF capacitor is the can-shaped kind, and it has to go the right way round. The lead beside the stripe of minus signs goes to the battery's − side. Lesson 5.2.4 explains why.
+
+        Join the resistor and the capacitor in series on a breadboard. Set the meter to volts and put it across the capacitor, as in lesson 2.2.4. Connect the battery and start counting. Stop when the meter reads 5.7 V, which is 63% of 9 V.
+
+        Expect something between 8 and 12 seconds. To run it again, first empty the capacitor by touching a spare resistor across its two leads for a few seconds.

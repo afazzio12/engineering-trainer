@@ -8,7 +8,7 @@
  */
 import { solve, type Element } from './solver';
 
-export type SchematicKind = 'battery' | 'resistor' | 'lamp' | 'switch' | 'button' | 'led' | 'ground' | 'meter' | 'voltmeter' | 'fuse';
+export type SchematicKind = 'battery' | 'resistor' | 'lamp' | 'switch' | 'button' | 'led' | 'ground' | 'meter' | 'voltmeter' | 'fuse' | 'capacitor';
 
 export interface SchematicPart {
   id: string;
@@ -26,6 +26,8 @@ export interface SchematicPart {
   maxWatts?: number;
   /** Fuse: the current above which it blows, in amps. */
   maxAmps?: number;
+  /** Capacitor: draw the polarized symbol, for a kind that must go in one way round. Its first end is the + end. */
+  polar?: boolean;
 }
 
 /** What the learner has changed since the drawing first appeared. */
@@ -96,6 +98,13 @@ const BATTERY_INSIDE_OHMS = 0.0005;
 const CLOSED_OHMS = 0.0005;
 /** A voltmeter lets almost nothing through. */
 const VOLTMETER_OHMS = 1e7;
+/**
+ * A capacitor has a gap inside, so once the circuit has settled no steady current passes through it.
+ * It is treated as a path so poor that nothing measurable flows, which leaves the voltage across it as
+ * whatever the rest of the circuit puts across the gap. (A voltmeter passes a hundred times more, so a
+ * voltmeter across a capacitor still reads properly.)
+ */
+const CAPACITOR_OHMS = 1e9;
 const DEFAULT_OHMS: Partial<Record<SchematicKind, number>> = { lamp: 30, led: 150, resistor: 100 };
 
 const keyOf = (x: number, y: number) => `${x},${y}`;
@@ -190,6 +199,10 @@ export function analyze(spec: SchematicSpec, closed: Record<string, boolean> = {
     if (p.kind === 'fuse') {
       // An intact fuse is a short piece of thin wire. (A blown one was left out above, as an open part.)
       elements.push({ kind: 'resistor', id: p.id, a, b, ohms: CLOSED_OHMS });
+      continue;
+    }
+    if (p.kind === 'capacitor') {
+      elements.push({ kind: 'resistor', id: p.id, a, b, ohms: CAPACITOR_OHMS });
       continue;
     }
     if (p.kind === 'switch' || p.kind === 'button') {

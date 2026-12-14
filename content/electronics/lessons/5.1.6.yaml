@@ -1,0 +1,699 @@
+id: "5.1.6"
+title: "Blocks steady, passes changes"
+minutes: 6
+goal: Predict what a capacitor does at the instant of switch-on, and what it does once things have settled.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: rc
+      config:
+        volts: 9
+        ohms: 100
+        farads: 1000e-6
+        lamp: true
+        controls: false
+        hide: [volts, amps]
+        expect: { tau: 0.1 }
+      caption: "A lamp in series with a 1,000 µF capacitor. The capacitor is empty."
+    prompt: |
+      In lesson 5.1.1, a lamp in series with a capacitor glowed for a moment when the battery was connected, and then went dark.
+
+      This circuit does the same. Its capacitor is 1,000 µF.
+
+      **Suppose the capacitor is swapped for one ten times bigger: 10,000 µF. What does the lamp do at switch-on now?**
+    options:
+      - { id: a, text: "It lights and stays lit. A big enough capacitor lets a steady current through." }
+      - { id: b, text: "It glows for longer, and then it still goes dark." }
+      - { id: c, text: "The same short flash as before. The capacitor's size makes no difference." }
+      - { id: d, text: "It doesn't light at all. A bigger capacitor is a bigger break in the loop." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: rc
+      config:
+        volts: 9
+        ohms: 100
+        farads: [1000e-6, 10000e-6]
+        lamp: true
+        graph: true
+        graphOf: amps
+        span: 5
+        expect: { tau: 0.1 }
+    intro: |
+      **Here is that circuit, with a slider for the capacitor.** The lamp behaves like a 100 Ω resistor, and the graph underneath draws the **current** through it as time passes.
+
+      The capacitor starts empty, at 1,000 µF. That makes the time constant from lesson 5.1.4 short: 100 Ω × 1,000 µF = 0.1 s.
+
+      Watch how bright the lamp starts, how long it lasts, and where the current ends up.
+    tasks:
+      - id: flash
+        text: Tap Charge and watch the lamp
+        event: flash
+        caption: "The current jumped straight to 90 mA, then fell away in a fraction of a second. Now the lamp is dark."
+      - id: bigger
+        text: Slide the capacitor up to 10,000 µF
+        event: slide-farads-10000
+        caption: "Ten times the capacitance, so the time constant is ten times longer: 1 s. The capacitor is empty again."
+      - id: slow
+        text: Tap Charge again, and wait until the lamp is dark
+        event: flash
+        count: 2
+        caption: "The same 90 mA start, and a much longer glow. It took a few seconds, but the current still fell to zero."
+      - id: back
+        text: Now tap Discharge
+        event: mode-discharge
+        caption: "Current flows again, the other way, while the capacitor empties. Then it stops once more."
+    responses:
+      b: |
+        **Your guess: it glows for longer, and then it still goes dark. Correct.**
+
+        Both capacitors started the same way. The current jumped to 90 mA, as though the capacitor were not there.
+
+        Both ended the same way too, with no current at all.
+
+        Only the time in between changed. A capacitor ten times bigger takes ten times as long to fill, so the lamp glowed for ten times as long.
+
+        **A capacitor lets current flow while it is filling or emptying. Once it has settled, it stops the current. Its size changes how long that takes, and nothing else.**
+      a: |
+        **Your guess: it lights and stays lit.**
+
+        The bigger capacitor did keep the lamp glowing for longer, so the guess points the right way. But the glow still faded, and the current still ended at zero.
+
+        However big a capacitor is, it is still two plates with an insulator between them. Current flows only while charge is building up on the plates. When the capacitor's voltage reaches the battery's, there is nothing left to drive a current.
+
+        **A capacitor of any size stops a steady current. A bigger one just takes longer to fill.**
+      c: |
+        **Your guess: the same short flash, whatever the size.**
+
+        Part of that is right. The flash **started** the same: 90 mA with either capacitor. And it **ended** the same: no current.
+
+        But it didn't last the same time. The 10,000 µF capacitor needs ten times as much charge to reach 9 V, so it took ten times as long to fill, and the lamp glowed for ten times as long.
+
+        **The size of the capacitor sets how long the current lasts. It doesn't change how the current starts or where it ends.**
+      d: |
+        **Your guess: no light at all, because a bigger capacitor is a bigger break.**
+
+        A capacitor does have a gap in it. But the lamp lit, and with the bigger capacitor it glowed for longer.
+
+        Current flows in the wires whenever charge is moving onto the plates or off them. A bigger capacitor has room for more charge, so charge keeps moving for longer.
+
+        The break only shows once the capacitor is full. Then the current stops, for any size.
+
+        **A capacitor lets current flow while it is filling. Once full, it stops the current.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "First instant: a wire. Settled: an open switch."
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        wires: [[0, 0, 1, 0], [3, 0, 4, 0], [0, 2, 4, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+          - { id: l, kind: lamp, at: [1, 0, 3, 0], ohms: 100, label: "100 Ω lamp" }
+          - { id: c, kind: capacitor, at: [4, 0, 4, 2], label: "1,000 µF" }
+        checks:
+          - { volts: { c: 9 }, amps: { l: 0 }, lit: [] }
+      caption: "Long after switch-on: 9 V across the capacitor, no current, lamp dark."
+    body: |
+      You don't need the whole charging curve to know how it starts and how it ends. Two rules cover those.
+
+      **Rule 1. At the first instant, an empty capacitor acts like a plain piece of wire.**
+
+      An empty capacitor has no charge on its plates, so it has 0 V across it. A part with 0 V across it takes none of the battery's voltage. The lamp gets all 9 V.
+
+      I = V ÷ R = 9 V ÷ 100 Ω = 0.09 A, which is **90 mA**
+
+      That is the same current the lamp would draw with a wire in the capacitor's place. It is why the size of the capacitor made no difference to the start.
+
+      **Rule 2. Once things have settled, a capacitor acts like an open switch.**
+
+      As the capacitor fills, its voltage climbs and the lamp is left with less, as lesson 5.1.3 showed. The filling ends when the capacitor has the whole 9 V. Then the lamp has 0 V across it and no current flows.
+
+      That is an open circuit, the fault from lesson 1.5.5: no steady current anywhere in that loop. The picture above shows this settled state.
+
+      **In between, the time constant decides.** Lesson 5.1.4 gave it as R × C, and said that charging is as good as finished after about five of them. For the 1,000 µF capacitor that is half a second. For the 10,000 µF one it is 5 seconds.
+
+      **So a capacitor blocks a steady current, but it lets a current flow whenever its own voltage is changing.**
+
+      The Discharge button showed the same thing from the other side. The capacitor's voltage was changing again, falling this time, and current flowed again until it settled at zero.
+    breaks: |
+      A real wire stays a wire, and a real open switch stays open. A capacitor is neither. It only **looks** like a wire for an instant, and it only **looks** like an open switch once nothing is changing. In between it is something else, and that takes the curve from lesson 5.1.3.
+    simpler: |
+      Empty capacitor at switch-on: current flows as if it were a wire. Full capacitor later: no current, as if the wire were cut.
+    deeper: |
+      Rule 1 depends on the capacitor being empty. A capacitor that already has some voltage across it acts, for that first instant, like a small battery of that voltage. If it starts at 9 V on a 9 V supply, nothing happens at all: there is no difference to drive a current.
+
+      "Settled" also has to be earned. With a very large resistor and a large capacitor, five time constants can be minutes. Until then the capacitor is still charging, and the open-switch rule doesn't apply yet.
+    another: |
+      Think of two water tanks joined at the bottom by a hose. One is full and one is empty. At first water rushes across freely. As the second tank's level nears the first one's, the flow slows. When the levels match, the flow stops, though the hose is still wide open.
+
+  - type: teach
+    title: Steady things are blocked, changes get through
+    figure:
+      scene: schematic
+      config:
+        cols: 5
+        rows: 2
+        wires: [[0, 0, 1, 0], [2, 0, 5, 0], [0, 2, 5, 2]]
+        dots: [[3, 0], [3, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 12, label: "12 V" }
+          - { id: r1, kind: resistor, at: [1, 0, 2, 0], ohms: 1000, label: "1 kΩ" }
+          - { id: r2, kind: resistor, at: [3, 0, 3, 2], ohms: 2000, label: "2 kΩ" }
+          - { id: c, kind: capacitor, at: [5, 0, 5, 2], label: "10 µF" }
+        checks:
+          - { volts: { r2: 8, c: 8 }, amps: { r1: 0.004, r2: 0.004 } }
+      caption: "Once settled, the capacitor carries nothing. It sits at the 8 V of the resistor beside it."
+    body: |
+      **Go back to the tank with the rubber sheet from lesson 5.1.1.**
+
+      Push water steadily into one side. The sheet stretches, pushes back, and the flow stops. **A steady push gets nowhere.**
+
+      Now push and pull, back and forth. The sheet wobbles, and the water on the far side moves back and forth with it. **A wiggle on one side makes a wiggle on the other,** though no water passes through the sheet.
+
+      A capacitor treats voltage the same way.
+
+      - **A steady voltage** charges it once. After that, no current flows.
+      - **A changing voltage** keeps charging it and discharging it. Charge keeps moving in the wires on both sides, for as long as the voltage keeps changing.
+
+      **A capacitor blocks what is steady and passes what is changing.**
+
+      This one habit is behind most of what capacitors are used for. A capacitor placed across a power supply soaks up quick bumps in the voltage, which is lesson 5.2.2. A capacitor placed in the path of a sound signal lets the wobble of the music through and holds back any steady voltage underneath it.
+
+      **Using Rule 2 on a bigger circuit.** When a circuit has settled, each capacitor carries no current. So:
+
+      1. **Cover the capacitor with your thumb** and work out the rest of the circuit as if it were not there.
+      2. **The capacitor's voltage is whatever the circuit puts across its two ends.**
+
+      In the picture, a capacitor sits across the 2 kΩ resistor. Cover it. What is left is 1 kΩ and 2 kΩ in series on 12 V. Lesson 3.1.3 showed how they share the voltage: the 2 kΩ resistor is two thirds of the 3 kΩ total, so it takes two thirds of 12 V, which is 8 V.
+
+      The capacitor is connected across that same resistor, so it settles at **8 V**. It does not charge to the full 12 V, because the circuit never puts 12 V across it.
+    simpler: |
+      A steady voltage fills a capacitor once and then nothing more happens. A voltage that keeps changing keeps current moving.
+    deeper: |
+      How well a change gets through depends on how fast it is, compared with the time constant. A change much quicker than R × C passes almost untouched, because the capacitor has no time to charge and stays "like a wire". A change much slower than R × C is mostly blocked, because the capacitor keeps up with it and stays "like an open switch". Choosing R and C lets a designer decide which changes count as fast.
+    another: |
+      Think of a swing door with a spring, the kind in a restaurant kitchen. Lean on it steadily and it opens a little, stops, and holds you. Nothing gets through. But push and release, push and release, and the air on the far side is fanned back and forth with every push.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: current-at-the-first-instant
+    question:
+      kind: numeric
+      prompt: |
+        An empty capacitor is in series with a 200 Ω resistor. A switch connects them to a 10 V battery.
+
+        **What is the current at the very first instant?**
+      template: "Current at the first instant = {current}"
+      blanks:
+        - { id: current, answer: 50, unit: mA }
+      hints:
+        - "An empty capacitor has 0 V across it. For this instant, treat it as a piece of wire."
+        - "That leaves 10 V across 200 Ω. I = V ÷ R, then turn amps into milliamps."
+      correct: |
+        **Right: 50 mA.**
+
+        At the first instant the empty capacitor has 0 V across it, so the resistor gets the whole 10 V. I = 10 V ÷ 200 Ω = 0.05 A = 50 mA.
+      recognized:
+        - when: { current: 0 }
+          misconception: a-gap-always-means-no-current
+          feedback: |
+            **Not quite.** Zero is where the current ends up, once the capacitor is full. At the first instant the capacitor is empty and acts like a piece of wire.
+
+            The resistor gets the whole 10 V: I = 10 ÷ 200 = 0.05 A = **50 mA**.
+        - when: { current: 0.05 }
+          misconception: answers-in-amps
+          feedback: |
+            **Right amount, wrong unit.** 0.05 is the current in amps. The blank asks for milliamps, and 1 A is 1,000 mA.
+
+            0.05 A = **50 mA**.
+        - when: { current: 2000 }
+          misconception: multiplies-instead-of-divides
+          feedback: |
+            **Not quite.** 2,000 is 10 × 200. Ohm's law for current is a division: I = V ÷ R.
+
+            I = 10 ÷ 200 = 0.05 A = **50 mA**.
+        - when: { current: 20 }
+          misconception: divides-the-wrong-way
+          feedback: |
+            **Not quite.** 20 is 200 ÷ 10. The current is the voltage divided by the resistance.
+
+            I = 10 ÷ 200 = 0.05 A = **50 mA**.
+      fallback: |
+        **Not quite.** At the first instant an empty capacitor acts like a piece of wire, so the resistor gets the whole 10 V.
+
+        I = V ÷ R = 10 ÷ 200 = 0.05 A.
+
+        The current is **50 mA**.
+      simpler: |
+        Pretend the empty capacitor is a wire. Then it is just 10 V across 200 Ω: 50 mA.
+      deeper: |
+        The capacitor's size isn't in the question, and it isn't needed. A 1 µF capacitor and a 10,000 µF capacitor both start at 50 mA here. The size only decides how quickly the current falls away afterward.
+    variants:
+      - kind: numeric
+        prompt: |
+          An empty capacitor is in series with a 450 Ω resistor. A switch connects them to a 9 V battery.
+
+          **What is the current at the very first instant?**
+        template: "Current at the first instant = {current}"
+        blanks:
+          - { id: current, answer: 20, unit: mA }
+        hints:
+          - "For this instant, treat the empty capacitor as a piece of wire."
+          - "9 V across 450 Ω. I = V ÷ R, then turn amps into milliamps."
+        correct: |
+          **Right: 20 mA.**
+
+          The empty capacitor has 0 V across it, so the resistor gets the whole 9 V. I = 9 V ÷ 450 Ω = 0.02 A = 20 mA.
+        recognized:
+          - when: { current: 0 }
+            misconception: a-gap-always-means-no-current
+            feedback: |
+              **Not quite.** Zero is where the current ends up. At the first instant the capacitor is empty and acts like a piece of wire.
+
+              I = 9 ÷ 450 = 0.02 A = **20 mA**.
+          - when: { current: 0.02 }
+            misconception: answers-in-amps
+            feedback: |
+              **Right amount, wrong unit.** 0.02 is the current in amps. In milliamps it is **20 mA**.
+          - when: { current: 50 }
+            misconception: divides-the-wrong-way
+            feedback: |
+              **Not quite.** 50 is 450 ÷ 9. The current is the voltage divided by the resistance.
+
+              I = 9 ÷ 450 = 0.02 A = **20 mA**.
+        fallback: |
+          **Not quite.** At the first instant an empty capacitor acts like a piece of wire, so the resistor gets the whole 9 V.
+
+          I = V ÷ R = 9 ÷ 450 = 0.02 A.
+
+          The current is **20 mA**.
+        simpler: |
+          Pretend the empty capacitor is a wire. Then it is 9 V across 450 Ω: 20 mA.
+        deeper: |
+          This first-instant current is the largest the circuit ever draws. Designers check it, because a big empty capacitor connected through very little resistance can draw a huge current for a moment. That surge has a name: inrush current.
+
+  - type: question
+    id: long-after-switch-on
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 3
+          rows: 2
+          wires: [[0, 0, 1, 0], [2, 0, 3, 0], [0, 2, 3, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+            - { id: r, kind: resistor, at: [1, 0, 2, 0], ohms: 1000, label: "1 kΩ" }
+            - { id: c, kind: capacitor, at: [3, 0, 3, 2], label: "100 µF" }
+          checks:
+            - { volts: { c: 9 }, amps: { r: 0 } }
+      prompt: |
+        This circuit was connected several minutes ago, and everything has settled.
+
+        **What are the voltage across the capacitor and the current in the loop?**
+      hints:
+        - "Once settled, a capacitor acts like an open switch."
+        - "With no current, how much voltage is across the resistor? What is left for the capacitor?"
+      options:
+        - id: a
+          text: "9 V across the capacitor, and no current."
+          correct: true
+          short: "It filled to the battery's voltage, and then nothing more could flow."
+          feedback: |
+            **Right.** The capacitor charged until its voltage matched the battery's 9 V. That leaves 0 V across the resistor, so no current flows.
+        - id: b
+          text: "0 V across the capacitor, and 9 mA."
+          misconception: swaps-first-instant-and-settled
+          short: "That is the first instant. The question asks about minutes later."
+          feedback: |
+            **Not quite.** That describes the very first instant: an empty capacitor at 0 V, and 9 V ÷ 1 kΩ = 9 mA.
+
+            Minutes later the capacitor is full. **It has 9 V across it, and the current is zero.**
+        - id: c
+          text: "4.5 V across the capacitor, and no current."
+          misconception: capacitor-shares-voltage-like-a-resistor
+          short: "With no current, the resistor takes no voltage at all."
+          feedback: |
+            **Not quite.** Two resistors would share the voltage. But a resistor only has a voltage across it while current flows through it: V = I × R. With no current, the resistor has 0 V.
+
+            So the capacitor has the whole **9 V, with no current**.
+        - id: d
+          text: "9 V across the capacitor, and 9 mA still flowing."
+          misconception: current-flows-through-a-capacitor
+          short: "A steady 9 mA would have to cross the gap. Nothing does."
+          feedback: |
+            **Not quite.** The voltage is right. But a current that carried on for minutes would have to cross the capacitor's gap, and nothing crosses it.
+
+            **9 V across the capacitor, and no current.**
+      simpler: |
+        Full capacitor: it has all the battery's voltage, and the current has stopped.
+      deeper: |
+        Here the time constant is 1 kΩ × 100 µF = 0.1 s, so "settled" arrived in about half a second. After several minutes the capacitor is as full as it will ever be.
+    variants:
+      - kind: choice
+        prompt: |
+          A 12 V battery, a 2 kΩ resistor and a capacitor are in series. They were connected long ago, and everything has settled.
+
+          **What is the voltage across the resistor?**
+        hints:
+          - "How much current is flowing now?"
+          - "V = I × R."
+        options:
+          - id: a
+            text: "0 V"
+            correct: true
+            short: "No current, so V = I × R = 0."
+            feedback: |
+              **Right.** Once the capacitor is full, no current flows. A resistor with no current through it has no voltage across it: V = I × R = 0. The whole 12 V is across the capacitor.
+          - id: b
+            text: "12 V"
+            misconception: swaps-first-instant-and-settled
+            short: "That was the first instant, when the capacitor was empty."
+            feedback: |
+              **Not quite.** The resistor had the whole 12 V at the first instant, when the capacitor was empty. Since then the capacitor has filled, and it now holds the 12 V.
+
+              With no current, the resistor has **0 V** across it.
+          - id: c
+            text: "6 V"
+            misconception: capacitor-shares-voltage-like-a-resistor
+            short: "Sharing needs a current. There isn't one."
+            feedback: |
+              **Not quite.** Parts in series share the voltage only while current flows through them. Here the current has stopped.
+
+              V = I × R = 0, so the resistor has **0 V**. The capacitor has all 12 V.
+        simpler: |
+          No current means no voltage across a resistor. So 0 V.
+        deeper: |
+          This gives a quick way to test whether a capacitor has finished charging. Put a voltmeter across the series resistor. When it reads zero, the current has stopped and the capacitor is full.
+
+  - type: question
+    id: which-lamp-stays-lit
+    question:
+      kind: choice
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 4
+          unlit: true
+          wires: [[0, 0, 5, 0], [0, 4, 5, 4]]
+          dots: [[3, 0], [3, 4]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 4], volts: 12, label: "12 V" }
+            - { id: l1, kind: lamp, at: [3, 0, 3, 4], ohms: 60, label: lamp 1 }
+            - { id: l2, kind: lamp, at: [5, 0, 5, 2], ohms: 60, label: lamp 2 }
+            - { id: c, kind: capacitor, at: [5, 2, 5, 4], label: "470 µF" }
+          checks:
+            - { volts: { c: 12 }, amps: { l1: 0.2, l2: 0 }, lit: [l1] }
+      prompt: |
+        Two branches are connected across a 12 V battery. Lamp 1 is alone in its branch. Lamp 2 has a capacitor in series with it.
+
+        The picture doesn't show which lamps are lit.
+
+        **A long time after the battery was connected, which lamps are lit?**
+      hints:
+        - "Once settled, treat the capacitor as an open switch."
+        - "An open switch stops the current in its own branch. What about the other branch?"
+      options:
+        - id: a
+          text: "Both lamps."
+          misconception: current-flows-through-a-capacitor
+          short: "Lamp 2's branch has a full capacitor in it. No steady current flows there."
+          feedback: |
+            **Not quite.** Both lit at the first instant. But the capacitor in lamp 2's branch has long since filled, and it now acts like an open switch.
+
+            **Only lamp 1 is lit.** Its branch has no capacitor in it.
+        - id: b
+          text: "Only lamp 1."
+          correct: true
+          short: "The full capacitor stops the current in its own branch only."
+          feedback: |
+            **Right.** The full capacitor acts like an open switch in lamp 2's branch, so lamp 2 is dark. Lamp 1 has its own path straight across the battery, and it stays lit.
+        - id: c
+          text: "Only lamp 2."
+          misconception: capacitor-acts-as-a-source
+          short: "The capacitor is full and passing no current. Lamp 2 is the dark one."
+          feedback: |
+            **Not quite.** The capacitor isn't feeding lamp 2. It is full, and it is stopping the current in that branch.
+
+            **Only lamp 1 is lit.** It has a path straight across the battery.
+        - id: d
+          text: "Neither lamp. The capacitor's gap breaks the circuit."
+          misconception: one-open-branch-stops-everything
+          short: "The gap is in one branch. The other branch is a complete loop."
+          feedback: |
+            **Not quite.** The capacitor breaks only the branch it sits in. In a parallel circuit each branch has its own path, as lesson 3.2.1 showed.
+
+            **Only lamp 1 is lit.** Lamp 2's branch is the one that is blocked.
+      simpler: |
+        The full capacitor switches off its own branch. The other branch carries on.
+      deeper: |
+        The capacitor in this picture is sitting at 12 V, the full battery voltage, with lamp 2 dark above it. If the battery were disconnected, that charge would flow round through both lamps, and they would glow for a moment as it drained.
+    variants:
+      - kind: choice
+        prompt: |
+          Two branches are connected across a 12 V battery. Lamp 1 is alone in its branch. Lamp 2 has an **empty** capacitor in series with it.
+
+          **At the very first instant after the battery is connected, which lamps light?**
+        hints:
+          - "At the first instant, treat an empty capacitor as a piece of wire."
+        options:
+          - id: a
+            text: "Both lamps."
+            correct: true
+            short: "For that instant the empty capacitor acts like a wire."
+            feedback: |
+              **Right.** An empty capacitor has 0 V across it and acts like a piece of wire. For that first instant, lamp 2 gets the full 12 V, the same as lamp 1. Then lamp 2 fades as the capacitor fills.
+          - id: b
+            text: "Only lamp 1."
+            misconception: swaps-first-instant-and-settled
+            short: "That is how it ends up. It isn't how it starts."
+            feedback: |
+              **Not quite.** That is the settled state, once the capacitor is full. At the first instant the capacitor is empty and acts like a piece of wire.
+
+              **Both lamps light.** Lamp 2 then fades.
+          - id: c
+            text: "Only lamp 2."
+            misconception: capacitor-acts-as-a-source
+            short: "Lamp 1 has a plain path across the battery. It lights at once."
+            feedback: |
+              **Not quite.** Lamp 1 is connected straight across the battery, so it lights at once and stays lit.
+
+              **Both lamps light** at the first instant. Lamp 2 then fades as its capacitor fills.
+        simpler: |
+          Empty capacitor = wire, for a moment. So both lamps light at first.
+        deeper: |
+          For that instant the battery supplies both branches at once, which is twice the current it will supply later. Circuits with many empty capacitors can ask a lot of their supply at switch-on.
+
+  - type: question
+    id: settled-beside-a-resistor
+    held: true
+    question:
+      kind: numeric
+      figure:
+        scene: schematic
+        config:
+          cols: 5
+          rows: 2
+          wires: [[0, 0, 1, 0], [2, 0, 5, 0], [0, 2, 5, 2]]
+          dots: [[3, 0], [3, 2]]
+          parts:
+            - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+            - { id: r1, kind: resistor, at: [1, 0, 2, 0], ohms: 2000, label: "2 kΩ" }
+            - { id: r2, kind: resistor, at: [3, 0, 3, 2], ohms: 1000, label: "1 kΩ" }
+            - { id: c, kind: capacitor, at: [5, 0, 5, 2], label: "47 µF" }
+          checks:
+            - { volts: { r2: 3, c: 3 }, amps: { r1: 0.003 } }
+      prompt: |
+        A capacitor is connected across the 1 kΩ resistor. The circuit has been on for a long time.
+
+        **What voltage does the capacitor settle at?**
+      template: "Voltage across the capacitor = {volts}"
+      blanks:
+        - { id: volts, answer: 3, unit: V }
+      hints:
+        - "Once settled, the capacitor carries no current. Cover it and work out the rest."
+        - "2 kΩ and 1 kΩ in series share 9 V. The 1 kΩ is one third of the total."
+        - "The capacitor is across the 1 kΩ resistor, so it has the same voltage."
+      correct: |
+        **Right: 3 V.**
+
+        Once settled, the capacitor carries no current, so the two resistors are simply in series. The 1 kΩ resistor is one third of the 3 kΩ total and takes one third of 9 V, which is 3 V. The capacitor is across that resistor, so it sits at 3 V too.
+      recognized:
+        - when: { volts: 9 }
+          misconception: capacitor-always-charges-to-the-battery
+          feedback: |
+            **Not quite.** A capacitor charges to whatever voltage the circuit puts across its two ends. Here its ends are joined to the 1 kΩ resistor, and that resistor never has 9 V across it.
+
+            The 1 kΩ takes one third of 9 V. The capacitor settles at **3 V**.
+        - when: { volts: 6 }
+          misconception: picks-the-other-resistor
+          feedback: |
+            **Close.** 6 V is the voltage across the 2 kΩ resistor. The capacitor is connected across the 1 kΩ resistor.
+
+            The 1 kΩ takes one third of 9 V: **3 V**.
+        - when: { volts: 0 }
+          misconception: swaps-first-instant-and-settled
+          feedback: |
+            **Not quite.** 0 V is where an empty capacitor starts. The question asks where it ends up.
+
+            Once settled it matches the resistor beside it. The 1 kΩ takes one third of 9 V: **3 V**.
+        - when: { volts: 4.5 }
+          misconception: equal-shares
+          feedback: |
+            **Not quite.** The two resistors don't share equally, because they aren't equal. The shares follow the resistances.
+
+            The 1 kΩ is one third of the 3 kΩ total, so it takes one third of 9 V: **3 V**.
+      fallback: |
+        **Not quite.** Once settled, the capacitor carries no current. Cover it, and the rest is 2 kΩ and 1 kΩ in series on 9 V.
+
+        The 1 kΩ resistor is one third of the 3 kΩ total, so it takes one third of 9 V: 3 V.
+
+        The capacitor is across that resistor, so it settles at **3 V**.
+      simpler: |
+        Ignore the capacitor and find the voltage across the 1 kΩ resistor: 3 V. The capacitor has the same.
+      deeper: |
+        The capacitor changes nothing about where this circuit settles. What it changes is the journey. At switch-on it holds the 1 kΩ resistor's voltage at 0 V for an instant, and that voltage then climbs to 3 V along a charging curve.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 3 kΩ resistor and a 2 kΩ resistor are in series on a 10 V battery. A capacitor is connected across the **2 kΩ** resistor. The circuit has been on for a long time.
+
+          **What voltage does the capacitor settle at?**
+        template: "Voltage across the capacitor = {volts}"
+        blanks:
+          - { id: volts, answer: 4, unit: V }
+        hints:
+          - "Once settled, the capacitor carries no current. Cover it and work out the rest."
+          - "The 2 kΩ is two fifths of the 5 kΩ total."
+        correct: |
+          **Right: 4 V.**
+
+          The 2 kΩ resistor is two fifths of the 5 kΩ total, so it takes two fifths of 10 V, which is 4 V. The capacitor is across that resistor and settles at the same 4 V.
+        recognized:
+          - when: { volts: 10 }
+            misconception: capacitor-always-charges-to-the-battery
+            feedback: |
+              **Not quite.** A capacitor charges to whatever voltage the circuit puts across its two ends. Its ends are joined to the 2 kΩ resistor, which never has 10 V across it.
+
+              The 2 kΩ takes two fifths of 10 V. The capacitor settles at **4 V**.
+          - when: { volts: 6 }
+            misconception: picks-the-other-resistor
+            feedback: |
+              **Close.** 6 V is the voltage across the 3 kΩ resistor. The capacitor is across the 2 kΩ resistor.
+
+              The 2 kΩ takes two fifths of 10 V: **4 V**.
+        fallback: |
+          **Not quite.** Once settled, the capacitor carries no current. Cover it, and the rest is 3 kΩ and 2 kΩ in series on 10 V.
+
+          The 2 kΩ resistor is two fifths of the 5 kΩ total, so it takes two fifths of 10 V: 4 V.
+
+          The capacitor settles at **4 V**.
+        simpler: |
+          Ignore the capacitor. The 2 kΩ resistor has 4 V across it, so the capacitor does too.
+        deeper: |
+          The current is 10 V ÷ 5 kΩ = 2 mA, and all of it goes through both resistors. None goes into the capacitor, which is why covering it gives the right answer.
+
+  - type: question
+    id: why-the-current-stops
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A capacitor charges from a battery through a lamp. After a while the current stops, and the lamp is dark.
+
+        **Why does the current stop?**
+      hints:
+        - "What has the capacitor's voltage climbed to?"
+        - "How much of the battery's voltage is left for the lamp?"
+      options:
+        - id: a
+          text: "The capacitor's voltage has risen to match the battery's, so nothing is left to drive a current through the lamp."
+          correct: true
+          short: "Equal and opposite pushes: no voltage across the lamp, no current."
+          feedback: |
+            **Right.** The capacitor pushes back with a voltage that grows as it fills. When that matches the battery's voltage, the lamp has 0 V across it and no current flows.
+        - id: b
+          text: "The capacitor has used up the battery's charge."
+          misconception: charge-is-used-up
+          short: "The battery is nearly as fresh as before. Its push is simply matched."
+          feedback: |
+            **Not quite.** The battery has hardly been touched. It moved a small amount of charge from one plate to the other, and it could do the same again.
+
+            **The current stops because the capacitor's voltage now matches the battery's.** Nothing is left across the lamp to drive a current.
+        - id: c
+          text: "The insulator between the plates conducts at first, and then stops conducting."
+          misconception: current-flows-through-a-capacitor
+          short: "The insulator never conducts. The current was charge collecting on the plates."
+          feedback: |
+            **Not quite.** The insulator blocks charge the whole time. The current was charge moving onto one plate and off the other.
+
+            **It stops because the capacitor's voltage now matches the battery's.**
+        - id: d
+          text: "The lamp's resistance has risen until no current can pass."
+          misconception: blames-the-wrong-part
+          short: "The lamp hasn't changed. The voltage across it has gone to zero."
+          feedback: |
+            **Not quite.** The lamp is the same as it was. What changed is the voltage across it, which has fallen to zero.
+
+            **The capacitor's voltage now matches the battery's,** so nothing drives a current.
+      simpler: |
+        The capacitor pushes back as hard as the battery pushes. Nothing moves.
+      deeper: |
+        The battery and the full capacitor are like two people pushing on opposite sides of a door with equal force. Both are still pushing, and the door doesn't move. Remove either one, and it does.
+    variants:
+      - kind: choice
+        prompt: |
+          A lamp, a capacitor and a 9 V battery are in series. Everything has settled: the capacitor is at 9 V and the lamp is dark.
+
+          The battery is now swapped for a **12 V** one.
+
+          **What does the lamp do?**
+        hints:
+          - "Is the capacitor's voltage still equal to the battery's?"
+          - "A capacitor passes changes."
+        options:
+          - id: a
+            text: "It stays dark. A charged capacitor blocks current."
+            misconception: blocking-is-permanent
+            short: "It blocks a steady voltage. This voltage just changed."
+            feedback: |
+              **Not quite.** The capacitor was blocking because its 9 V matched the battery's 9 V. The battery is now 12 V, so there is a 3 V difference to drive a current.
+
+              **The lamp glows briefly** while the capacitor charges from 9 V up to 12 V, then goes dark again.
+          - id: b
+            text: "It glows briefly, then goes dark again."
+            correct: true
+            short: "The change gets through. Then things settle at the new voltage."
+            feedback: |
+              **Right.** The supply changed, so the capacitor's voltage has to change too, from 9 V to 12 V. Current flows while that happens, and the lamp glows. Once the capacitor reaches 12 V, the current stops again.
+          - id: c
+            text: "It lights and stays lit, because 12 V is more than the capacitor can block."
+            misconception: enough-voltage-pushes-through
+            short: "The capacitor just charges up to 12 V, and then blocks again."
+            feedback: |
+              **Not quite.** The capacitor doesn't have a fixed amount it can block. It charges to whatever steady voltage is across it, 12 V now, and then the current stops.
+
+              **The lamp glows briefly** while that happens, then goes dark again.
+        simpler: |
+          The voltage changed, so current flows for a moment. Then it settles and stops.
+        deeper: |
+          The glow is fainter than at first switch-on. Only 3 V of difference is driving the current, where an empty capacitor would have left the lamp the full 12 V. The size of the change sets the size of the current.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A capacitor blocks a steady current and lets current flow while its voltage is changing. Empty at switch-on, it acts like a wire. Once settled, it acts like an open switch.**
+    points:
+      - "First instant: an empty capacitor has 0 V across it, so the rest of the circuit gets the full voltage."
+      - "Settled: no current in the capacitor's branch, and its voltage is whatever the circuit puts across it."
+      - The capacitor's size sets how long the change takes. It doesn't change the start or the end.
+      - A voltage that keeps changing keeps current moving, though nothing crosses the gap.

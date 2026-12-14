@@ -1,0 +1,581 @@
+id: "5.2.2"
+title: "Smoothing a bumpy supply"
+minutes: 5
+goal: Explain why a capacitor is placed across a power supply, and what decides how well it smooths the voltage.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: ripple
+      config:
+        caps: [0]
+        still: true
+        expect: { lowest: 0, ripple: 12 }
+    prompt: |
+      Some power supplies don't give a steady voltage. This one arrives in humps. It climbs to 12 V, falls all the way to 0 V, and climbs again, 100 times every second. A radio running from it would buzz and cut out.
+
+      Now a capacitor is connected **across** the supply, right beside the radio.
+
+      **What happens to the voltage the radio gets?**
+    options:
+      - { id: a, text: "The dips get shallower. The capacitor fills at each peak and gives charge back between them." }
+      - { id: b, text: "The whole thing shifts higher. The capacitor adds its own voltage on top of the supply's." }
+      - { id: c, text: "It gets lower. The capacitor uses up some of the supply for itself." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: ripple
+      config:
+        peak: 12
+        period: 10
+        load: 100
+        caps: [0, 100, 470, 1000, 4700]
+        startCap: 0
+        expect: { lowest: 0, ripple: 12 }
+    intro: |
+      **Here is the bumpy supply drawn against time.** The faint line is the supply on its own. The bold line is what the radio actually gets.
+
+      The slider fits a capacitor across the supply and sets its size. It starts with no capacitor at all, so the two lines are the same.
+
+      Under the graph you can read the **lowest** voltage the radio sees.
+    tasks:
+      - id: small
+        text: Slide the capacitor up to 100 µF
+        event: cap-100
+        caption: "The voltage now falls only to 6.4 V between humps. It no longer drops to zero."
+      - id: medium
+        text: Now slide it up to 1,000 µF
+        event: cap-1000
+        caption: "The lowest point is 11 V. The line wobbles by just 1 V."
+      - id: large
+        text: Slide it all the way up to 4,700 µF
+        event: cap-4700
+        caption: "11.8 V at the lowest: almost a flat line. Notice that it never climbs above 12 V."
+    responses:
+      a: |
+        **Your guess: the dips get shallower, because the capacitor fills at the peaks and gives back in between. Correct.**
+
+        With 100 µF the voltage fell only to 6.4 V. With 1,000 µF it fell to 11 V, and with 4,700 µF to 11.8 V. A bigger capacitor fills in the dips better.
+
+        The top of the line stayed at 12 V every time. **The capacitor fills the dips. It never raises the peaks.**
+      b: |
+        **Your guess: the whole thing shifts higher, because the capacitor adds its own voltage.**
+
+        Look at the top of the bold line. It stayed at 12 V with every capacitor, even the biggest. A capacitor has no voltage of its own to add. It can only hold what the supply gave it.
+
+        What changed was the bottom. With 100 µF the voltage fell only to 6.4 V. With 1,000 µF it fell to 11 V, and with 4,700 µF to 11.8 V.
+
+        **The capacitor fills the dips. It never raises the peaks.**
+      c: |
+        **Your guess: the voltage gets lower, because the capacitor uses some up.**
+
+        The capacitor does take charge from the supply at each peak. But it doesn't keep it. It hands the charge to the radio a moment later, when the supply has dipped.
+
+        So the dips got shallower. With 100 µF the voltage fell only to 6.4 V. With 1,000 µF it fell to 11 V, and with 4,700 µF to 11.8 V. The peaks stayed at 12 V.
+
+        **The capacitor fills the dips. It never raises the peaks.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A water tower for charge
+    figure:
+      scene: ripple
+      config:
+        peak: 12
+        period: 10
+        load: 100
+        caps: [470]
+        still: true
+        expect: { lowest: 10.1, ripple: 1.9 }
+    body: |
+      **Think of a town's water tower.** Pumps fill it when few people are using water. At seven in the morning the whole town showers at once, and the pumps can't keep up. The tower makes up the difference, and the pressure at every tap stays steady.
+
+      A capacitor across a supply is a water tower for charge. It does two things, over and over:
+
+      1. **At each peak**, the supply is higher than the capacitor. Charge flows in and tops the capacitor up to the peak voltage.
+      2. **In each dip**, the supply has fallen below the capacitor. Now the capacitor is the highest thing around, so it supplies the radio by itself.
+
+      While it is supplying the radio, the capacitor is discharging, just as in lesson 5.1.5. Its voltage droops. Then the next hump arrives and tops it up again.
+
+      The picture shows a 470 µF capacitor at work. The voltage droops from 12 V to **10.1 V**, and then it is refilled.
+
+      **Why does it droop so little?** Lesson 5.1.4 gave the time a capacitor needs to empty: the time constant, R × C. The radio behaves like a 100 Ω resistor.
+
+      100 Ω × 470 µF = 47,000 µs = **47 ms**
+
+      The humps are only 10 ms apart. The capacitor has barely started to empty before the next hump refills it.
+
+      **The capacitor has to be across the supply,** in parallel with the radio. That way it shares the radio's voltage and can hold it up.
+    breaks: |
+      A water tower is filled slowly and steadily. A smoothing capacitor is refilled in a quick gulp at the top of each hump, 100 times a second.
+    simpler: |
+      The capacitor fills up at each peak. In each dip, it feeds the radio until the next peak comes.
+    deeper: |
+      The supply has a harder job than it looks. It can only refill the capacitor during the short moment when it is above the capacitor's voltage. All the charge the radio uses in 10 ms has to be delivered in that short moment, so the current arrives in brief, strong pulses.
+
+      Lesson 5.1.6 said a capacitor blocks steady things and passes changes. Here that works in your favor. The steady part of the voltage stays across the radio. The rapid ups and downs are soaked up by the capacitor.
+    another: |
+      A bicycle keeps rolling between pushes of the pedals. Your legs deliver power in bursts, and the moving bike carries you smoothly across the gaps.
+
+  - type: teach
+    title: How smooth is smooth enough?
+    figure:
+      scene: ripple
+      config:
+        peak: 12
+        period: 10
+        load: 100
+        caps: [100, 470, 1000, 4700]
+        startCap: 1000
+        expect: { lowest: 11, ripple: 1 }
+    body: |
+      The wobble that is left over has a name: **ripple**. It is the gap between the peak and the lowest point.
+
+      **Ripple = peak voltage − lowest voltage**
+
+      The picture starts with 1,000 µF. The voltage falls from 12 V to 11 V, so the ripple is 12 − 11 = **1 V**. Slide the capacitor to see the others.
+
+      Two things decide how big the ripple is.
+
+      **1. The size of the capacitor.** A bigger capacitor holds more charge, so the same radio drains it by a smaller share before the next hump.
+
+      - 100 µF: ripple **5.6 V**
+      - 470 µF: ripple **1.9 V**
+      - 1,000 µF: ripple **1 V**
+      - 4,700 µF: ripple **0.2 V**
+
+      **2. How much current the load draws.** A hungrier device empties the capacitor faster. Plug in something that draws twice the current, and the same capacitor droops about twice as far.
+
+      So the rule of thumb is: **the more current a circuit draws, the bigger its smoothing capacitor has to be.**
+
+      **What a capacitor can't do is raise the voltage.** It holds only what the supply gave it. However big it is, the line never goes above the 12 V peak. A huge capacitor gives a steady voltage just under 12 V, and nothing more.
+    simpler: |
+      Bigger capacitor, smaller ripple. Hungrier load, bigger ripple. The peak never goes up.
+    deeper: |
+      You will find this in almost everything that plugs into the wall. Inside a power adapter, one of the largest parts is usually a big can-shaped capacitor, doing exactly this job. Lesson 5.2.4 shows what those look like.
+
+      The same idea works on a small scale. Circuit boards have tiny capacitors dotted beside their chips. When a chip suddenly needs a gulp of current, the capacitor next to it supplies it, and the voltage nearby doesn't dip.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: what-the-capacitor-does
+    question:
+      kind: choice
+      prompt: |
+        A circuit runs from a bumpy supply. A capacitor is wired across the supply.
+
+        **What is the capacitor there to do?**
+      hints:
+        - "Think of the water tower. When does it fill, and when does it give water back?"
+      options:
+        - id: a
+          text: "Take in charge at the peaks, and supply it during the dips, so the voltage stays steadier."
+          correct: true
+          short: "It fills at the peaks and gives back in the dips."
+          feedback: |
+            **Right.** At each peak the supply tops the capacitor up. In each dip the capacitor feeds the circuit. The voltage the circuit sees wobbles far less.
+        - id: b
+          text: "Boost the supply to a higher voltage."
+          misconception: capacitor-boosts-voltage
+          short: "It can only hold what the supply gave it."
+          feedback: |
+            **Not quite.** A capacitor has no voltage of its own to add. It charges up to the supply's peak and no further.
+
+            **Its job is to fill in the dips:** it takes in charge at the peaks and supplies it in between.
+        - id: c
+          text: "Block the supply's current, so that less of it reaches the circuit."
+          misconception: capacitor-across-blocks-supply
+          short: "It sits across the supply, not in the way."
+          feedback: |
+            **Not quite.** The capacitor is across the supply, side by side with the circuit. It isn't in the current's path to the circuit, so it blocks nothing.
+
+            **Its job is to fill in the dips:** it takes in charge at the peaks and supplies it in between.
+        - id: d
+          text: "Run the circuit for hours if the supply is unplugged."
+          misconception: capacitor-is-a-battery
+          short: "It covers gaps of milliseconds, not hours."
+          feedback: |
+            **Not quite.** A smoothing capacitor holds enough charge to cover a gap of a few thousandths of a second. It is not a battery. Unplug the supply, and it is empty almost at once.
+
+            **Its job is to fill in the dips:** it takes in charge at the peaks and supplies it in between.
+      simpler: |
+        It is a small reservoir. It fills when there is plenty and gives back when there isn't.
+      deeper: |
+        You can sometimes see a smoothing capacitor empty. Switch off a device with a power light, and the light may take a second to fade. That is the capacitor's last charge draining away through the light.
+    variants:
+      - kind: choice
+        prompt: |
+          A small robot has a motor and a control chip on the same battery. Each time the motor starts, it draws a big gulp of current. The battery voltage dips for a moment, and the chip resets.
+
+          A capacitor is added across the supply, right next to the chip. The resets stop.
+
+          **Why did that work?**
+        hints:
+          - "The dip lasts only a moment. What can supply the chip for a moment?"
+        options:
+          - id: a
+            text: "During the dip, the capacitor supplies the chip from the charge it has stored."
+            correct: true
+            short: "The capacitor covers the short dip."
+            feedback: |
+              **Right.** The capacitor sits charged to the normal voltage. When the supply dips, the capacitor is briefly the highest thing around, and it feeds the chip until the supply recovers.
+          - id: b
+            text: "The capacitor raises the battery voltage, so a dip no longer matters."
+            misconception: capacitor-boosts-voltage
+            short: "The voltage isn't raised. The dip is filled in."
+            feedback: |
+              **Not quite.** A capacitor can't lift the voltage above what the battery gives. It charges to the battery's voltage and stops.
+
+              **What it does is cover the dip,** by supplying the chip from its stored charge for a moment.
+          - id: c
+            text: "The capacitor stops the motor from drawing so much current."
+            misconception: capacitor-across-blocks-supply
+            short: "The motor draws just as much. The chip is protected from the dip."
+            feedback: |
+              **Not quite.** The capacitor is across the supply. It isn't in the motor's path, and the motor still takes its gulp.
+
+              **What it does is cover the dip,** by supplying the chip from its stored charge for a moment.
+        simpler: |
+          The capacitor is the chip's own small reserve. It covers the moment when the battery sags.
+        deeper: |
+          This is why the capacitor goes right beside the chip. Wires have a little resistance, so a reserve that is far away arrives a little late and a little weak.
+
+  - type: question
+    id: bigger-capacitor
+    question:
+      kind: choice
+      figure:
+        scene: ripple
+        config:
+          peak: 12
+          period: 10
+          load: 100
+          caps: [470]
+          still: true
+          expect: { lowest: 10.1, ripple: 1.9 }
+      prompt: |
+        This supply peaks at 12 V. With a 470 µF capacitor across it, the voltage falls to 10.1 V between humps.
+
+        The capacitor is swapped for a 4,700 µF one. Nothing else changes.
+
+        **What happens to the bold line?**
+      hints:
+        - "A bigger capacitor holds more charge. The load drains the same amount between humps."
+      options:
+        - id: a
+          text: "Its lowest point rises toward 12 V. The top stays at 12 V."
+          correct: true
+          short: "Less droop, same peak."
+          feedback: |
+            **Right.** The bigger capacitor loses a smaller share of its charge between humps, so it droops less. The peak is set by the supply, and it stays at 12 V.
+        - id: b
+          text: "The whole line moves up, to well above 12 V."
+          misconception: capacitor-boosts-voltage
+          short: "The peak is set by the supply, not the capacitor."
+          feedback: |
+            **Not quite.** A capacitor charges to the supply's peak and no further, however big it is. The top of the line stays at 12 V.
+
+            **Only the bottom moves.** The bigger capacitor droops less, so the lowest point rises toward 12 V.
+        - id: c
+          text: "It droops further. A bigger capacitor takes longer to fill, so it never gets full."
+          misconception: bigger-capacitor-more-ripple
+          short: "A bigger capacitor droops less, not more."
+          feedback: |
+            **Not quite.** The load takes the same charge between humps as before. Out of a bigger store, that is a smaller share, so the voltage falls less.
+
+            **The lowest point rises toward 12 V.** The top stays at 12 V.
+        - id: d
+          text: "Nothing changes. Only the supply decides the shape of the line."
+          misconception: capacitor-size-irrelevant
+          short: "The capacitor's size sets how far the voltage droops."
+          feedback: |
+            **Not quite.** The supply sets the peak. The capacitor and the load decide what happens between peaks.
+
+            **A bigger capacitor droops less,** so the lowest point rises toward 12 V.
+      simpler: |
+        Bigger reservoir, smaller dip. The top doesn't move.
+      deeper: |
+        In this lesson's picture, the 4,700 µF capacitor falls only to 11.8 V. Ten times the capacitance left roughly a tenth of the ripple: 0.2 V in place of 1.9 V.
+    variants:
+      - kind: choice
+        prompt: |
+          A supply peaks at 12 V and has a 1,000 µF capacitor across it. A radio running from it sees the voltage fall to 11 V between humps.
+
+          A second device is plugged in beside the radio. Together they draw twice as much current. The capacitor is not changed.
+
+          **What happens to the voltage between humps?**
+        hints:
+          - "The capacitor holds the same charge as before. How fast is it being drained now?"
+        options:
+          - id: a
+            text: "It falls further than before. The capacitor is drained faster."
+            correct: true
+            short: "More current drawn, more droop."
+            feedback: |
+              **Right.** Twice the current takes charge out of the capacitor twice as fast. In the same 10 ms it droops about twice as far, to roughly 10 V.
+          - id: b
+            text: "It stays at 11 V. The capacitor decides the ripple, whatever is plugged in."
+            misconception: load-doesnt-affect-ripple
+            short: "The load does the draining. A bigger load drains more."
+            feedback: |
+              **Not quite.** The capacitor is one half of the story. The other half is how fast the load empties it.
+
+              **Twice the current drains it twice as fast,** so the voltage falls further between humps.
+          - id: c
+            text: "It falls less. Two devices share the current, so each one drains the capacitor more gently."
+            misconception: sharing-reduces-drain
+            short: "Both devices draw from the same capacitor. The drain adds up."
+            feedback: |
+              **Not quite.** The devices don't share out a fixed current. Each draws what it needs, and both draw it from the same capacitor.
+
+              **The total drain has doubled,** so the voltage falls further between humps.
+        simpler: |
+          A hungrier load empties the reservoir faster. The dips get deeper.
+        deeper: |
+          This is why a power supply is sold with a current rating. It promises a steady voltage only up to that current. Ask for more, and the ripple grows.
+
+  - type: question
+    id: ripple-size
+    question:
+      kind: numeric
+      prompt: |
+        A smoothed supply peaks at 9 V. Between humps, its voltage falls to 7.5 V.
+
+        **What is the ripple?**
+      template: "Ripple = {ripple}"
+      blanks:
+        - { id: ripple, answer: 1.5, unit: V }
+      hints:
+        - "Ripple is the gap between the peak and the lowest point."
+        - "Take the lowest voltage away from the peak."
+      correct: |
+        **Right: 1.5 V.**
+
+        Ripple is the peak minus the lowest point: 9 − 7.5 = 1.5 V.
+      recognized:
+        - when: { ripple: 7.5 }
+          misconception: ripple-is-the-lowest-voltage
+          feedback: |
+            **Not quite.** 7.5 V is the lowest point itself. The ripple is how far the voltage **falls** to get there.
+
+            Ripple = peak − lowest = 9 − 7.5 = **1.5 V**.
+        - when: { ripple: 16.5 }
+          misconception: adds-instead-of-subtracts
+          feedback: |
+            **Not quite.** 16.5 is the two voltages added. Ripple is the gap between them, so subtract.
+
+            Ripple = peak − lowest = 9 − 7.5 = **1.5 V**.
+        - when: { ripple: 9 }
+          misconception: ripple-is-the-peak
+          feedback: |
+            **Not quite.** 9 V would be the ripple with no capacitor at all, when the voltage falls the whole way to zero. Here it falls only to 7.5 V.
+
+            Ripple = peak − lowest = 9 − 7.5 = **1.5 V**.
+      fallback: |
+        **Not quite.** Ripple is the size of the wobble: the gap between the peak and the lowest point.
+
+        Ripple = peak − lowest = 9 − 7.5 = **1.5 V**.
+      simpler: |
+        Top minus bottom. 9 − 7.5 = 1.5.
+      deeper: |
+        Whether 1.5 V of ripple matters depends on what is being powered. A motor or a heater wouldn't notice it. An audio amplifier would turn it into a hum.
+    variants:
+      - kind: numeric
+        prompt: |
+          A smoothed supply peaks at 5 V. Its ripple is 0.4 V.
+
+          **What is the lowest voltage it falls to between humps?**
+        template: "Lowest voltage = {lowest}"
+        blanks:
+          - { id: lowest, answer: 4.6, unit: V }
+        hints:
+          - "Ripple is how far the voltage falls from the peak."
+          - "Take the ripple away from the peak."
+        correct: |
+          **Right: 4.6 V.**
+
+          The voltage falls from the peak by the size of the ripple: 5 − 0.4 = 4.6 V.
+        recognized:
+          - when: { lowest: 5.4 }
+            misconception: capacitor-boosts-voltage
+            feedback: |
+              **Not quite.** 5.4 V is above the peak. A smoothed supply never goes above its peak. The ripple is how far it falls **below** it.
+
+              Lowest = peak − ripple = 5 − 0.4 = **4.6 V**.
+          - when: { lowest: 0.4 }
+            misconception: ripple-is-the-lowest-voltage
+            feedback: |
+              **Not quite.** 0.4 V is the ripple, which is the size of the fall. The question asks where the voltage ends up.
+
+              Lowest = peak − ripple = 5 − 0.4 = **4.6 V**.
+        fallback: |
+          **Not quite.** Ripple is the gap between the peak and the lowest point. So the lowest point is the peak with the ripple taken off.
+
+          Lowest = peak − ripple = 5 − 0.4 = **4.6 V**.
+        simpler: |
+          Top minus ripple. 5 − 0.4 = 4.6.
+        deeper: |
+          Many chips that run on 5 V need at least 4.5 V to work properly. This supply stays above that with 0.1 V to spare. A little more ripple, and the chip would start to misbehave at the bottom of every dip.
+
+  - type: question
+    id: rank-the-ripple
+    held: true
+    question:
+      kind: order
+      prompt: |
+        The same bumpy supply feeds three setups.
+
+        **Put them in order of ripple.**
+      hints:
+        - "With no capacitor, the voltage falls all the way to zero."
+        - "The other two have the same capacitor. Which load drains it faster?"
+      items:
+        - { id: light, text: "1,000 µF capacitor, load drawing a small current" }
+        - { id: none, text: "No capacitor, load drawing a small current" }
+        - { id: heavy, text: "1,000 µF capacitor, load drawing a large current" }
+      answer: [none, heavy, light]
+      topLabel: Most ripple
+      bottomLabel: Least ripple
+      correct: |
+        **Right.** With no capacitor the voltage falls to zero in every dip, whatever the load. With a capacitor, the load that draws more current drains it faster and makes more ripple.
+      recognized:
+        - order: [heavy, none, light]
+          misconception: load-alone-sets-ripple
+          feedback: |
+            **Close.** The heavy load does make more ripple than the light one. But with no capacitor there is nothing at all to hold the voltage up. It falls to zero in every dip, and that is the most ripple there can be.
+
+            Most ripple first: **no capacitor, then the large current, then the small current**.
+        - order: [light, heavy, none]
+          misconception: capacitor-adds-ripple
+          feedback: |
+            **Upside down.** A capacitor reduces ripple, and a smaller load reduces it further.
+
+            Most ripple first: **no capacitor, then the large current, then the small current**.
+      fallback: |
+        **Not quite.** Start with the setup that has no capacitor. Nothing holds its voltage up, so it falls to zero in every dip. That is the most ripple possible.
+
+        The other two share the same 1,000 µF capacitor. The load drawing the larger current drains it faster, so it droops further.
+
+        Most ripple first: **no capacitor, then the large current, then the small current**.
+      simpler: |
+        No reservoir is worst. A hungry load is next. A gentle load is smoothest.
+      deeper: |
+        With no load at all, a capacitor would have no ripple. Nothing would drain it, and it would sit at the peak voltage as a flat line.
+    variants:
+      - kind: order
+        prompt: |
+          The same bumpy supply feeds the same load, through three different smoothing capacitors.
+
+          **Put them in order of ripple.**
+        hints:
+          - "The load drains the same charge from each. From which capacitor is that the biggest share?"
+        items:
+          - { id: mid, text: "470 µF capacitor" }
+          - { id: big, text: "4,700 µF capacitor" }
+          - { id: small, text: "100 µF capacitor" }
+        answer: [small, mid, big]
+        topLabel: Most ripple
+        bottomLabel: Least ripple
+        correct: |
+          **Right.** The smallest capacitor loses the biggest share of its charge between humps, so it droops the most. The biggest capacitor barely droops.
+        recognized:
+          - order: [big, mid, small]
+            misconception: bigger-capacitor-more-ripple
+            feedback: |
+              **Upside down.** A bigger capacitor holds more charge, so the same load drains a smaller share of it. It droops **less**.
+
+              Most ripple first: **100 µF, 470 µF, 4,700 µF**.
+        fallback: |
+          **Not quite.** The load takes the same charge from each capacitor between humps. From a small capacitor, that is a large share, and the voltage falls a long way. From a big one, it is a small share.
+
+          Most ripple first: **100 µF, 470 µF, 4,700 µF**.
+        simpler: |
+          Smallest capacitor, biggest dips.
+        deeper: |
+          In this lesson's picture, these three gave ripples of 5.6 V, 1.9 V and 0.2 V on a 12 V supply.
+
+  - type: question
+    id: never-above-the-peak
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A bumpy supply peaks at 12 V. Someone needs a steady 15 V, so they fit a very large capacitor across it. "A big enough capacitor will boost it," they say.
+
+        **What do they get?**
+      hints:
+        - "Where does the capacitor's charge come from? How high can the supply fill it?"
+      options:
+        - id: a
+          text: "A steady voltage just under 12 V."
+          correct: true
+          short: "Smooth, but no higher than the supply's peak."
+          feedback: |
+            **Right.** The supply can fill the capacitor only up to its own peak, 12 V. A very large capacitor barely droops between humps, so the result is a steady voltage a little under 12 V.
+        - id: b
+          text: "A steady 15 V, as long as the capacitor is big enough."
+          misconception: capacitor-boosts-voltage
+          short: "No capacitor size gets above the peak."
+          feedback: |
+            **Not quite.** A capacitor has no voltage of its own. The supply fills it, and the supply stops filling it at 12 V. A bigger capacitor holds more charge at that voltage. It doesn't reach a higher one.
+
+            **They get a steady voltage just under 12 V.**
+        - id: c
+          text: "About 6 V, the average of the humps."
+          misconception: capacitor-averages-the-supply
+          short: "It holds near the peak, not at the average."
+          feedback: |
+            **Not quite.** The capacitor is topped up to the full peak at every hump, and a large one loses very little before the next. It sits near the top of the humps.
+
+            **They get a steady voltage just under 12 V.**
+      simpler: |
+        A reservoir can't be filled higher than the pump can push. The answer is just under 12 V.
+      deeper: |
+        Getting a higher voltage than the supply gives takes a different kind of circuit, one that actively pumps charge upward. A lone capacitor across the supply can only store what it is given.
+    variants:
+      - kind: choice
+        prompt: |
+          A smoothed supply peaks at 5 V, and its voltage dips to 4 V between humps. The owner wants a steadier voltage and plans to double the size of the smoothing capacitor.
+
+          **What will the new line look like?**
+        hints:
+          - "The capacitor changes the dips. What sets the peak?"
+        options:
+          - id: a
+            text: "Still peaking at 5 V, but dipping less: to about 4.5 V."
+            correct: true
+            short: "Same peak, shallower dips."
+            feedback: |
+              **Right.** The supply still fills the capacitor to 5 V. Twice the capacitance loses about half as much voltage between humps, so the dips are about half as deep.
+          - id: b
+            text: "Peaking at about 10 V, because twice the capacitor stores twice the voltage."
+            misconception: capacitor-boosts-voltage
+            short: "Twice the capacitor stores twice the charge, at the same voltage."
+            feedback: |
+              **Not quite.** A bigger capacitor holds more **charge**. Its voltage is still set by the supply that fills it, and that stops at 5 V.
+
+              **The peak stays at 5 V, and the dips get shallower.**
+          - id: c
+            text: "Exactly the same. Once there is a capacitor, its size doesn't matter."
+            misconception: capacitor-size-irrelevant
+            short: "A bigger capacitor droops less."
+            feedback: |
+              **Not quite.** The load takes the same charge between humps. From a capacitor twice the size, that is half the share, so the voltage falls about half as far.
+
+              **The peak stays at 5 V, and the dips get shallower.**
+        simpler: |
+          A bigger reservoir means smaller dips. The top stays where it was.
+        deeper: |
+          Each doubling of the capacitor roughly halves the ripple. That gets expensive quickly, so real supplies often smooth as far as is cheap and then use a regulator chip to remove the rest.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A capacitor across a supply fills up at the peaks and feeds the circuit in the dips. It steadies the voltage, and it never raises it.**
+    points:
+      - "Ripple is what is left of the wobble: peak voltage − lowest voltage."
+      - A bigger capacitor gives less ripple.
+      - A load that draws more current gives more ripple.
+      - The smoothed voltage never goes above the supply's peak.

@@ -1,0 +1,616 @@
+id: "5.1.5"
+title: "Discharging"
+minutes: 5
+goal: Describe how a capacitor's voltage and current fall as it empties through a resistor, and use the time constant to say how long that takes.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: curves
+      config:
+        curves:
+          - { id: one, kind: step-down }
+          - { id: two, kind: line-down }
+          - { id: three, kind: discharge }
+    prompt: |
+      A capacitor has been charged to 10 V. Now the battery is taken out of the loop, and the capacitor is connected across a resistor. It starts to empty.
+
+      Each graph shows one idea of what its voltage does.
+
+      **Which graph do you expect?**
+    options:
+      - { id: a, text: "Curve 1. It dumps its charge and drops to zero almost at once." }
+      - { id: b, text: "Curve 2. It falls at a steady rate until it is empty." }
+      - { id: c, text: "Curve 3. It falls quickly at first, then more and more slowly." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: rc
+      config:
+        volts: 10
+        ohms: 10000
+        farads: 100e-6
+        span: 5
+        start: full
+        graph: true
+        marks: true
+        expect: { tau: 1, at: { 1: 3.68 } }
+    intro: |
+      **The circuit from the last two lessons, with the capacitor already full.** It sits at 10 V, and no current is flowing.
+
+      Tapping Discharge moves the switch. The battery is cut out, and the capacitor is left connected across the 10 kΩ resistor. This time the percentages on the marks show how much voltage is **left**.
+    tasks:
+      - id: start
+        text: Tap Discharge, and watch the current reading and its arrow
+        event: mode-discharge
+        caption: "The current jumps to 1 mA and begins to fall. The arrow has turned round: charge is now flowing back out of the capacitor."
+      - id: one
+        text: Watch the trace cross the first dashed mark
+        event: tau-1
+        caption: "After 1 s the capacitor is down to 3.7 V. It has lost 63% of its voltage, and 37% is left."
+      - id: empty
+        text: Keep watching until the capacitor is nearly empty
+        event: discharged
+        caption: "About 5 s. The last fraction of a volt took far longer to go than the first few volts did."
+      - id: refill
+        text: Tap Charge, and watch it fill again
+        event: charged
+        caption: "The same curve, upside down, and the same 5 s. Filling and emptying keep the same time."
+    responses:
+      c: |
+        **Your guess: Curve 3, quick at first and then slower and slower. Correct.**
+
+        The voltage fell from 10 V to 3.7 V in the first second. Then it took about four more seconds to drain the rest.
+
+        It is the charging curve turned upside down. The marks sat in the same places, 1 s apart. **Discharging follows the same time constant as charging.**
+      a: |
+        **Your guess: Curve 1, a drop to zero almost at once.**
+
+        With nothing but a wire across it, a capacitor does empty almost at once. Here the charge has to leave through a resistor, and the resistor limits the current.
+
+        The voltage fell from 10 V to 3.7 V in the first second, then took about four more seconds to drain the rest. **It falls quickly at first, then more and more slowly**, along the charging curve turned upside down.
+      b: |
+        **Your guess: Curve 2, a steady fall until it is empty.**
+
+        A steady fall would need a steady current. But the current began at 1 mA and faded as the capacitor emptied.
+
+        So the voltage fell from 10 V to 3.7 V in the first second, then took about four more seconds to drain the rest. **It falls quickly at first, then more and more slowly**, along the charging curve turned upside down.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A bucket with a hole
+    figure:
+      scene: rc
+      config:
+        volts: 10
+        ohms: 10000
+        farads: 100e-6
+        span: 5
+        start: full
+        graph: true
+        controls: false
+        mode: discharge
+        at: 0.693
+        expect: { at: { 0.693: 5 } }
+    body: |
+      **Punch a small hole near the bottom of a full bucket.** At first the water shoots out in a strong jet, because the deep water above presses hard. As the level drops, the jet weakens. Near the end it is only a dribble.
+
+      The water's own level drives the flow. So the emptier the bucket, the more slowly it empties.
+
+      A discharging capacitor works the same way. With the battery out of the loop, **the capacitor's own voltage is the only thing pushing current through the resistor.** Ohm's law from lesson 1.5.2 gives that current: the capacitor's voltage divided by the resistance.
+
+      For the 10 kΩ resistor:
+
+      - Capacitor at **10 V**: current = 10 V ÷ 10 kΩ = **1 mA**
+      - Capacitor at **5 V**: current = **0.5 mA**
+      - Capacitor at **1 V**: current = **0.1 mA**
+
+      The picture is frozen at the second line: 5 V left, and half the starting current.
+
+      **As the capacitor empties, its voltage falls. A lower voltage drives less current, so it empties more slowly.**
+
+      The resistor is the size of the hole. A large resistance is a small hole: only a trickle gets out, and the capacitor takes a long time to empty.
+
+      **So a capacitor does not dump its charge in an instant**, unless there is almost no resistance in the way.
+    breaks: |
+      Water that leaves a bucket is gone. In a capacitor, nothing leaves the circuit. The extra charge on one plate flows round through the resistor to the other plate, which was short of it, until the two plates are even. The energy that was stored ends up as a little heat in the resistor.
+    simpler: |
+      A full capacitor pushes a big current through the resistor. As it empties it pushes less, so the last part drains slowly.
+    deeper: |
+      During charging the current flowed into the capacitor's positive plate. During discharge it flows back out of that plate, so it passes through the resistor in the opposite direction. That is why the arrow in the experiment turned round.
+
+      A plain wire across a charged capacitor has almost no resistance. The current is then very large and very brief. With a big capacitor that means a loud spark and a damaged part, which is one reason lesson 5.2.5 looks at safety.
+    another: |
+      Let the air out of a bicycle tire. It hisses out fast while the pressure is high, and the hiss fades as the tire goes soft. The pressure inside drives the flow, and the pressure is the thing that is running out.
+
+  - type: teach
+    title: The same time constant
+    figure:
+      scene: curves
+      config:
+        curves:
+          - { id: fall, kind: discharge }
+        volts: 10
+        tau: 1
+        span: 5
+        grid: true
+        dots: [1, 2, 3]
+        expect: { at: { 1: 3.68, 2: 1.35, 3: 0.5 } }
+    body: |
+      Lesson 5.1.4 gave the time constant: **R × C**. It sets the pace of the discharge too. The battery isn't even in the loop now, which is one more sign that the battery never set the timing.
+
+      While charging, the capacitor covered 63% of the remaining distance in each time constant. While discharging, it **loses 63% of whatever voltage it still has**. So 37% is left each time.
+
+      The ladder, counting what is **left**:
+
+      - After **1** time constant: **37%**
+      - After **2**: **14%**
+      - After **3**: **5%**
+      - After **4**: **2%**
+      - After **5**: **under 1%**
+
+      The dots on the graph show the first three steps for a capacitor that began at 10 V, with a 1 s time constant: 3.7 V, about 1.4 V, and 0.5 V.
+
+      It is the charging ladder turned over. Charged to 63% means 37% still to go. Discharged to 37% means 63% gone.
+
+      **So the same two rules of thumb hold:**
+
+      1. After **one** time constant, a capacitor has lost about two thirds of its voltage.
+      2. After about **five**, it is empty for practical purposes.
+
+      **The current follows the same falling curve.** It is the capacitor's voltage divided by R, so when the voltage is at 37%, the current is at 37% of its starting value too.
+    simpler: |
+      R × C again. One time constant leaves about a third of the voltage. Five time constants leave nothing worth counting.
+    deeper: |
+      Each time constant multiplies what is left by 0.37, which is 1 ÷ e, where e is the number 2.718 that lesson 5.1.4 mentioned. 37% of 37% is about 14%, and so on down.
+
+      There is a second handy number hidden in this curve. The voltage halves about every 0.7 of a time constant. Whatever it is now, it will be half of that 0.7 time constants later.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: what-is-left-after-one
+    question:
+      kind: numeric
+      prompt: |
+        A capacitor is charged to **12 V**. It is then left to discharge through a resistor. The time constant is 3 seconds.
+
+        **About what voltage is left after 3 seconds?**
+      template: "Voltage left = {volts}"
+      blanks:
+        - { id: volts, answer: 4.4, tolerance: 0.2, unit: V }
+      hints:
+        - "3 seconds is exactly one time constant."
+        - "After one time constant, 37% of the voltage is left."
+        - "0.37 × 12 V."
+      correct: |
+        **Right: about 4.4 V.**
+
+        After one time constant, 37% of the voltage is left. 0.37 × 12 V = 4.4 V.
+      recognized:
+        - when: { volts: 7.6 }
+          misconception: gives-voltage-lost-not-left
+          feedback: |
+            **Close.** 7.6 V is 63% of 12 V. That is how much the capacitor has **lost**. The question asks what is left.
+
+            What is left is the other 37%: 0.37 × 12 V = **about 4.4 V**.
+        - when: { volts: 0 }
+          misconception: one-time-constant-is-full
+          feedback: |
+            **Not quite.** One time constant doesn't empty a capacitor. It takes away 63% of the voltage and leaves 37%. Emptying it takes about five time constants, which here is 15 seconds.
+
+            After 3 seconds: 0.37 × 12 V = **about 4.4 V**.
+        - when: { volts: 6 }
+          misconception: one-time-constant-is-half
+          feedback: |
+            **Not quite.** 6 V would be half. After one time constant a capacitor has lost more than half: 63% is gone, and 37% is left.
+
+            0.37 × 12 V = **about 4.4 V**.
+      fallback: |
+        **Not quite.** 3 seconds is one time constant.
+
+        In one time constant a discharging capacitor loses 63% of its voltage. That leaves 37%.
+
+        0.37 × 12 V = **about 4.4 V**.
+      simpler: |
+        One time constant leaves 37%. And 37% of 12 V is about 4.4 V.
+      deeper: |
+        After a second time constant, at 6 seconds, 37% of that 4.4 V is left: about 1.6 V. That matches the ladder, since 14% of 12 V is about 1.7 V. The small difference is only rounding.
+    variants:
+      - kind: numeric
+        prompt: |
+          A capacitor is charged to **20 V**, then left to discharge through a resistor. The time constant is 5 seconds.
+
+          **About what voltage is left after 5 seconds?**
+        template: "Voltage left = {volts}"
+        blanks:
+          - { id: volts, answer: 7.4, tolerance: 0.2, unit: V }
+        hints:
+          - "5 seconds is exactly one time constant."
+          - "After one time constant, 37% of the voltage is left: 0.37 × 20 V."
+        correct: |
+          **Right: about 7.4 V.**
+
+          After one time constant, 37% of the voltage is left. 0.37 × 20 V = 7.4 V.
+        recognized:
+          - when: { volts: 12.6 }
+            misconception: gives-voltage-lost-not-left
+            feedback: |
+              **Close.** 12.6 V is 63% of 20 V. That is how much the capacitor has **lost**.
+
+              What is left is the other 37%: 0.37 × 20 V = **about 7.4 V**.
+          - when: { volts: 0 }
+            misconception: one-time-constant-is-full
+            feedback: |
+              **Not quite.** One time constant doesn't empty a capacitor. It leaves 37% of the voltage. Emptying it takes about five time constants.
+
+              After 5 seconds: 0.37 × 20 V = **about 7.4 V**.
+          - when: { volts: 10 }
+            misconception: one-time-constant-is-half
+            feedback: |
+              **Not quite.** 10 V would be half. After one time constant, 63% is gone and 37% is left.
+
+              0.37 × 20 V = **about 7.4 V**.
+        fallback: |
+          **Not quite.** 5 seconds is one time constant.
+
+          In one time constant a discharging capacitor loses 63% of its voltage. That leaves 37%.
+
+          0.37 × 20 V = **about 7.4 V**.
+        simpler: |
+          One time constant leaves 37%. And 37% of 20 V is 7.4 V.
+        deeper: |
+          It would take about 25 seconds, five time constants, for this capacitor to fall below 1% of 20 V, which is 0.2 V.
+
+  - type: question
+    id: why-not-all-at-once
+    question:
+      kind: choice
+      prompt: |
+        A charged capacitor is connected across a 10 kΩ resistor. It takes several seconds to empty.
+
+        **Why doesn't it empty in an instant?**
+      hints:
+        - "What limits how much charge can leave the capacitor each second?"
+      options:
+        - id: a
+          text: "The resistor limits the current, so the charge can only leave at a limited rate."
+          correct: true
+          short: "Current is the capacitor's voltage ÷ R. A resistor keeps it small."
+          feedback: |
+            **Right.** The current is the capacitor's voltage divided by the resistance. With 10 kΩ in the way that is a small current, and a small current carries the charge away slowly.
+        - id: b
+          text: "The charge has to cross the gap between the plates, and that is slow."
+          misconception: charge-crosses-the-gap
+          short: "Nothing crosses the gap. The charge goes round through the resistor."
+          feedback: |
+            **Not quite.** Lesson 5.1.1 showed that nothing crosses the gap between the plates. The charge leaves one plate, travels round through the resistor, and arrives at the other plate.
+
+            **The resistor limits that current**, so the charge can only leave at a limited rate.
+        - id: c
+          text: "A capacitor is made to release its charge at a fixed, steady rate, like a battery."
+          misconception: capacitor-is-a-small-battery
+          short: "It has no rate of its own. The resistor sets the current, and it fades as the voltage falls."
+          feedback: |
+            **Not quite.** A capacitor has no fixed rate of its own. It pushes with whatever voltage it has left, and the resistor decides how much current that makes. The current fades as the voltage falls.
+
+            **The resistor limits the current**, so the charge can only leave at a limited rate.
+        - id: d
+          text: "It does empty in an instant. The meter is just slow to catch up."
+          misconception: capacitor-dumps-instantly
+          short: "The voltage really is still there. A smaller resistor would drain it sooner."
+          feedback: |
+            **Not quite.** The voltage on the capacitor is really there for those seconds. Swap in a larger resistor and it lasts longer still.
+
+            **The resistor limits the current**, so the charge can only leave at a limited rate.
+      simpler: |
+        Charge has to squeeze out through the resistor. More resistance, slower emptying.
+      deeper: |
+        This is useful. A capacitor and a resistor can keep a small light glowing, or hold a signal up, for a chosen time after the supply has gone. The designer picks R × C to set how long.
+    variants:
+      - kind: choice
+        prompt: |
+          Three identical capacitors are charged to the same voltage. Each is then connected across a different resistor: **100 Ω**, **10 kΩ** and **1 MΩ**.
+
+          **Which capacitor empties first?**
+        hints:
+          - "The time constant is R × C, and C is the same for all three."
+        options:
+          - id: a
+            text: "The one across 100 Ω"
+            correct: true
+            short: "Least resistance, most current, shortest time constant."
+            feedback: |
+              **Right.** The smallest resistor lets the most current flow, so the charge leaves fastest. Its time constant, R × C, is the shortest of the three.
+          - id: b
+            text: "The one across 1 MΩ"
+            misconception: bigger-resistor-drains-faster
+            short: "A big resistor lets only a trickle through. That one empties last."
+            feedback: |
+              **Not quite.** A large resistor holds the current back, so the charge leaves slowly. That capacitor takes ten thousand times as long as the one across 100 Ω.
+
+              **The one across 100 Ω empties first.**
+          - id: c
+            text: "They all empty together. The capacitors are identical."
+            misconception: only-the-capacitor-sets-the-time
+            short: "The time constant is R × C. The resistor counts as much as the capacitor."
+            feedback: |
+              **Not quite.** The capacitors hold the same charge, but the resistors let it out at very different rates. The time constant is R × C, and R is different for each.
+
+              **The one across 100 Ω empties first.**
+        simpler: |
+          Small resistor, big current, quick to empty.
+        deeper: |
+          With a 100 µF capacitor the three time constants would be 10 ms, 1 s and 100 s. The same capacitor can empty in a blink or take minutes.
+
+  - type: question
+    id: halving-time-on-a-graph
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: curves
+        config:
+          curves:
+            - { id: fall, kind: discharge }
+          volts: 10
+          tau: 2
+          span: 10
+          grid: true
+          expect: { at: { 1.386: 5, 2.773: 2.5 } }
+      prompt: |
+        This graph shows a capacitor discharging from 10 V. It takes about **1.4 seconds** to fall from 10 V to 5 V.
+
+        **About how long does it then take to fall from 5 V to 2.5 V?**
+      hints:
+        - "Find 5 V and 2.5 V on the curve, and read the two times."
+        - "The curve passes 5 V at about 1.4 s and 2.5 V at about 2.8 s."
+      options:
+        - id: a
+          text: "About 1.4 seconds again"
+          correct: true
+          short: "The voltage halves in the same time, whatever it starts from."
+          feedback: |
+            **Right.** The curve passes 2.5 V at about 2.8 s, which is 1.4 s after it passed 5 V. At 5 V the capacitor has half as far to fall, but it is driving half the current. So halving takes the same time again.
+        - id: b
+          text: "About 0.7 seconds. It only has half as far to fall."
+          misconception: capacitor-discharges-at-steady-rate
+          short: "Half as far, but at half the current. The time is the same."
+          feedback: |
+            **Not quite.** That would be right for a steady fall. But at 5 V the capacitor drives only half the current it did at 10 V, so it loses voltage at half the pace.
+
+            Half as far, at half the pace: **about 1.4 seconds again**. The curve passes 2.5 V at about 2.8 s.
+        - id: c
+          text: "About 2.8 seconds. It is emptying more slowly now."
+          misconception: slower-means-longer-per-halving
+          short: "It is slower, but it also has less far to go. The two cancel."
+          feedback: |
+            **Close.** It is emptying more slowly: at half the pace. But it also has only half as far to fall, from 5 V to 2.5 V. The two cancel.
+
+            **About 1.4 seconds again.** The curve passes 2.5 V at about 2.8 s on the time axis, which is 1.4 s after it passed 5 V.
+      simpler: |
+        Every 1.4 seconds the voltage halves: 10, 5, 2.5, 1.25 and so on.
+      deeper: |
+        This halving time is always about 0.7 of the time constant. Here the time constant is 2 s, and 0.7 × 2 s = 1.4 s. The same idea, a fixed time to lose half of what is left, is called a half-life when it is used for other things that fade this way.
+    variants:
+      - kind: choice
+        prompt: |
+          A discharging capacitor falls from **8 V to 4 V** in 3 seconds.
+
+          **What is its voltage after another 3 seconds?**
+        hints:
+          - "In the first 3 seconds it lost half of what it had."
+        options:
+          - id: a
+            text: "2 V"
+            correct: true
+            short: "It halves every 3 seconds: 8, 4, 2."
+            feedback: |
+              **Right.** A discharging capacitor loses the same **fraction** in each equal stretch of time. It halved in the first 3 seconds, so it halves again: 4 V to 2 V.
+          - id: b
+            text: "0 V"
+            misconception: capacitor-discharges-at-steady-rate
+            short: "It lost 4 V in the first 3 s, but it doesn't keep losing 4 V every 3 s."
+            feedback: |
+              **Not quite.** That takes away another 4 V, as if it fell at a steady rate. But at 4 V it drives only half the current it did at 8 V, so it falls at half the pace.
+
+              It loses the same fraction each time, not the same number of volts. Half of 4 V is **2 V**.
+          - id: c
+            text: "About 3 V. It has almost stopped falling."
+            misconception: discharge-stalls-early
+            short: "It slows, but in a regular way: half of what is left every 3 seconds."
+            feedback: |
+              **Not quite.** It does slow down, but by a regular rule. In each 3 seconds it loses half of whatever it has.
+
+              Half of 4 V is **2 V**.
+        simpler: |
+          Halve it again: 8 V, 4 V, 2 V.
+        deeper: |
+          After 3 more seconds it will be at 1 V, then 0.5 V. It takes five halvings, 15 seconds, to get from 8 V down to a quarter of a volt.
+
+  - type: question
+    id: time-to-empty
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A **47 µF** capacitor discharges through a **100 kΩ** resistor.
+
+        **Find the time constant in seconds, and about how long it takes to empty.**
+      template: "Time constant = {tau}\nTime to empty = {empty}"
+      blanks:
+        - { id: tau, answer: 4.7, unit: s }
+        - { id: empty, answer: 23.5, tolerance: 0.6, unit: s }
+      hints:
+        - "Time constant = R × C. Kilohms × microfarads gives milliseconds."
+        - "100 × 47 = 4,700 ms, which is 4.7 s."
+        - "Empty, for practical purposes, is about five time constants."
+      correct: |
+        **Right: 4.7 s, and about 23.5 s to empty.**
+
+        100 kΩ × 47 µF = 4,700 ms = 4.7 s. Five time constants: 5 × 4.7 s = 23.5 s.
+      recognized:
+        - when: { tau: 4.7, empty: 4.7 }
+          misconception: one-time-constant-is-full
+          feedback: |
+            **Half right.** The time constant is 4.7 s. But after one time constant 37% of the voltage is still there.
+
+            Empty takes about five time constants: 5 × 4.7 s = **23.5 s**.
+        - when: { tau: 4700 }
+          misconception: milliseconds-written-as-seconds
+          feedback: |
+            **Close.** 4,700 is the time constant in **milliseconds**. In seconds it is 4.7 s.
+
+            Emptying takes about five of those: 5 × 4.7 s = **23.5 s**.
+      fallback: |
+        **Not quite.** Start with the time constant, R × C.
+
+        100 kΩ × 47 µF = 4,700 ms = **4.7 s**.
+
+        A capacitor is empty, for practical purposes, after about five time constants: 5 × 4.7 s = **23.5 s**.
+      simpler: |
+        Multiply R by C for the time constant. Multiply that by five for the time to empty.
+      deeper: |
+        The starting voltage doesn't appear anywhere in this sum. Charged to 5 V or to 50 V, this capacitor takes the same 23.5 s to fall below 1% of where it began.
+    variants:
+      - kind: numeric
+        prompt: |
+          A **2,200 µF** capacitor discharges through a **1 kΩ** resistor.
+
+          **Find the time constant in seconds, and about how long it takes to empty.**
+        template: "Time constant = {tau}\nTime to empty = {empty}"
+        blanks:
+          - { id: tau, answer: 2.2, unit: s }
+          - { id: empty, answer: 11, tolerance: 0.3, unit: s }
+        hints:
+          - "Kilohms × microfarads gives milliseconds: 1 × 2,200 = 2,200 ms."
+          - "Empty, for practical purposes, is about five time constants."
+        correct: |
+          **Right: 2.2 s, and about 11 s to empty.**
+
+          1 kΩ × 2,200 µF = 2,200 ms = 2.2 s. Five time constants: 5 × 2.2 s = 11 s.
+        recognized:
+          - when: { tau: 2.2, empty: 2.2 }
+            misconception: one-time-constant-is-full
+            feedback: |
+              **Half right.** The time constant is 2.2 s. But after one time constant 37% of the voltage is still there.
+
+              Empty takes about five time constants: 5 × 2.2 s = **11 s**.
+          - when: { tau: 2200 }
+            misconception: milliseconds-written-as-seconds
+            feedback: |
+              **Close.** 2,200 is the time constant in **milliseconds**. In seconds it is 2.2 s.
+
+              Emptying takes about five of those: 5 × 2.2 s = **11 s**.
+        fallback: |
+          **Not quite.** Start with the time constant, R × C.
+
+          1 kΩ × 2,200 µF = 2,200 ms = **2.2 s**.
+
+          A capacitor is empty, for practical purposes, after about five time constants: 5 × 2.2 s = **11 s**.
+        simpler: |
+          R × C = 2.2 s. Five of those is 11 s.
+        deeper: |
+          A large capacitor with a small resistor can give the same time constant as a small capacitor with a large resistor. What differs is the current: this pair moves much more charge in those 11 seconds.
+
+  - type: question
+    id: current-as-it-empties
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A capacitor charged to **9 V** is connected across a **3 kΩ** resistor.
+
+        **What is the current at the first instant?**
+      template: "Current = {amps}"
+      blanks:
+        - { id: amps, answer: 3, unit: mA }
+      hints:
+        - "At the first instant the capacitor still has its full 9 V, and all of it is across the resistor."
+        - "Volts ÷ kilohms = milliamps."
+      correct: |
+        **Right: 3 mA.**
+
+        At the first instant the capacitor still has 9 V, and it is all across the resistor. 9 V ÷ 3 kΩ = 3 mA. From there the current fades as the voltage falls.
+      recognized:
+        - when: { amps: 0 }
+          misconception: current-builds-up-first
+          feedback: |
+            **Not quite.** The current doesn't build up from zero. The moment the resistor is connected, the full 9 V is across it.
+
+            9 V ÷ 3 kΩ = **3 mA**. That is the largest the current will be.
+        - when: { amps: 27 }
+          misconception: multiplies-instead-of-divides
+          feedback: |
+            **Not quite.** 27 is 9 × 3. Ohm's law for current is voltage **divided by** resistance.
+
+            9 V ÷ 3 kΩ = **3 mA**.
+      fallback: |
+        **Not quite.** At the first instant the capacitor still has its full 9 V, and the resistor is connected straight across it.
+
+        Ohm's law: 9 V ÷ 3 kΩ = **3 mA**.
+      simpler: |
+        Full voltage, divided by the resistance: 9 ÷ 3 = 3 mA.
+      deeper: |
+        One time constant later the voltage is down to 37% of 9 V, about 3.3 V, and the current is down to 37% of 3 mA, about 1.1 mA. The two fall together, because one is always the other divided by R.
+    variants:
+      - kind: numeric
+        prompt: |
+          A capacitor was charged to 6 V. It has been discharging through a **2 kΩ** resistor for a while, and its voltage has fallen to **2 V**.
+
+          **What is the current now?**
+        template: "Current = {amps}"
+        blanks:
+          - { id: amps, answer: 1, unit: mA }
+        hints:
+          - "The current is set by the voltage the capacitor has now, not the voltage it started with."
+          - "Volts ÷ kilohms = milliamps."
+        correct: |
+          **Right: 1 mA.**
+
+          The capacitor now has 2 V, and it is all across the resistor. 2 V ÷ 2 kΩ = 1 mA.
+        recognized:
+          - when: { amps: 3 }
+            misconception: uses-starting-voltage
+            feedback: |
+              **Not quite.** 3 mA is 6 V ÷ 2 kΩ. That was the current at the first instant, when the capacitor was full.
+
+              Now it has only 2 V left. 2 V ÷ 2 kΩ = **1 mA**.
+          - when: { amps: 2 }
+            misconception: uses-voltage-lost-for-current
+            feedback: |
+              **Not quite.** 2 mA is 4 V ÷ 2 kΩ, which uses the 4 V the capacitor has lost. The current is driven by the voltage it still **has**.
+
+              2 V ÷ 2 kΩ = **1 mA**.
+        fallback: |
+          **Not quite.** While discharging, the capacitor's present voltage is across the resistor.
+
+          It has 2 V left. Ohm's law: 2 V ÷ 2 kΩ = **1 mA**.
+        simpler: |
+          Use the voltage it has now: 2 ÷ 2 = 1 mA.
+        deeper: |
+          The current has fallen to a third of its starting value, exactly as the voltage has. A graph of the current would look just like the graph of the voltage, with different numbers up the side.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A capacitor empties through a resistor along the charging curve turned upside down: fast at first, then ever more slowly, with the same time constant, R × C.**
+    points:
+      - The capacitor's own voltage drives the current. As the voltage falls, the current falls with it.
+      - "After one time constant, 37% of the voltage is left. After about five, it is empty for practical purposes."
+      - A bigger resistor or a bigger capacitor makes the discharge take longer.
+      - A capacitor only dumps its charge in an instant when there is almost no resistance in the way.
+    bench:
+      text: |
+        **Time the fade with two resistors.** You need a 9 V battery, a 1,000 µF electrolytic capacitor rated for 16 V or more, a 10 kΩ and a 22 kΩ resistor, a multimeter and a watch.
+
+        Charge the capacitor by touching its leads to the battery's terminals for a second or two. The lead beside the stripe goes to the battery's minus terminal. Then take the battery away.
+
+        Set the meter to DC volts and hold its probes on the capacitor's leads. It should read close to 9 V.
+
+        Now connect the 10 kΩ resistor across the capacitor and start timing. Note the time when the reading passes **3.3 V**, which is 37% of 9 V. The time constant is 10 kΩ × 1,000 µF = 10 s, so it should be about 10 seconds.
+
+        Charge it again and repeat with the 22 kΩ resistor. This time expect about 22 seconds.
+
+        Real capacitors like this can be 20% off their printed value, so a few seconds either way is normal.

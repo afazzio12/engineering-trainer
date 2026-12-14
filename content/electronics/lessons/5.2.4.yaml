@@ -1,0 +1,752 @@
+id: "5.2.4"
+title: "Real capacitors: types, polarity and codes"
+minutes: 7
+goal: Tell ceramic from electrolytic capacitors, fit polarized ones the right way round, and read a value code such as "104".
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: capfit
+      config:
+        rating: 16
+        volts: 9
+        reversed: true
+        still: true
+        hideVerdict: true
+        expect: reversed
+      caption: "A can-shaped capacitor across a 9 V supply. Its stripe is on the + side."
+    prompt: |
+      This is a common kind of capacitor: a small metal can. It has a stripe of minus signs down one side.
+
+      It is rated for 16 V and the supply is only 9 V. But look at which way round it is. The stripe is on the supply's **+** side.
+
+      **What happens?**
+    options:
+      - { id: a, text: "Nothing special. A capacitor is two plates and a gap, so it works either way round." }
+      - { id: b, text: "It is damaged. This kind of capacitor has a right way round, and this is the wrong one." }
+      - { id: c, text: "It does no harm. It just won't store any charge until it is turned round." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: capfit
+      config:
+        rating: 16
+        volts: [5, 9, 12, 16, 25]
+        startVolts: 9
+        expect: ok
+    intro: |
+      **Here is the same capacitor, fitted the right way round.** Its stripe is on the supply's − side. It is rated for 16 V, and the supply is at 9 V.
+
+      You can turn the capacitor round, and you can slide the supply voltage up and down.
+
+      **Try this only in the app.** A real capacitor treated like this can burst. Here, a ruined one costs nothing, and a new one is a tap away.
+    tasks:
+      - id: backward
+        text: Press "Turn it round"
+        event: failed-reversed
+        caption: "Backward, it fails, even at a voltage well inside its rating. The can swells and its top splits open."
+      - id: new-one
+        text: Press "Fit a new one"
+        event: replaced
+        caption: "A fresh capacitor, the right way round. The ruined one cannot be mended. It has to be replaced."
+      - id: too-much
+        text: Now slide the supply all the way up, to 25 V
+        event: failed-overvoltage
+        caption: "The right way round this time, but 25 V is over its 16 V rating. It fails again."
+    responses:
+      b: |
+        **Your guess: it is damaged, because this kind has a right way round. Correct.**
+
+        Turned backward, the capacitor failed at 9 V, even though it is rated for 16 V. The rating only counts when the part is the right way round.
+
+        You also found a second way to ruin it. The right way round, 25 V was more than its 16 V rating, and it failed again.
+
+        **This kind of capacitor has two rules: the right way round, and never more than its rated voltage.**
+      a: |
+        **Your guess: it works either way round.**
+
+        That is true of some capacitors, and it fits the simple picture of two plates and a gap. Small disc-shaped capacitors really don't care which way they go in.
+
+        This can-shaped kind does care. Turned backward, it failed at 9 V, even though it is rated for 16 V. The stripe is there to tell you which way it goes.
+
+        **This kind of capacitor has two rules: the right way round, and never more than its rated voltage.**
+      c: |
+        **Your guess: no harm done, it just won't store charge.**
+
+        That is how an LED behaves. Lesson 2.2.2 showed that an LED put in backward simply stays dark, and no harm is done at these voltages.
+
+        This capacitor is less forgiving. Turned backward, it failed: the can swelled and its top split open. It could not be turned back and reused. It had to be replaced.
+
+        **This kind of capacitor has two rules: the right way round, and never more than its rated voltage.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Two kinds you will meet
+    figure:
+      scene: capcode
+      config:
+        items:
+          - { id: disc, kind: ceramic, code: "104", label: Ceramic }
+          - { id: can, kind: electrolytic, microfarads: 470, rating: 16, label: Electrolytic }
+        expect: { disc: 100000, can: 470000000 }
+      caption: "A ceramic disc and an electrolytic can. Thousands of times apart in value."
+    body: |
+      Most capacitors in a beginner's kit are one of two kinds.
+
+      **Ceramic capacitors** are small discs or beads on two equal leads.
+
+      - They hold **small** values: from a few picofarads up to around a microfarad.
+      - **They can go in either way round.** The two leads are the same.
+      - The value is printed as a short code, such as 104. The last part of this lesson shows how to read it.
+
+      **Electrolytic capacitors** are metal cans.
+
+      - They hold **large** values: from about a microfarad up to many thousands.
+      - The value and a voltage are printed on the can in full, such as 470 µF 16 V.
+      - **They have a right way round.** The word for this is **polarized**.
+
+      **How to tell which lead is which on an electrolytic:**
+
+      - **The stripe of minus signs runs down the negative side.**
+      - **The longer lead is the positive one.**
+
+      The positive lead goes toward the + side of the circuit, and the striped side toward the − side. It is the same idea as a "this way up" label on a box. The box holds its contents fine, as long as you respect the label.
+
+      **Why does an electrolytic care?** Lesson 5.1.1 described a capacitor as two plates with an insulator between them. In an electrolytic, that insulator is an extremely thin layer that is grown chemically on one plate. A voltage the right way round keeps the layer in place. A voltage the wrong way round eats it away. Then current pours through, the inside heats up, gas builds, and the can bursts open at the top.
+    breaks: |
+      A box turned upside down can be turned back, and nothing is lost. An electrolytic that has been run backward is damaged for good, even if it hasn't burst yet. Never reuse one.
+    simpler: |
+      Small discs go in either way. Cans have a right way round: the stripe marks the negative side, and the long lead is positive.
+    deeper: |
+      On a schematic, a polarized capacitor has a small + beside one plate, and often one plate drawn curved. The + end goes toward the higher voltage.
+
+      There is a third kind to be careful with later on. **Tantalum** capacitors are small colored beads, and they are polarized too. But their stripe or + sign usually marks the **positive** lead, the opposite of an electrolytic can. Whenever you meet a new kind of part, check what its mark means before you trust it.
+
+  - type: teach
+    title: The voltage rating
+    figure:
+      scene: capfit
+      config:
+        rating: 16
+        volts: 9
+        still: true
+        expect: ok
+      caption: "9 V on a part rated for 16 V: the right way round, with room to spare."
+    body: |
+      **A tire has a maximum pressure printed on its side.** You don't pump it up to that number. The number says how much the tire can take before it is in danger.
+
+      The voltage printed on a capacitor is a limit of the same kind.
+
+      **The voltage rating is the most voltage the capacitor can safely have across it.**
+
+      It is **not** the voltage the capacitor charges to. A capacitor rated for 16 V, connected to a 9 V supply, charges to 9 V. The circuit decides the voltage. The rating only says how much is too much.
+
+      Go over the rating, and the thin insulating layer inside breaks down. You saw the result in the experiment: 25 V across a 16 V part ruined it, even though it was the right way round.
+
+      This should sound familiar. Lesson 4.1.5 said the same about a resistor's power rating: it is a limit, and the circuit decides what the part actually handles. And like a resistor, a capacitor lasts longer with a margin.
+
+      **A good habit: pick a rating about one and a half times the voltage it will see, or more.**
+
+      - A 5 V circuit: 5 × 1.5 = 7.5 V. Use a 10 V part or higher.
+      - A 9 V circuit: 9 × 1.5 = 13.5 V. Use a 16 V part or higher.
+      - A 12 V circuit: 12 × 1.5 = 18 V. Use a 25 V part or higher.
+
+      Common ratings are 6.3 V, 10 V, 16 V, 25 V, 35 V and 50 V.
+
+      **Going higher never hurts the circuit.** A 470 µF capacitor rated for 50 V stores exactly the same charge at 9 V as one rated for 16 V. It is just bigger and costs more.
+
+      So an electrolytic has **three things to check**: its value, its voltage rating, and which way round it goes.
+    breaks: |
+      A tire that is a little over its limit usually holds for a while. A capacitor is less predictable. A little over its rating, it may last for months and then fail on a warm day. That is the reason for the margin.
+    simpler: |
+      The voltage on the can is the most it can take. Choose one rated well above your circuit's voltage.
+    deeper: |
+      Ceramic capacitors have voltage ratings too. The rating is usually too long to print on such a small part, so you find it on the packet or in the catalog. The small ceramics in hobby kits are commonly rated for 50 V, which is far more than a battery circuit will ever put across them.
+
+  - type: teach
+    title: Reading the three-digit code
+    figure:
+      scene: capcode
+      config:
+        items:
+          - { id: one, kind: ceramic, code: "104" }
+          - { id: two, kind: ceramic, code: "473" }
+          - { id: three, kind: ceramic, code: "222" }
+        decode: true
+        expect: { one: 100000, two: 47000, three: 2200 }
+      caption: "Three ceramic capacitors and what their codes mean."
+    body: |
+      A ceramic capacitor is too small to have "100 nF" printed on it. It carries three digits in its place.
+
+      **The first two digits are digits. The third says how many zeros to write after them. The answer is in picofarads.**
+
+      Take **104**:
+
+      1. The first two digits: **10**
+      2. The third digit is 4, so write **four zeros** after them: 100,000
+      3. The unit is picofarads: **100,000 pF**
+
+      You have met this idea before. In lesson 1.4.4, the third color band on a resistor told you how many zeros to write after the first two digits. The capacitor code works the same way, with printed digits in place of colors.
+
+      **Then tidy up the unit.** Lesson 5.1.2 introduced the three small units. Each one is 1,000 times the one before:
+
+      - 1,000 pF = 1 nF
+      - 1,000 nF = 1 µF
+
+      So 100,000 pF = 100 nF = 0.1 µF. All three are the same value.
+
+      Two more, shown in the picture:
+
+      - **473** is 47 and three zeros: 47,000 pF = 47 nF
+      - **222** is 22 and two zeros: 2,200 pF = 2.2 nF
+
+      **The mistake to avoid:** 104 does not mean "one hundred and four" of anything. The last digit is never part of the number. It only counts zeros.
+    simpler: |
+      Two digits, then a count of zeros, in picofarads. 104 is 10 and four zeros: 100,000 pF.
+    deeper: |
+      Very small ceramics often carry only two digits, or a third digit of 0. Then there are no zeros to add: "22" and "220" both mean 22 pF.
+
+      A letter after the code gives the tolerance, as the last band does on a resistor. "104K" is 100 nF, give or take 10%.
+    another: |
+      Think of the third digit as an instruction, not a number: "move on four places." It is the same shorthand as writing a large number as "10 with four zeros" to save space.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: read-the-code
+    question:
+      kind: numeric
+      figure:
+        scene: capcode
+        config:
+          items:
+            - { id: p, kind: ceramic, code: "223" }
+          hide: true
+          expect: { p: 22000 }
+        caption: "A ceramic capacitor marked 223."
+      prompt: |
+        A small ceramic capacitor has **223** printed on it.
+
+        **What is its value in picofarads?**
+      template: "Value = {pf}"
+      blanks:
+        - { id: pf, answer: 22000, unit: pF }
+      hints:
+        - "The first two digits are digits. The third digit counts zeros."
+        - "22, followed by three zeros."
+      correct: |
+        **Right: 22,000 pF.**
+
+        The first two digits are 22. The third digit is 3, so three zeros follow: 22,000 pF. That is the same as 22 nF.
+      recognized:
+        - when: { pf: 223 }
+          misconception: reads-code-as-plain-number
+          feedback: |
+            **Not quite.** The last digit isn't part of the number. It says how many zeros to write.
+
+            The first two digits are 22. The third is 3, so three zeros follow: **22,000 pF**.
+        - when: { pf: 22 }
+          misconception: answers-in-nanofarads
+          feedback: |
+            **Right value, different unit.** 22 is the value in nanofarads. The question asks for picofarads.
+
+            22 and three zeros is **22,000 pF**, and 22,000 pF = 22 nF.
+        - when: { pf: 2200 }
+          misconception: miscounts-zeros
+          feedback: |
+            **Not quite.** That is 22 with two zeros. The third digit here is 3, so it takes three.
+
+            22 and three zeros is **22,000 pF**.
+        - when: { pf: 220000 }
+          misconception: miscounts-zeros
+          feedback: |
+            **Not quite.** That is 22 with four zeros. The third digit here is 3, so it takes three.
+
+            22 and three zeros is **22,000 pF**.
+      fallback: |
+        **Not quite.** Read the code in two parts.
+
+        The first two digits are 22. The third digit is 3, and it says how many zeros to write after them.
+
+        22 and three zeros is **22,000 pF**. That is the same as 22 nF.
+      simpler: |
+        22, then three zeros: 22,000.
+      deeper: |
+        In a parts list this capacitor would be written as 22 nF, or sometimes 0.022 µF. All three spellings are the same part. Being able to move between them saves a lot of confusion when a kit uses one and a diagram uses another.
+    variants:
+      - kind: numeric
+        figure:
+          scene: capcode
+          config:
+            items:
+              - { id: p, kind: ceramic, code: "471" }
+            hide: true
+            expect: { p: 470 }
+          caption: "A ceramic capacitor marked 471."
+        prompt: |
+          A small ceramic capacitor has **471** printed on it.
+
+          **What is its value in picofarads?**
+        template: "Value = {pf}"
+        blanks:
+          - { id: pf, answer: 470, unit: pF }
+        hints:
+          - "The first two digits are digits. The third digit counts zeros."
+          - "47, followed by one zero."
+        correct: |
+          **Right: 470 pF.**
+
+          The first two digits are 47. The third digit is 1, so one zero follows: 470 pF.
+        recognized:
+          - when: { pf: 471 }
+            misconception: reads-code-as-plain-number
+            feedback: |
+              **Very close, and for the wrong reason.** The last digit isn't part of the number. It says how many zeros to write.
+
+              The first two digits are 47. The third is 1, so one zero follows: **470 pF**.
+          - when: { pf: 47 }
+            misconception: miscounts-zeros
+            feedback: |
+              **Not quite.** That is 47 with no zeros. The third digit here is 1, so one zero follows.
+
+              47 and one zero is **470 pF**.
+          - when: { pf: 4700 }
+            misconception: miscounts-zeros
+            feedback: |
+              **Not quite.** That is 47 with two zeros. The third digit here is 1, so it takes only one.
+
+              47 and one zero is **470 pF**.
+        fallback: |
+          **Not quite.** Read the code in two parts.
+
+          The first two digits are 47. The third digit is 1, and it says how many zeros to write after them.
+
+          47 and one zero is **470 pF**.
+        simpler: |
+          47, then one zero: 470.
+        deeper: |
+          This is a small value even for a ceramic. It is under 1,000 pF, so it stays in picofarads. Written in nanofarads it would be 0.47 nF, which nobody finds easier to read.
+
+  - type: question
+    id: which-lead-is-positive
+    question:
+      kind: choice
+      figure:
+        scene: capcode
+        config:
+          items:
+            - { id: q, kind: electrolytic, microfarads: 220, rating: 25 }
+          hide: true
+          expect: { q: 220000000 }
+        caption: "A new electrolytic capacitor, straight from the packet."
+      prompt: |
+        You are about to fit this electrolytic capacitor. One of its leads is longer than the other, and a stripe runs down one side of the can.
+
+        **Which lead goes toward the + side of the circuit?**
+      hints:
+        - "What signs are printed inside the stripe?"
+        - "The stripe marks the negative side. The positive lead is the other one."
+      options:
+        - id: a
+          text: "The longer lead, on the side away from the stripe."
+          correct: true
+          short: "Long lead is positive. The stripe marks the negative side."
+          feedback: |
+            **Right.** The two clues agree. The stripe of minus signs runs down the negative side, and the longer lead, on the other side, is the positive one. That lead goes toward +.
+        - id: b
+          text: "The shorter lead, next to the stripe."
+          misconception: stripe-marks-positive
+          short: "The stripe is full of minus signs. That side is negative."
+          feedback: |
+            **Not quite.** It is easy to take a bold stripe as "this is the important end." But the stripe is printed with minus signs. It marks the **negative** side.
+
+            **The longer lead, away from the stripe,** is the positive one, and it goes toward +.
+        - id: c
+          text: "Either one. The can holds the same charge both ways round."
+          misconception: any-capacitor-either-way
+          short: "True for ceramics. An electrolytic fails if it is backward."
+          feedback: |
+            **Not quite.** A ceramic disc can go in either way. An electrolytic can't. In the experiment, the backward one failed at 9 V, well inside its 16 V rating.
+
+            **The longer lead, away from the stripe,** goes toward +.
+        - id: d
+          text: "It depends on the voltage printed on the can."
+          misconception: confuses-rating-with-polarity
+          short: "The printed voltage is a limit. It says nothing about direction."
+          feedback: |
+            **Not quite.** The voltage on the can is the most the capacitor can take. Which way round it goes is a separate matter, and the can shows it with the stripe.
+
+            The stripe marks the negative side, so **the longer lead, away from the stripe,** goes toward +.
+      simpler: |
+        Long lead to +. Striped side to −.
+      deeper: |
+        Circuit boards help you with this. The hole for the positive lead is often marked with a +, or the board has a half-shaded circle whose shaded side shows where the stripe should sit. Check the board's marking as well as the part's.
+    variants:
+      - kind: choice
+        prompt: |
+          You pull an electrolytic capacitor out of a box of used parts. Its leads have been trimmed, and both are now the same length.
+
+          **How can you still tell which lead is the positive one?**
+        hints:
+          - "The lead length was only one of two clues."
+          - "What is printed down one side of the can?"
+        options:
+          - id: a
+            text: "Find the stripe of minus signs. The positive lead is the one on the other side."
+            correct: true
+            short: "The stripe marks negative, so the other lead is positive."
+            feedback: |
+              **Right.** Lead length is lost once the leads are trimmed, but the stripe is printed on the can for good. It marks the negative side, so the lead on the opposite side is the positive one.
+          - id: b
+            text: "Find the stripe. The positive lead is the one next to it."
+            misconception: stripe-marks-positive
+            short: "The stripe is made of minus signs: it marks the negative lead."
+            feedback: |
+              **Not quite.** The stripe is the right clue, but it is printed with minus signs. The lead next to it is the **negative** one.
+
+              **The positive lead is the one on the other side.**
+          - id: c
+            text: "You can't. Without the long lead there is no way to know."
+            misconception: only-lead-length-shows-polarity
+            short: "The stripe on the can still shows it."
+            feedback: |
+              **Not quite.** The longer lead is one clue, and it is gone here. The can carries a second one: a stripe of minus signs down the negative side.
+
+              **Find the stripe. The positive lead is the one on the other side.**
+          - id: d
+            text: "It no longer matters. A used capacitor works either way round."
+            misconception: any-capacitor-either-way
+            short: "An electrolytic is polarized for its whole life."
+            feedback: |
+              **Not quite.** An electrolytic stays polarized however old it is. Fitted backward, it fails.
+
+              **Find the stripe of minus signs. The positive lead is the one on the other side.**
+        simpler: |
+          The stripe is the negative side. The other lead is positive.
+        deeper: |
+          A used electrolytic deserves a look before you trust it at all. If its top is domed instead of flat, or there is a crust around its base, it has already been damaged. Throw it away.
+
+  - type: question
+    id: spot-the-fault
+    question:
+      kind: choice
+      prompt: |
+        Three electrolytic capacitors are fitted across a **12 V** supply.
+
+        - **First:** 470 µF, rated 16 V. Its stripe is on the − side.
+        - **Second:** 100 µF, rated 10 V. Its stripe is on the − side.
+        - **Third:** 220 µF, rated 25 V. Its stripe is on the + side.
+
+        **Which of them are in trouble?**
+      hints:
+        - "Check two things for each one: is it the right way round, and is 12 V within its rating?"
+        - "The stripe belongs on the − side. And 12 V is more than 10 V."
+      options:
+        - id: a
+          text: "Only the second."
+          misconception: ignores-polarity
+          short: "The third is backward: its stripe is on the + side."
+          feedback: |
+            **Half right.** The second is in trouble: 12 V is more than its 10 V rating.
+
+            But look at the third again. Its rating is fine, and its stripe is on the + side. It is backward, and a backward electrolytic fails whatever its rating. **The second and the third** are both in trouble.
+        - id: b
+          text: "Only the third."
+          misconception: ignores-voltage-rating
+          short: "The second has 12 V across a 10 V part."
+          feedback: |
+            **Half right.** The third is in trouble: its stripe is on the + side, so it is backward.
+
+            But check the second's rating. It is the right way round, and it is rated for 10 V with 12 V across it. **The second and the third** are both in trouble.
+        - id: c
+          text: "The second and the third."
+          correct: true
+          short: "One is over its rating. The other is backward."
+          feedback: |
+            **Right.** Each one fails a different check.
+
+            The second is the right way round, but 12 V is more than its 10 V rating. The third has plenty of rating, but its stripe is on the + side, so it is backward. Only the first passes both checks.
+        - id: d
+          text: "All three."
+          misconception: no-margin-means-failure
+          short: "The first is the right way round and inside its rating."
+          feedback: |
+            **Not quite.** The first one is fine. Its stripe is on the − side, and 12 V is within its 16 V rating. The margin is on the thin side, but it is not in trouble.
+
+            **The second and the third** are. One has 12 V across a 10 V part, and the other is backward.
+      simpler: |
+        One has too little rating. One is backward. Only the first is fine.
+      deeper: |
+        The size of the capacitance played no part in this. 470 µF, 100 µF or 220 µF: the value changes what the capacitor does in the circuit, and has nothing to do with whether it survives. Survival is decided by the rating and the direction.
+    variants:
+      - kind: choice
+        prompt: |
+          Three capacitors are fitted across a **5 V** supply.
+
+          - **First:** an electrolytic, 1,000 µF, rated 6.3 V. Its stripe is on the − side.
+          - **Second:** a ceramic disc marked 104, turned the opposite way from how the diagram drew it.
+          - **Third:** an electrolytic, 47 µF, rated 16 V. Its stripe is on the + side.
+
+          **Which of them will fail?**
+        hints:
+          - "Which kinds of capacitor have a right way round?"
+          - "A ceramic has no polarity. An electrolytic does, and its stripe belongs on the − side."
+        options:
+          - id: a
+            text: "Only the third."
+            correct: true
+            short: "It is the only polarized part that is backward."
+            feedback: |
+              **Right.** The third is an electrolytic with its stripe on the + side, so it is backward, and it fails.
+
+              The first is the right way round, and 5 V is within its 6.3 V rating. The second is a ceramic, which has no right or wrong way round.
+          - id: b
+            text: "The second and the third."
+            misconception: every-capacitor-is-polarized
+            short: "A ceramic disc can go in either way."
+            feedback: |
+              **Not quite.** The ceramic is fine. Its two leads are the same, and it works either way round.
+
+              **Only the third** fails: it is an electrolytic with its stripe on the + side.
+          - id: c
+            text: "The first and the third."
+            misconception: no-margin-means-failure
+            short: "5 V is still within a 6.3 V rating."
+            feedback: |
+              **Not quite.** The first has less margin than the habit suggests, since 5 × 1.5 is 7.5 V. But 5 V is still inside its 6.3 V rating, and it is the right way round. It doesn't fail.
+
+              **Only the third** does: it is backward.
+          - id: d
+            text: "None. 5 V is too little to damage a capacitor."
+            misconception: low-voltage-is-always-safe
+            short: "A backward electrolytic fails even at a low voltage."
+            feedback: |
+              **Not quite.** A low voltage is no protection for a backward electrolytic. In the experiment, one failed at 9 V with a 16 V rating.
+
+              **The third** is backward, so it fails.
+        simpler: |
+          Ceramics don't mind. The backward electrolytic is the one that fails.
+        deeper: |
+          The first capacitor would work, but a careful builder would swap it for a 10 V part. Electrolytics age faster when they run close to their rating, and faster still when they are warm.
+
+  - type: question
+    id: pick-a-voltage-rating
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A circuit runs from a 9 V battery and needs a 100 µF electrolytic capacitor. The shop has that value in four voltage ratings.
+
+        **Which is the lowest rating that leaves a sensible margin?**
+      hints:
+        - "The habit: about one and a half times the voltage it will see."
+        - "9 × 1.5 = 13.5 V. Which is the first rating above that?"
+      options:
+        - id: a
+          text: "6.3 V"
+          misconception: ignores-voltage-rating
+          short: "9 V is more than 6.3 V. It would fail."
+          feedback: |
+            **Not quite.** The capacitor will have 9 V across it, and that is over a 6.3 V rating. It would fail.
+
+            Aim for about one and a half times the voltage: 9 × 1.5 = 13.5 V. The first rating above that is **16 V**.
+        - id: b
+          text: "10 V"
+          misconception: rating-equal-to-load-is-enough
+          short: "It would survive, with almost no margin."
+          feedback: |
+            **Close, but the margin is thin.** 9 V is inside a 10 V rating, so it would work. It would also be running at nine tenths of its limit, and a fresh 9 V battery can read a little over 9 V.
+
+            Aim for about one and a half times the voltage: 9 × 1.5 = 13.5 V. The first rating above that is **16 V**.
+        - id: c
+          text: "16 V"
+          correct: true
+          short: "9 × 1.5 = 13.5 V, and 16 V is the first rating above it."
+          feedback: |
+            **Right.** One and a half times 9 V is 13.5 V. The first common rating above that is 16 V, which leaves a comfortable margin.
+        - id: d
+          text: "50 V"
+          misconception: bigger-than-needed
+          short: "It works, but 16 V already gives the margin."
+          feedback: |
+            **It would work, but it isn't the lowest.** A 50 V part is perfectly safe at 9 V, and it stores exactly the same charge. It is also bigger and costs more than the job needs.
+
+            **16 V** already clears 9 × 1.5 = 13.5 V.
+      simpler: |
+        9 V needs about 13.5 V of rating. The next one up is 16 V.
+      deeper: |
+        The rating is not the voltage the capacitor "wants." A 16 V and a 50 V capacitor of 100 µF both charge to 9 V in this circuit and both hold the same charge. Q = C × V uses the voltage that is actually across the part.
+    variants:
+      - kind: choice
+        prompt: |
+          A circuit runs from a 5 V supply and needs a 470 µF electrolytic capacitor. The shop has that value in four voltage ratings.
+
+          **Which is the lowest rating that leaves a sensible margin?**
+        hints:
+          - "The habit: about one and a half times the voltage it will see."
+          - "5 × 1.5 = 7.5 V. Which is the first rating above that?"
+        options:
+          - id: a
+            text: "4 V"
+            misconception: ignores-voltage-rating
+            short: "5 V is more than 4 V. It would fail."
+            feedback: |
+              **Not quite.** The capacitor will have 5 V across it, and that is over a 4 V rating. It would fail.
+
+              Aim for about one and a half times the voltage: 5 × 1.5 = 7.5 V. The first rating above that is **10 V**.
+          - id: b
+            text: "6.3 V"
+            misconception: rating-equal-to-load-is-enough
+            short: "It would survive, with little margin."
+            feedback: |
+              **Close, but the margin is thin.** 5 V is inside a 6.3 V rating, so it would work. But the habit asks for 5 × 1.5 = 7.5 V, and 6.3 V falls short of that.
+
+              The first rating above 7.5 V is **10 V**.
+          - id: c
+            text: "10 V"
+            correct: true
+            short: "5 × 1.5 = 7.5 V, and 10 V is the first rating above it."
+            feedback: |
+              **Right.** One and a half times 5 V is 7.5 V. The first common rating above that is 10 V.
+          - id: d
+            text: "35 V"
+            misconception: bigger-than-needed
+            short: "It works, but 10 V already gives the margin."
+            feedback: |
+              **It would work, but it isn't the lowest.** A 35 V part is safe at 5 V. It is also much bigger than the job needs.
+
+              **10 V** already clears 5 × 1.5 = 7.5 V.
+        simpler: |
+          5 V needs about 7.5 V of rating. The next one up is 10 V.
+        deeper: |
+          For the same capacitance, a higher voltage rating means a physically bigger can, because the insulating layer inside has to be thicker. That is why designers don't simply buy 50 V parts for everything.
+
+  - type: question
+    id: code-to-microfarads
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A diagram asks for a **1 µF** capacitor. In your kit you find a ceramic marked **105**.
+
+        **What is the value of the one marked 105, in microfarads?**
+
+        Work it out in picofarads first, then change the unit.
+      template: "Value = {uf}"
+      blanks:
+        - { id: uf, answer: 1, unit: µF }
+      hints:
+        - "10, followed by five zeros, in picofarads."
+        - "1,000,000 pF. Divide by 1,000 for nanofarads, and by 1,000 again for microfarads."
+      correct: |
+        **Right: 1 µF.** It is the part the diagram asks for.
+
+        105 is 10 and five zeros: 1,000,000 pF. That is 1,000 nF, and 1,000 nF is 1 µF.
+      recognized:
+        - when: { uf: 1000000 }
+          misconception: stops-at-picofarads
+          feedback: |
+            **One step short.** 1,000,000 is right, but it is the value in picofarads.
+
+            Divide by 1,000 to get 1,000 nF, and by 1,000 again to get **1 µF**.
+        - when: { uf: 1000 }
+          misconception: stops-at-nanofarads
+          feedback: |
+            **One step short.** 1,000 is the value in nanofarads.
+
+            1,000 nF = **1 µF**.
+        - when: { uf: 105 }
+          misconception: reads-code-as-plain-number
+          feedback: |
+            **Not quite.** The last digit isn't part of the number. It counts zeros.
+
+            105 is 10 and five zeros: 1,000,000 pF. That is 1,000 nF, or **1 µF**.
+        - when: { uf: 0.1 }
+          misconception: miscounts-zeros
+          feedback: |
+            **Not quite.** 0.1 µF is what the code 104 means, with four zeros. This one is 105, with five.
+
+            10 and five zeros is 1,000,000 pF, which is **1 µF**.
+      fallback: |
+        **Not quite.** Take it in two stages.
+
+        First the code: 105 is 10 and five zeros, so 1,000,000 pF.
+
+        Then the unit: 1,000,000 pF ÷ 1,000 = 1,000 nF, and 1,000 nF ÷ 1,000 = **1 µF**.
+      simpler: |
+        10 and five zeros is a million picofarads. A million picofarads is one microfarad.
+      deeper: |
+        A handy landmark: a code ending in 6 is in the tens of microfarads, a code ending in 5 is in whole microfarads, and a code ending in 4 is in tenths of a microfarad. 104, the most common ceramic of all, is 0.1 µF.
+    variants:
+      - kind: numeric
+        prompt: |
+          A ceramic capacitor is marked **474**.
+
+          **What is its value in microfarads?**
+
+          Work it out in picofarads first, then change the unit.
+        template: "Value = {uf}"
+        blanks:
+          - { id: uf, answer: 0.47, unit: µF }
+        hints:
+          - "47, followed by four zeros, in picofarads."
+          - "470,000 pF. Divide by 1,000 for nanofarads, and by 1,000 again for microfarads."
+        correct: |
+          **Right: 0.47 µF.**
+
+          474 is 47 and four zeros: 470,000 pF. That is 470 nF, and 470 nF is 0.47 µF.
+        recognized:
+          - when: { uf: 470000 }
+            misconception: stops-at-picofarads
+            feedback: |
+              **One step short.** 470,000 is right, but it is the value in picofarads.
+
+              Divide by 1,000 to get 470 nF, and by 1,000 again to get **0.47 µF**.
+          - when: { uf: 470 }
+            misconception: stops-at-nanofarads
+            feedback: |
+              **One step short.** 470 is the value in nanofarads.
+
+              470 nF ÷ 1,000 = **0.47 µF**.
+          - when: { uf: 474 }
+            misconception: reads-code-as-plain-number
+            feedback: |
+              **Not quite.** The last digit isn't part of the number. It counts zeros.
+
+              474 is 47 and four zeros: 470,000 pF. That is 470 nF, or **0.47 µF**.
+          - when: { uf: 4.7 }
+            misconception: miscounts-zeros
+            feedback: |
+              **Not quite.** 4.7 µF would be 47 with five zeros. The third digit here is 4.
+
+              47 and four zeros is 470,000 pF, which is **0.47 µF**.
+        fallback: |
+          **Not quite.** Take it in two stages.
+
+          First the code: 474 is 47 and four zeros, so 470,000 pF.
+
+          Then the unit: 470,000 pF ÷ 1,000 = 470 nF, and 470 nF ÷ 1,000 = **0.47 µF**.
+        simpler: |
+          47 and four zeros is 470,000 pF. That is 470 nF, or 0.47 µF.
+        deeper: |
+          Some makers print this value as "470n" or ".47" to save you the arithmetic. If a marking has a letter where a decimal point would go, such as "4n7", the letter is the unit and the point at once: 4.7 nF.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A ceramic capacitor goes in either way and carries a three-digit code. An electrolytic has a right way round and a voltage limit, and it fails if you ignore either.**
+    points:
+      - "On an electrolytic, the stripe of minus signs marks the negative side, and the longer lead is positive."
+      - "The voltage rating is a limit. Pick one about one and a half times the circuit's voltage, or more."
+      - "The three-digit code: two digits, then a count of zeros, in picofarads. 104 is 100,000 pF, which is 100 nF or 0.1 µF."
+      - A capacitor that has been run backward or over its rating is ruined. Replace it.
+    bench:
+      text: |
+        Tip the capacitors out of your kit and sort them into ceramics and electrolytics.
+
+        Read the code on each ceramic and write down its value in picofarads, then in nanofarads. On each electrolytic, find the value, the voltage rating, the stripe and the longer lead.
+
+        Then pick out the electrolytics that would be suitable for a 9 V circuit. You are looking for a rating of 16 V or more.
+
+        Never fit a real electrolytic backward, or put more than its rated voltage across it, to see what happens. It can burst and throw out hot, corrosive liquid. That experiment belongs in the app.

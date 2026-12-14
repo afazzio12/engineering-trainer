@@ -40,7 +40,7 @@ function nameIfOwn(p: { label?: string; id: string }, kind: string): string {
   return name.toLowerCase() === kind ? '' : ` ${name}`;
 }
 
-export function SymbolShape({ kind, length, closed = false, glow = 0, k = 1, ink = INK, blown = false }: { kind: SchematicKind; length: number; closed?: boolean; glow?: number; k?: number; /** The line color: red for a part that is overheating. */ ink?: string; /** A fuse that has melted. */ blown?: boolean }) {
+export function SymbolShape({ kind, length, closed = false, glow = 0, k = 1, ink = INK, blown = false, polar = false }: { kind: SchematicKind; /** A capacitor that must go in one way round: its first end is the + end. */ polar?: boolean; length: number; closed?: boolean; glow?: number; k?: number; /** The line color: red for a part that is overheating. */ ink?: string; /** A fuse that has melted. */ blown?: boolean }) {
   const c = length / 2;
   const sw = 2.5 * k;
   const line = (x1: number, y1: number, x2: number, y2: number, width = sw) => <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={ink} strokeWidth={width} strokeLinecap="round" />;
@@ -113,6 +113,17 @@ export function SymbolShape({ kind, length, closed = false, glow = 0, k = 1, ink
       <>
         {leads(13)}
         <circle cx={c} cy={0} r={13} fill={FACE} stroke={INK} strokeWidth={sw} />
+      </>
+    );
+  if (kind === 'capacitor')
+    // Two plates facing each other across a gap. Polarized: a + by the first plate, and the other plate drawn curved.
+    return (
+      <>
+        {line(0, 0, c - 5, 0)}
+        {line(polar ? c + 3.5 : c + 5, 0, length, 0)}
+        {line(c - 5, -14, c - 5, 14, sw * 1.15)}
+        {polar ? <path d={`M${c + 8} -14 Q${c - 1} 0 ${c + 8} 14`} fill="none" stroke={ink} strokeWidth={sw * 1.15} strokeLinecap="round" /> : line(c + 5, -14, c + 5, 14, sw * 1.15)}
+        {polar && <path d={`M${c - 19} -11 h8 m-4 -4 v8`} fill="none" stroke={ink} strokeWidth={sw * 0.7} strokeLinecap="round" />}
       </>
     );
   if (kind === 'fuse')
@@ -278,7 +289,7 @@ function Drawing({ spec, closed, selected, onNet, onPart, dense = false, unlit =
         const isClosed = closed[p.id] ?? p.closed ?? false;
         const tappable = onPart && (p.kind === 'switch' || p.kind === 'button');
         // The label goes on whichever side of the part faces the middle of the drawing, unless the lesson flips it.
-        const reach = p.kind === 'lamp' || p.kind === 'meter' || p.kind === 'voltmeter' || p.kind === 'led' ? 30 : 26;
+        const reach = p.kind === 'lamp' || p.kind === 'meter' || p.kind === 'voltmeter' || p.kind === 'led' || p.kind === 'capacitor' ? 30 : 26;
         const far = (q: { x: number; y: number }) => Math.hypot(q.x - width / 2, q.y - height / 2);
         const inner = far(at(length / 2, reach)) <= far(at(length / 2, -reach)) ? 1 : -1;
         const side = p.flip ? -inner : inner;
@@ -303,7 +314,7 @@ function Drawing({ spec, closed, selected, onNet, onPart, dense = false, unlit =
         return (
           <g key={p.id}>
             <g transform={`translate(${ax} ${ay}) rotate(${(angle * 180) / Math.PI})`}>
-              <SymbolShape kind={p.kind} length={length} closed={isClosed} glow={unlit ? 0 : (result.glow[p.id] ?? 0)} k={k} ink={tooHot ? RED : INK} blown={blown} />
+              <SymbolShape kind={p.kind} length={length} closed={isClosed} glow={unlit ? 0 : (result.glow[p.id] ?? 0)} k={k} ink={tooHot ? RED : INK} blown={blown} polar={p.polar === true} />
             </g>
             {tooHot && wiggles.map((w, i) => <path key={i} d={`M${w.x} ${w.y + 7} q3.5 -3.5 0 -7 t0 -7`} fill="none" stroke={RED} strokeWidth={sw * 0.7} strokeLinecap="round" />)}
             {fault === 'open' && !blown && <path d={`M${middle.x - 11} ${middle.y - 11} l22 22 m0 -22 l-22 22`} stroke={RED} strokeWidth={sw * 1.5} strokeLinecap="round" />}
@@ -358,11 +369,14 @@ function Drawing({ spec, closed, selected, onNet, onPart, dense = false, unlit =
   );
 }
 
-const NAMES: Record<SchematicKind, string> = { battery: 'battery', resistor: 'resistor', lamp: 'lamp', switch: 'switch', button: 'push-button', led: 'LED', ground: 'ground', meter: 'ammeter', voltmeter: 'voltmeter', fuse: 'fuse' };
+const NAMES: Record<SchematicKind, string> = { battery: 'battery', resistor: 'resistor', lamp: 'lamp', switch: 'switch', button: 'push-button', led: 'LED', ground: 'ground', meter: 'ammeter', voltmeter: 'voltmeter', fuse: 'fuse', capacitor: 'capacitor' };
 
 /** A sentence describing a drawing, for screen readers. */
 function describe(spec: SchematicSpec): string {
-  const parts = spec.parts.map((p) => (p.label ? `${NAMES[p.kind]} ${p.label}` : NAMES[p.kind]));
+  const parts = spec.parts.map((p) => {
+    const name = p.kind === 'capacitor' && p.polar ? 'polarized capacitor' : NAMES[p.kind];
+    return p.label ? `${name} ${p.label}` : name;
+  });
   if (parts.length === 0) return `${spec.label ? `${spec.label}: ` : ''}Wires on a circuit diagram${spec.dots?.length ? ', some joined with a dot' : ''}.`;
   return `${spec.label ? `${spec.label}: a` : 'A'} circuit diagram with ${parts.join(', ')}.`;
 }
@@ -432,6 +446,9 @@ interface FaultSpec {
  *   config.hideHeat: draw nothing of this, for a question that asks which part overheats.
  * A `fuse` part with `maxAmps` blows when it carries more than that. It stays open until the learner
  *   presses "Replace the fuse". Sends `blown-<id>` and `replaced-<id>`.
+ * A `capacitor` part is drawn as two plates (`polar: true` adds a + by its first end and curves the other
+ *   plate). The circuit is shown as it is once everything has settled: no current passes through a
+ *   capacitor, and the voltage across it is whatever the rest of the circuit leaves across the gap.
  * config.faults: parts the learner can break or bridge ({ part, kind: open | short, label, undo }).
  * config.fault: parts that have already failed ({ id: open | short }), for pictures in questions.
  *   A fuse listed as `open` is drawn blown.
@@ -700,6 +717,7 @@ const JOBS: Record<SchematicKind, { name: string; job: string }> = {
   ground: { name: 'Ground', job: 'Marks the point the circuit calls 0 V. No part to hold: it is a label on the wire.' },
   meter: { name: 'Ammeter', job: 'Measures the current passing through it.' },
   voltmeter: { name: 'Voltmeter', job: 'Measures the voltage between the two points it is joined to.' },
+  capacitor: { name: 'Capacitor', job: 'Stores a little charge on two metal plates with a gap between them. The two lines are the plates, and the wire does not cross the gap.' },
   fuse: { name: 'Fuse', job: 'A thin wire that melts and opens the path if too much current flows. The box is its case, and the line through it is the thin wire.' },
 };
 
@@ -771,6 +789,17 @@ function Pictorial({ kind }: { kind: SchematicKind }) {
           <path d="M40 30 q10 -7 20 0 t20 0" fill="none" stroke={INK} strokeWidth={1.2} />
           <rect x={22} y={18} width={16} height={24} rx={3} fill={lead} stroke={INK} strokeWidth={1.5} />
           <rect x={82} y={18} width={16} height={24} rx={3} fill={lead} stroke={INK} strokeWidth={1.5} />
+        </>
+      )}
+      {kind === 'capacitor' && (
+        <>
+          <line x1={52} y1={40} x2={52} y2={58} stroke={lead} strokeWidth={2.5} />
+          <line x1={68} y1={40} x2={68} y2={52} stroke={lead} strokeWidth={2.5} />
+          <rect x={42} y={4} width={36} height={38} rx={5} fill="var(--fig-part-blue)" stroke={INK} strokeWidth={1.5} />
+          <rect x={66} y={5} width={8} height={36} fill={FACE} opacity={0.85} />
+          {[13, 23, 33].map((y) => (
+            <line key={y} x1={68} y1={y} x2={72} y2={y} stroke={INK} strokeWidth={1.5} />
+          ))}
         </>
       )}
       {kind === 'ground' && (

@@ -1,0 +1,535 @@
+id: "5.1.1"
+title: "Capacitors: a small reservoir"
+minutes: 6
+goal: Describe a capacitor as a part that stores charge and hands it back.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: rc
+      config:
+        volts: 9
+        ohms: 100
+        farads: 4700e-6
+        lamp: true
+        hold: true
+        plates: true
+        start: full
+        mode: hold
+        controls: false
+        hide: [volts, amps]
+      caption: "The switch is in the middle, touching neither contact."
+    prompt: |
+      Chapter 4 was about power and energy. This chapter is about one new part.
+
+      On the right of the picture are **two metal plates** facing each other. Between them is a thin gap filled with an insulator. The plates never touch. This part is called a **capacitor**.
+
+      A moment ago the switch connected it to the battery. Now the switch sits in the middle, so the battery is cut off.
+
+      Next, the switch will move down to the "discharge" contact. That joins the lamp and the capacitor in a loop of their own, with **no battery in it**.
+
+      **What will the lamp do?**
+    options:
+      - { id: a, text: "Nothing. There is no battery in that loop, so nothing can push a current." }
+      - { id: b, text: "It lights and stays lit. A capacitor is a small battery." }
+      - { id: c, text: "It lights for a moment, then fades out." }
+      - { id: d, text: "Nothing. The plates don't touch, so the loop is broken." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: rc
+      config:
+        volts: 9
+        ohms: 100
+        farads: 4700e-6
+        lamp: true
+        hold: true
+        plates: true
+    intro: |
+      **Here is the same circuit, starting with the capacitor empty.** It reads 0 V, and there are no marks on its plates.
+
+      The three buttons move the switch.
+
+      - **Charge** connects the battery, the lamp and the capacitor in one loop.
+      - **Hold** connects nothing.
+      - **Discharge** connects the lamp and the capacitor, and leaves the battery out.
+
+      Watch three things: the lamp, the + and − marks on the plates, and the capacitor's voltage under the picture.
+    tasks:
+      - id: charge
+        text: Tap Charge, and wait until the capacitor is full
+        event: charged
+        caption: "9 V across the plates, the same as the battery, and the current has stopped. The lamp glowed only while charge was moving."
+      - id: hold
+        text: Tap Hold to cut the battery off
+        event: mode-hold
+        caption: "Nothing is connected now, and the capacitor's voltage stays where it was. The plates keep their charge."
+      - id: discharge
+        text: Tap Discharge, and watch the lamp until the capacitor is empty
+        event: discharged
+        caption: "The lamp lit with no battery in its loop. It faded as the plates emptied, and the capacitor is back at 0 V."
+    responses:
+      c: |
+        **Your guess: it lights for a moment, then fades out. Correct.**
+
+        The battery had pushed charge onto the plates, and the charge stayed there while the switch was in the middle. On "discharge" that charge had a path at last, through the lamp. It flowed, and the lamp lit.
+
+        But there is only so much charge on the plates. As it drained, the capacitor's voltage fell from 9 V toward 0 V, and the lamp faded with it.
+
+        **A capacitor stores charge and hands it back. It hands back only what was put in.**
+      a: |
+        **Your guess: nothing, because there is no battery in that loop.**
+
+        It is a sensible rule. Until now, every current in these lessons was pushed by a battery.
+
+        But the lamp lit. The battery had already done its work: it pushed charge onto the plates, and the charge stayed there. A charged capacitor has a voltage across it, 9 V here, and a voltage is a push. On "discharge" that push drove a current through the lamp.
+
+        The plates held only so much charge, so the push faded, and the lamp with it.
+
+        **A capacitor stores charge and hands it back.**
+      b: |
+        **Your guess: it lights and stays lit, because a capacitor is a small battery.**
+
+        You were right that it lights. A charged capacitor does have a voltage across it, and it can push a current with no battery in the loop.
+
+        But it didn't stay lit. A battery makes its push from chemicals, and it holds its voltage for hours. A capacitor makes nothing. It holds only the charge that was pushed onto its plates. As that drained through the lamp, the voltage fell from 9 V all the way to 0 V, and the lamp went dark.
+
+        **A capacitor stores charge and hands it back. It hands back only what was put in.**
+      d: |
+        **Your guess: nothing, because the plates don't touch.**
+
+        You are right about the gap. Nothing crosses it, at any time.
+
+        But the lamp lit anyway. Charge didn't have to cross the gap. One plate had more charge than usual and the other had less. On "discharge", the extra charge left one plate, went **round through the wire and the lamp**, and arrived at the other plate. The loop it needed was the wire, and the lamp sits in that wire.
+
+        Once the plates were even again, the current stopped.
+
+        **A capacitor stores charge and hands it back, and nothing passes through its gap.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A tank with a rubber sheet across it
+    body: |
+      **Picture a sealed tank of water with a stretchy rubber sheet across the middle.** A pipe goes into each half. The tank is always full on both sides.
+
+      Push water into the left half. The sheet bulges to the right, and it pushes **the same amount of water out** of the right half. Water moved in both pipes. No water went through the sheet.
+
+      The more the sheet stretches, the harder it pushes back. When it pushes back as hard as you push, the flow stops.
+
+      Now let go. The sheet springs back, and the water returns the way it came.
+
+      **A capacitor does the same with charge.**
+
+      - **Charging.** The battery pushes charge onto one plate. That drives the same amount of charge off the other plate and back to the battery. One plate ends up with extra charge, marked +. The other ends up short, marked −.
+      - **Nothing crosses the gap.** The insulator between the plates is the rubber sheet. Lesson 1.1.3 showed that charge can't move through an insulator.
+      - **Current still flows in the wires.** Charge moves toward one plate and away from the other, so the lamp in the wire lights. The lamp can't tell that the loop has a gap in it.
+      - **It stops by itself.** As charge builds up, a voltage builds across the plates and pushes back against the battery. When the capacitor's voltage equals the battery's, nothing moves any more. That is "full".
+      - **Discharging.** Give the plates a path to each other and the charge flows back round through the wire until the plates are even.
+
+      **A capacitor is two plates with an insulator between them. Charge builds up on the plates, and nothing crosses the gap.**
+    breaks: |
+      The tank needs water in it to work. A capacitor needs nothing between its plates but the insulator. Its "water" is the charge that already sits in the metal plates and wires, as lesson 1.1.1 described.
+
+      A rubber sheet also bursts if you push hard enough. A capacitor has a limit like that, a highest voltage it can stand. Lesson 5.2.4 covers it.
+    simpler: |
+      A capacitor is two metal plates that don't touch. A battery piles charge up on them. Give that charge a path and it flows back out.
+    deeper: |
+      Count the charge on both plates together and the total never changes. One plate gains exactly what the other loses. So "stores charge" is shorthand. What a capacitor really holds is charge that has been **pulled apart**, and the two halves are trying to get back together.
+
+      Pulling them apart took work, and the battery supplied it. That is why a charged capacitor holds energy, the quantity from lesson 4.1.1. Lesson 5.2.5 works out how much.
+    another: |
+      Think of a spring. Press it down and it holds your push for as long as you keep it pressed. Let go and it gives the push back in one quick motion. It makes no push of its own. A capacitor is a spring for charge.
+
+  - type: teach
+    title: The symbol, and why it is not a battery
+    figure:
+      scene: schematic
+      config:
+        cols: 4
+        rows: 2
+        wires: [[0, 0, 1, 0], [3, 0, 4, 0], [0, 2, 4, 2]]
+        parts:
+          - { id: b, kind: battery, at: [0, 0, 0, 2], volts: 9, label: "9 V" }
+          - { id: l, kind: lamp, at: [1, 0, 3, 0], ohms: 100, label: lamp }
+          - { id: c, kind: capacitor, at: [4, 0, 4, 2], label: "4,700 µF" }
+        checks:
+          - { volts: { c: 9 }, amps: { l: 0 }, lit: [] }
+      caption: "The capacitor's symbol: two plates and a gap. Once it is full, the lamp is dark."
+    body: |
+      **The symbol is a drawing of the part itself:** two short parallel lines for the plates, with a gap between them. The wire stops at one plate and starts again at the other.
+
+      The label gives its size. This one says 4,700 µF. The next lesson, 5.1.2, explains that number.
+
+      **Don't mix it up with the battery symbol.** A battery's two lines are different lengths, one long and one short. A capacitor's two lines are the same length.
+
+      **A charged capacitor can look like a small battery. It isn't one.**
+
+      - **Where the push comes from.** A battery makes it from chemicals. A capacitor has only the charge that was put in.
+      - **Its voltage in use.** A battery's holds nearly steady for hours. A capacitor's falls all the time as it empties.
+      - **How much it holds.** A battery holds a lot. A capacitor holds very little.
+      - **How fast it fills.** A battery takes hours, if it can be refilled at all. A capacitor can fill in an instant.
+
+      In the experiment the capacitor lit the lamp for a moment. A 9 V battery could light the same lamp for hours.
+
+      So what is a capacitor good for? **Quick jobs.** It can take in charge and hand it back in a tiny fraction of a second, over and over, without wearing out.
+
+      - A camera flash fills a capacitor from a small battery over a few seconds, then empties it into the flash tube all at once.
+      - Circuits keep small capacitors next to their chips. When a chip needs a sudden gulp of current, the capacitor supplies it before the battery can react.
+
+      **Think of a battery as a water tower, and a capacitor as a small bucket kept right beside the tap.**
+
+      One warning for later. In the experiment the capacitor stayed at 9 V with nothing connected. **A capacitor can stay charged after the power is removed.** Lesson 5.2.5 is about that.
+    simpler: |
+      Two equal lines with a gap is a capacitor. It gives back only what was put in, and its voltage drops as it does.
+    deeper: |
+      Real capacitors are the same idea, rolled up. Two long strips of metal foil with a thin insulating film between them are wound into a small can, like a roll of tape. A bigger plate area, or a thinner gap, lets the same voltage hold more charge.
+
+      The insulator is never quite perfect. A tiny current creeps through it, so a capacitor left alone loses its charge in the end. A good one takes hours or days.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: what-happens-at-the-gap
+    question:
+      kind: choice
+      prompt: |
+        A capacitor is charging. An ammeter in the wire on each side of it shows a current.
+
+        **What is happening at the gap between the plates?**
+      hints:
+        - "Think of the tank. What does the rubber sheet let through?"
+        - "Water moved in both pipes. Did any go through the sheet?"
+      options:
+        - id: a
+          text: "Nothing crosses it. Charge piles onto one plate while the same amount leaves the other."
+          correct: true
+          short: "Charge moves in the wires on both sides. None goes through the insulator."
+          feedback: |
+            **Right.** The battery pushes charge onto one plate, and the same amount is driven off the other plate. Charge moves in the wire on both sides, so both ammeters read. The insulator in the gap carries nothing.
+        - id: b
+          text: "Charge jumps across the gap as tiny sparks."
+          misconception: charge-jumps-the-gap
+          short: "A healthy capacitor has no sparks. Nothing crosses the insulator."
+          feedback: |
+            **Not quite.** It seems that something must cross, because current flows on both sides. But a spark through the insulator would mean the capacitor had failed.
+
+            **Nothing crosses the gap.** Charge piles onto one plate and the same amount leaves the other. That is enough to move charge in both wires.
+        - id: c
+          text: "Charge flows slowly through the insulator."
+          misconception: current-flows-through-a-capacitor
+          short: "Lesson 1.1.3: charge can't move through an insulator."
+          feedback: |
+            **Not quite.** Charge can't move through an insulator. That is what the word means, as lesson 1.1.3 showed.
+
+            **Nothing crosses the gap.** Charge piles onto one plate and the same amount leaves the other, like water on each side of the rubber sheet.
+        - id: d
+          text: "The ammeters must be wrong. A gap in the loop means no current anywhere."
+          misconception: a-gap-always-means-no-current
+          short: "Current flows while the plates are filling. It stops when they are full."
+          feedback: |
+            **Not quite.** A gap does stop a steady current, and once the capacitor is full the current here will stop. But while the plates are still filling, charge is moving onto one and off the other, and the ammeters show it.
+
+            **Nothing crosses the gap, yet charge moves in both wires until the capacitor is full.**
+      simpler: |
+        Charge goes onto one plate and comes off the other. The gap lets nothing through.
+      deeper: |
+        The plates of a capacitor are very close together, often less than a thousandth of a millimeter. Charge on one plate can feel the charge on the other across that distance. That is how extra charge on one plate drives charge off the other without touching it. It is the push and pull between charges from lesson 1.1.2.
+    variants:
+      - kind: choice
+        prompt: |
+          A capacitor is charging. An ammeter in the wire going **into** it reads 20 mA.
+
+          **What does an ammeter in the wire on the other side read at that moment?**
+        hints:
+          - "Push water into one half of the tank. How much comes out of the other half?"
+        options:
+          - id: a
+            text: "20 mA. The same amount of charge leaves the far plate."
+            correct: true
+            short: "What goes onto one plate comes off the other."
+            feedback: |
+              **Right.** Each bit of charge that arrives at one plate drives the same amount off the other. The current is 20 mA on both sides, even though nothing crosses the gap.
+          - id: b
+            text: "0 mA. The gap stops the current from getting through."
+            misconception: a-gap-always-means-no-current
+            short: "Nothing gets through, but charge still leaves the far plate."
+            feedback: |
+              **Not quite.** Nothing does get through the gap. But the charge arriving on one plate drives the same amount of charge off the other plate, so the far wire carries a current too.
+
+              **It reads 20 mA.**
+          - id: c
+            text: "Less than 20 mA. Some of the charge stays behind in the capacitor."
+            misconception: stored-charge-goes-missing
+            short: "The charge that stays on one plate is matched by charge leaving the other."
+            feedback: |
+              **Not quite.** Charge does stay behind on the first plate. But for every bit that stays, an equal bit leaves the second plate. So the current coming out matches the current going in.
+
+              **It reads 20 mA.**
+        simpler: |
+          Same current on both sides: 20 mA in, 20 mA out.
+        deeper: |
+          This is why a capacitor can sit in a loop and still obey the rule from lesson 1.2.2, that current is the same all the way round a single loop. From outside, a charging capacitor looks like any other part with current passing through it.
+
+  - type: question
+    id: capacitor-or-battery
+    question:
+      kind: choice
+      prompt: |
+        A fresh 9 V battery lights a small lamp for hours. A capacitor charged to 9 V lights the same lamp for a moment, and then it is empty.
+
+        **Which statement explains the difference best?**
+      hints:
+        - "Where does each one get its push from?"
+      options:
+        - id: a
+          text: "The capacitor is a very small battery, with only a little chemical inside."
+          misconception: capacitor-is-a-small-battery
+          short: "A capacitor has no chemicals. It only holds charge that was put on its plates."
+          feedback: |
+            **Not quite.** A capacitor has no chemicals making a voltage. It is two plates and an insulator.
+
+            **It hands back only the charge that was pushed onto its plates.** A battery keeps making its push for as long as its chemicals last.
+        - id: b
+          text: "The capacitor hands back only the charge that was pushed onto its plates. The battery keeps making its push from chemicals."
+          correct: true
+          short: "One stores what it was given. The other makes its own push."
+          feedback: |
+            **Right.** A capacitor makes nothing. It holds the charge it was given, and that is soon gone. A battery makes its push from chemicals and keeps it up for hours.
+        - id: c
+          text: "The capacitor's gap blocks most of the current, so the lamp is starved."
+          misconception: gap-acts-as-a-resistance
+          short: "The lamp lit brightly at first. The charge simply ran out."
+          feedback: |
+            **Not quite.** The gap didn't hold the current back. The lamp started bright. It faded because the plates were emptying.
+
+            **A capacitor hands back only the charge that was put in.** A battery keeps making its push from chemicals.
+        - id: d
+          text: "That capacitor must be faulty. A good one holds 9 V like a battery does."
+          misconception: capacitor-voltage-stays-steady
+          short: "Every capacitor's voltage falls as it empties."
+          feedback: |
+            **Not quite.** Nothing is wrong with it. Every capacitor's voltage falls as its charge drains, and a small lamp drains it quickly.
+
+            **A capacitor hands back only the charge that was put in.** A battery keeps making its push from chemicals.
+      simpler: |
+        A battery makes electricity happen. A capacitor only holds some for a moment.
+      deeper: |
+        Lesson 4.2.1 measured a battery's capacity in milliamp-hours. In those units, the capacitor in the experiment held about a hundredth of one milliamp-hour at 9 V. A small 9 V battery holds several hundred. Capacitors win on speed, and batteries win on amount.
+    variants:
+      - kind: choice
+        prompt: |
+          A capacitor charged to 9 V is lighting a lamp, with no battery in the loop.
+
+          **What does the capacitor's voltage do while the lamp is lit?**
+        hints:
+          - "The voltage comes from the charge on the plates. What is happening to that charge?"
+        options:
+          - id: a
+            text: "It stays at 9 V until the capacitor is empty, then drops to zero."
+            misconception: capacitor-voltage-stays-steady
+            short: "That is roughly how a battery behaves. A capacitor's voltage falls from the start."
+            feedback: |
+              **Not quite.** A battery behaves roughly like that. A capacitor's voltage comes straight from the charge on its plates, and that charge starts leaving at once.
+
+              **The voltage falls from the first moment,** and the lamp fades with it.
+          - id: b
+            text: "It falls from the first moment, as charge leaves the plates."
+            correct: true
+            short: "Less charge on the plates means less voltage across them."
+            feedback: |
+              **Right.** The voltage across a capacitor comes from the charge on its plates. As the charge drains through the lamp, the voltage falls, and the lamp fades.
+          - id: c
+            text: "It rises, because the current through the lamp adds to it."
+            misconception: discharge-adds-voltage
+            short: "The current is the charge leaving. That lowers the voltage."
+            feedback: |
+              **Not quite.** The current is the capacitor's own charge leaving its plates. Nothing is being added.
+
+              **The voltage falls from the first moment,** as the plates empty.
+        simpler: |
+          Charge drains away, so the voltage drops, so the lamp fades.
+        deeper: |
+          The fading is quick at first and slower later. A high voltage drives a large current, which empties the plates fast. As the voltage falls, so does the current, and the last of the charge trickles out. Lesson 5.1.5 looks at that curve.
+
+  - type: question
+    id: left-on-the-bench
+    question:
+      kind: choice
+      prompt: |
+        A good capacitor is charged to 9 V. Then both its wires are unplugged, and it is left on the bench for a minute.
+
+        **What is the voltage across it now?**
+      hints:
+        - "In the experiment, what happened to the voltage when you tapped Hold?"
+        - "For charge to leave a plate, it needs a path. Is there one?"
+      options:
+        - id: a
+          text: "0 V. With no battery connected, nothing holds the voltage up."
+          misconception: needs-a-battery-to-stay-charged
+          short: "The charge on the plates holds the voltage up, and it has no way to leave."
+          feedback: |
+            **Not quite.** The battery put the charge there, but the battery isn't what keeps it there. The charge sits on the plates, and with the wires unplugged it has no path to leave by.
+
+            **It is still at about 9 V.** The experiment showed the same thing on Hold.
+        - id: b
+          text: "0 V. The charge leaks across the gap within a second."
+          misconception: charge-leaks-straight-across
+          short: "The gap is an insulator. Charge can't cross it in any time that matters here."
+          feedback: |
+            **Not quite.** The gap is filled with an insulator, and charge can't move through it. If it could leak across in a second, the capacitor could never have charged.
+
+            **It is still at about 9 V.**
+        - id: c
+          text: "Still about 9 V. The charge has no path to leave by."
+          correct: true
+          short: "No path, no current, so the charge and the voltage stay."
+          feedback: |
+            **Right.** Charge can only leave a plate along a conductor, and there isn't one. So the plates keep their charge, and the voltage across them stays at about 9 V.
+        - id: d
+          text: "More than 9 V. With nowhere to go, the charge builds up."
+          misconception: charge-grows-by-itself
+          short: "Nothing is adding charge, so nothing can raise the voltage."
+          feedback: |
+            **Not quite.** Charge builds up only while something pushes it onto the plates. With the wires unplugged, nothing is being added and nothing is leaving.
+
+            **It stays at about 9 V.**
+      simpler: |
+        Unplugged, the charge is stuck on the plates. The voltage stays.
+      deeper: |
+        This is the reason for a rule that technicians follow: treat a capacitor as charged until you have checked it. A large one in a power supply can hold a dangerous charge long after the plug is pulled. Lesson 5.2.5 covers how such capacitors are made safe.
+    variants:
+      - kind: choice
+        prompt: |
+          A charged capacitor sits unplugged on the bench.
+
+          **Which of these would empty it?**
+        hints:
+          - "The extra charge on one plate has to reach the other plate. What gives it a way?"
+        options:
+          - id: a
+            text: "Waiting a few seconds. It empties by itself."
+            misconception: charge-leaks-straight-across
+            short: "With no path between the plates, the charge stays."
+            feedback: |
+              **Not quite.** With nothing connected, the charge has no path from one plate to the other. A good capacitor holds its charge for a long time.
+
+              **Joining its two leads through a lamp** gives the charge a path, and the capacitor empties.
+          - id: b
+            text: "Joining one of its leads to a lamp, and leaving the other lead free."
+            misconception: one-wire-is-enough
+            short: "One connection is not a loop. Lesson 1.1.4."
+            feedback: |
+              **Not quite.** Charge flows only round a complete loop, as lesson 1.1.4 showed. With one lead free, the loop is open.
+
+              **Joining both leads through a lamp** completes the loop, and the capacitor empties.
+          - id: c
+            text: "Joining its two leads through a lamp."
+            correct: true
+            short: "That is a complete loop from one plate to the other."
+            feedback: |
+              **Right.** Now there is a path from the plate with extra charge to the plate that is short of it. Charge flows round through the lamp until the plates are even, and the capacitor is empty.
+          - id: d
+            text: "Connecting it to the 9 V battery again."
+            misconception: battery-resets-a-capacitor
+            short: "That keeps it charged at 9 V."
+            feedback: |
+              **Not quite.** The battery is what charged it. Connect it again and the capacitor simply stays at 9 V.
+
+              **Joining its two leads through a lamp** lets the charge flow from one plate to the other.
+        simpler: |
+          Give the two plates a path to each other, and the charge flows round.
+        deeper: |
+          The lamp matters. Joining the leads with a bare wire also empties the capacitor, but all at once, with a very large current for an instant. On a big capacitor that makes a spark and can damage the part. A lamp or a resistor in the path slows the flow down.
+
+  - type: question
+    id: why-the-lamp-lit-while-charging
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        In the experiment the lamp also glowed for a moment while the capacitor was **charging**. The battery, the lamp and the capacitor were in one loop, and that loop has a gap in it.
+
+        **Why could a current flow through the lamp?**
+      hints:
+        - "Did charge have to cross the gap for charge to move in the wire?"
+      options:
+        - id: a
+          text: "Charge was moving onto one plate and off the other, so it moved along the wire and through the lamp."
+          correct: true
+          short: "Filling the plates moves charge in the wires, and the lamp is in the wire."
+          feedback: |
+            **Right.** While the plates fill, charge travels along the wire toward one plate and away from the other. The lamp is in that wire, so it lights. When the capacitor is full, nothing moves and the lamp goes dark.
+        - id: b
+          text: "The insulator conducts for a moment at first, then stops."
+          misconception: current-flows-through-a-capacitor
+          short: "The insulator never conducts. Charge moved in the wires only."
+          feedback: |
+            **Not quite.** The insulator doesn't change. It blocks charge the whole time.
+
+            **Charge moved onto one plate and off the other.** That moves charge along the wire and through the lamp, with nothing crossing the gap.
+        - id: c
+          text: "The gap filled up with charge, and current flowed until it was full."
+          misconception: charge-sits-in-the-gap
+          short: "The charge sits on the plates. The gap holds none."
+          feedback: |
+            **Not quite.** Nothing goes into the gap. The charge collects on the metal plates, one on each side of it.
+
+            **Charge moved onto one plate and off the other,** which moves charge along the wire and through the lamp.
+        - id: d
+          text: "The lamp was lit by the battery through another path that the picture doesn't show."
+          misconception: a-gap-always-means-no-current
+          short: "There is one loop, and the capacitor is in it."
+          feedback: |
+            **Not quite.** There is no other path. The picture shows the whole circuit.
+
+            **Charge moved onto one plate and off the other.** That is enough to move charge along the wire and through the lamp until the capacitor is full.
+      simpler: |
+        Filling the plates means charge moving in the wire. The lamp is in the wire.
+      deeper: |
+        Lesson 5.1.6 turns this into a rule: a capacitor lets current flow while things are changing, and stops it once they settle.
+    variants:
+      - kind: choice
+        prompt: |
+          Think of the sealed tank with a rubber sheet across the middle. Push water in on one side and water comes out of the other side, though none passes through the sheet.
+
+          **Which part of a capacitor does the rubber sheet stand for?**
+        hints:
+          - "Which part of a capacitor lets nothing through?"
+        options:
+          - id: a
+            text: "The insulator between the plates."
+            correct: true
+            short: "It lets nothing through, yet a push on one side is felt on the other."
+            feedback: |
+              **Right.** The sheet lets no water through, and the insulator lets no charge through. Both still pass a push from one side to the other.
+          - id: b
+            text: "The metal plates."
+            misconception: mixes-up-plates-and-gap
+            short: "The plates are the two halves of the tank, where the water collects."
+            feedback: |
+              **Not quite.** The plates are where the charge collects, like the two halves of the tank.
+
+              **The sheet is the insulator between the plates,** which lets nothing through.
+          - id: c
+            text: "The battery."
+            misconception: mixes-up-source-and-store
+            short: "The battery is whatever pushes the water in."
+            feedback: |
+              **Not quite.** The battery does the pushing. In the tank picture it is your hand on the pump.
+
+              **The sheet is the insulator between the plates,** which lets nothing through.
+        simpler: |
+          Sheet = insulator. Nothing gets through either one.
+        deeper: |
+          The sheet's stretch stands for the capacitor's voltage. The more water you have pushed in, the harder the sheet pushes back. The more charge on the plates, the higher the voltage across them. Lesson 5.1.2 puts a number on that.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A capacitor is two plates with an insulator between them. It stores charge on the plates and hands it back, and nothing crosses the gap.**
+    points:
+      - While it charges or discharges, current flows in the wires on both sides.
+      - It is full when its voltage equals the battery's. Then the current stops.
+      - It makes no push of its own. Its voltage falls as soon as it starts to empty.
+      - Left with nothing connected, it stays charged.

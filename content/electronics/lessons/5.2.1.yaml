@@ -1,0 +1,553 @@
+id: "5.2.1"
+title: "Capacitors in parallel and in series"
+minutes: 5
+goal: Find the total capacitance of capacitors joined side by side or end to end, and explain why the rules are the reverse of the rules for resistors.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: capsum
+      config:
+        values: [10, 10]
+        mode: parallel
+        fixed: true
+        hide: true
+    prompt: |
+      Here are two capacitors, each 10 µF. They are joined **side by side**, so both top plates share one wire and both bottom plates share the other. That is a parallel connection.
+
+      **What is the total capacitance of the pair?**
+    options:
+      - { id: a, text: "20 µF. Side by side, capacitors add up." }
+      - { id: b, text: "5 µF. Resistors side by side came to less, so capacitors will too." }
+      - { id: c, text: "10 µF. Two of the same part are still worth one." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: capsum
+      config:
+        values: [10, 10]
+        sliders: true
+        choices: [10, 22, 47, 100]
+        expect: 20
+    intro: |
+      **Here are the same two capacitors, with their total shown.** The buttons at the top join them side by side (parallel) or end to end (series). Each capacitor has a slider for its value.
+
+      On the right, the picture draws **one** capacitor that would do the same job as the pair. Watch how its shape changes.
+    tasks:
+      - id: series
+        text: Tap "End to end (series)"
+        event: total-5
+        caption: "5 µF. The same two capacitors, joined end to end, come to half of one."
+      - id: uneven
+        text: Stay in series, and slide capacitor 2 up to 100 µF
+        event: total-9.09
+        caption: "9.09 µF. A much bigger capacitor went in, and the total is still under the smaller one, 10 µF."
+      - id: back
+        text: Now tap "Side by side (parallel)"
+        event: total-110
+        caption: "110 µF. Side by side, the same two parts simply add: 10 + 100."
+    responses:
+      a: |
+        **Your guess: 20 µF, because side by side they add up. Correct.**
+
+        Side by side, the two 10 µF capacitors made 20 µF. End to end, they made only 5 µF.
+
+        With 10 µF and 100 µF, parallel gave 110 µF and series gave 9.09 µF. **In parallel, capacitors add. In series, the total is less than the smallest.**
+
+        That is the reverse of what resistors do.
+      b: |
+        **Your guess: 5 µF, because resistors side by side came to less.**
+
+        Carrying the resistor rule across was a sensible thing to try. But the picture showed 20 µF. The 5 µF turned up when the capacitors were joined the other way, end to end.
+
+        With 10 µF and 100 µF, parallel gave 110 µF and series gave 9.09 µF. **In parallel, capacitors add. In series, the total is less than the smallest.**
+
+        Capacitors use the same two rules as resistors, swapped over.
+      c: |
+        **Your guess: 10 µF, because two of the same part are still worth one.**
+
+        The second capacitor does count. Side by side, the pair made 20 µF. End to end, it made 5 µF. Neither way gave 10.
+
+        With 10 µF and 100 µF, parallel gave 110 µF and series gave 9.09 µF. **In parallel, capacitors add. In series, the total is less than the smallest.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Side by side makes one wider bucket
+    figure:
+      scene: capsum
+      config:
+        values: [10, 22]
+        mode: parallel
+        fixed: true
+        expect: 32
+    body: |
+      Lesson 5.1.2 pictured a capacitor as a bucket. Its width is the capacitance, and the water level is the voltage.
+
+      **Stand two buckets side by side and join them at the bottom.** Water finds the same level in both. Together they act like one bucket as wide as the two put together.
+
+      Capacitors in parallel do the same. Both sit across the same two wires, so both have the **same voltage**. Each one stores its own charge at that voltage, and the charges add.
+
+      **In parallel: C total = C1 + C2**
+
+      For the pair in the picture: 10 µF + 22 µF = **32 µF**.
+
+      The picture shows why in another way. A capacitor is two plates facing each other. Joining two side by side is like making the plates **bigger**. Bigger plates have more room for charge.
+
+      So if you need 200 µF and have only 100 µF parts, put two side by side.
+    simpler: |
+      Side by side, capacitors add up. 10 µF and 22 µF make 32 µF.
+    deeper: |
+      Put numbers on the bucket idea, using Q = C × V from lesson 5.1.2. At 5 V, the 10 µF capacitor holds 50 µC and the 22 µF one holds 110 µC. That is 160 µC altogether at 5 V, and 160 ÷ 5 = 32 µF.
+
+      The rule works for any number of capacitors. Three in parallel: add all three.
+    another: |
+      Think of parking. One lot holds 10 cars and the lot next door holds 22. Open the fence between them, and you have one lot for 32.
+
+  - type: teach
+    title: End to end makes a wider gap
+    figure:
+      scene: capsum
+      config:
+        values: [20, 30]
+        mode: series
+        fixed: true
+        expect: 12
+    body: |
+      **Joined end to end, capacitors come to less than the smallest one.**
+
+      Look at the picture. Charge can't cross a capacitor's gap, as lesson 5.1.1 showed. In a series chain it now has **two** gaps in a row. The pair behaves like a single capacitor whose plates are farther apart. Plates that are farther apart pull on each other's charge less, so they hold less.
+
+      For two capacitors in series, the total is the product over the sum:
+
+      **In series: C total = (C1 × C2) ÷ (C1 + C2)**
+
+      For the pair in the picture:
+
+      1. Multiply: 20 × 30 = 600
+      2. Add: 20 + 30 = 50
+      3. Divide: 600 ÷ 50 = **12 µF**
+
+      Check the answer the same way every time: **it must be smaller than the smallest capacitor.** 12 µF is under 20 µF, so it passes.
+
+      Two equal capacitors in series come to half of one. Two 10 µF parts made 5 µF.
+
+      **This is the resistor rules, swapped over.**
+
+      - Resistors **add in series** (lesson 3.1.2). Capacitors **add in parallel**.
+      - Resistors in **parallel** use product over sum and come to less than the smallest (lesson 3.2.4). Capacitors do that in **series**.
+
+      If you ever forget which is which, think of the plates. Side by side is bigger plates: more capacitance. End to end is a wider gap: less.
+    breaks: |
+      The bucket picture doesn't work for series. There is no sensible way to stack buckets "end to end". For series, use the picture of the plates and the gap.
+    simpler: |
+      End to end, the total shrinks. It is always less than the smallest capacitor in the chain.
+    deeper: |
+      Why do people ever wire capacitors in series, if it loses capacitance? Because the voltage is shared between them. Two capacitors that can each stand 16 V can, in series, stand about 32 V between them. Lesson 5.2.4 covers voltage ratings.
+
+      For three or more in series, use the longer form: 1 ÷ C total = 1 ÷ C1 + 1 ÷ C2 + 1 ÷ C3. It is the same sum that lesson 3.2.4 used for resistors in parallel.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: parallel-total
+    question:
+      kind: numeric
+      prompt: |
+        A 30 µF capacitor and a 60 µF capacitor are joined **side by side**, in parallel.
+
+        **What is the total capacitance?**
+      template: "C total = {total}"
+      blanks:
+        - { id: total, answer: 90, unit: µF }
+      hints:
+        - "Side by side is like one capacitor with bigger plates."
+        - "In parallel, capacitors add."
+      correct: |
+        **Right: 90 µF.**
+
+        In parallel, capacitors add: 30 + 60 = 90 µF. Both share the same voltage, and each stores its own charge.
+      recognized:
+        - when: { total: 20 }
+          misconception: capacitors-combine-like-resistors
+          feedback: |
+            **Not quite.** 20 µF is product over sum: 1,800 ÷ 90. That is the rule for resistors in parallel. For capacitors it belongs to **series**.
+
+            In parallel, capacitors add: 30 + 60 = **90 µF**.
+        - when: { total: 45 }
+          misconception: averages-the-values
+          feedback: |
+            **Not quite.** 45 µF is the average of the two. Capacitors side by side don't average out. Each one adds its own room for charge.
+
+            In parallel, capacitors add: 30 + 60 = **90 µF**.
+      fallback: |
+        **Not quite.** Side by side, both capacitors sit across the same two wires. The pair acts like one capacitor with bigger plates.
+
+        In parallel, capacitors add: 30 + 60 = **90 µF**.
+      simpler: |
+        Parallel means add. 30 + 60 = 90.
+      deeper: |
+        This is how a large capacitance is often built in practice: a row of smaller capacitors in parallel. Their values simply add.
+    variants:
+      - kind: numeric
+        prompt: |
+          Three capacitors are joined side by side, in parallel: 10 µF, 20 µF and 40 µF.
+
+          **What is the total capacitance?**
+        template: "C total = {total}"
+        blanks:
+          - { id: total, answer: 70, unit: µF }
+        hints:
+          - "The parallel rule works for any number of capacitors."
+          - "Add all three."
+        correct: |
+          **Right: 70 µF.**
+
+          In parallel, capacitors add, however many there are: 10 + 20 + 40 = 70 µF.
+        recognized:
+          - when: { total: "<10" }
+            misconception: capacitors-combine-like-resistors
+            feedback: |
+              **Not quite.** A total below the smallest capacitor is what **series** gives. It is also what resistors do in parallel, which makes the two easy to mix up.
+
+              In parallel, capacitors add: 10 + 20 + 40 = **70 µF**.
+        fallback: |
+          **Not quite.** Side by side, each capacitor adds its own room for charge.
+
+          In parallel, capacitors add: 10 + 20 + 40 = **70 µF**.
+        simpler: |
+          Parallel means add. 10 + 20 + 40 = 70.
+        deeper: |
+          A quick check for parallel: the total must be bigger than the biggest capacitor. 70 µF is more than 40 µF, so it passes.
+
+  - type: question
+    id: series-total
+    question:
+      kind: numeric
+      prompt: |
+        A 60 µF capacitor and a 120 µF capacitor are joined **end to end**, in series.
+
+        **What is the total capacitance?**
+      template: "C total = {total}"
+      blanks:
+        - { id: total, answer: 40, unit: µF }
+      hints:
+        - "In series the total is less than the smallest capacitor. Use product over sum."
+        - "60 × 120 = 7,200. 60 + 120 = 180. Now divide."
+      correct: |
+        **Right: 40 µF.**
+
+        Product over sum: 7,200 ÷ 180 = 40 µF. It is less than the smaller capacitor, 60 µF, as a series total must be.
+      recognized:
+        - when: { total: 180 }
+          misconception: capacitors-combine-like-resistors
+          feedback: |
+            **Not quite.** 180 µF is the two added together. Adding is the rule for resistors in series. For capacitors it belongs to **parallel**.
+
+            In series, use product over sum: (60 × 120) ÷ (60 + 120) = 7,200 ÷ 180 = **40 µF**.
+        - when: { total: 90 }
+          misconception: averages-the-values
+          feedback: |
+            **Not quite.** 90 µF is the average of the two. A series total can never be more than the smallest capacitor, and 90 is more than 60.
+
+            In series, use product over sum: 7,200 ÷ 180 = **40 µF**.
+      fallback: |
+        **Not quite.** End to end, the pair acts like one capacitor with a wider gap, so the total is less than the smallest.
+
+        1. Multiply: 60 × 120 = 7,200
+        2. Add: 60 + 120 = 180
+        3. Divide: 7,200 ÷ 180 = **40 µF**
+      simpler: |
+        Series means product over sum. 7,200 ÷ 180 = 40.
+      deeper: |
+        The longer form gives the same answer: 1 ÷ 60 + 1 ÷ 120 = 3 ÷ 120, and turning that upside down gives 120 ÷ 3 = 40 µF.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 12 µF capacitor and a 24 µF capacitor are joined end to end, in series.
+
+          **What is the total capacitance?**
+        template: "C total = {total}"
+        blanks:
+          - { id: total, answer: 8, unit: µF }
+        hints:
+          - "In series the total is less than the smallest capacitor. Use product over sum."
+          - "12 × 24 = 288. 12 + 24 = 36. Now divide."
+        correct: |
+          **Right: 8 µF.**
+
+          Product over sum: 288 ÷ 36 = 8 µF. That is less than 12 µF, the smaller of the two.
+        recognized:
+          - when: { total: 36 }
+            misconception: capacitors-combine-like-resistors
+            feedback: |
+              **Not quite.** 36 µF is the two added together. Capacitors add in **parallel**. In series they come to less than the smallest.
+
+              Product over sum: (12 × 24) ÷ (12 + 24) = 288 ÷ 36 = **8 µF**.
+        fallback: |
+          **Not quite.** End to end, the total is less than the smallest capacitor.
+
+          1. Multiply: 12 × 24 = 288
+          2. Add: 12 + 24 = 36
+          3. Divide: 288 ÷ 36 = **8 µF**
+        simpler: |
+          Series means product over sum. 288 ÷ 36 = 8.
+        deeper: |
+          Notice the pattern in both versions of this question. One capacitor is twice the other, and the total comes to two thirds of the smaller one.
+
+  - type: question
+    id: which-way-round
+    question:
+      kind: choice
+      prompt: |
+        A friend is studying for a test and says: "Capacitors combine exactly the way resistors do. Add them in series, and use product over sum in parallel."
+
+        **What is the best reply?**
+      hints:
+        - "Think of the plates. Side by side makes them bigger. End to end makes the gap wider."
+      options:
+        - id: a
+          text: "It's the other way round. Capacitors add in parallel, and use product over sum in series."
+          correct: true
+          short: "Same two rules as resistors, swapped."
+          feedback: |
+            **Right.** Side by side, capacitors act like one with bigger plates, so they add. End to end, they act like one with a wider gap, so the total falls below the smallest.
+        - id: b
+          text: "That's right. The same rules work for every kind of part."
+          misconception: capacitors-combine-like-resistors
+          short: "The rules are swapped for capacitors."
+          feedback: |
+            **Not quite.** Resistors in series make a longer, harder path, so resistance adds. Capacitors in series make a wider gap, and a wider gap holds **less**.
+
+            **Capacitors add in parallel, and use product over sum in series.**
+        - id: c
+          text: "Capacitors add both ways. More capacitors always means more capacitance."
+          misconception: more-capacitors-always-more
+          short: "In series, the total goes down."
+          feedback: |
+            **Not quite.** Side by side, yes: every extra capacitor adds. End to end, each extra capacitor adds another gap, and the total gets **smaller**. Two 10 µF capacitors in series came to 5 µF.
+
+            **Capacitors add in parallel, and use product over sum in series.**
+        - id: d
+          text: "Capacitors come to less than the smallest both ways."
+          misconception: capacitors-always-shrink
+          short: "In parallel, they add."
+          feedback: |
+            **Not quite.** That is true only end to end. Side by side, the pair acts like one capacitor with bigger plates, and the values add.
+
+            **Capacitors add in parallel, and use product over sum in series.**
+      simpler: |
+        Capacitors: parallel adds, series shrinks. Resistors: the opposite.
+      deeper: |
+        The swap is not a coincidence. A bigger resistance lets less current through. A bigger capacitance lets **more** charge move for the same voltage. The two parts measure opposite things, so their rules come out as mirror images.
+    variants:
+      - kind: choice
+        prompt: |
+          You need about 200 µF. Your parts box has only 100 µF capacitors.
+
+          **What should you do?**
+        hints:
+          - "You need the total to be bigger than one part. Which connection makes it bigger?"
+        options:
+          - id: a
+            text: "Join two side by side, in parallel."
+            correct: true
+            short: "Parallel adds: 100 + 100 = 200 µF."
+            feedback: |
+              **Right.** In parallel, capacitors add: 100 + 100 = 200 µF. It is like making one capacitor with plates twice the size.
+          - id: b
+            text: "Join two end to end, in series."
+            misconception: capacitors-combine-like-resistors
+            short: "Series would give 50 µF, half of one."
+            feedback: |
+              **Not quite.** That works for resistors. Two capacitors end to end act like one with a wider gap, and two equal ones come to half: 50 µF.
+
+              **Join them side by side.** In parallel, capacitors add: 100 + 100 = 200 µF.
+          - id: c
+            text: "Either way. Two capacitors always hold twice as much as one."
+            misconception: more-capacitors-always-more
+            short: "Parallel gives 200 µF. Series gives 50 µF."
+            feedback: |
+              **Not quite.** The way they are joined matters a great deal. Side by side gives 200 µF. End to end gives 50 µF.
+
+              **Join them side by side.**
+        simpler: |
+          To get more capacitance, go side by side.
+        deeper: |
+          Four of the same 100 µF parts could even make 100 µF again: two series pairs of 50 µF, joined side by side. Nothing is gained in capacitance, but each capacitor then has only half the voltage across it.
+
+  - type: question
+    id: equal-ones-in-a-chain
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        Three capacitors, each 30 µF, are joined end to end in one series chain.
+
+        **What is the total capacitance?**
+      template: "C total = {total}"
+      blanks:
+        - { id: total, answer: 10, unit: µF }
+      hints:
+        - "Two equal capacitors in series come to half of one. What might three come to?"
+        - "Do it in two steps. Two of them make 15 µF. Then put 15 µF in series with the third 30 µF."
+      correct: |
+        **Right: 10 µF.**
+
+        Two of them make 15 µF. Then 15 µF in series with 30 µF is 450 ÷ 45 = 10 µF. Three equal capacitors in series come to a third of one.
+      recognized:
+        - when: { total: 90 }
+          misconception: capacitors-combine-like-resistors
+          feedback: |
+            **Not quite.** 90 µF is all three added, which is the parallel answer. In series, every extra capacitor adds another gap, and the total shrinks.
+
+            Two make 15 µF. Then 15 µF with the third: (15 × 30) ÷ (15 + 30) = 450 ÷ 45 = **10 µF**.
+        - when: { total: 15 }
+          misconception: stops-one-step-early
+          feedback: |
+            **Nearly there.** 15 µF is the total for two of them. There is a third capacitor still to include.
+
+            15 µF in series with 30 µF: (15 × 30) ÷ (15 + 30) = 450 ÷ 45 = **10 µF**.
+      fallback: |
+        **Not quite.** Take it two capacitors at a time.
+
+        1. The first two: (30 × 30) ÷ (30 + 30) = 900 ÷ 60 = 15 µF
+        2. That 15 µF with the third: (15 × 30) ÷ (15 + 30) = 450 ÷ 45 = **10 µF**
+
+        Three equal capacitors in series come to a third of one.
+      simpler: |
+        Equal capacitors in series: divide one by how many there are. 30 ÷ 3 = 10.
+      deeper: |
+        The shortcut holds for any number. Ten equal capacitors in series come to a tenth of one. It is the same shortcut that equal resistors in parallel follow.
+    variants:
+      - kind: numeric
+        prompt: |
+          Four capacitors, each 100 µF, are joined end to end in one series chain.
+
+          **What is the total capacitance?**
+        template: "C total = {total}"
+        blanks:
+          - { id: total, answer: 25, unit: µF }
+        hints:
+          - "Two equal capacitors in series come to half of one."
+          - "Pair them up. Each pair makes 50 µF. Then the two 50 µF pairs are in series with each other."
+        correct: |
+          **Right: 25 µF.**
+
+          Each pair makes 50 µF, and two 50 µF in series make 25 µF. Four equal capacitors in series come to a quarter of one.
+        recognized:
+          - when: { total: 400 }
+            misconception: capacitors-combine-like-resistors
+            feedback: |
+              **Not quite.** 400 µF is all four added, which is the parallel answer. In series the total shrinks.
+
+              Each pair makes 50 µF. Two 50 µF in series make **25 µF**.
+          - when: { total: 50 }
+            misconception: stops-one-step-early
+            feedback: |
+              **Nearly there.** 50 µF is the total for one pair. There are two pairs, and they are in series with each other.
+
+              Two 50 µF in series come to half of one: **25 µF**.
+        fallback: |
+          **Not quite.** Two equal capacitors in series come to half of one.
+
+          1. Each pair of 100 µF makes 50 µF.
+          2. The two 50 µF pairs in series make **25 µF**.
+
+          Four equal capacitors in series come to a quarter of one.
+        simpler: |
+          Equal capacitors in series: divide one by how many there are. 100 ÷ 4 = 25.
+        deeper: |
+          A chain like this is used when the voltage is high. The four capacitors share it, so each one has only a quarter of the total across it.
+
+  - type: question
+    id: one-big-one-small
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A 100 µF capacitor has a tiny 1 µF capacitor joined to it **end to end**, in series.
+
+        **Roughly what is the total?**
+      hints:
+        - "A series total is always less than the smallest capacitor in the chain."
+      options:
+        - id: a
+          text: "Just under 1 µF."
+          correct: true
+          short: "Less than the smallest, and here only just."
+          feedback: |
+            **Right.** Product over sum: 100 ÷ 101, which is about 0.99 µF. In series, the small capacitor decides the total, and the big one barely changes it.
+        - id: b
+          text: "101 µF."
+          misconception: capacitors-combine-like-resistors
+          short: "Adding is for parallel."
+          feedback: |
+            **Not quite.** 101 µF is the two added together, which is what parallel gives. In series the total is less than the smallest capacitor.
+
+            Product over sum: 100 ÷ 101 is **just under 1 µF**.
+        - id: c
+          text: "About 100 µF. The tiny one hardly matters."
+          misconception: biggest-part-dominates-series
+          short: "In series it is the small one that decides."
+          feedback: |
+            **Not quite.** That would be true side by side, where 100 + 1 = 101 µF. End to end it is the other way round. The small capacitor is the narrow point of the chain.
+
+            Product over sum: 100 ÷ 101 is **just under 1 µF**.
+        - id: d
+          text: "About 50 µF, halfway between."
+          misconception: averages-the-values
+          short: "A series total can't be above the smallest part."
+          feedback: |
+            **Not quite.** The total isn't an average. In series it must come out below the smallest capacitor, and 50 µF is far above 1 µF.
+
+            Product over sum: 100 ÷ 101 is **just under 1 µF**.
+      simpler: |
+        In series, the smallest capacitor sets the limit. The answer is a little less than 1 µF.
+      deeper: |
+        Resistors in parallel behave the same way: a small resistor beside a large one gives a total just under the small one. Whichever rule "shrinks", the smallest part dominates it.
+    variants:
+      - kind: choice
+        prompt: |
+          A 1,000 µF capacitor has a small 10 µF capacitor joined to it **side by side**, in parallel.
+
+          **Roughly what is the total?**
+        hints:
+          - "Side by side is like one capacitor with bigger plates."
+        options:
+          - id: a
+            text: "1,010 µF, a little more than the big one."
+            correct: true
+            short: "Parallel adds: 1,000 + 10."
+            feedback: |
+              **Right.** In parallel, capacitors add: 1,000 + 10 = 1,010 µF. The small one adds its small share, and the big one decides the total.
+          - id: b
+            text: "Just under 10 µF."
+            misconception: capacitors-combine-like-resistors
+            short: "Less than the smallest is the series result."
+            feedback: |
+              **Not quite.** A total below the smallest capacitor is what **series** gives. It is also what resistors do in parallel, which is easy to carry over by mistake.
+
+              In parallel, capacitors add: 1,000 + 10 = **1,010 µF**.
+          - id: c
+            text: "About 505 µF, halfway between."
+            misconception: averages-the-values
+            short: "Parallel capacitors add. They don't average."
+            feedback: |
+              **Not quite.** Each capacitor keeps all of its own room for charge, so nothing is averaged away.
+
+              In parallel, capacitors add: 1,000 + 10 = **1,010 µF**.
+        simpler: |
+          Parallel means add. 1,000 + 10 = 1,010.
+        deeper: |
+          You will often see a big and a small capacitor side by side on a circuit board, even though the small one adds almost nothing to the total. They are different types, and the small type reacts faster. Lesson 5.2.4 looks at the types.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Capacitors add in parallel. In series, the total is less than the smallest. That is the reverse of resistors.**
+    points:
+      - "In parallel: C total = C1 + C2. Side by side acts like bigger plates."
+      - "In series: C total = (C1 × C2) ÷ (C1 + C2). End to end acts like a wider gap."
+      - Two equal capacitors in series come to half of one.
+      - "Check every answer: a parallel total is bigger than the biggest part, and a series total is smaller than the smallest."

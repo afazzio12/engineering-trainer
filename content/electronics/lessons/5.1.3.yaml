@@ -1,0 +1,508 @@
+id: "5.1.3"
+title: "Charging through a resistor"
+minutes: 5
+goal: Sketch how a capacitor's voltage rises as it charges through a resistor, fast at first and then ever more slowly, and explain why.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: curves
+      config:
+        curves:
+          - { id: one, kind: line-up }
+          - { id: two, kind: step-up }
+          - { id: three, kind: charge }
+    prompt: |
+      An empty capacitor is connected to a battery through a resistor. Its voltage starts at zero and ends at the battery's voltage.
+
+      Each graph shows one idea of how the voltage gets there. The dotted line is the battery's voltage.
+
+      **Which graph do you expect?**
+    options:
+      - { id: a, text: "Curve 1. It climbs at a steady rate, then stops when it is full." }
+      - { id: b, text: "Curve 2. It jumps to the battery's voltage almost at once." }
+      - { id: c, text: "Curve 3. It climbs quickly at first, then more and more slowly." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: rc
+      config:
+        volts: 10
+        ohms: 10000
+        farads: 100e-6
+        span: 5
+        graph: true
+        expect: { at: { 1: 6.32 } }
+    intro: |
+      **Here is the real thing.** A 10 V battery, a 10 kΩ resistor and a 100 µF capacitor. The capacitor is empty.
+
+      The switch chooses what the capacitor is connected to. Under the circuit you can read the capacitor's voltage and the current. The graph draws the voltage as time passes.
+    tasks:
+      - id: start
+        text: Tap Charge, and watch the current reading
+        event: mode-charge
+        caption: "The current starts at 1 mA and begins to fall right away. Meanwhile the voltage climbs."
+      - id: second
+        text: Watch the graph until one second has passed
+        event: tau-1
+        caption: "After 1 s the capacitor is at 6.3 V. It is well past halfway already, and the current is down to 0.37 mA."
+      - id: full
+        text: Keep watching until the capacitor is nearly full
+        event: charged
+        caption: "9.9 V. The last part took far longer than the first, and the current is down to a hundredth of where it began."
+    responses:
+      c: |
+        **Your guess: Curve 3, quick at first and then slower and slower. Correct.**
+
+        The voltage shot up to 6.3 V in the first second. Then it took about four more seconds to creep through the last few volts.
+
+        The current told the same story from the other side. It began at 1 mA and faded away. **Less current means slower filling.** The next screen shows why the current fades.
+      a: |
+        **Your guess: Curve 1, a steady climb that stops when it is full.**
+
+        A steady climb is what you would get from a steady current. But the current wasn't steady. It began at 1 mA and faded away as the capacitor filled.
+
+        So the voltage shot up to 6.3 V in the first second, then took about four more seconds to creep through the last few volts. **The curve bends over: quick at first, then slower and slower.**
+      b: |
+        **Your guess: Curve 2, a jump to the battery's voltage almost at once.**
+
+        It would be close to that with nothing but wire in the way. Here there is a resistor, and it limits the current. Charge can only arrive so fast.
+
+        The voltage reached 6.3 V in the first second, then took about four more seconds to creep through the last few volts. **The curve bends over: quick at first, then slower and slower.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The capacitor pushes back
+    figure:
+      scene: rc
+      config:
+        volts: 10
+        ohms: 10000
+        farads: 100e-6
+        span: 5
+        graph: true
+        controls: false
+        mode: charge
+        at: 0.693
+        expect: { at: { 0.693: 5 } }
+    body: |
+      **Think of pumping up a bicycle tire with a hand pump.** The first strokes are easy, and air rushes in. As the tire fills, its own pressure pushes back. Each stroke gets harder, and less air goes in.
+
+      A charging capacitor does the same thing with voltage.
+
+      The battery, the resistor and the capacitor form one loop. Lesson 3.1.4 gave the rule for a loop: **the voltages round it add up to the battery's voltage.** So:
+
+      **Voltage across the resistor = battery voltage − capacitor voltage**
+
+      The resistor only gets what the capacitor has left over. And lesson 1.5.2 says the current through a resistor is its voltage divided by its resistance. Follow the numbers for the 10 V battery and the 10 kΩ resistor:
+
+      - Capacitor at **0 V**: the resistor has 10 V. Current = 10 V ÷ 10 kΩ = **1 mA**
+      - Capacitor at **5 V**: the resistor has 5 V. Current = **0.5 mA**
+      - Capacitor at **9 V**: the resistor has 1 V. Current = **0.1 mA**
+      - Capacitor at **10 V**: the resistor has nothing. Current = **0**
+
+      The picture is frozen at the second line: 5 V on the capacitor, and half the starting current.
+
+      **As the capacitor's voltage rises, less voltage is left to drive the current. So the charging slows down.** The closer it gets to full, the more gently it is filled.
+    breaks: |
+      With a tire, your arm has to push harder on each stroke. A battery doesn't push harder or get tired. Its voltage stays the same the whole time. What shrinks is the **difference** between the battery's voltage and the capacitor's.
+    simpler: |
+      An empty capacitor takes a big current. As it fills, its voltage rises toward the battery's, the current shrinks, and the filling slows.
+    deeper: |
+      The resistor sets how big the starting current is. At the first instant the empty capacitor has 0 V across it, so the resistor has the whole battery voltage: 10 V ÷ 10 kΩ = 1 mA. A larger resistor would start with less current, and everything would take longer. Lesson 5.1.4 turns that into a number.
+
+      With no resistor at all, only the tiny resistance of the wires and the battery would limit the current. The capacitor would charge almost at once, with a large, brief surge.
+    another: |
+      Two water tanks are joined at the bottom by a thin pipe. One is full, one is empty. Water rushes across at first, because the levels are far apart. As the levels draw closer, the flow weakens. It stops when they match. The thin pipe is the resistor, and the difference in levels is the voltage left across it.
+
+  - type: teach
+    title: The shape of the climb
+    figure:
+      scene: curves
+      config:
+        curves:
+          - { id: rise, kind: charge }
+        volts: 10
+        tau: 1
+        span: 5
+        grid: true
+        dots: [1, 2, 3]
+        expect: { at: { 1: 6.32, 2: 8.65, 3: 9.5 } }
+    body: |
+      Here is the graph from the experiment, with a dot at each of the first three seconds.
+
+      - In the **first** second the voltage climbs **6.3 V**.
+      - In the **second** second it climbs only another **2.3 V**, to about 8.6 V.
+      - In the **third** second it gains less than **1 V**, to 9.5 V.
+
+      Each second, the capacitor has less distance left to go, and it covers that distance more slowly.
+
+      **This bending-over curve is the mark of a charging capacitor: steep at the start, then flattening as it nears the battery's voltage.** It gets closer and closer, in smaller and smaller steps. In practice we call it full once it is within a percent or so.
+
+      **The current does the opposite.** It is largest at the very first instant, when the capacitor is empty. Then it fades toward zero along a falling curve.
+
+      So a charging capacitor is never a steady thing. Ask "what is the current?" and the honest answer is "when?"
+    simpler: |
+      Fast at first, slow at the end. The voltage curve rises steeply and then flattens. The current starts big and fades away.
+    deeper: |
+      The curve never has a corner where it "arrives". In theory it only ever closes part of the remaining gap, so it never quite touches the battery's voltage. In real life the gap is soon too small to measure, and other tiny effects take over.
+
+      You will meet this same shape again and again: a hot drink cooling toward room temperature, a phone battery's last few percent charging slowly. Whenever the rate of change depends on how far there is left to go, the curve bends like this.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: why-charging-slows
+    question:
+      kind: choice
+      prompt: |
+        A capacitor is charging from a battery through a resistor. At first its voltage rises quickly. Later it rises slowly.
+
+        **Why does the charging slow down?**
+      hints:
+        - "The resistor gets whatever voltage the capacitor hasn't taken yet."
+      options:
+        - id: a
+          text: "As the capacitor's voltage rises, less voltage is left across the resistor, so the current shrinks."
+          correct: true
+          short: "Less voltage left over for the resistor means less current."
+          feedback: |
+            **Right.** The battery's voltage is shared between the resistor and the capacitor. The more the capacitor has, the less the resistor gets, and the resistor's voltage is what sets the current.
+        - id: b
+          text: "The battery gets weaker as it gives up its charge."
+          misconception: battery-tires-while-charging
+          short: "The battery's voltage stays the same. The capacitor's rises to meet it."
+          feedback: |
+            **Not quite.** The battery's voltage doesn't change during the charge. It would slow down in just the same way on a brand-new battery.
+
+            What changes is the capacitor. **As its voltage rises, less voltage is left across the resistor, so the current shrinks.**
+        - id: c
+          text: "The resistor heats up, and its resistance goes up."
+          misconception: resistor-changes-during-charge
+          short: "The resistor stays at the same value. Its voltage is what falls."
+          feedback: |
+            **Not quite.** The resistor keeps the same resistance all the way through. The currents here are tiny, and it barely warms.
+
+            What falls is the voltage across it. **As the capacitor's voltage rises, less is left for the resistor, so the current shrinks.**
+        - id: d
+          text: "It doesn't really slow. Charge arrives at a steady rate until the capacitor is full."
+          misconception: capacitor-charges-at-steady-rate
+          short: "The current fades as the capacitor fills, so the rate is never steady."
+          feedback: |
+            **Not quite.** A steady rate would need a steady current. In the experiment the current began at 1 mA and faded toward zero.
+
+            **As the capacitor's voltage rises, less voltage is left across the resistor, so the current shrinks** and the filling slows.
+      simpler: |
+        The fuller the capacitor, the smaller the current, the slower it fills.
+      deeper: |
+        You can turn this round and use it. A circuit that needs to know "has enough time passed?" can simply watch a capacitor's voltage creep up. Lesson 5.2.3 builds a timer that way.
+    variants:
+      - kind: choice
+        prompt: |
+          A capacitor is halfway through charging. A friend says: "The battery is the same and the resistor is the same, so the current must be the same as it was at the start."
+
+          **What have they missed?**
+        hints:
+          - "Is the whole battery voltage still across the resistor?"
+        options:
+          - id: a
+            text: "The capacitor now has some of the voltage, so the resistor has less, and the current is smaller."
+            correct: true
+            short: "The resistor only gets what the capacitor leaves over."
+            feedback: |
+              **Right.** At the start the empty capacitor had 0 V, and the resistor had the whole battery voltage. Now the capacitor holds part of it. The resistor has less, so the current is smaller.
+          - id: b
+            text: "Nothing. The current stays the same until the capacitor is full, then stops."
+            misconception: capacitor-charges-at-steady-rate
+            short: "The current fades all the way through. It doesn't hold steady and then stop."
+            feedback: |
+              **Not quite.** The current is set by the voltage across the resistor, and that is the battery's voltage minus the capacitor's.
+
+              **The capacitor now has some of the voltage, so the resistor has less, and the current is smaller.**
+          - id: c
+            text: "The current is larger now, because the capacitor's voltage adds to the battery's."
+            misconception: capacitor-voltage-adds-to-battery
+            short: "The capacitor's voltage works against the battery here. It doesn't help it."
+            feedback: |
+              **Not quite.** While charging, the capacitor's voltage pushes back against the battery. It takes away from what the resistor gets.
+
+              **The resistor has less voltage than at the start, so the current is smaller.**
+        simpler: |
+          Half-charged capacitor, less voltage for the resistor, less current.
+        deeper: |
+          At exactly half the battery's voltage, the resistor has the other half, so the current is exactly half of what it was at the first instant.
+
+  - type: question
+    id: current-part-way
+    question:
+      kind: numeric
+      prompt: |
+        A 12 V battery is charging a capacitor through a 2 kΩ resistor.
+
+        At this moment the capacitor has reached **8 V**.
+
+        **Find the voltage across the resistor, and the current.**
+      template: "Voltage across the resistor = {volts}\nCurrent = {amps}"
+      blanks:
+        - { id: volts, answer: 4, unit: V }
+        - { id: amps, answer: 2, unit: mA }
+      hints:
+        - "The resistor gets what is left: battery voltage minus capacitor voltage."
+        - "12 V − 8 V = 4 V across the resistor. Now use Ohm's law on the resistor."
+        - "Volts ÷ kilohms = milliamps."
+      correct: |
+        **Right: 4 V and 2 mA.**
+
+        The resistor gets what the capacitor leaves: 12 V − 8 V = 4 V. Then Ohm's law for the resistor: 4 V ÷ 2 kΩ = 2 mA.
+      recognized:
+        - when: { amps: 6 }
+          misconception: uses-whole-battery-voltage
+          feedback: |
+            **Not quite.** 6 mA is 12 V ÷ 2 kΩ. That was the current at the very first instant, when the capacitor was empty and the resistor had the whole 12 V.
+
+            Now the capacitor holds 8 V. The resistor has only 12 − 8 = **4 V**, so the current is 4 V ÷ 2 kΩ = **2 mA**.
+        - when: { amps: 4 }
+          misconception: uses-capacitor-voltage-for-current
+          feedback: |
+            **Not quite.** 4 mA is 8 V ÷ 2 kΩ. That uses the capacitor's voltage. The current is set by the voltage across the **resistor**.
+
+            The resistor has what is left: 12 − 8 = **4 V**. So the current is 4 V ÷ 2 kΩ = **2 mA**.
+      fallback: |
+        **Not quite.** The battery's 12 V is shared between the capacitor and the resistor.
+
+        The capacitor has 8 V, so the resistor has 12 − 8 = **4 V**.
+
+        Ohm's law for the resistor: 4 V ÷ 2 kΩ = **2 mA**.
+      simpler: |
+        Take the capacitor's voltage away from the battery's. Divide what is left by the resistance.
+      deeper: |
+        At the first instant this circuit drew 12 V ÷ 2 kΩ = 6 mA. With the capacitor two thirds of the way up, the current is down to one third of that. The current always falls by the same fraction that the capacitor has climbed.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 9 V battery is charging a capacitor through a 3 kΩ resistor.
+
+          At this moment the capacitor has reached **6 V**.
+
+          **Find the voltage across the resistor, and the current.**
+        template: "Voltage across the resistor = {volts}\nCurrent = {amps}"
+        blanks:
+          - { id: volts, answer: 3, unit: V }
+          - { id: amps, answer: 1, unit: mA }
+        hints:
+          - "The resistor gets what is left: battery voltage minus capacitor voltage."
+          - "9 V − 6 V = 3 V across the resistor. Volts ÷ kilohms = milliamps."
+        correct: |
+          **Right: 3 V and 1 mA.**
+
+          The resistor gets 9 V − 6 V = 3 V. Then 3 V ÷ 3 kΩ = 1 mA.
+        recognized:
+          - when: { amps: 3 }
+            misconception: uses-whole-battery-voltage
+            feedback: |
+              **Not quite.** 3 mA is 9 V ÷ 3 kΩ, the current at the very first instant, when the capacitor was empty.
+
+              Now the capacitor holds 6 V. The resistor has only 9 − 6 = **3 V**, so the current is 3 V ÷ 3 kΩ = **1 mA**.
+          - when: { amps: 2 }
+            misconception: uses-capacitor-voltage-for-current
+            feedback: |
+              **Not quite.** 2 mA is 6 V ÷ 3 kΩ, which uses the capacitor's voltage. The current is set by the voltage across the **resistor**.
+
+              The resistor has 9 − 6 = **3 V**. So the current is 3 V ÷ 3 kΩ = **1 mA**.
+        fallback: |
+          **Not quite.** The battery's 9 V is shared between the capacitor and the resistor.
+
+          The capacitor has 6 V, so the resistor has 9 − 6 = **3 V**.
+
+          Ohm's law for the resistor: 3 V ÷ 3 kΩ = **1 mA**.
+        simpler: |
+          Battery voltage minus capacitor voltage, divided by the resistance.
+        deeper: |
+          When the capacitor reaches 9 V there will be nothing left across the resistor, and the current will be zero. That is what "fully charged" means.
+
+  - type: question
+    id: shape-of-the-current
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: curves
+        config:
+          yLabel: Current
+          curves:
+            - { id: one, kind: charge }
+            - { id: two, kind: flat }
+            - { id: three, kind: discharge }
+            - { id: four, kind: line-down }
+      prompt: |
+        An empty capacitor starts charging through a resistor. This time the graphs show the **current**, not the voltage.
+
+        **Which graph shows the current as time passes?**
+      hints:
+        - "When is the voltage across the resistor largest: at the start, or near the end?"
+        - "The current starts at its largest and fades. Does it fade at a steady rate?"
+      options:
+        - id: a
+          text: "Curve 1. It starts at zero and grows as the capacitor fills."
+          misconception: current-follows-capacitor-voltage
+          short: "That is the shape of the capacitor's voltage. The current does the opposite."
+          feedback: |
+            **Not quite.** Curve 1 is the shape of the capacitor's **voltage**. The current is largest at the first instant, when the capacitor is empty and the resistor has the whole battery voltage.
+
+            **Curve 3** is the current: large at first, falling quickly, then fading ever more slowly.
+        - id: b
+          text: "Curve 2. The battery and resistor don't change, so the current is steady."
+          misconception: capacitor-charges-at-steady-rate
+          short: "The capacitor's rising voltage leaves less and less for the resistor."
+          feedback: |
+            **Not quite.** The battery and the resistor stay the same, but the capacitor doesn't. As its voltage rises, the resistor gets less, and the current falls.
+
+            **Curve 3** is the current: large at first, falling quickly, then fading ever more slowly.
+        - id: c
+          text: "Curve 3. It starts large, falls quickly, then fades more and more slowly."
+          correct: true
+          short: "The current is the mirror of the voltage: big at the start, fading out."
+          feedback: |
+            **Right.** The current follows the voltage left across the resistor. That is largest at the start and shrinks as the capacitor fills, quickly at first and then ever more slowly.
+        - id: d
+          text: "Curve 4. It starts large and falls at a steady rate to zero."
+          misconception: current-falls-in-a-straight-line
+          short: "The fall slows as it goes. It is a curve, not a straight line."
+          feedback: |
+            **Close.** The current does start large and end at zero. But it doesn't fall at a steady rate. When the current is large the capacitor fills fast, so the current drops fast. When it is small, everything changes slowly.
+
+            **Curve 3** shows that: a steep fall at first, then a long, gentle fade.
+      simpler: |
+        Voltage: starts at zero and rises. Current: starts big and fades. Both change fast at first and slowly later.
+      deeper: |
+        At any moment, the two curves fit together. The capacitor's voltage plus the resistor's voltage always equals the battery's voltage, and the resistor's voltage is just the current times the resistance. So the current curve is the voltage curve flipped upside down.
+    variants:
+      - kind: choice
+        prompt: |
+          An empty capacitor is connected to a battery through a resistor.
+
+          **At which moment is the current largest?**
+        hints:
+          - "The current is set by the voltage across the resistor. When does the resistor have the most?"
+        options:
+          - id: a
+            text: "At the first instant, when the capacitor is still empty."
+            correct: true
+            short: "An empty capacitor leaves the whole battery voltage for the resistor."
+            feedback: |
+              **Right.** With 0 V on the capacitor, the resistor has the whole battery voltage. That is the most it will ever have, so the current is at its largest.
+          - id: b
+            text: "Halfway through, when the charging is in full swing."
+            misconception: current-builds-up-first
+            short: "The current doesn't build up. It starts at its peak."
+            feedback: |
+              **Not quite.** The current doesn't need time to get going. Halfway through, the capacitor already holds half the voltage, and the resistor is left with the other half.
+
+              **The current is largest at the first instant**, when the capacitor is empty.
+          - id: c
+            text: "At the end, when the capacitor has its full voltage."
+            misconception: current-follows-capacitor-voltage
+            short: "A full capacitor leaves nothing for the resistor. The current is zero."
+            feedback: |
+              **Not quite.** When the capacitor reaches the battery's voltage, nothing is left across the resistor, and the current is zero.
+
+              **The current is largest at the first instant**, when the capacitor is empty.
+          - id: d
+            text: "It is the same throughout, until the capacitor is full."
+            misconception: capacitor-charges-at-steady-rate
+            short: "The current fades from the first instant onward."
+            feedback: |
+              **Not quite.** The current depends on the voltage left across the resistor, and that shrinks from the first instant onward.
+
+              **The current is largest at the first instant**, when the capacitor is empty.
+        simpler: |
+          Empty capacitor, biggest current. Full capacitor, no current.
+        deeper: |
+          That first-instant current is easy to work out: battery voltage ÷ resistance, as if the capacitor weren't there. Lesson 5.1.6 comes back to this.
+
+  - type: question
+    id: second-half-takes-longer
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A capacitor charging from a 10 V battery climbs from 0 V to **6 V** in its first second.
+
+        **How far does it climb in the next second?**
+      hints:
+        - "Is the current in the second second bigger, smaller or the same as in the first?"
+      options:
+        - id: a
+          text: "Less than 6 V. It is filling more slowly now."
+          correct: true
+          short: "With 6 V on the capacitor, less is left to drive the current."
+          feedback: |
+            **Right.** After the first second only 4 V is left across the resistor, so the current is much smaller than at the start. The capacitor gains about 2.4 V in the next second.
+        - id: b
+          text: "Another 6 V. It charges at the same rate every second."
+          misconception: capacitor-charges-at-steady-rate
+          short: "That would take it to 12 V, more than the battery has."
+          feedback: |
+            **Not quite.** Another 6 V would put the capacitor at 12 V, above the 10 V battery. A capacitor can't charge past the voltage that is filling it.
+
+            The rate isn't steady. With 6 V on the capacitor, less voltage is left to drive the current, so **it climbs less than 6 V** in the next second.
+        - id: c
+          text: "The last 4 V. It finishes charging in the second second."
+          misconception: charging-finishes-on-schedule
+          short: "It slows down as it nears 10 V, so it doesn't arrive that soon."
+          feedback: |
+            **Not quite.** To cover 4 V in one second it would have to keep up a good pace. But the current is already less than half of what it was, and it keeps shrinking.
+
+            **It climbs less than 6 V**, and less than 4 V too: about 2.4 V. Then it creeps through the rest.
+      simpler: |
+        Each second it climbs less than the second before.
+      deeper: |
+        In the first second it covered 60% of the 10 V it had to go. In the next second it covers 60% of the 4 V that is left: 2.4 V. Then 60% of the 1.6 V left after that. Always the same fraction of what remains. Lesson 5.1.4 builds on this pattern.
+    variants:
+      - kind: choice
+        prompt: |
+          A capacitor is charging from a battery through a resistor. It reaches **half** the battery's voltage after 2 seconds.
+
+          A friend says: "So it will be full after 4 seconds."
+
+          **Are they right?**
+        hints:
+          - "Does the second half go at the same speed as the first half?"
+        options:
+          - id: a
+            text: "No. The second half goes more slowly, so it takes much longer than 4 seconds."
+            correct: true
+            short: "Less voltage left for the resistor, less current, slower filling."
+            feedback: |
+              **Right.** By the halfway point the current has already fallen to half, and it keeps falling. The second half of the voltage takes several times as long as the first.
+          - id: b
+            text: "Yes. Half in 2 seconds means all of it in 4 seconds."
+            misconception: capacitor-charges-at-steady-rate
+            short: "That would be true only if the current stayed steady. It fades."
+            feedback: |
+              **Not quite.** That works for anything filling at a steady rate. A capacitor doesn't. As its voltage rises, less is left across the resistor, and the current fades.
+
+              **The second half goes more slowly, so it takes much longer than 4 seconds.**
+          - id: c
+            text: "No. It speeds up once it is half full, so it takes less than 4 seconds."
+            misconception: charging-speeds-up
+            short: "It only ever slows down. The current is largest at the start."
+            feedback: |
+              **Not quite.** The current is largest at the very start and only ever shrinks. Nothing happens at the halfway point to speed things up.
+
+              **The second half goes more slowly, so it takes much longer than 4 seconds.**
+        simpler: |
+          The first half is the quick half.
+        deeper: |
+          After another 2 seconds it will be at three quarters: half of what was left. After 2 more, seven eighths. It halves the remaining gap every 2 seconds, and it would take about 13 seconds to get within 1% of full.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A capacitor charging through a resistor fills fast at first, then ever more slowly, because its own rising voltage leaves less and less to drive the current.**
+    points:
+      - "Voltage across the resistor = battery voltage − capacitor voltage. That left-over voltage sets the current."
+      - The current is largest at the first instant, when the capacitor is empty. It fades to zero as the capacitor fills.
+      - The voltage curve is steep at the start and flattens as it nears the battery's voltage.
+      - It never charges at a steady rate, and it never rises above the voltage that is filling it.

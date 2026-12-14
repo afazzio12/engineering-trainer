@@ -6,6 +6,9 @@ import { BreadboardFigure } from './breadboard';
 import { MultimeterFigure, OhmsFigure, SortFigure } from './bench';
 import { CellsFigure, PotFigure } from './divider';
 import { EnergyFigure, HeatFigure, PacksFigure, PowerFigure, RatingsFigure, RuntimeFigure, SplitFigure } from './power';
+import { BucketFigure, CapSumFigure, RippleFigure } from './capuse';
+import { CapCodeFigure, CapFitFigure } from './capparts';
+import { CurvesFigure, RcFigure } from './capacitor';
 import { ChainFigure, ChargesFigure, ColorsFigure, FamilyFigure, GraphFigure, HeightsFigure, LadderFigure, LanesFigure, MarblesFigure, OhmLabFigure, PumpFigure, ResistorFigure, SeatsFigure, SeriesFigure, StrawsFigure, SymbolsFigure, ToleranceFigure, WireFigure } from './figures';
 
 /** Draws whichever picture or simulation a lesson screen asks for. */
@@ -47,6 +50,13 @@ export function FigureView({ figure, interactive = false, onEvent }: { figure: F
       {figure.scene === 'packs' && <PacksFigure {...props} />}
       {figure.scene === 'heat' && <HeatFigure {...props} />}
       {figure.scene === 'split' && <SplitFigure {...props} />}
+      {figure.scene === 'bucket' && <BucketFigure {...props} />}
+      {figure.scene === 'capsum' && <CapSumFigure {...props} />}
+      {figure.scene === 'ripple' && <RippleFigure {...props} />}
+      {figure.scene === 'capcode' && <CapCodeFigure {...props} />}
+      {figure.scene === 'capfit' && <CapFitFigure {...props} />}
+      {figure.scene === 'rc' && <RcFigure {...props} />}
+      {figure.scene === 'curves' && <CurvesFigure {...props} />}
       {figure.caption && <figcaption className="mt-1 mb-3 text-center text-sm text-ink-soft">{figure.caption}</figcaption>}
     </figure>
   );

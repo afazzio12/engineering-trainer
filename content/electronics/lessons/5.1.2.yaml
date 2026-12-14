@@ -1,0 +1,594 @@
+id: "5.1.2"
+title: "Capacitance and the farad"
+minutes: 6
+goal: Relate the charge a capacitor stores to its capacitance and its voltage, and read µF, nF and pF.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      Capacitors come in sizes. The size is printed on the part, and a bigger number means a "bigger" capacitor.
+
+      Two capacitors are each connected to their own **6 V battery** and left until they are full. One is marked 100. The other is marked 220.
+
+      **Once both are full, how do they differ?**
+    options:
+      - { id: a, text: "The 220 has a higher voltage across it. A bigger capacitor gives more volts." }
+      - { id: b, text: "Both have 6 V across them. The 220 holds more charge." }
+      - { id: c, text: "They don't differ. Both have 6 V and the same charge, because the battery decides both." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: bucket
+      config:
+        farads: [47, 100, 220]
+        volts: [3, 6, 12]
+        startFarads: 100
+        startVolts: 6
+        expect: 600
+    intro: |
+      **Lesson 5.1.1 pictured a capacitor as a tank with a rubber sheet. For counting, a plain bucket is easier.**
+
+      - The **width** of the bucket stands for the capacitor's size. The proper name is **capacitance**, and here it is counted in µF.
+      - The **water level** stands for the voltage across the capacitor.
+      - The **amount of water** stands for the charge on its plates, counted in µC.
+
+      The next screen explains both units. For now, watch how the three numbers move together. The bucket starts at 100 µF and 6 V, holding 600 µC.
+    tasks:
+      - id: wider
+        text: Slide the capacitance up to 220 µF
+        event: cv-220-6
+        caption: "1,320 µC. The level didn't move: still 6 V. A wider bucket holds more water at the same level."
+      - id: higher
+        text: Now slide the voltage up to 12 V
+        event: cv-220-12
+        caption: "2,640 µC. Twice the voltage, twice the charge."
+      - id: narrow
+        text: Keep 12 V, and slide the capacitance down to 47 µF
+        event: cv-47-12
+        caption: "564 µC. The level is as high as it goes, but a narrow bucket still holds little."
+    responses:
+      b: |
+        **Your guess: both have 6 V, and the 220 holds more charge. Correct.**
+
+        The battery sets the level. Each capacitor filled until its voltage matched its battery, 6 V, and then stopped.
+
+        The capacitance sets how much charge it takes to get there. At 6 V the 100 µF bucket held 600 µC. Widened to 220 µF, it held 1,320 µC at the very same level.
+
+        **A bigger capacitor holds more charge at the same voltage. It doesn't make more voltage.**
+      a: |
+        **Your guess: the 220 has a higher voltage across it.**
+
+        It is natural to expect a bigger part to give more of everything. But look at what the slider did. Going from 100 µF to 220 µF made the bucket **wider**. The level stayed at 6 V.
+
+        The battery sets the level. A capacitor fills until its voltage matches the battery's, and then stops. Both of these stop at 6 V.
+
+        What the bigger one has is more charge: 1,320 µC against 600 µC.
+
+        **A bigger capacitor holds more charge at the same voltage. It doesn't make more voltage.**
+      c: |
+        **Your guess: no difference, because the battery decides both.**
+
+        You were right about the voltage. The battery does decide that. Both capacitors fill to 6 V and stop.
+
+        But the battery doesn't decide the charge by itself. At 6 V the 100 µF bucket held 600 µC. Widened to 220 µF, it held 1,320 µC at the same level. It takes more water to fill a wider bucket to the same height.
+
+        **A bigger capacitor holds more charge at the same voltage.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The width of the bucket
+    figure:
+      scene: bucket
+      config:
+        compare:
+          - { id: narrow, label: Narrow, farads: 100, volts: 6 }
+          - { id: wide, label: Wide, farads: 220, volts: 6 }
+        expect: { narrow: 600, wide: 1320 }
+      caption: "The same level in both. The wide one holds more."
+    body: |
+      **Fill a narrow bucket and a wide bucket to the same height.** The wide one has more water in it. How much more depends only on how wide it is.
+
+      A capacitor's "width" is its **capacitance**. It says how much charge the capacitor holds for each volt across it.
+
+      Three quantities are tied together:
+
+      - **Q** is the charge on the plates, measured in **coulombs** (C). A coulomb is an amount of charge. One amp is one coulomb going past each second.
+      - **C** is the capacitance, measured in **farads** (F).
+      - **V** is the voltage across the capacitor, in volts.
+
+      **Charge = capacitance × voltage, or Q = C × V**
+
+      A capacitor of one farad holds one coulomb of charge for each volt across it.
+
+      The rule says what the experiment showed.
+
+      - **More capacitance, same voltage: more charge.** That was the wider bucket.
+      - **More voltage, same capacitance: more charge.** That was the higher level.
+
+      **Be careful with the letter C.** In the formula, C stands for capacitance. After a number, C stands for coulombs. "C = 100 µF" is a capacitance. "600 µC" is a charge.
+
+      **What sets the voltage? Whatever the capacitor is connected to.** A capacitor on a 6 V battery fills to 6 V, whatever its size. A bigger capacitor just takes more charge to get there.
+
+      The rule also works backward: **V = Q ÷ C**. Pour the same water into a narrower bucket and it stands higher. The same charge on a smaller capacitor makes a higher voltage.
+    breaks: |
+      Overfill a bucket and the extra just spills. A capacitor doesn't spill. Push its voltage past what it was built for and the insulator between the plates is damaged. That limit is the voltage rating, and lesson 5.2.4 covers it.
+
+      A bucket also has one body of water. A capacitor has two plates, and one gains exactly the charge the other loses. Q is the amount on either one.
+    simpler: |
+      Bigger capacitor, more charge. Higher voltage, more charge. Multiply the two to get the charge.
+    deeper: |
+      Charge and current are linked, so Q = C × V also tells you about time. A current of 1 mA delivers 1,000 µC every second. To put 600 µC on a 100 µF capacitor, 1 mA would have to flow for 0.6 seconds. A bigger capacitor takes longer to fill from the same current. Lessons 5.1.3 and 5.1.4 build on that.
+    another: |
+      Think of a bicycle tire and a truck tire pumped to the same pressure. The pressure is the same, but the truck tire has far more air in it. Pressure is the voltage, the amount of air is the charge, and the size of the tire is the capacitance.
+
+  - type: teach
+    title: "A farad is enormous: µF, nF and pF"
+    body: |
+      **One farad is a huge capacitance.** The parts in an ordinary circuit are millions of times smaller. So capacitors are marked with three small units.
+
+      - **microfarad (µF):** a millionth of a farad.
+      - **nanofarad (nF):** a thousandth of a microfarad.
+      - **picofarad (pF):** a thousandth of a nanofarad.
+
+      Each step is a factor of a thousand, the same kind of ladder as A, mA and µA in lesson 1.2.4.
+
+      **1 µF = 1,000 nF = 1,000,000 pF**
+
+      **To convert, move one step at a time.**
+
+      - Going to a **smaller** unit, multiply by 1,000. 0.1 µF = 100 nF.
+      - Going to a **bigger** unit, divide by 1,000. 4,700 pF = 4.7 nF.
+
+      The same capacitor can be written three ways. 0.01 µF, 10 nF and 10,000 pF are all one value. People pick whichever gives the tidiest number.
+
+      **Rough sizes you will meet:**
+
+      - Small disc-shaped capacitors: from a few **pF** up to about 100 **nF**.
+      - Small can-shaped capacitors: from about 1 **µF** up to several thousand **µF**.
+
+      **A shortcut for the sums.** Keep the capacitance in µF and the voltage in volts, and the charge comes out in microcoulombs, µC. A microcoulomb is a millionth of a coulomb.
+
+      100 µF × 6 V = **600 µC**
+
+      That is what the bucket showed. In plain units it is 0.0001 F × 6 V = 0.0006 C, the same amount with more zeros to lose.
+    simpler: |
+      µF is big, nF is a thousand times smaller, pF is a thousand times smaller again. µF times volts gives µC.
+    deeper: |
+      Capacitors of a whole farad and more do exist. They are called supercapacitors, and they are used to keep a clock or a memory chip alive for a while when the power goes off. They only work at a few volts.
+
+      You may also see "uF" printed on parts and typed in parts lists. It means µF. The µ is awkward to type, so a plain u stands in for it.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: charge-on-the-plates
+    question:
+      kind: numeric
+      prompt: |
+        A 470 µF capacitor is charged to 5 V.
+
+        **How much charge is on its plates?**
+
+        Keep the capacitance in µF, and the answer comes out in µC.
+      template: "Charge = {charge}"
+      blanks:
+        - { id: charge, answer: 2350, unit: µC }
+      hints:
+        - "Q = C × V."
+        - "470 × 5."
+      correct: |
+        **Right: 2,350 µC.**
+
+        Q = C × V = 470 µF × 5 V = 2,350 µC.
+      recognized:
+        - when: { charge: 94 }
+          misconception: divides-instead-of-multiplies
+          feedback: |
+            **Not quite.** 94 is 470 ÷ 5. The charge is the capacitance **times** the voltage: a wider bucket and a higher level both mean more water.
+
+            Q = 470 × 5 = **2,350 µC**.
+        - when: { charge: 475 }
+          misconception: adds-instead-of-multiplies
+          feedback: |
+            **Not quite.** 475 is 470 + 5. The two numbers are multiplied.
+
+            Q = C × V = 470 × 5 = **2,350 µC**.
+        - when: { charge: 0.00235 }
+          misconception: answers-in-coulombs
+          feedback: |
+            **Right amount, wrong unit.** 0.00235 is the charge in coulombs. The blank asks for microcoulombs, which are a million times smaller.
+
+            Q = 470 µF × 5 V = **2,350 µC**.
+      fallback: |
+        **Not quite.** Use Q = C × V, with the capacitance in µF.
+
+        Q = 470 × 5 = 2,350.
+
+        The charge is **2,350 µC**.
+      simpler: |
+        Multiply the microfarads by the volts: 470 × 5 = 2,350 µC.
+      deeper: |
+        Charge the same capacitor to 10 V and it holds 4,700 µC, twice as much. Doubling the voltage doubles the charge. Lesson 5.2.5 shows that it does more than double the stored energy.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 22 µF capacitor is charged to 9 V.
+
+          **How much charge is on its plates?**
+
+          Keep the capacitance in µF, and the answer comes out in µC.
+        template: "Charge = {charge}"
+        blanks:
+          - { id: charge, answer: 198, unit: µC }
+        hints:
+          - "Q = C × V."
+          - "22 × 9."
+        correct: |
+          **Right: 198 µC.**
+
+          Q = C × V = 22 µF × 9 V = 198 µC.
+        recognized:
+          - when: { charge: 31 }
+            misconception: adds-instead-of-multiplies
+            feedback: |
+              **Not quite.** 31 is 22 + 9. The two numbers are multiplied.
+
+              Q = C × V = 22 × 9 = **198 µC**.
+          - when: { charge: 0.000198 }
+            misconception: answers-in-coulombs
+            feedback: |
+              **Right amount, wrong unit.** 0.000198 is the charge in coulombs. The blank asks for microcoulombs.
+
+              Q = 22 µF × 9 V = **198 µC**.
+        fallback: |
+          **Not quite.** Use Q = C × V, with the capacitance in µF.
+
+          Q = 22 × 9 = 198.
+
+          The charge is **198 µC**.
+        simpler: |
+          Multiply the microfarads by the volts: 22 × 9 = 198 µC.
+        deeper: |
+          198 µC is a small amount of charge. A current of 1 mA delivers that much in about a fifth of a second.
+
+  - type: question
+    id: bigger-capacitor-same-battery
+    question:
+      kind: choice
+      prompt: |
+        A 100 µF capacitor is full, on a 9 V battery. It is swapped for a 1,000 µF capacitor on the same battery, and that one is left to fill.
+
+        **What is different now?**
+      hints:
+        - "What sets the level in the bucket? What sets how much water that takes?"
+      options:
+        - id: a
+          text: "The voltage across it is 90 V, ten times as much."
+          misconception: bigger-capacitor-gives-more-voltage
+          short: "The battery sets the voltage. It is still 9 V."
+          feedback: |
+            **Not quite.** A capacitor can't make voltage. It fills until its voltage matches the battery's, and then it stops. That is 9 V for any size.
+
+            **The voltage is still 9 V, and the charge is ten times as much:** 9,000 µC in place of 900 µC.
+        - id: b
+          text: "The voltage is still 9 V, and it holds ten times the charge."
+          correct: true
+          short: "Same level, a bucket ten times as wide."
+          feedback: |
+            **Right.** The battery sets the voltage: 9 V. The capacitance sets how much charge that takes. 100 µF × 9 V = 900 µC, and 1,000 µF × 9 V = 9,000 µC.
+        - id: c
+          text: "Nothing. It has 9 V and the same charge as before."
+          misconception: battery-alone-sets-the-charge
+          short: "Q = C × V. Ten times the C gives ten times the Q."
+          feedback: |
+            **Not quite.** The voltage is the same, 9 V. But the charge depends on the capacitance too.
+
+            100 µF × 9 V = 900 µC. 1,000 µF × 9 V = 9,000 µC. **It holds ten times the charge.**
+        - id: d
+          text: "The voltage is 0.9 V. The same charge is spread over a bigger capacitor."
+          misconception: treats-the-charge-as-fixed
+          short: "The battery keeps supplying charge until the capacitor reaches 9 V."
+          feedback: |
+            **Not quite.** That would be true if the charge were fixed. It isn't. The battery keeps pushing charge onto the plates until the capacitor's voltage matches its own.
+
+            **The voltage ends at 9 V, and the charge is ten times as much.**
+      simpler: |
+        The battery picks the voltage. The capacitor's size picks how much charge that takes.
+      deeper: |
+        The 0.9 V answer describes something real, in a different setup. Charge a 100 µF capacitor to 9 V, take the battery away, and then join that capacitor to an empty 1,000 µF one. Now the charge is fixed at 900 µC, and it spreads over both. The voltage does drop, to a little under 1 V.
+    variants:
+      - kind: choice
+        prompt: |
+          Two capacitors each hold the same charge: 1,000 µC. One is 100 µF. The other is 500 µF.
+
+          **Which has the higher voltage across it?**
+        hints:
+          - "Pour the same water into a narrow bucket and a wide one. Which stands higher?"
+          - "V = Q ÷ C."
+        options:
+          - id: a
+            text: "The 100 µF capacitor."
+            correct: true
+            short: "1,000 ÷ 100 = 10 V, against 1,000 ÷ 500 = 2 V."
+            feedback: |
+              **Right.** V = Q ÷ C. The 100 µF capacitor is at 1,000 ÷ 100 = 10 V. The 500 µF capacitor is at 1,000 ÷ 500 = 2 V. The same water stands higher in the narrower bucket.
+          - id: b
+            text: "The 500 µF capacitor."
+            misconception: bigger-capacitor-gives-more-voltage
+            short: "A bigger capacitor needs less voltage to hold the same charge."
+            feedback: |
+              **Not quite.** A bigger capacitor is a wider bucket. The same water stands **lower** in it.
+
+              V = Q ÷ C gives 1,000 ÷ 500 = 2 V for the big one, and 1,000 ÷ 100 = 10 V for **the 100 µF capacitor**.
+          - id: c
+            text: "Neither. The same charge means the same voltage."
+            misconception: charge-alone-sets-voltage
+            short: "The voltage depends on the capacitance as well."
+            feedback: |
+              **Not quite.** The same charge gives different voltages on different capacitors, because V = Q ÷ C.
+
+              **The 100 µF capacitor** is at 10 V. The 500 µF capacitor is at 2 V.
+        simpler: |
+          Same water, narrower bucket, higher level. The small capacitor has the higher voltage.
+        deeper: |
+          This is how a capacitor's voltage can be used to measure charge. If you know C, reading V tells you Q. Some touch screens work this way: a fingertip adds a little capacitance, and the circuit notices the voltage change.
+
+  - type: question
+    id: same-value-different-unit
+    question:
+      kind: choice
+      prompt: |
+        A capacitor is marked **0.1 µF**.
+
+        **Which of these is the same value?**
+      hints:
+        - "Going from µF to the next unit down, nF, multiply by 1,000."
+      options:
+        - id: a
+          text: "10 nF"
+          misconception: wrong-step-size
+          short: "0.1 × 1,000 is 100, so it is 100 nF."
+          feedback: |
+            **Not quite.** One step down the ladder is a factor of 1,000. 0.1 × 1,000 = 100.
+
+            0.1 µF is **100 nF**. 10 nF would be 0.01 µF.
+        - id: b
+          text: "100 nF"
+          correct: true
+          short: "0.1 × 1,000 = 100."
+          feedback: |
+            **Right.** From µF to nF is one step down, so multiply by 1,000. 0.1 µF = 100 nF. Go one more step and it is 100,000 pF.
+        - id: c
+          text: "100 pF"
+          misconception: skips-a-rung
+          short: "pF is two steps down from µF, a factor of a million."
+          feedback: |
+            **Not quite.** From µF to pF is two steps, and each one is a factor of 1,000. 0.1 µF is 100,000 pF.
+
+            One step down gives the tidy number: **100 nF**.
+        - id: d
+          text: "1,000 pF"
+          misconception: skips-a-rung
+          short: "1,000 pF is 1 nF, which is 0.001 µF."
+          feedback: |
+            **Not quite.** 1,000 pF is 1 nF, and that is only 0.001 µF.
+
+            0.1 µF is a hundred times bigger: **100 nF**, or 100,000 pF.
+      simpler: |
+        µF to nF: multiply by 1,000. So 0.1 µF is 100 nF.
+      deeper: |
+        This value turns up more than any other. A 100 nF capacitor sits beside almost every chip on a circuit board, ready to supply a quick gulp of current. Lesson 5.2.4 shows the code that is printed on it.
+    variants:
+      - kind: choice
+        prompt: |
+          Three capacitors are marked **4,700 pF**, **10 nF** and **0.001 µF**.
+
+          **Which is the largest?**
+        hints:
+          - "Put all three in nF first."
+          - "4,700 pF ÷ 1,000 = 4.7 nF. 0.001 µF × 1,000 = 1 nF."
+        options:
+          - id: a
+            text: "4,700 pF"
+            misconception: compares-numbers-ignores-units
+            short: "The biggest number, in the smallest unit. It is 4.7 nF."
+            feedback: |
+              **Not quite.** 4,700 is the biggest number, but a picofarad is tiny. 4,700 pF is 4.7 nF.
+
+              In nF the three are 4.7, 10 and 1. **The 10 nF capacitor is the largest.**
+          - id: b
+            text: "10 nF"
+            correct: true
+            short: "In nF they are 4.7, 10 and 1."
+            feedback: |
+              **Right.** 4,700 pF is 4.7 nF, and 0.001 µF is 1 nF. The units have to match before the numbers can be compared.
+          - id: c
+            text: "0.001 µF"
+            misconception: biggest-unit-wins
+            short: "The biggest unit, with a very small number. It is 1 nF."
+            feedback: |
+              **Not quite.** The microfarad is the biggest unit of the three, but 0.001 of one is only 1 nF.
+
+              In nF the three are 4.7, 10 and 1. **The 10 nF capacitor is the largest.**
+        simpler: |
+          Turn them all into nF: 4.7, 10 and 1. The 10 is biggest.
+        deeper: |
+          Parts lists mix these units freely, and a slip of one step is a mistake of a thousand times. A good habit is to rewrite every value in one unit before choosing parts.
+
+  - type: question
+    id: rank-the-charge
+    held: true
+    question:
+      kind: order
+      prompt: |
+        Three capacitors, each charged to a different voltage.
+
+        **Put them in order of the charge they hold.**
+      hints:
+        - "Q = C × V for each one."
+        - "100 × 12, 470 × 5 and 1,000 × 2."
+      items:
+        - { id: c100, text: "100 µF at 12 V" }
+        - { id: c470, text: "470 µF at 5 V" }
+        - { id: c1000, text: "1,000 µF at 2 V" }
+      answer: [c470, c1000, c100]
+      topLabel: Most charge
+      bottomLabel: Least charge
+      correct: |
+        **Right.** The charges are 2,350 µC, 2,000 µC and 1,200 µC. Neither the biggest capacitor nor the highest voltage wins by itself. The product decides.
+      recognized:
+        - order: [c1000, c470, c100]
+          misconception: capacitance-alone-sets-charge
+          feedback: |
+            **Not quite.** That order goes by capacitance alone. The charge also depends on the voltage: Q = C × V.
+
+            470 × 5 = 2,350 µC, 1,000 × 2 = 2,000 µC and 100 × 12 = 1,200 µC. The 470 µF capacitor holds the most.
+        - order: [c100, c470, c1000]
+          misconception: voltage-alone-sets-charge
+          feedback: |
+            **Not quite.** That order goes by voltage alone. A high level in a narrow bucket isn't much water.
+
+            100 × 12 = 1,200 µC, 470 × 5 = 2,350 µC and 1,000 × 2 = 2,000 µC. The 100 µF capacitor holds the least.
+      fallback: |
+        **Not quite.** Work out Q = C × V for each one.
+
+        - 470 µF × 5 V = 2,350 µC
+        - 1,000 µF × 2 V = 2,000 µC
+        - 100 µF × 12 V = 1,200 µC
+
+        So the order is 470 µF, then 1,000 µF, then 100 µF.
+      simpler: |
+        Multiply each pair. 2,350, then 2,000, then 1,200.
+      deeper: |
+        The order would change if you ranked them by stored energy. Energy depends on the voltage twice over, so the small capacitor at 12 V does better on that count. Lesson 5.2.5 has the formula.
+    variants:
+      - kind: order
+        prompt: |
+          Three capacitors, each charged to a different voltage.
+
+          **Put them in order of the charge they hold.**
+        hints:
+          - "Q = C × V for each one."
+          - "47 × 10, 22 × 20 and 330 × 1.5."
+        items:
+          - { id: c47, text: "47 µF at 10 V" }
+          - { id: c22, text: "22 µF at 20 V" }
+          - { id: c330, text: "330 µF at 1.5 V" }
+        answer: [c330, c47, c22]
+        topLabel: Most charge
+        bottomLabel: Least charge
+        correct: |
+          **Right.** The charges are 495 µC, 470 µC and 440 µC. They are close, and only the multiplication tells them apart.
+        recognized:
+          - order: [c22, c47, c330]
+            misconception: voltage-alone-sets-charge
+            feedback: |
+              **Not quite.** That order goes by voltage alone. The charge is Q = C × V.
+
+              22 × 20 = 440 µC, 47 × 10 = 470 µC and 330 × 1.5 = 495 µC. The 330 µF capacitor holds the most.
+        fallback: |
+          **Not quite.** Work out Q = C × V for each one.
+
+          - 330 µF × 1.5 V = 495 µC
+          - 47 µF × 10 V = 470 µC
+          - 22 µF × 20 V = 440 µC
+
+          So the order is 330 µF, then 47 µF, then 22 µF.
+        simpler: |
+          Multiply each pair. 495, then 470, then 440.
+        deeper: |
+          Three very different parts end up holding nearly the same charge. A designer who needs a certain charge can trade capacitance against voltage, and picks the combination that is cheapest or smallest.
+
+  - type: question
+    id: what-capacitance-tells-you
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A capacitor is marked **220 µF**.
+
+        **What does that number tell you?**
+      hints:
+        - "It is the width of the bucket. What does a bucket's width decide?"
+      options:
+        - id: a
+          text: "How much charge it holds for each volt across it."
+          correct: true
+          short: "Capacitance is charge per volt: Q = C × V."
+          feedback: |
+            **Right.** Capacitance is charge per volt. A 220 µF capacitor holds 220 µC for each volt across it: 220 µC at 1 V, 1,320 µC at 6 V.
+        - id: b
+          text: "The voltage it produces when it is full."
+          misconception: bigger-capacitor-gives-more-voltage
+          short: "A capacitor makes no voltage. It fills to the voltage it is connected to."
+          feedback: |
+            **Not quite.** A capacitor makes no voltage of its own. It fills to whatever voltage it is connected to.
+
+            **The capacitance says how much charge it holds for each volt.**
+        - id: c
+          text: "The highest voltage it can stand."
+          misconception: confuses-capacitance-with-rating
+          short: "That is the voltage rating, a separate number printed in volts."
+          feedback: |
+            **Not quite.** The highest safe voltage is a separate marking, the voltage rating, and it is printed in volts. Lesson 5.2.4 covers it.
+
+            **The capacitance says how much charge it holds for each volt.**
+        - id: d
+          text: "How much current can pass through it."
+          misconception: current-flows-through-a-capacitor
+          short: "Nothing passes through a capacitor's gap."
+          feedback: |
+            **Not quite.** Nothing passes through the gap of a capacitor, as lesson 5.1.1 showed.
+
+            **The capacitance says how much charge it holds for each volt across it.**
+      simpler: |
+        The number is the size of the bucket: how much charge it takes to raise it by one volt.
+      deeper: |
+        Capacitance comes from how the part is built. Bigger plates give more of it, and so does a thinner gap between them. It doesn't change when the voltage changes, just as a bucket's width doesn't change when you fill it.
+    variants:
+      - kind: choice
+        prompt: |
+          A capacitor holds 50 µC of charge when there is 5 V across it.
+
+          **What is its capacitance?**
+        hints:
+          - "Capacitance is charge for each volt."
+          - "C = Q ÷ V."
+        options:
+          - id: a
+            text: "10 µF"
+            correct: true
+            short: "50 µC ÷ 5 V = 10 µC for each volt."
+            feedback: |
+              **Right.** Capacitance is charge per volt. C = Q ÷ V = 50 ÷ 5 = 10 µF. Check it forward: 10 µF × 5 V = 50 µC.
+          - id: b
+            text: "250 µF"
+            misconception: multiplies-instead-of-divides
+            short: "250 is 50 × 5. Capacitance is charge divided by voltage."
+            feedback: |
+              **Not quite.** 250 is 50 × 5. But a 250 µF capacitor at 5 V would hold 1,250 µC, far more than 50.
+
+              C = Q ÷ V = 50 ÷ 5 = **10 µF**.
+          - id: c
+            text: "0.1 µF"
+            misconception: divides-the-wrong-way
+            short: "0.1 is 5 ÷ 50. It should be 50 ÷ 5."
+            feedback: |
+              **Not quite.** 0.1 is 5 ÷ 50, the voltage divided by the charge. Capacitance is the charge divided by the voltage.
+
+              C = Q ÷ V = 50 ÷ 5 = **10 µF**.
+        simpler: |
+          50 µC spread over 5 V is 10 µC for each volt. That is 10 µF.
+        deeper: |
+          Capacitance meters work in just this way. They push a known amount of charge onto the part, read the voltage that results, and divide.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Charge = capacitance × voltage. A bigger capacitor holds more charge at the same voltage. It doesn't make more voltage.**
+    points:
+      - "Q = C × V. With C in µF and V in volts, Q comes out in µC."
+      - Whatever the capacitor is connected to sets its voltage.
+      - A farad is huge. Real parts are marked in µF, nF or pF.
+      - "Each step is a thousand: 1 µF = 1,000 nF = 1,000,000 pF."
