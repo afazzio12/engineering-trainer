@@ -5,7 +5,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { LoopConfig, LoopPart } from '../content/schema';
 import { COLOR_HEX, bandsFor, formatOhms } from '../sim/bands';
-import { formatAmps, formatVolts, labelVolts, solveLoop, type LoopPartInput } from '../sim/loop';
+import { JUMPER_OHMS, formatAmps, formatVolts, labelVolts, solveLoop, type LoopPartInput } from '../sim/loop';
 import { MATERIALS } from '../sim/materials';
 
 export type SceneEvent = (event: string, key?: string) => void;
@@ -73,6 +73,18 @@ function partPositions(parts: LoopPart[]): number[] {
   return parts.map((_, i) => (EXT * (i + 1)) / (parts.length + 1));
 }
 
+/** A wire clipped across a part leaves the loop this far either side of it, and bows out this far. */
+const BYPASS_REACH = 38;
+const BYPASS_HEIGHT = 34;
+
+/** A point on the bowed wire that goes round a part instead of through it. */
+function bypassPoint(d: number, lo: number, hi: number): { x: number; y: number } {
+  const p = pointAt(d);
+  const n = INWARD[p.leg];
+  const out = BYPASS_HEIGHT * Math.sin((Math.PI * (d - lo)) / (hi - lo));
+  return { x: p.x - n[0] * out, y: p.y - n[1] * out };
+}
+
 const SPOT_CANDIDATES = Array.from({ length: 12 }, (_, k) => 36 + 72 * k);
 const DOT_SPACING = 23;
 const DOT_COUNT = Math.floor(TOTAL / DOT_SPACING);
@@ -103,6 +115,8 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
   const [choice, setChoice] = useState<Record<string, number>>({});
   /** The resistance slider's setting, once the learner has moved it. */
   const [slid, setSlid] = useState<number | undefined>(undefined);
+  /** Is there a wire clipped straight across one of the parts? */
+  const [shorted, setShorted] = useState(config.short?.on ?? false);
 
   // Layout.
   const positions = useMemo(() => partPositions(config.parts), [config.parts]);
@@ -118,7 +132,7 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
     const now: LoopPart = c ? { ...p, kind: c.kind, label: c.label.toLowerCase(), ohms: c.ohms } : { ...p };
     if (slid !== undefined && config.resistance?.part === p.id) now.ohms = slid;
     // A resistor is always labeled with its value, and a plain wire says what it is.
-    if (now.kind === 'resistor') now.label = `${formatOhms(now.ohms ?? 0)} resistor`;
+    if (now.kind === 'resistor') now.label = p.hideValue ? 'resistor: ? Ω' : `${formatOhms(now.ohms ?? 0)} resistor`;
     if (now.kind === 'wire') now.label = p.choices ? 'no resistor' : undefined;
     return now;
   });
@@ -168,18 +182,28 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
       return m ? { id: p.id, ohms: m.ohms } : { id: p.id, ohms: 0, open: true };
     }
     if (p.kind === 'wire') return { id: p.id, ohms: 0 };
+    // With a wire across it, the part is skipped: the current takes the wire, which has next to no resistance.
+    if (shorted && config.short?.part === p.id) return { id: p.id, ohms: JUMPER_OHMS };
     return { id: p.id, ohms: swapped[p.id] && p.alt ? p.alt.ohms : (p.ohms ?? 1) };
   });
   if (cuts.length > 0 || missing.length > 0) inputs.push({ id: '_break', ohms: 0, open: true });
   const result = solveLoop(volts, inputs);
   const amps = result.current;
-  const reading = formatAmps(amps);
+  const reading = config.milli ? `${Number((amps * 1000).toFixed(2))} mA` : formatAmps(amps);
+  const bypassAt = shorted && config.short ? positions[config.parts.findIndex((p) => p.id === config.short?.part)] : undefined;
+  const bypass: [number, number] | null = bypassAt === undefined ? null : [bypassAt - BYPASS_REACH, bypassAt + BYPASS_REACH];
+  /** A short with nothing else in the loop to hold the current back. */
+  const shortCircuit = shorted && Math.abs(amps) > 5;
+  /** Everything in the loop that resists, added up (for the formula line). */
+  const totalOhms = inputs.reduce((sum, i) => sum + (i.open ? 0 : i.ohms), 0);
 
   // Moving charges. Positions are written straight to the page each frame, which keeps the animation smooth.
   const dotRefs = useRef<(SVGCircleElement | null)[]>([]);
-  const live = useRef({ speed: 0, hidden: [] as [number, number][] });
-  live.current.speed = Math.min(MAX_DOT_SPEED, Math.abs(amps) * DOT_SPEED_PER_AMP) * (view === 'electron' ? -1 : 1);
+  const live = useRef({ speed: 0, hidden: [] as [number, number][], bypass: null as [number, number] | null });
+  // In a milliamp circuit the dots are scaled up a hundred times, or they would seem not to move at all.
+  live.current.speed = Math.min(MAX_DOT_SPEED, Math.abs(amps) * DOT_SPEED_PER_AMP * (config.milli ? 100 : 1)) * (view === 'electron' ? -1 : 1);
   live.current.hidden = [...missing, ...cuts.map((d): [number, number] => [d - 9, d + 9])];
+  live.current.bypass = bypass;
   const showDots = config.dots !== 'none';
 
   useEffect(() => {
@@ -195,7 +219,8 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
         const el = dotRefs.current[i];
         if (!el) continue;
         const d = (offset + i * DOT_SPACING) % TOTAL;
-        const p = pointAt(d);
+        const by = live.current.bypass;
+        const p = by && d > by[0] && d < by[1] ? bypassPoint(d, by[0], by[1]) : pointAt(d);
         el.setAttribute('cx', p.x.toFixed(1));
         el.setAttribute('cy', p.y.toFixed(1));
         const hide = d > EXT || live.current.hidden.some(([lo, hi]) => d > lo && d < hi);
@@ -297,6 +322,16 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
           <path key={`${a}-${b}`} d={wirePath(a, b)} fill="none" stroke={COLORS.wire} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" opacity={0.28} />
         ))}
 
+        {/* A wire clipped across a part: the current goes round the part instead of through it */}
+        {bypass && (
+          <g>
+            <path d={'M' + Array.from({ length: 25 }, (_, k) => bypassPoint(bypass[0] + ((bypass[1] - bypass[0]) * k) / 24, bypass[0], bypass[1])).map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' L')} fill="none" stroke="#c97b3d" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.75} />
+            {bypass.map((d) => (
+              <circle key={d} cx={pointAt(d).x} cy={pointAt(d).y} r={5} fill="#c97b3d" stroke={COLORS.ink} strokeWidth={1.25} />
+            ))}
+          </g>
+        )}
+
         {showDots && Array.from({ length: DOT_COUNT }, (_, i) => <circle key={i} ref={(el) => void (dotRefs.current[i] = el)} r={3.6} fill={dotColor} />)}
 
         {/* Battery */}
@@ -317,23 +352,29 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
         {parts.map((part, i) => {
           const p = pointAt(positions[i]);
           const n = INWARD[p.leg];
-          const power = result.power[part.id] ?? 0;
+          const skipped = shorted && config.short?.part === part.id;
+          const power = skipped ? 0 : (result.power[part.id] ?? 0);
           const level = Math.max(0, Math.min(1, Math.sqrt(power / refPower)));
           const label = part.kind === 'gap' ? undefined : swapped[part.id] && part.alt ? part.alt.label : part.label;
           return (
             <g key={part.id}>
               <g transform={`translate(${p.x} ${p.y}) rotate(${ANGLE[p.leg]})`}>
                 {part.kind === 'bulb' && <Bulb level={overdriven.includes(part.id) ? 1 : level} glowId={`glow-${uid}`} over={overdriven.includes(part.id)} />}
-                {part.kind === 'resistor' && <Resistor ohms={part.ohms ?? 0} />}
+                {part.kind === 'resistor' && <Resistor ohms={part.ohms ?? 0} blank={config.parts[i].hideValue === true} />}
                 {part.kind === 'heater' && <Heater level={level} />}
-                {part.kind === 'motor' && <Motor amps={amps} />}
-                {part.kind === 'buzzer' && <Buzzer on={amps > 0} />}
+                {part.kind === 'motor' && <Motor amps={skipped ? 0 : amps} />}
+                {part.kind === 'buzzer' && <Buzzer on={!skipped && amps > 0} />}
                 {part.kind === 'switch' && <Switch closed={closed[part.id]} interactive={interactive} onToggle={() => toggleSwitch(part.id)} />}
                 {part.kind === 'gap' && <Gap color={material[part.id] ? MATERIALS[material[part.id] as string].color : undefined} />}
               </g>
               {label && (
                 <text x={p.x + n[0] * 34} y={p.y + n[1] * 34 + 4} textAnchor={n[0] > 0 ? 'start' : n[0] < 0 ? 'end' : 'middle'} fontSize={11.5} fill={COLORS.ink} opacity={0.75}>
                   {label}
+                </text>
+              )}
+              {skipped && (
+                <text x={p.x + n[0] * 34} y={p.y + n[1] * 34 + 4 + (n[1] < 0 ? -14 : 14)} textAnchor={n[0] > 0 ? 'start' : n[0] < 0 ? 'end' : 'middle'} fontSize={11.5} fontWeight={600} fill="var(--fig-amber-text)">
+                  wire across it
                 </text>
               )}
               {part.kind === 'switch' && interactive && (
@@ -521,6 +562,14 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
           </g>
         )}
 
+        {/* A warning when a short has nothing left to hold the current back */}
+        {shortCircuit && !vm && (
+          <g fill={COLORS.red} fontSize={12.5} fontWeight={700} textAnchor="middle">
+            <text x={200} y={190}>Short circuit: a huge current.</text>
+            <text x={200} y={208}>Wire and battery overheat.</text>
+          </g>
+        )}
+
         {/* A plain-language note when nothing flows */}
         {result.open && !config.quiet && !vm && !(config.movableMeter && spot === null && interactive) && (
           <text x={200} y={204} textAnchor="middle" fontSize={12} fill={COLORS.red} fontWeight={600}>
@@ -529,7 +578,20 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
         )}
       </svg>
 
-      {interactive && (swappable || gap || chooser || (vm && !vm.fixed) || controls.includes('resistance') || controls.includes('strength') || controls.includes('direction') || controls.includes('ground')) && (
+      {config.formula && (
+        <p className="mt-0 mb-2 text-center text-[1.05rem]" role="status">
+          {result.open ? (
+            'The loop is open, so no current flows.'
+          ) : (
+            <>
+              I = V ÷ R = {labelVolts(volts).replace(' V', '')} ÷ {Number(totalOhms.toFixed(2)).toLocaleString('en-US')} = {config.milli && `${Number(amps.toPrecision(3))} A = `}
+              <strong>{reading}</strong>
+            </>
+          )}
+        </p>
+      )}
+
+      {interactive && (swappable || gap || chooser || (vm && !vm.fixed) || controls.includes('short') || controls.includes('resistance') || controls.includes('strength') || controls.includes('direction') || controls.includes('ground')) && (
         <div className="mt-1 mb-4 flex flex-col items-center gap-2">
           {vm && !vm.fixed && (
             <div className="flex items-center gap-2 text-sm">
@@ -591,6 +653,23 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
               ))}
             </div>
           )}
+          {controls.includes('short') &&
+            config.short &&
+            (() => {
+              const target = parts.find((p) => p.id === config.short?.part);
+              return (
+                <button
+                  className={`rounded-full border px-4 py-2 text-sm font-medium ${shorted ? 'border-ink bg-ink text-on-ink' : 'border-mist bg-card'}`}
+                  aria-pressed={shorted}
+                  onClick={() => {
+                    setShorted(!shorted);
+                    emit(shorted ? 'short-off' : 'short-on');
+                  }}
+                >
+                  {shorted ? 'Take the extra wire away' : `Clip a wire across the ${target?.label ?? target?.kind ?? 'part'}`}
+                </button>
+              );
+            })()}
           {controls.includes('strength') && config.strength && (
             <label className="flex w-full max-w-xs flex-col items-center gap-1 text-sm font-medium">
               {config.showVolts ? `${config.strength.label}: ${labelVolts(volts)}` : config.strength.label}
@@ -606,6 +685,8 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
                   setVolts(v);
                   emit('strength', String(v));
                   emit(`volts-${v.toFixed(1)}`);
+                  const r = config.resistance && parts.find((p) => p.id === config.resistance?.part)?.ohms;
+                  if (r !== undefined) emit(`set-${v}-${r}`);
                   const now = solveLoop(v, inputs).current;
                   emit(`reads-${now.toFixed(2)}`);
                 }}
@@ -617,20 +698,23 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
             (() => {
               const setting = config.resistance;
               const target = parts.find((p) => p.id === setting.part);
+              // With a list of values, the slider steps through the list instead of counting evenly.
+              const list = setting.values;
               return (
                 <label className="flex w-full max-w-xs flex-col items-center gap-1 text-sm font-medium">
                   {`${setting.label}: ${formatOhms(target?.ohms ?? 0)}`}
                   <input
                     type="range"
                     className="w-full accent-ink"
-                    min={setting.min}
-                    max={setting.max}
-                    step={setting.step}
-                    value={target?.ohms ?? setting.min}
+                    min={list ? 0 : setting.min}
+                    max={list ? list.length - 1 : setting.max}
+                    step={list ? 1 : setting.step}
+                    value={list ? Math.max(0, list.indexOf(target?.ohms ?? -1)) : (target?.ohms ?? setting.min)}
                     onChange={(e) => {
-                      const v = Number(e.target.value);
+                      const v = list ? list[Number(e.target.value)] : Number(e.target.value);
                       setSlid(v);
                       emit(`ohms-${v}`);
+                      emit(`set-${volts}-${v}`);
                       const now = solveLoop(volts, inputs.map((i) => (i.id === setting.part ? { ...i, ohms: v } : i))).current;
                       emit(`reads-${now.toFixed(2)}`);
                     }}
@@ -663,15 +747,20 @@ export function LoopScene({ config, interactive = false, onEvent }: { config: Lo
 // ---------- Part drawings (each is drawn lying along a horizontal wire, then turned to fit) ----------
 
 /** A small resistor lying along the wire. Its bands show its real value where two digits can. */
-function Resistor({ ohms }: { ohms: number }) {
+function Resistor({ ohms, blank = false }: { ohms: number; blank?: boolean }) {
   const bands = bandsFor(ohms) ?? ['brown', 'black', 'black'];
   return (
     <g>
       <rect x={-23} y={-9} width={46} height={18} rx={8} fill="#e9d8b4" stroke={COLORS.ink} strokeWidth={2} />
-      {bands.map((color, i) => (
-        <rect key={i} x={-15 + i * 8} y={-8} width={5} height={16} fill={COLOR_HEX[color]} />
-      ))}
-      <rect x={11} y={-8} width={4.5} height={16} fill={COLOR_HEX.gold} />
+      {/* Blank: the value is what the question asks for, so the bands that would give it away are left off. */}
+      {blank ? null : (
+        <>
+          {bands.map((color, i) => (
+            <rect key={i} x={-15 + i * 8} y={-8} width={5} height={16} fill={COLOR_HEX[color]} />
+          ))}
+          <rect x={11} y={-8} width={4.5} height={16} fill={COLOR_HEX.gold} />
+        </>
+      )}
     </g>
   );
 }

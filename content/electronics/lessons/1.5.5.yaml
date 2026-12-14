@@ -1,0 +1,509 @@
+id: "1.5.5"
+title: "Short circuits and open circuits"
+minutes: 5
+goal: Recognize the two extreme faults and say what each does to the current.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        expectCurrent: 0.4
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+    prompt: |
+      The bulb is glowing, and the meter reads **0.40 A**.
+
+      Now you clip a spare piece of wire straight across the bulb, from one side of it to the other. The current has a second way round, one that misses out the bulb.
+
+      **What happens?**
+    options:
+      - { id: b, text: "The bulb glows brighter, because the current has an easier path." }
+      - { id: c, text: "Nothing changes. The current still goes through the bulb." }
+      - { id: a, text: "The bulb goes out, and the current becomes enormous." }
+      - { id: d, text: "The bulb goes out, and the current drops to zero." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        expectCurrent: 0.4
+        controls: [short, cut]
+        short: { part: bulb }
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+    intro: |
+      **Two ways to break this circuit.** You can clip a wire across the bulb, or you can cut the loop. Both are safe here, because it's a simulation.
+
+      Watch the bulb, and above all watch the meter.
+    tasks:
+      - id: short
+        text: Clip a wire across the bulb
+        event: short-on
+        caption: "The bulb is dark, and the meter has leapt to 60 A. A short circuit."
+      - id: unshort
+        text: Take the extra wire away again
+        event: short-off
+        caption: "Back to 0.40 A, and the bulb is lit."
+      - id: open
+        text: Now cut any wire in the loop. Tap a wire to cut it
+        event: cut
+        caption: "0.00 A. No path, no current. An open circuit."
+    responses:
+      a: |
+        **Your guess: the bulb goes out and the current becomes enormous. Correct.**
+
+        The current took the plain wire and skipped the bulb, so the bulb went dark. And with the bulb's 15 Ω out of the way, hardly anything was left to hold the current back. The meter leapt from 0.40 A to 60 A.
+
+        That is a **short circuit**.
+      b: |
+        **Your guess: the bulb glows brighter.**
+
+        An easier path does mean more current, and the meter did leap, from 0.40 A to 60 A. But none of it was any use to the bulb.
+
+        The current took the plain wire and **skipped the bulb**, which went dark. Easier for the current isn't better for the circuit: the part you wanted to run gets nothing, and the wire and battery take a current far beyond what they can stand.
+      c: |
+        **Your guess: nothing changes.**
+
+        The current doesn't have to go through the bulb any more. It has a second way round, and that way is a plain wire with almost no resistance.
+
+        So the current took the wire and **skipped the bulb**, which went dark. With the bulb's 15 Ω out of the way, the meter leapt from 0.40 A to 60 A.
+      d: |
+        **Your guess: the bulb goes out and the current drops to zero.**
+
+        Half right: the bulb did go out. But the loop is still complete. The current simply goes round through the extra wire.
+
+        And with the bulb's 15 Ω out of the way, the current didn't fall. It leapt, from 0.40 A to **60 A**.
+
+        Zero current is what you saw later, when you *cut* the loop.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "A short circuit: almost no resistance"
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        short: { part: bulb, on: true }
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+    body: |
+      **Picture a dam with a turbine in it.** Water is meant to go through the turbine, which makes it do useful work on the way. Now a hole opens in the dam wall. The water pours through the hole, the turbine stops, and the flood does damage downstream.
+
+      A **short circuit** is that hole. It is a path from one side of the battery to the other with almost no resistance in it.
+
+      Ohm's law says what happens next. With the bulb in the loop:
+
+      I = 6 ÷ 15 = 0.4 A
+
+      With the bulb skipped, all that is left is the wire. In this simulation the wire has 0.1 Ω:
+
+      I = 6 ÷ 0.1 = **60 A**
+
+      **Divide by a tiny resistance and you get a huge current.** That current does no useful work. It heats the wire and the battery. Wires can melt their insulation, batteries can swell or burst, and fires can start.
+
+      The name misleads people. "Short" doesn't mean the wire is short, or that the path is efficient. It means the current is taking a **shortcut** that misses out the part it was supposed to run.
+
+      **Never short a battery on purpose.** Fuses and circuit breakers exist for the times it happens by accident: they cut the loop when the current gets too large.
+    breaks: |
+      Water pouring through a hole in a dam soon runs out. A shorted battery keeps pushing until it is empty or something breaks.
+
+      And 60 A is what the sum gives for an ideal 6 V battery. A real one can't quite manage that, which the "go deeper" note explains.
+    simpler: |
+      A short is a shortcut round the part. Almost no resistance, so a huge current, and a lot of heat.
+    deeper: |
+      Real batteries have a little resistance of their own, inside them. That sets a limit on how much current they can deliver, even into a perfect short. Chapter 3 comes back to this.
+
+      A small AA cell can manage several amps into a short, enough to get hot within seconds. A car battery can deliver hundreds of amps, enough to make a dropped wrench glow red and weld itself in place. Rechargeable lithium batteries, like the one in a phone, can catch fire.
+
+      Strictly, not *all* the current skips the bulb. A sliver still goes through it, but so little that the bulb stays dark. Chapter 3 shows how current divides between two paths.
+    another: |
+      A checkout line moves slowly because everyone has to pay. Open a side door straight to the parking lot and the crowd pours out through it. The line empties quickly, but nobody has paid.
+
+  - type: teach
+    title: "An open circuit: no path at all"
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        cut: [1]
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+    body: |
+      **Now the opposite fault: a raised drawbridge.** However many cars are waiting, and however much of a hurry they're in, none of them crosses.
+
+      An **open circuit** is a break in the loop. A wire has come loose, a connection has corroded, or a bulb's filament has snapped.
+
+      The gap is filled with air, and air is an insulator. Its resistance is so large that it may as well be endless. Ohm's law again:
+
+      I = 6 ÷ (an enormous number) = **0 A**
+
+      **Divide by a huge resistance and you get no current.** Everything in the loop stops, just as in lesson 1.1.4, where a loop had to be complete for anything to flow.
+
+      A switch in its off position is an open circuit made on purpose.
+
+      So the two faults sit at opposite ends of Ohm's law:
+
+      - **Short circuit:** resistance near zero, current enormous, things get hot.
+      - **Open circuit:** resistance near endless, current zero, nothing happens.
+
+      Notice that the bulb is dark in *both*. To tell them apart, look at the current. A short has far too much, and an open circuit has none.
+    breaks: |
+      A drawbridge can be lowered a little at a time. A wire is either joined or it isn't.
+
+      And the battery hasn't stopped pushing. Its full voltage is still there across the gap, waiting. That is why a broken appliance that is still plugged in can still give a shock.
+    simpler: |
+      An open circuit is a gap. No path, no current, nothing works.
+    deeper: |
+      "Endless" resistance is a slight exaggeration. Push hard enough and even air gives way: that is a spark, and on the grand scale, lightning. It takes roughly 3,000 volts to jump a single millimeter of dry air, so small batteries never manage it.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: dead-flashlight
+    question:
+      kind: choice
+      figure:
+        scene: loop
+        config:
+          volts: 6
+          showVolts: true
+          cut: [1]
+          parts:
+            - { id: bulb, kind: bulb, label: bulb, ohms: 15 }
+          meters:
+            - { id: a, label: A, segment: 0 }
+      prompt: |
+        A flashlight with a fresh battery won't light. A meter placed in the loop reads **0.00 A**.
+
+        **Which fault fits?**
+      hints:
+        - "Is the current too big, or missing?"
+      options:
+        - id: a
+          text: "An open circuit. There is a break somewhere in the loop."
+          correct: true
+          short: "No current at all means no complete path."
+          feedback: |
+            **Right.** The battery is pushing, but nothing flows, so the path must be broken somewhere: a loose contact, a broken wire or a blown bulb.
+        - id: b
+          text: "A short circuit across the bulb."
+          misconception: confuses-short-and-open
+          short: "A short gives a huge current, not zero."
+          feedback: |
+            **Not quite.** A short would also leave the bulb dark, which makes it tempting. But a short gives a *huge* current, and this meter reads zero.
+
+            Zero current means **an open circuit**: a break in the loop.
+        - id: c
+          text: "The battery's voltage is too high for the bulb."
+          misconception: too-much-push-stops-flow
+          short: "More voltage gives more current, never none."
+          feedback: |
+            **Not quite.** Too much voltage would drive too much current, not none at all.
+
+            Zero current means **an open circuit**: a break in the loop.
+        - id: d
+          text: "The bulb's resistance has fallen to nearly zero."
+          misconception: confuses-short-and-open
+          short: "Nearly zero resistance would mean a huge current."
+          feedback: |
+            **Not quite.** Put a tiny resistance into I = V ÷ R and the current comes out huge. This meter reads zero, which needs the opposite: a resistance too large to push through.
+
+            That is **an open circuit**: a break in the loop.
+      simpler: |
+        No current: there's a gap somewhere.
+      deeper: |
+        A meter can find the break. With the battery in place, a voltmeter reads the full battery voltage across the gap, and zero across everything that is still joined. Chapter 2 shows how.
+    variants:
+      - kind: choice
+        prompt: |
+          A string of lights goes dark. Nothing is warm, and a meter in the loop reads **0.00 A**.
+
+          **Which fault fits?**
+        hints:
+          - "Zero current and nothing warm."
+        options:
+          - id: a
+            text: "An open circuit: a break somewhere, such as a blown bulb."
+            correct: true
+            short: "Zero current means the path is broken."
+            feedback: |
+              **Right.** No current and no heat: the loop has a gap in it somewhere.
+          - id: b
+            text: "A short circuit somewhere in the string."
+            misconception: confuses-short-and-open
+            short: "A short gives a big current and heat, not zero."
+            feedback: |
+              **Not quite.** A short would show a large current, and something would be getting warm. Here there is no current at all.
+
+              That is **an open circuit**.
+          - id: c
+            text: "Too much resistance has built up in the wires over time."
+            misconception: resistance-builds-up
+            short: "Wires don't gather resistance. Zero current means a break."
+            feedback: |
+              **Not quite.** Sound wires don't slowly gather resistance, and extra resistance would dim the lights, not stop the current dead.
+
+              Zero current means **an open circuit**: a break.
+        simpler: |
+          Zero current and cold: a gap.
+        deeper: |
+          In old strings of lights, every bulb was in a single loop. One blown filament opened the whole loop, and every light went out.
+
+  - type: question
+    id: efficient-path
+    question:
+      kind: choice
+      prompt: |
+        A friend says: *"A short circuit is just a shorter path for the current, so the circuit works more efficiently."*
+
+        **What is wrong with that?**
+      hints:
+        - "What does the current miss out when it takes the shortcut?"
+        - "What does a tiny R do to I = V ÷ R?"
+      options:
+        - id: a
+          text: "The current skips the part it was meant to run, and with almost no resistance it becomes huge and overheats the wire and battery."
+          correct: true
+          short: "Nothing useful runs, and a huge current makes dangerous heat."
+          feedback: |
+            **Right.** The part you wanted to run gets nothing, and the battery pours a huge current through a bare wire, which does nothing with it but get hot.
+        - id: b
+          text: "Nothing. A path with less resistance wastes less energy."
+          misconception: short-is-efficient
+          short: "A short runs nothing and wastes everything as heat."
+          feedback: |
+            **Not quite.** It sounds reasonable: less resistance, less in the way. But a circuit exists to run something, and a short goes round that something.
+
+            **Nothing useful runs, and the current becomes huge**, heating the wire and the battery.
+        - id: c
+          text: "A short circuit stops the current from flowing at all."
+          misconception: confuses-short-and-open
+          short: "That is an open circuit. A short gives far too much current."
+          feedback: |
+            **Not quite.** That describes an *open* circuit. A short does the opposite: it lets far too much current flow.
+
+            **The current skips the part and becomes huge**, heating the wire and the battery.
+        - id: d
+          text: "A short circuit makes the battery's voltage shoot up."
+          misconception: short-raises-voltage
+          short: "The voltage doesn't rise. The current does."
+          feedback: |
+            **Not quite.** The battery's push doesn't grow. What changes is the resistance, which collapses, and it is the *current* that shoots up.
+
+            **The current skips the part and becomes huge**, heating the wire and the battery.
+      simpler: |
+        Easier for the current isn't better for the circuit.
+      deeper: |
+        "Efficient" means more of the energy going where you want it. In a short, none of it does. All of it becomes heat in the wire and the battery.
+    variants:
+      - kind: choice
+        prompt: |
+          A frayed lamp cord lets its two bare wires touch each other, before the current reaches the lamp.
+
+          **What happens?**
+        hints:
+          - "The current now has a way round that misses the lamp."
+        options:
+          - id: a
+            text: "A huge current flows through the cord, missing the lamp, until a fuse or breaker cuts it off."
+            correct: true
+            short: "A short: almost no resistance, so a huge current."
+            feedback: |
+              **Right.** The touching wires make a shortcut with almost no resistance. The current becomes huge, and the fuse or breaker is there to stop it before the cord catches fire.
+          - id: b
+            text: "The lamp shines brighter, because more current is flowing."
+            misconception: short-is-efficient
+            short: "The extra current misses the lamp altogether."
+            feedback: |
+              **Not quite.** More current does flow, but through the shortcut. The lamp is skipped and goes dark.
+
+              **A huge current flows through the cord** until something cuts it off.
+          - id: c
+            text: "The current stops, because the wires have cancelled each other out."
+            misconception: confuses-short-and-open
+            short: "Touching wires complete a loop. They don't cancel."
+            feedback: |
+              **Not quite.** The touching wires complete a loop with almost nothing in it to hold the current back.
+
+              **A huge current flows through the cord** until something cuts it off.
+        simpler: |
+          Bare wires touching: a short, and a huge current.
+        deeper: |
+          This is the commonest cause of electrical fires in homes, and the reason a damaged cord should be replaced, not taped.
+
+  - type: question
+    id: wrench
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        A metal wrench is dropped across the two terminals of a **12 V** car battery. The wrench and the battery's own insides have a resistance of about **0.02 Ω** between them.
+
+        **What current flows?**
+      template: "I = {amps}"
+      blanks:
+        - { id: amps, answer: 600, unit: A }
+      hints:
+        - "It is still I = V ÷ R, just with a very small R."
+        - "12 ÷ 0.02 is the same as 1,200 ÷ 2."
+      correct: |
+        **Right: 600 A.**
+
+        I = V ÷ R = 12 ÷ 0.02 = 600 A. That is more than a thousand times what a flashlight bulb takes.
+      recognized:
+        - when: { amps: 0.24 }
+          misconception: multiplies-instead
+          feedback: |
+            **Not quite.** That is 12 × 0.02. Resistance divides, and dividing by a number far below 1 gives a far *bigger* answer.
+
+            I = 12 ÷ 0.02 = **600 A**.
+        - when: { amps: 60 }
+          misconception: decimal-slip
+          feedback: |
+            **Close, but a decimal place out.** 60 is 12 ÷ 0.2.
+
+            Multiply both numbers by 100 to make it easier: 12 ÷ 0.02 = 1,200 ÷ 2 = **600 A**.
+        - when: { amps: 6 }
+          misconception: decimal-slip
+          feedback: |
+            **Not quite.** 6 is 12 ÷ 2. The resistance is 0.02 Ω, a hundred times smaller than 2 Ω, so the current is a hundred times bigger.
+
+            I = 12 ÷ 0.02 = **600 A**.
+      fallback: |
+        **Not quite.** Use I = V ÷ R with V = 12 and R = 0.02.
+
+        12 ÷ 0.02 = 1,200 ÷ 2 = **600 A**.
+      simpler: |
+        A tiny resistance underneath gives a huge current: 12 ÷ 0.02 = 600.
+      deeper: |
+        600 A will heat a wrench red hot in seconds. It is why mechanics disconnect a car battery before working near it, and take off rings and metal watch straps.
+    variants:
+      - kind: numeric
+        prompt: |
+          A coin in a pocket bridges the two terminals of a **9 V** battery. The coin and the battery's own insides have a resistance of about **2 Ω** between them.
+
+          **What current flows?**
+        template: "I = {amps}"
+        blanks:
+          - { id: amps, answer: 4.5, unit: A }
+        hints:
+          - "I = V ÷ R"
+        correct: |
+          **Right: 4.5 A.** I = V ÷ R = 9 ÷ 2 = 4.5 A. That is far more than a small battery is meant to give.
+        recognized:
+          - when: { amps: 18 }
+            misconception: multiplies-instead
+            feedback: |
+              **Not quite.** That multiplies. Resistance divides: 9 ÷ 2 = **4.5 A**.
+          - when: { amps: 0.22 }
+            misconception: divides-upside-down
+            feedback: |
+              **Upside down.** That is 2 ÷ 9. The voltage goes on top: 9 ÷ 2 = **4.5 A**.
+        fallback: |
+          **Not quite.** I = V ÷ R = 9 ÷ 2 = **4.5 A**.
+        simpler: |
+          9 ÷ 2 = 4.5.
+        deeper: |
+          A 9 V battery has both terminals on the same end, so loose coins and keys can bridge them easily. It gets hot enough to burn. Spare ones are best kept with their caps on.
+
+  - type: question
+    id: which-is-hot
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Two circuits have each developed a fault. In both, the bulb is dark.
+
+        In circuit X, the battery and wires are getting **hot**. In circuit Y, everything is **cold**.
+
+        **Which fault does each one have?**
+      hints:
+        - "Heat needs current. Which fault has a huge current, and which has none?"
+      options:
+        - id: a
+          text: "X has a short circuit, and Y has an open circuit."
+          correct: true
+          short: "Heat means a huge current: a short. Cold means no current: an open circuit."
+          feedback: |
+            **Right.** Heat comes from current. A short has a huge current, so X is the short. An open circuit has none, so Y stays cold.
+        - id: b
+          text: "X has an open circuit, and Y has a short circuit."
+          misconception: confuses-short-and-open
+          short: "The other way round. A short is the hot one."
+          feedback: |
+            **The other way round.** An open circuit has no current, so nothing in it can warm up. A short has a huge current, and that is what makes heat.
+
+            **X has the short, and Y has the open circuit.**
+        - id: c
+          text: "Both have short circuits. Y's just hasn't warmed up yet."
+          misconception: any-fault-is-a-short
+          short: "A short heats up at once. Cold and dark means no current."
+          feedback: |
+            **Not quite.** A short starts heating the instant it happens. A circuit that is dark *and* stays cold has no current in it.
+
+            **X has the short, and Y has the open circuit.**
+      simpler: |
+        Hot: short. Cold: open.
+      deeper: |
+        This is the first step in real fault-finding. Before touching anything, ask whether the trouble is too much current or none at all.
+    variants:
+      - kind: choice
+        prompt: |
+          Put each fault into **I = V ÷ R**.
+
+          **Which line is right?**
+        hints:
+          - "A short has almost no resistance. An open circuit has an enormous one."
+        options:
+          - id: a
+            text: "Short: R is tiny, so I is huge. Open: R is enormous, so I is zero."
+            correct: true
+            short: "Tiny R, huge I. Enormous R, no I."
+            feedback: |
+              **Right.** Dividing by a tiny resistance gives a huge current. Dividing by an enormous one gives next to nothing.
+          - id: b
+            text: "Short: R is enormous, so I is zero. Open: R is tiny, so I is huge."
+            misconception: confuses-short-and-open
+            short: "Swapped. A short is the tiny resistance."
+            feedback: |
+              **Swapped.** A short is a bare wire, with almost no resistance. An open circuit is an air gap, with an enormous one.
+
+              **Short: tiny R, huge I. Open: enormous R, no I.**
+          - id: c
+            text: "Both: R is tiny, so I is huge."
+            misconception: any-fault-is-a-short
+            short: "An open circuit is a gap. Its resistance is enormous."
+            feedback: |
+              **Not quite.** That is right for a short. An open circuit is a gap of air, which is an insulator, so its resistance is enormous and no current flows.
+
+              **Short: tiny R, huge I. Open: enormous R, no I.**
+        simpler: |
+          Short: tiny R. Open: enormous R.
+        deeper: |
+          Every working circuit sits somewhere between these two extremes. Choosing where is most of what circuit design is.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A short circuit has almost no resistance, so a huge current. An open circuit has no path, so no current.**
+    points:
+      - A short is a shortcut round the part. Nothing useful runs, and the wire and battery overheat.
+      - An open circuit is a break in the loop. Nothing flows and nothing works.
+      - Both leave the bulb dark. The current tells them apart.
+      - Never short a battery on purpose.

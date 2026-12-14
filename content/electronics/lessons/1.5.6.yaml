@@ -1,0 +1,504 @@
+id: "1.5.6"
+title: "When Ohm's law bends"
+minutes: 5
+goal: See that a resistor keeps one resistance, and that some parts, such as a bulb, don't.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        expectCurrent: 0.3
+        parts:
+          - { id: bulb, kind: bulb, label: bulb, ohms: 20 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+    prompt: |
+      This flashlight bulb carries **0.30 A** on a 6 V supply. So its resistance works out as 6 ÷ 0.30 = 20 Ω.
+
+      Now the supply is turned down to 3 V: half the voltage. The bulb glows a dull orange.
+
+      **What does the meter read now?**
+    options:
+      - { id: b, text: "Exactly 0.15 A. Half the voltage, half the current." }
+      - { id: a, text: "More than 0.15 A." }
+      - { id: c, text: "Less than 0.15 A." }
+      - { id: d, text: "Still 0.30 A." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: graph
+      config:
+        maxVolts: 6
+        maxAmps: 0.3
+        xStep: 1
+        yStep: 0.1
+        ratio: true
+        probe: { value: 6, min: 1, max: 6, step: 1 }
+        series:
+          - { label: "20 Ω resistor", ohms: 20 }
+          - label: Flashlight bulb
+            points: [[0, 0], [1, 0.10], [2, 0.16], [3, 0.20], [4, 0.24], [5, 0.27], [6, 0.30]]
+    intro: |
+      **Two parts, tested side by side.** One is a 20 Ω resistor. The other is the flashlight bulb. At 6 V they carry exactly the same current.
+
+      Slide the voltage down. Under the graph, each part's voltage is divided by its current, which gives its resistance at that moment.
+    tasks:
+      - id: three
+        text: Turn the voltage down to 3 V
+        event: volts-3.0
+        caption: "The resistor carries 0.15 A. The bulb carries 0.20 A: more than half."
+      - id: one
+        text: Now all the way down to 1 V
+        event: volts-1.0
+        caption: "The resistor is still 20 Ω. The bulb is down to 10 Ω."
+    responses:
+      a: |
+        **Your guess: more than 0.15 A. Correct.**
+
+        At 3 V the resistor carried 0.15 A, exactly half, as Ohm's law says. The bulb carried 0.20 A.
+
+        The reason showed under the graph. The resistor stayed at 20 Ω at every voltage. The bulb didn't: 20 Ω at 6 V, 15 Ω at 3 V, and only 10 Ω at 1 V. **The bulb's resistance changes.**
+      b: |
+        **Your guess: exactly 0.15 A.**
+
+        That is just what Ohm's law predicts for a part with a fixed resistance, and the resistor did exactly that.
+
+        The bulb didn't. At 3 V it carried **0.20 A**, more than half. Under the graph you could see why: its resistance had fallen from 20 Ω to 15 Ω. **The bulb's resistance changes** as the voltage does.
+      c: |
+        **Your guess: less than 0.15 A.**
+
+        The bulb strays from 0.15 A, as you expected, but in the other direction. At 3 V it carried **0.20 A**, more than half.
+
+        Under the graph you could see why. At 3 V the bulb's resistance was only 15 Ω, down from 20 Ω. Less resistance lets more current through. **The bulb's resistance changes** as the voltage does.
+      d: |
+        **Your guess: still 0.30 A.**
+
+        Less push does mean less current, for the bulb as for anything else. It fell from 0.30 A to **0.20 A**.
+
+        The surprise is that it didn't fall to half. Under the graph you could see why: the bulb's resistance dropped from 20 Ω to 15 Ω. **The bulb's resistance changes** as the voltage does.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The filament changes as it heats
+    body: |
+      **Picture a crowd pushing through a doorway that narrows the harder they push.** Push gently and people stream through. Push hard and the door closes in, so the flow rises, but by less than the push did.
+
+      A bulb's filament behaves like that door.
+
+      The filament is a very thin wire. Current heats it until it glows: over 2,000 °C at full brightness. And **hot metal resists more than cool metal.** Its atoms shake more violently, and the moving electrons collide with them more often.
+
+      So the bulb has no single resistance:
+
+      - At 1 V the filament is barely warm: about **10 Ω**
+      - At 3 V it glows dull orange: about **15 Ω**
+      - At 6 V it is white hot: about **20 Ω**
+
+      That is why halving the voltage didn't halve the current. With less voltage the filament ran cooler, its resistance fell, and more current got through than you'd expect.
+
+      A confession: until now this course has drawn every bulb with one fixed resistance. That was a simplification. It is close enough when a bulb stays near its normal brightness, and a long way out when it doesn't.
+    breaks: |
+      A door that narrows is only a picture. Nothing in the filament gets narrower.
+
+      What changes is the temperature, and with it, how much the atoms get in the electrons' way.
+    simpler: |
+      The hotter the filament, the more it resists. So a bulb's resistance depends on how brightly it is glowing.
+    deeper: |
+      A cold filament has roughly a tenth of its working resistance. So for an instant after switching on, a bulb takes a surge of current many times its normal value, until the filament heats up. That takes a fraction of a second.
+
+      It is why old-style bulbs so often failed at the moment they were switched on, and almost never while they were steadily glowing.
+    another: |
+      Think of running through a crowd. If everyone stands still, you can weave through quickly. If everyone is jostling about, you bump into people at every step. Heat makes the atoms in a metal jostle.
+
+  - type: teach
+    title: "Ohmic parts, and the rest"
+    figure:
+      scene: graph
+      config:
+        maxVolts: 6
+        maxAmps: 0.3
+        xStep: 1
+        yStep: 0.1
+        series:
+          - { label: "20 Ω resistor: a straight line", ohms: 20 }
+          - label: "Flashlight bulb: a curve"
+            points: [[0, 0], [1, 0.10], [2, 0.16], [3, 0.20], [4, 0.24], [5, 0.27], [6, 0.30]]
+    body: |
+      The graph tells the two kinds of part apart at a glance.
+
+      **A straight line through zero means one fixed resistance.** Double the voltage and the current doubles, every time. Parts like this are called **ohmic**. Resistors are built to be ohmic, and ordinary wire is too.
+
+      **A line that bends means the resistance is changing.** Parts like this are called **non-ohmic**. The bulb is one. So are LEDs, which Chapter 6 looks at: they pass almost nothing until the voltage reaches about 2 V, and then the current shoots up.
+
+      So is Ohm's law wrong? No. But it helps to see it as two separate claims:
+
+      - **V = I × R fits any part at any one moment.** At 3 V the bulb carried 0.20 A, and its resistance at that moment was 3 ÷ 0.20 = 15 Ω. Those three numbers fit together perfectly.
+      - **R staying the same at every voltage is true only of ohmic parts.** That is the part that bends.
+
+      In practice: **for a resistor, trust Ohm's law completely.** For anything else, don't assume that a resistance measured under one set of conditions holds under another.
+    simpler: |
+      Straight line: fixed resistance. Curved line: the resistance changes.
+    deeper: |
+      Even a resistor isn't perfectly ohmic. Run enough current through one to make it hot and its resistance shifts slightly. Good resistors are made from materials chosen to keep that shift tiny.
+
+      And strictly speaking, Ohm's own discovery was the second claim: that for metal wires at a steady temperature, current stays in step with voltage. The formula R = V ÷ I, used at a single moment, is really just the definition of resistance.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: which-is-the-resistor
+    question:
+      kind: choice
+      figure:
+        scene: graph
+        config:
+          maxVolts: 6
+          maxAmps: 0.3
+          xStep: 1
+          yStep: 0.1
+          series:
+            - label: Part A
+              points: [[0, 0], [1, 0.13], [2, 0.19], [3, 0.23], [4, 0.26], [5, 0.28], [6, 0.30]]
+            - { label: Part B, ohms: 30 }
+      prompt: |
+        Two unmarked parts were tested, and the results drawn on one graph.
+
+        **Which one is a plain resistor?**
+      hints:
+        - "What does a fixed resistance look like on this kind of graph?"
+      options:
+        - id: a
+          text: "Part B. Its line is straight and starts at zero."
+          correct: true
+          short: "A straight line through zero means one fixed resistance."
+          feedback: |
+            **Right.** Part B's current stays in step with the voltage all the way up. That is a fixed resistance, which is what a resistor is.
+        - id: b
+          text: "Part A. It carries more current, so it must be the resistor."
+          misconception: higher-line-is-the-resistor
+          short: "How high the line sits doesn't matter. Its shape does."
+          feedback: |
+            **Not quite.** A higher line only means more current. What marks a resistor is the *shape* of its line.
+
+            Part A's line bends, so its resistance is changing. **Part B's line is straight**, so B is the resistor.
+        - id: c
+          text: "Both. Everything that passes current is a resistor."
+          misconception: everything-has-fixed-resistance
+          short: "Everything resists, but only some parts keep one resistance."
+          feedback: |
+            **Not quite.** Both parts resist current. But a plain resistor keeps the *same* resistance at every voltage, which shows as a straight line.
+
+            Part A's line bends. **Part B's line is straight**, so B is the resistor.
+        - id: d
+          text: "You can't tell from a graph."
+          misconception: graph-says-nothing
+          short: "The shape tells you. Straight through zero is a resistor."
+          feedback: |
+            **Not quite.** The shape of the line is the giveaway. A fixed resistance always draws a straight line through zero.
+
+            **Part B's line is straight**, so B is the resistor.
+      simpler: |
+        Straight line through zero: resistor.
+      deeper: |
+        Part B is a 30 Ω resistor. Part A behaves like a small bulb: its line starts steep, while the filament is cool, and flattens as it heats.
+    variants:
+      - kind: choice
+        prompt: |
+          A part is tested at three voltages:
+
+          - 2 V gives 0.10 A
+          - 4 V gives 0.20 A
+          - 6 V gives 0.30 A
+
+          **Is it ohmic?**
+        hints:
+          - "Work out V ÷ I for each line."
+        options:
+          - id: a
+            text: "Yes. V ÷ I comes to 20 Ω every time."
+            correct: true
+            short: "The same resistance at every voltage: ohmic."
+            feedback: |
+              **Right.** 2 ÷ 0.10, 4 ÷ 0.20 and 6 ÷ 0.30 all come to 20 Ω. One fixed resistance means the part is ohmic.
+          - id: b
+            text: "No. The current is different each time."
+            misconception: changing-current-means-non-ohmic
+            short: "The current should change. What matters is whether V ÷ I does."
+            feedback: |
+              **Not quite.** The current is *supposed* to change when the voltage does. The test is whether it keeps in step.
+
+              Here V ÷ I is 20 Ω every time, so **yes, it is ohmic**.
+          - id: c
+            text: "You can't tell without a graph."
+            misconception: needs-a-graph
+            short: "Three readings are enough. V ÷ I is the same in each."
+            feedback: |
+              **Not quite.** The readings are enough. If V ÷ I gives the same answer each time, the points would sit on a straight line through zero.
+
+              It is 20 Ω every time, so **yes, it is ohmic**.
+        simpler: |
+          Same V ÷ I each time: ohmic.
+        deeper: |
+          This is how you would test an unknown part on a bench: take readings at a few voltages and see whether the ratio holds.
+
+  - type: question
+    id: bulb-at-three-volts
+    question:
+      kind: numeric
+      prompt: |
+        A bulb has a resistance of 20 Ω when it is fully lit on 6 V.
+
+        Turned down to **3 V**, it carries **0.20 A**.
+
+        **What is its resistance at 3 V?**
+      template: "R = {ohms}"
+      blanks:
+        - { id: ohms, answer: 15, unit: Ω }
+      hints:
+        - "Use the readings at 3 V, not the 20 Ω from before."
+        - "R = V ÷ I = 3 ÷ 0.20"
+      correct: |
+        **Right: 15 Ω.**
+
+        R = V ÷ I = 3 ÷ 0.20 = 15 Ω. The filament is cooler at 3 V, so it resists less than it does at 6 V.
+      recognized:
+        - when: { ohms: 20 }
+          misconception: everything-has-fixed-resistance
+          feedback: |
+            **Not quite.** 20 Ω is the bulb's resistance at 6 V. A bulb doesn't keep one resistance, so that figure can't be carried over.
+
+            Use the readings at 3 V: R = 3 ÷ 0.20 = **15 Ω**.
+        - when: { ohms: 0.6 }
+          misconception: multiplies-instead
+          feedback: |
+            **Not quite.** That is 3 × 0.20. To find a resistance, divide the voltage by the current.
+
+            R = 3 ÷ 0.20 = **15 Ω**.
+        - when: { ohms: 10 }
+          misconception: halves-the-resistance
+          feedback: |
+            **Not quite.** Half the voltage doesn't mean half the resistance. Work it out from the readings.
+
+            R = V ÷ I = 3 ÷ 0.20 = **15 Ω**.
+      fallback: |
+        **Not quite.** Use the readings taken at 3 V.
+
+        R = V ÷ I = 3 ÷ 0.20 = **15 Ω**.
+      simpler: |
+        3 ÷ 0.20 = 15.
+      deeper: |
+        Ohm's law still worked here. V = I × R fits the bulb at 3 V and fits it at 6 V. It is only the value of R that differs between the two.
+    variants:
+      - kind: numeric
+        prompt: |
+          A bulb has a resistance of 20 Ω when it is fully lit on 6 V.
+
+          Turned down to **1 V**, it carries **0.10 A**.
+
+          **What is its resistance at 1 V?**
+        template: "R = {ohms}"
+        blanks:
+          - { id: ohms, answer: 10, unit: Ω }
+        hints:
+          - "R = V ÷ I, using the readings at 1 V."
+        correct: |
+          **Right: 10 Ω.** R = V ÷ I = 1 ÷ 0.10 = 10 Ω. Barely warm, the filament has half its full resistance.
+        recognized:
+          - when: { ohms: 20 }
+            misconception: everything-has-fixed-resistance
+            feedback: |
+              **Not quite.** 20 Ω is the bulb's resistance at 6 V, and a bulb doesn't keep one resistance.
+
+              Use the readings at 1 V: R = 1 ÷ 0.10 = **10 Ω**.
+          - when: { ohms: 0.1 }
+            misconception: multiplies-instead
+            feedback: |
+              **Not quite.** That is 1 × 0.10. To find a resistance, divide: R = 1 ÷ 0.10 = **10 Ω**.
+        fallback: |
+          **Not quite.** R = V ÷ I = 1 ÷ 0.10 = **10 Ω**.
+        simpler: |
+          1 ÷ 0.10 = 10.
+        deeper: |
+          Dividing by 0.10 is the same as multiplying by ten.
+
+  - type: question
+    id: switch-on-surge
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A bulb is marked 6 V, 0.30 A. That makes it 20 Ω when lit. Measured cold, its filament is only about **2 Ω**.
+
+        **What happens in the first instant after it is switched on to 6 V?**
+      hints:
+        - "At the first instant the filament is still cold. Which resistance applies?"
+        - "I = V ÷ R = 6 ÷ 2"
+      options:
+        - id: a
+          text: "A brief surge of about 3 A, which falls to 0.30 A as the filament heats up."
+          correct: true
+          short: "Cold means 2 Ω: 6 ÷ 2 = 3 A, falling as the filament heats."
+          feedback: |
+            **Right.** At the first instant the filament is cold, so I = 6 ÷ 2 = 3 A. As it heats, its resistance climbs to 20 Ω and the current settles at 0.30 A.
+        - id: b
+          text: "The current is 0.30 A from the very first instant."
+          misconception: everything-has-fixed-resistance
+          short: "0.30 A belongs to the hot filament. Cold, it passes much more."
+          feedback: |
+            **Not quite.** 0.30 A goes with the hot filament's 20 Ω. At the first instant it is still cold, at 2 Ω.
+
+            So there is **a brief surge of about 3 A**, which falls to 0.30 A as the filament heats.
+        - id: c
+          text: "The current starts near zero and climbs to 0.30 A as the bulb warms up."
+          misconception: current-builds-up
+          short: "It runs the other way: big at first, then falling."
+          feedback: |
+            **The other way round.** It seems natural for a bulb to "warm up" to its full current. But a cold filament has *less* resistance, so it lets more through.
+
+            There is **a brief surge of about 3 A**, which falls to 0.30 A as the filament heats.
+        - id: d
+          text: "No current flows until the filament has warmed up."
+          misconception: needs-heat-to-conduct
+          short: "A cold filament conducts better than a hot one."
+          feedback: |
+            **Not quite.** With no current, nothing would ever warm the filament. Cold metal conducts *better* than hot metal.
+
+            There is **a brief surge of about 3 A**, which falls to 0.30 A as the filament heats.
+      simpler: |
+        Cold filament, low resistance, big current for a moment.
+      deeper: |
+        The surge lasts well under a tenth of a second, too short to see. But it puts a real strain on the filament, which is why this kind of bulb tends to fail at switch-on.
+    variants:
+      - kind: choice
+        prompt: |
+          An old-style household bulb nearly always fails at the moment it is switched on, and hardly ever while it is steadily glowing.
+
+          **Why?**
+        hints:
+          - "What is the filament's resistance like when it is cold?"
+        options:
+          - id: a
+            text: "A cold filament has a low resistance, so a surge of current hits it at switch-on."
+            correct: true
+            short: "Cold filament, low resistance, a brief large current."
+            feedback: |
+              **Right.** For an instant the cold filament passes many times its normal current. A worn filament gives way under that strain.
+          - id: b
+            text: "The voltage from the wall is higher for the first moment."
+            misconception: short-raises-voltage
+            short: "The voltage is the same. The cold filament's resistance is lower."
+            feedback: |
+              **Not quite.** The supply voltage is no different at switch-on. What is different is the filament: cold, it resists far less.
+
+              **A surge of current hits it at switch-on.**
+          - id: c
+            text: "A cold filament has a high resistance, so it overheats."
+            misconception: needs-heat-to-conduct
+            short: "A cold filament has a low resistance, not a high one."
+            feedback: |
+              **The other way round.** Cold metal resists *less* than hot metal.
+
+              **A surge of current hits the cold filament at switch-on.**
+        simpler: |
+          Cold filament, big current, for a moment.
+        deeper: |
+          Some dimmers and "soft start" circuits ease the voltage up over a moment, which gives the filament time to warm and makes such bulbs last much longer.
+
+  - type: question
+    id: what-bends
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        **Which statement about Ohm's law is right?**
+      hints:
+        - "Think of the bulb at 3 V and at 6 V."
+      options:
+        - id: a
+          text: "V = I × R fits any part at any one moment, but only some parts, such as resistors, keep the same R at every voltage."
+          correct: true
+          short: "The formula always fits. A fixed R is true only of ohmic parts."
+          feedback: |
+            **Right.** For the bulb, V = I × R held at 3 V and at 6 V. What changed between them was R. A resistor keeps its R, and a bulb doesn't.
+        - id: b
+          text: "Every part has one fixed resistance, whatever is done to it."
+          misconception: everything-has-fixed-resistance
+          short: "A bulb's resistance doubles between cold and hot."
+          feedback: |
+            **Not quite.** The bulb went from 10 Ω at 1 V to 20 Ω at 6 V. Only ohmic parts, such as resistors, keep one resistance.
+
+            **The formula fits at any one moment, but R is fixed only for some parts.**
+        - id: c
+          text: "Ohm's law is only approximate, so it shouldn't be relied on."
+          misconception: ohms-law-is-unreliable
+          short: "For resistors it is as reliable as anything in electronics."
+          feedback: |
+            **Not quite.** For resistors and wires, Ohm's law is as dependable as anything in electronics. And V = I × R fits any part at any one moment.
+
+            What can't be relied on is that **R stays fixed** for parts like bulbs.
+        - id: d
+          text: "Ohm's law applies to bulbs, but not to resistors."
+          misconception: swaps-ohmic-and-non-ohmic
+          short: "The other way round. Resistors follow it most faithfully."
+          feedback: |
+            **The other way round.** Resistors are the parts that follow it most faithfully. Bulbs are the ones whose resistance wanders.
+
+            **The formula fits at any one moment, but R is fixed only for some parts.**
+      simpler: |
+        Resistors keep their resistance. Bulbs don't.
+      deeper: |
+        A surprising amount of electronics depends on non-ohmic parts. LEDs, diodes and transistors are all useful exactly because their current doesn't simply keep in step with voltage.
+    variants:
+      - kind: choice
+        prompt: |
+          You measure a bulb's resistance with a meter while it is switched off and cold: **2 Ω**.
+
+          **Can you use 2 Ω to work out the current it takes when lit?**
+        hints:
+          - "Is a bulb ohmic?"
+        options:
+          - id: a
+            text: "No. The filament's resistance is far higher once it is hot."
+            correct: true
+            short: "A bulb is non-ohmic. Its cold resistance doesn't hold when lit."
+            feedback: |
+              **Right.** A lit filament has many times its cold resistance, so a sum based on 2 Ω would give a current that is far too big.
+          - id: b
+            text: "Yes. A part's resistance is the same under all conditions."
+            misconception: everything-has-fixed-resistance
+            short: "That holds for resistors, not for bulbs."
+            feedback: |
+              **Not quite.** That is true of a resistor. A bulb's filament resists far more when hot than when cold.
+
+              **No:** the cold reading doesn't hold once the bulb is lit.
+          - id: c
+            text: "Yes, as long as the meter is accurate."
+            misconception: blames-the-meter
+            short: "The meter is right. The filament changes."
+            feedback: |
+              **Not quite.** The meter's reading is correct, for a cold filament. The trouble is that the filament itself changes when it is lit.
+
+              **No:** the cold reading doesn't hold once the bulb is lit.
+        simpler: |
+          Cold bulb and lit bulb have different resistances.
+        deeper: |
+          To find a bulb's working resistance, use the figures printed on it. One marked 6 V, 0.30 A is 6 ÷ 0.30 = 20 Ω when lit.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A resistor keeps one resistance. A bulb's rises as it heats.** V = I × R fits both at any one moment.
+    points:
+      - Ohmic parts, such as resistors, draw a straight line through zero. Their resistance is fixed.
+      - Non-ohmic parts, such as bulbs and LEDs, draw a curve. Their resistance changes.
+      - For a resistor, trust Ohm's law fully. For other parts, check before assuming.
+      - "That completes Chapter 1: charge, current, voltage, resistance, and the law that ties them together."
+    bench:
+      unlocksAfter: "2.2.3"
+      text: |
+        Find a small flashlight bulb with its voltage and current printed on it, for example 2.5 V and 0.3 A. Divide one by the other to get its resistance when lit.
+
+        Then measure the bulb, out of the flashlight and cold, with a multimeter set to ohms. Expect a reading several times smaller than the figure you worked out.

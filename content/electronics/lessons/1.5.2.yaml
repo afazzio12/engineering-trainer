@@ -1,0 +1,507 @@
+id: "1.5.2"
+title: "Ohm's law: I = V ÷ R"
+minutes: 5
+goal: Calculate the current from a voltage and a resistance.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        expectCurrent: 0.3
+        parts:
+          - { id: r, kind: resistor, ohms: 20 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+    prompt: |
+      In the last lesson the dials gave these results:
+
+      - 6 V and 10 Ω gave 0.60 A
+      - 12 V and 10 Ω gave 1.20 A
+      - 12 V and 20 Ω gave 0.60 A
+
+      And here is one more: 6 V and 20 Ω gives **0.30 A**.
+
+      One simple sum turns the voltage and the resistance into the current, every time.
+
+      **Which sum is it?**
+    options:
+      - { id: c, text: "voltage × resistance" }
+      - { id: a, text: "voltage ÷ resistance" }
+      - { id: b, text: "resistance ÷ voltage" }
+      - { id: d, text: "voltage − resistance" }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        expectCurrent: 0.3
+        formula: true
+        controls: [strength, resistance]
+        strength: { label: Battery, min: 3, max: 12, step: 3 }
+        resistance: { part: r, label: Resistance, values: [10, 20, 30, 60] }
+        parts:
+          - { id: r, kind: resistor, ohms: 20 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+    intro: |
+      **This circuit shows its working.** The line under the picture divides the voltage by the resistance. The meter shows the current that really flows.
+
+      Set the sliders, and see whether the two ever disagree.
+    tasks:
+      - id: first
+        text: Set the battery to 12 V and the resistance to 30 Ω
+        event: set-12-30
+        caption: "12 ÷ 30 = 0.4, and the meter reads 0.40 A."
+      - id: second
+        text: Now 9 V and 60 Ω. Try working out 9 ÷ 60 before you look
+        event: set-9-60
+        caption: "9 ÷ 60 = 0.15, and the meter agrees: 0.15 A."
+    responses:
+      a: |
+        **Your guess: voltage ÷ resistance. Correct.**
+
+        6 ÷ 20 = 0.3, and the meter read 0.30 A. It worked for every setting you tried: 12 ÷ 30 = 0.4, and 9 ÷ 60 = 0.15.
+
+        That one division is **Ohm's law**.
+      b: |
+        **Your guess: resistance ÷ voltage.**
+
+        Right operation, upside down. Try it on the circuit in the picture: 20 ÷ 6 is about 3.3, but the meter read 0.30 A.
+
+        It also runs the wrong way. More voltage should give *more* current, and in resistance ÷ voltage, a bigger voltage gives a smaller answer.
+
+        The sum that fits every result is **voltage ÷ resistance**: 6 ÷ 20 = 0.3.
+      c: |
+        **Your guess: voltage × resistance.**
+
+        Try it on the circuit in the picture: 6 × 20 = 120, but the meter read 0.30 A.
+
+        Multiplying can't be right, because it would make the current go *up* when the resistance goes up. More resistance means less current, so the resistance has to divide.
+
+        The sum that fits every result is **voltage ÷ resistance**: 6 ÷ 20 = 0.3.
+      d: |
+        **Your guess: voltage − resistance.**
+
+        Try it on the circuit in the picture: 6 − 20 is less than zero, but the meter read 0.30 A.
+
+        Volts and ohms are different kinds of thing, so one can't be taken away from the other, any more than you can take 20 minutes away from 6 miles.
+
+        The sum that fits every result is **voltage ÷ resistance**: 6 ÷ 20 = 0.3.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Ohm's law
+    figure:
+      scene: loop
+      config:
+        volts: 9
+        showVolts: true
+        formula: true
+        parts:
+          - { id: r, kind: resistor, ohms: 30 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+    body: |
+      **Flow equals push divided by squeeze.** That is the whole of Ohm's law, the most used rule in electronics.
+
+      In words: **current = voltage ÷ resistance.**
+
+      In letters:
+
+      **I = V ÷ R**
+
+      - **I** is the current, in amps
+      - **V** is the voltage, in volts
+      - **R** is the resistance, in ohms
+
+      You will often see it written as a fraction, with V on top and R underneath. It means the same thing.
+
+      To use it, put the numbers in place of the letters. The circuit above has a 9 V battery and a 30 Ω resistor:
+
+      I = 9 ÷ 30 = **0.3 A**
+
+      Notice that the formula agrees with everything from the last lesson. V is on top, so more voltage gives more current. R is underneath, so more resistance gives less.
+    breaks: |
+      "Push divided by squeeze" is a way to remember which number goes where. It isn't an explanation of why the rule holds.
+
+      The rule itself came from measurement. Georg Ohm tested wire after wire in the 1820s and found the same pattern each time.
+    simpler: |
+      Amps = volts ÷ ohms.
+    deeper: |
+      Why is current written **I**, and not C? The letter comes from the French *intensité du courant*, "current intensity". It was the term used by André-Marie Ampère, whose name became the unit.
+
+      C was needed elsewhere. It stands for the coulomb, the unit of charge, and for capacitance, which arrives in Chapter 5.
+    another: |
+      Think of sharing. If 9 pizzas are shared among 30 people, each person gets 9 ÷ 30 of a pizza.
+
+      More pizzas to share means more each. More people means less each. The thing being shared goes on top, and the thing it is spread across goes underneath.
+
+  - type: teach
+    title: Bigger or smaller? A ten-second check
+    body: |
+      The commonest slip with Ohm's law is dividing the wrong way up: R ÷ V instead of V ÷ R.
+
+      It is easy to do, and a calculator won't complain. So make a habit of one quick question before you trust an answer:
+
+      **"Should this number be big or small?"**
+
+      Take a 12 V battery across a 48 Ω resistor.
+
+      - Done properly: 12 ÷ 48 = **0.25 A**
+      - Upside down: 48 ÷ 12 = 4 A
+
+      Which is believable? In section 1.4, tens of ohms on a small battery gave currents well under 1 A, every time. So 4 A should make you suspicious, and 0.25 A looks right.
+
+      A handy rule of thumb: **if the ohms are a bigger number than the volts, the current is less than 1 A.**
+
+      And if you forget which way up the formula goes, rebuild it from what you know. More voltage must give more current, so V goes on top. More resistance must give less, so R goes underneath.
+    simpler: |
+      Before you trust the answer, ask whether it's a sensible size.
+    deeper: |
+      Engineers do this constantly, and call it a sanity check. A wrong answer that is the right size can hide for a long time. A wrong answer that is sixteen times too big, like 4 A instead of 0.25 A, is easy to catch if you look.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: first-calc
+    question:
+      kind: numeric
+      figure:
+        scene: loop
+        config:
+          volts: 12
+          showVolts: true
+          parts:
+            - { id: r, kind: resistor, ohms: 48 }
+          meters:
+            - { id: a, label: A, segment: 0, hidden: true }
+      prompt: |
+        A 12 V battery is connected to a 48 Ω resistor.
+
+        **What does the meter read?**
+      template: "I = {amps}"
+      blanks:
+        - { id: amps, answer: 0.25, unit: A }
+      hints:
+        - "I = V ÷ R. Which number is V, and which is R?"
+        - "12 ÷ 48 = ?"
+      correct: |
+        **Right: 0.25 A.**
+
+        I = V ÷ R = 12 ÷ 48 = 0.25 A.
+      recognized:
+        - when: { amps: 4 }
+          misconception: divides-upside-down
+          feedback: |
+            **Upside down.** That is 48 ÷ 12, resistance over voltage.
+
+            A quick check would catch it: 48 Ω on a small battery can't pass 4 A. The voltage goes on top.
+
+            I = 12 ÷ 48 = **0.25 A**.
+        - when: { amps: 576 }
+          misconception: multiplies-instead
+          feedback: |
+            **Not quite.** That multiplies the two numbers. Multiplying would make the current rise when the resistance rises, and it does the opposite.
+
+            Resistance divides: I = 12 ÷ 48 = **0.25 A**.
+        - when: { amps: 36 }
+          misconception: subtracts-instead
+          feedback: |
+            **Not quite.** That is the difference between the two numbers. Volts and ohms can't be subtracted from each other.
+
+            Divide the voltage by the resistance: I = 12 ÷ 48 = **0.25 A**.
+      fallback: |
+        **Not quite.** Use I = V ÷ R, with V = 12 and R = 48.
+
+        I = 12 ÷ 48 = **0.25 A**.
+      simpler: |
+        Volts on top, ohms underneath: 12 ÷ 48 = 0.25.
+      deeper: |
+        48 is four times 12, so the answer had to be a quarter. Spotting a ratio like that is often quicker than reaching for a calculator.
+    variants:
+      - kind: numeric
+        prompt: |
+          An 8 V supply is connected to a 20 Ω resistor.
+
+          **What current flows?**
+        template: "I = {amps}"
+        blanks:
+          - { id: amps, answer: 0.4, unit: A }
+        hints:
+          - "I = V ÷ R"
+        correct: |
+          **Right: 0.40 A.** I = V ÷ R = 8 ÷ 20 = 0.4 A.
+        recognized:
+          - when: { amps: 2.5 }
+            misconception: divides-upside-down
+            feedback: |
+              **Upside down.** That is 20 ÷ 8. The voltage goes on top.
+
+              I = 8 ÷ 20 = **0.40 A**.
+          - when: { amps: 160 }
+            misconception: multiplies-instead
+            feedback: |
+              **Not quite.** That multiplies. Resistance holds current back, so it divides.
+
+              I = 8 ÷ 20 = **0.40 A**.
+        fallback: |
+          **Not quite.** I = V ÷ R = 8 ÷ 20 = **0.40 A**.
+        simpler: |
+          8 ÷ 20 = 0.4.
+        deeper: |
+          The ohms (20) are a bigger number than the volts (8), so the answer had to be under 1 A.
+
+  - type: question
+    id: spot-the-slip
+    question:
+      kind: choice
+      prompt: |
+        A student has a 5 V supply and a 20 Ω resistor. Their working reads:
+
+        *"I = 20 ÷ 5 = 4 A"*
+
+        **What went wrong?**
+      hints:
+        - "Which number should be on top?"
+      options:
+        - id: a
+          text: "They divided upside down. It should be 5 ÷ 20 = 0.25 A."
+          correct: true
+          short: "Voltage goes on top: 5 ÷ 20, not 20 ÷ 5."
+          feedback: |
+            **Right.** The voltage belongs on top. 5 ÷ 20 = 0.25 A, sixteen times smaller than the student's answer.
+        - id: b
+          text: "Nothing. 4 A is correct."
+          misconception: divides-upside-down
+          short: "20 Ω on a 5 V supply can't pass 4 A. The division is upside down."
+          feedback: |
+            **Not quite.** The ohms are a bigger number than the volts, so the current must be under 1 A. An answer of 4 A fails that check.
+
+            **The division is upside down.** It should be 5 ÷ 20 = 0.25 A.
+        - id: c
+          text: "They should have multiplied. 5 × 20 = 100 A."
+          misconception: multiplies-instead
+          short: "Dividing was right. The two numbers are the wrong way up."
+          feedback: |
+            **Not quite.** Dividing was the right operation. Multiplying would make more resistance give more current.
+
+            The slip is that **the division is upside down**. It should be 5 ÷ 20 = 0.25 A.
+        - id: d
+          text: "Only the unit is wrong. The answer should be 4 mA."
+          misconception: blames-the-unit
+          short: "Volts and ohms give amps. The number itself is wrong."
+          feedback: |
+            **Not quite.** Volts divided by ohms does give amps, so the unit is fine. It is the number that is wrong.
+
+            **The division is upside down.** It should be 5 ÷ 20 = 0.25 A.
+      simpler: |
+        Volts go on top. 5 ÷ 20, not 20 ÷ 5.
+      deeper: |
+        The student could have caught this without redoing the sum. 4 A is what a 5 V supply would drive through about 1 Ω, which is hardly any resistance at all. 20 Ω has to give far less.
+    variants:
+      - kind: choice
+        prompt: |
+          A 3 V battery is connected to an 18 Ω resistor. A calculator shows **6**.
+
+          **What should you conclude?**
+        hints:
+          - "The ohms are a bigger number than the volts. What does that say about the current?"
+        options:
+          - id: a
+            text: "The sum was done upside down. The current is 3 ÷ 18, about 0.17 A."
+            correct: true
+            short: "18 ÷ 3 = 6 is R ÷ V. The current is V ÷ R."
+            feedback: |
+              **Right.** 6 is 18 ÷ 3, which is the wrong way up. With more ohms than volts, the current has to be under 1 A: 3 ÷ 18 is about 0.17 A.
+          - id: b
+            text: "The current is 6 A."
+            misconception: divides-upside-down
+            short: "More ohms than volts means less than 1 A. 6 A can't be right."
+            feedback: |
+              **Not quite.** With 18 Ω on a 3 V battery, the current must be well under 1 A.
+
+              6 comes from 18 ÷ 3, **upside down**. The current is 3 ÷ 18, about 0.17 A.
+          - id: c
+            text: "The current is 54 A, because the numbers should be multiplied."
+            misconception: multiplies-instead
+            short: "Resistance divides. 3 ÷ 18 is about 0.17 A."
+            feedback: |
+              **Not quite.** Resistance holds current back, so it divides.
+
+              The 6 came from 18 ÷ 3, **upside down**. The current is 3 ÷ 18, about 0.17 A.
+        simpler: |
+          More ohms than volts: under 1 A.
+        deeper: |
+          3 ÷ 18 doesn't come out exactly: it is 0.1666 and so on. Rounding to 0.17 A is fine. Real parts are only accurate to a few percent anyway.
+
+  - type: question
+    id: small-numbers
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        A 1.5 V battery is connected across a 3 Ω heating wire.
+
+        **What current flows?**
+      template: "I = {amps}"
+      blanks:
+        - { id: amps, answer: 0.5, unit: A }
+      hints:
+        - "The method is the same with a decimal: I = V ÷ R."
+        - "1.5 ÷ 3 = ?"
+      correct: |
+        **Right: 0.50 A.**
+
+        I = V ÷ R = 1.5 ÷ 3 = 0.5 A.
+      recognized:
+        - when: { amps: 2 }
+          misconception: divides-upside-down
+          feedback: |
+            **Upside down.** That is 3 ÷ 1.5. It is tempting to put the bigger number on top, but the voltage goes on top whichever is bigger.
+
+            I = 1.5 ÷ 3 = **0.50 A**.
+        - when: { amps: 4.5 }
+          misconception: multiplies-instead
+          feedback: |
+            **Not quite.** That multiplies. Resistance divides.
+
+            I = 1.5 ÷ 3 = **0.50 A**.
+      fallback: |
+        **Not quite.** I = V ÷ R = 1.5 ÷ 3 = **0.50 A**.
+      simpler: |
+        A third of 1.5 is 0.5.
+      deeper: |
+        Half an amp is a large current for a small battery. A 3 Ω wire across an AA cell would warm up noticeably, and the cell would be dead within a few hours.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 4.5 V battery pack is connected across a 9 Ω resistor.
+
+          **What current flows?**
+        template: "I = {amps}"
+        blanks:
+          - { id: amps, answer: 0.5, unit: A }
+        hints:
+          - "4.5 ÷ 9 = ?"
+        correct: |
+          **Right: 0.50 A.** I = V ÷ R = 4.5 ÷ 9 = 0.5 A.
+        recognized:
+          - when: { amps: 2 }
+            misconception: divides-upside-down
+            feedback: |
+              **Upside down.** That is 9 ÷ 4.5. The voltage goes on top.
+
+              I = 4.5 ÷ 9 = **0.50 A**.
+          - when: { amps: 40.5 }
+            misconception: multiplies-instead
+            feedback: |
+              **Not quite.** That multiplies. Resistance divides.
+
+              I = 4.5 ÷ 9 = **0.50 A**.
+        fallback: |
+          **Not quite.** I = V ÷ R = 4.5 ÷ 9 = **0.50 A**.
+        simpler: |
+          9 is twice 4.5, so the answer is a half.
+        deeper: |
+          Three 1.5 V cells end to end make 4.5 V, which is what many flashlights run on.
+
+  - type: question
+    id: double-the-ohms
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Look at the formula: **I = V ÷ R**.
+
+        The voltage stays the same, and the resistance is doubled.
+
+        **What happens to the current?**
+      hints:
+        - "R is underneath. What does dividing by a number twice as big do?"
+      options:
+        - id: a
+          text: "It halves."
+          correct: true
+          short: "Dividing by twice as much gives half as much."
+          feedback: |
+            **Right.** R is underneath, so doubling it means dividing by twice as much, which gives half the answer.
+        - id: b
+          text: "It doubles."
+          misconception: more-resistance-more-current
+          short: "R is underneath. A bigger R gives a smaller answer."
+          feedback: |
+            **Not quite.** The current would double if R were on top. It is underneath, so a bigger R gives a smaller current.
+
+            Doubling the resistance **halves** the current.
+        - id: c
+          text: "It stays the same."
+          misconception: current-ignores-resistance
+          short: "R is in the formula, so changing it changes the answer."
+          feedback: |
+            **Not quite.** R is part of the formula, so changing it must change the current.
+
+            Doubling the resistance **halves** the current.
+        - id: d
+          text: "It drops by 2 A."
+          misconception: subtracts-instead
+          short: "R divides. Nothing is subtracted."
+          feedback: |
+            **Not quite.** Nothing in the formula is subtracted. R divides.
+
+            Doubling the resistance **halves** the current, whatever it was before.
+      simpler: |
+        Twice the ohms, half the amps.
+      deeper: |
+        This is how to read any formula. Whatever is on top pulls the answer up when it grows. Whatever is underneath pulls it down.
+    variants:
+      - kind: choice
+        prompt: |
+          Look at the formula: **I = V ÷ R**.
+
+          The resistance stays the same, and the voltage is made three times bigger.
+
+          **What happens to the current?**
+        hints:
+          - "V is on top."
+        options:
+          - id: a
+            text: "It becomes three times bigger."
+            correct: true
+            short: "V is on top, so the current grows in step with it."
+            feedback: |
+              **Right.** V is on top, so three times the voltage gives three times the current.
+          - id: b
+            text: "It becomes a third of what it was."
+            misconception: scales-the-wrong-way
+            short: "That is what tripling R would do. V is on top."
+            feedback: |
+              **Not quite.** That is what tripling the *resistance* would do. V is on top, so a bigger V gives a bigger current.
+
+              It becomes **three times bigger**.
+          - id: c
+            text: "It goes up by 3 A."
+            misconception: adds-the-change
+            short: "The current is multiplied by three, not increased by three."
+            feedback: |
+              **Not quite.** The current is multiplied by three. How many amps that adds depends on what it was to begin with.
+
+              It becomes **three times bigger**.
+        simpler: |
+          Three times the volts, three times the amps.
+        deeper: |
+          Lesson 1.5.1 found this by experiment. The formula says the same thing in five characters.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Ohm's law: I = V ÷ R.** Current equals voltage divided by resistance.
+    points:
+      - Amps = volts ÷ ohms. Voltage on top, resistance underneath.
+      - More voltage gives more current. More resistance gives less.
+      - Check every answer for size. More ohms than volts means less than 1 A.

@@ -30,6 +30,12 @@ export interface LoopResult {
   volts: number[];
 }
 
+/**
+ * The resistance of a short piece of wire clipped straight across a part (a short circuit).
+ * Small, but not zero: it is what decides how big the short-circuit current is.
+ */
+export const JUMPER_OHMS = 0.1;
+
 /** Anything below this is shown and treated as "no current". */
 export const NEGLIGIBLE_AMPS = 1e-6;
 

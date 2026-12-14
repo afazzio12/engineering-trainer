@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { bandsFor, readBands } from '../sim/bands';
-import { solveLoop, type LoopPartInput } from '../sim/loop';
+import { JUMPER_OHMS, solveLoop, type LoopPartInput } from '../sim/loop';
 import { MATERIALS } from '../sim/materials';
 import { allFigures, course, lessonOrder, lessons, loopConfigOf, questionScreens } from './load';
 import type { Figure, LoopConfig, QuestionBody } from './schema';
@@ -14,6 +14,7 @@ function startingCurrent(config: LoopConfig): number {
   const inputs: LoopPartInput[] = config.parts.map((p) => {
     if (p.kind === 'switch') return { id: p.id, ohms: 0, open: p.closed === false };
     if (p.kind === 'gap') return p.material ? { id: p.id, ohms: MATERIALS[p.material].ohms } : { id: p.id, ohms: 0, open: true };
+    if (config.short?.on && config.short.part === p.id) return { id: p.id, ohms: JUMPER_OHMS };
     return { id: p.id, ohms: p.kind === 'wire' ? 0 : (p.ohms as number) };
   });
   if (config.cut?.length) inputs.push({ id: '_break', ohms: 0, open: true });
@@ -23,9 +24,9 @@ function startingCurrent(config: LoopConfig): number {
 const KNOWN_EVENTS = [
   'meterMoved', 'switchOpened', 'switchClosed', 'swapped', 'swappedBack', 'conductor', 'insulator', 'cut', 'mended',
   'view-electron', 'view-conventional', 'strength', 'pushed', 'same', 'opposite', 'zone-A', 'zone-mA', 'zone-uA',
-  'probes-placed', 'probes-same-wire', 'across-battery', 'across-battery-flipped', 'measured',
+  'probes-placed', 'probes-same-wire', 'across-battery', 'across-battery-flipped', 'measured', 'locked', 'short-on', 'short-off',
 ];
-const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/];
+const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/];
 
 /** What the voltmeter in a loop figure reads at the start (red probe compared with black). */
 function startingVolts(config: LoopConfig): number | undefined {
@@ -95,8 +96,14 @@ describe.each(written)('lesson %s', (id) => {
       if (config.controls?.includes('strength')) expect(config.strength, 'a strength control needs its settings').toBeDefined();
       if (config.controls?.includes('resistance')) {
         expect(config.resistance, 'a resistance slider needs its settings').toBeDefined();
-        expect(config.parts.some((p) => p.id === config.resistance?.part && p.kind === 'resistor'), 'the resistance slider must point at a resistor in the loop').toBe(true);
+        const target = config.parts.find((p) => p.id === config.resistance?.part && p.kind === 'resistor');
+        expect(target, 'the resistance slider must point at a resistor in the loop').toBeDefined();
+        const r = config.resistance;
+        if (r?.values) expect(r.values, 'the slider\'s values must include the resistor\'s starting value').toContain(target?.ohms);
+        else expect([r?.min, r?.max, r?.step].every((n) => n !== undefined), 'a resistance slider needs min, max and step, or a list of values').toBe(true);
       }
+      if (config.controls?.includes('short')) expect(config.short, 'a short-circuit control needs to know which part the wire goes across').toBeDefined();
+      if (config.short) expect(config.parts.some((p) => p.id === config.short?.part), 'the short-circuit wire must go across a part in the loop').toBe(true);
       for (const p of config.parts) {
         if (!p.choices) continue;
         expect({ kind: p.choices[0].kind, ohms: p.choices[0].ohms }, `the first choice for "${p.id}" must be the part as it starts`).toEqual({ kind: p.kind, ohms: p.ohms });

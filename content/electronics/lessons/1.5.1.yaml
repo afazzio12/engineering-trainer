@@ -1,0 +1,476 @@
+id: "1.5.1"
+title: "Three dials, one rule"
+minutes: 5
+goal: Find by experiment that current rises with voltage and falls with resistance.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: ohmlab
+      config:
+        graph: false
+        volts: { value: 6, values: [3, 6, 9, 12] }
+        ohms: { value: 10, values: [10, 20, 30, 60] }
+    prompt: |
+      Every simple circuit has three numbers: the battery's **voltage**, the **resistance** it pushes against, and the **current** that flows.
+
+      Here they are for one circuit: 6 V, 10 Ω, and 0.60 A.
+
+      Now you change two things at once. You swap in a 12 V battery, *twice* the voltage. And you swap in a 20 Ω resistor, *twice* the resistance.
+
+      **What does the current do?**
+    options:
+      - { id: b, text: "It doubles, to 1.20 A." }
+      - { id: c, text: "It goes up four times, to 2.40 A." }
+      - { id: a, text: "It stays at 0.60 A." }
+      - { id: d, text: "It halves, to 0.30 A." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: ohmlab
+      config:
+        volts: { value: 6, values: [3, 6, 9, 12] }
+        ohms: { value: 10, values: [10, 20, 30, 60] }
+    intro: |
+      **Three dials: voltage, resistance and current.** The sliders underneath set the first two.
+
+      Make the two changes one at a time. Watch the current dial, and the dot on the graph.
+    tasks:
+      - id: volts-up
+        text: Turn the voltage up to 12 V, leaving the resistance at 10 Ω
+        event: set-12-10
+        caption: "1.20 A. Twice the voltage gave twice the current."
+      - id: ohms-up
+        text: Now turn the resistance up to 20 Ω
+        event: set-12-20
+        caption: "Back to 0.60 A. Twice the resistance cut the current in half."
+      - id: locked
+        text: Try to set the current yourself. Tap the current dial
+        event: locked
+        caption: "It has no knob. The current is the result of the other two."
+    responses:
+      a: |
+        **Your guess: it stays at 0.60 A. Correct.**
+
+        Doubling the voltage on its own doubled the current, to 1.20 A. Doubling the resistance then halved it again, back to 0.60 A.
+
+        The two changes pull in opposite directions, and here they cancel exactly. More push means more current. More resistance means less.
+      b: |
+        **Your guess: it doubles, to 1.20 A.**
+
+        That is exactly what the *voltage* change did on its own. Twice the push gave twice the current.
+
+        But the resistance was doubled too, and that halved the current again. The two changes cancelled, and the dial finished where it started: 0.60 A.
+      c: |
+        **Your guess: it goes up four times.**
+
+        The two changes don't stack up. They pull in opposite directions.
+
+        Doubling the voltage doubled the current, to 1.20 A. Doubling the resistance made the loop twice as hard to push through, which halved the current again. It finished where it started: 0.60 A.
+      d: |
+        **Your guess: it halves, to 0.30 A.**
+
+        That is what the *resistance* change would do on its own. Twice as hard to push through means half the current.
+
+        But the voltage was doubled as well, which doubles the current. The two changes cancelled, and the dial finished where it started: 0.60 A.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Two you choose, one you get
+    figure:
+      scene: pump
+      config:
+        compare: true
+    body: |
+      **Back to the water loop.** There are two things you can change: how hard the pump pushes, and how narrow the pipe is.
+
+      The flow isn't a third thing you set. It is what you *get*. More pressure, more flow. A narrower pipe, less flow.
+
+      A circuit works the same way:
+
+      - **More voltage, more current.** Double the push and the current doubles.
+      - **More resistance, less current.** Double the resistance and the current halves.
+
+      So of the three numbers, **you choose two, and the third follows.** In practice you pick the battery and you pick what to connect to it. The current is the result.
+
+      That is why the current dial had no knob. And it is why changing both of the others at once can leave the current exactly where it was.
+    breaks: |
+      Real water is messier than this. Double the pressure on a garden hose and the flow goes up, but by less than double.
+
+      A resistor is far better behaved. Double the voltage across it and the current doubles exactly.
+    simpler: |
+      Pick the battery and pick the resistor. The current is whatever those two produce.
+    deeper: |
+      Aren't there power supplies with a current knob? There are. They work by quietly adjusting their own voltage, many times a second, until the current comes out at the value you asked for.
+
+      So even there, nobody sets the current directly. The supply sets a voltage, the circuit has a resistance, and the current follows.
+    another: |
+      Think of cycling. How fast you go depends on how hard you pedal and how steep the hill is.
+
+      You choose your effort, and the road chooses the slope. Your speed is the outcome. You can't simply decide to go faster without changing one of the other two.
+
+  - type: teach
+    title: What the graph was showing
+    figure:
+      scene: graph
+      config:
+        maxVolts: 12
+        maxAmps: 1.2
+        xStep: 3
+        yStep: 0.3
+        series:
+          - { label: "10 Ω resistor", ohms: 10 }
+          - { label: "30 Ω resistor", ohms: 30 }
+    body: |
+      A graph like this shows how one resistor behaves at every voltage. Voltage runs along the bottom, and current runs up the side.
+
+      Three things to notice:
+
+      - **Each line starts at zero.** No voltage, no current. Nothing flows without a push.
+      - **Each line is straight.** Every extra volt adds the same extra current. That is what "double the voltage, double the current" looks like on paper.
+      - **The lines have different slopes.** The 10 Ω resistor's line is steep: a little voltage gives a lot of current. The 30 Ω line is shallow: the same voltage gives a third as much.
+
+      So on this kind of graph, **a steeper line means less resistance.**
+
+      When you moved the voltage slider, the dot slid along one line. When you moved the resistance slider, the whole line tilted.
+    simpler: |
+      Straight line from zero: current keeps in step with voltage. Steep line: low resistance.
+    deeper: |
+      When one quantity doubles every time another does, the two are called **proportional**. Current is proportional to voltage, for a fixed resistance.
+
+      Current and resistance are the other way about: double one and the other halves. That is called **inversely proportional**.
+
+      Those two facts together are the whole of Ohm's law, which the next lesson writes as a single short formula.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: three-times
+    question:
+      kind: numeric
+      prompt: |
+        A resistor carries **0.20 A** when it is connected to a 4 V supply.
+
+        The supply is turned up to 12 V. The resistor stays the same.
+
+        **What is the current now?**
+      template: "Current = {amps}"
+      blanks:
+        - { id: amps, answer: 0.6, unit: A }
+      hints:
+        - "How many times bigger is 12 V than 4 V?"
+        - "The current goes up by the same number of times."
+      correct: |
+        **Right: 0.60 A.**
+
+        12 V is three times 4 V. Same resistor, three times the push, so three times the current: 3 × 0.20 = 0.60 A.
+      recognized:
+        - when: { amps: 0.2 }
+          misconception: current-ignores-voltage
+          feedback: |
+            **Not quite.** That leaves the current where it was. But the push has tripled, and for the same resistor more push means more current.
+
+            Three times the voltage gives three times the current: **0.60 A**.
+        - when: { amps: 0.07 }
+          misconception: scales-the-wrong-way
+          feedback: |
+            **Wrong direction.** That divides the current by three. The voltage went *up*, so the current goes up too.
+
+            Three times the voltage gives three times the current: 3 × 0.20 = **0.60 A**.
+        - when: { amps: 8.2 }
+          misconception: adds-the-change
+          feedback: |
+            **Not quite.** That adds the extra 8 volts onto the current. Volts and amps are different things and can't be added.
+
+            What matters is how many *times* bigger the voltage is: three. So the current is 3 × 0.20 = **0.60 A**.
+      fallback: |
+        **Not quite.** For one resistor, the current keeps in step with the voltage. 12 V is three times 4 V, so the current is three times 0.20 A.
+
+        3 × 0.20 = **0.60 A**.
+      simpler: |
+        Three times the volts, three times the amps.
+      deeper: |
+        You found the new current without ever knowing the resistance. That works because the resistance didn't change, so only the ratio of the two voltages mattered.
+    variants:
+      - kind: numeric
+        prompt: |
+          A resistor carries **0.90 A** on a 9 V supply.
+
+          The supply is turned down to 3 V. Same resistor.
+
+          **What is the current now?**
+        template: "Current = {amps}"
+        blanks:
+          - { id: amps, answer: 0.3, unit: A }
+        hints:
+          - "3 V is what fraction of 9 V?"
+        correct: |
+          **Right: 0.30 A.** 3 V is a third of 9 V, so the current is a third of 0.90 A.
+        recognized:
+          - when: { amps: 2.7 }
+            misconception: scales-the-wrong-way
+            feedback: |
+              **Wrong direction.** That multiplies by three. The voltage went *down*, so the current goes down too.
+
+              A third of the voltage gives a third of the current: **0.30 A**.
+          - when: { amps: 0.9 }
+            misconception: current-ignores-voltage
+            feedback: |
+              **Not quite.** That leaves the current unchanged. With less push, less current flows.
+
+              A third of the voltage gives a third of the current: **0.30 A**.
+        fallback: |
+          **Not quite.** 3 V is a third of 9 V. For the same resistor, the current drops to a third as well: 0.90 ÷ 3 = **0.30 A**.
+        simpler: |
+          A third of the volts, a third of the amps.
+        deeper: |
+          This is why a flashlight dims as its battery runs down. The battery's voltage sags, and the current through the bulb falls in step.
+
+  - type: question
+    id: cant-pick-all-three
+    question:
+      kind: choice
+      prompt: |
+        A friend is planning a circuit: one 9 V battery and one 30 Ω resistor.
+
+        "And I want the current to be exactly 1 A," they add.
+
+        **Can they have all three?**
+      hints:
+        - "Which dial had no knob?"
+      options:
+        - id: a
+          text: "No. With the battery and the resistor chosen, the current is already decided. To change it, they must change one of those two."
+          correct: true
+          short: "Choose two and the third follows. The current is the result."
+          feedback: |
+            **Right.** A 9 V battery and a 30 Ω resistor produce one particular current, and no other. To get a different current, your friend needs a different voltage or a different resistance.
+        - id: b
+          text: "Yes. Voltage, resistance and current are three separate settings."
+          misconception: three-independent-dials
+          short: "Only two can be chosen. The current follows from them."
+          feedback: |
+            **Not quite.** It feels as if there should be three settings, one for each number. But the current dial has no knob.
+
+            Once the battery and the resistor are chosen, **the current is already decided**.
+        - id: c
+          text: "Yes, if they use thick enough wire to carry 1 A."
+          misconception: wire-sets-current
+          short: "Thick wire allows a current. It doesn't cause one."
+          feedback: |
+            **Not quite.** Thick wire can *carry* a large current safely, but it doesn't make one flow. The battery and the resistor decide how much flows.
+
+            With those two chosen, **the current is already decided**.
+        - id: d
+          text: "Yes, if they wait. The current keeps building until it reaches 1 A."
+          misconception: current-builds-up
+          short: "The current settles at once, at the value the battery and resistor set."
+          feedback: |
+            **Not quite.** The current doesn't creep upward. It settles almost instantly at the one value the battery and the resistor produce, and stays there.
+
+            With those two chosen, **the current is already decided**.
+      simpler: |
+        Battery plus resistor gives one current. No more choosing after that.
+      deeper: |
+        In the lab, 9 V and 30 Ω gave 0.30 A. To get 1 A from a 9 V battery, your friend would need a much smaller resistor. The next two lessons show how to work out which.
+    variants:
+      - kind: choice
+        prompt: |
+          A dimmer makes a lamp dimmer by reducing the current through it. The supply stays at 12 V the whole time.
+
+          **What must the dimmer be changing?**
+        hints:
+          - "The voltage is fixed. What else decides the current?"
+        options:
+          - id: a
+            text: "The resistance in the loop. More resistance, less current."
+            correct: true
+            short: "With the voltage fixed, only the resistance is left to change."
+            feedback: |
+              **Right.** The current can't be changed directly. With the voltage fixed, the only way to lower it is to raise the resistance.
+          - id: b
+            text: "Just the current. Nothing else in the circuit changes."
+            misconception: three-independent-dials
+            short: "Current can't change by itself. Voltage or resistance must change."
+            feedback: |
+              **Not quite.** Current has no knob of its own. If it changes, either the voltage or the resistance changed first.
+
+              Here the voltage is fixed, so the dimmer changes **the resistance**.
+          - id: c
+            text: "The thickness of the wires."
+            misconception: wire-sets-current
+            short: "A dimmer can't re-wire the room. It adds resistance."
+            feedback: |
+              **Not quite.** The wires stay as they are. Turning the knob changes how much resistance the dimmer puts in the loop.
+
+              It changes **the resistance**.
+        simpler: |
+          Fixed voltage, so the dimmer changes the resistance.
+        deeper: |
+          Simple dimmers do work this way. Modern ones use a cleverer trick, switching the lamp on and off many times a second, which wastes less energy as heat.
+
+  - type: question
+    id: steeper
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: graph
+        config:
+          maxVolts: 12
+          maxAmps: 1.2
+          xStep: 3
+          yStep: 0.3
+          series:
+            - { label: "Line A", ohms: 10 }
+            - { label: "Line B", ohms: 40 }
+      prompt: |
+        Two resistors were tested, and their results drawn on one graph.
+
+        **Which line belongs to the resistor with more resistance?**
+      hints:
+        - "Pick one voltage, say 12 V. Which line shows less current there?"
+        - "Less current for the same push means more resistance."
+      options:
+        - id: a
+          text: "Line B. At any voltage it shows less current, so it is harder to push through."
+          correct: true
+          short: "Less current for the same voltage means more resistance: the shallow line."
+          feedback: |
+            **Right.** Pick any voltage and line B sits lower: less current for the same push. That is what more resistance means.
+        - id: b
+          text: "Line A. A steeper line means more resistance."
+          misconception: steeper-is-more-resistance
+          short: "Steeper means more current per volt, which is less resistance."
+          feedback: |
+            **Not quite.** It is easy to read "steeper" as "more". But the height of the line is *current*. A steep line means lots of current for little voltage, which is an easy path.
+
+            The resistor with more resistance is **line B**, the shallow one.
+        - id: c
+          text: "You can't tell without numbers on the lines."
+          misconception: needs-exact-values
+          short: "The slopes are enough. Lower line, more resistance."
+          feedback: |
+            **Not quite.** You don't need the values. At every voltage, line B shows less current than line A, and that alone tells you which resistor resists more.
+
+            It is **line B**.
+      simpler: |
+        Shallow line: little current: lots of resistance.
+      deeper: |
+        Line A is a 10 Ω resistor and line B is 40 Ω. At 12 V, A carries 1.20 A and B carries 0.30 A: four times the resistance, a quarter of the current.
+    variants:
+      - kind: choice
+        prompt: |
+          On a graph of current against voltage, resistor X's line is nearly flat. Resistor Y's line rises steeply.
+
+          **Which resistor lets more current through at the same voltage?**
+        hints:
+          - "The height of a line is the current."
+        options:
+          - id: a
+            text: "Y. Its line is higher at every voltage."
+            correct: true
+            short: "A steep line is high: lots of current for each volt."
+            feedback: |
+              **Right.** The height of the line is the current. Y's steep line is higher at every voltage, so Y passes more current. Y has the smaller resistance.
+          - id: b
+            text: "X. A flat line means nothing is holding the current back."
+            misconception: steeper-is-more-resistance
+            short: "A flat line means the current barely rises: a lot is holding it back."
+            feedback: |
+              **Not quite.** A nearly flat line means the current hardly rises however hard you push. That is a *high* resistance.
+
+              **Y** lets more current through.
+          - id: c
+            text: "Neither. The same voltage always gives the same current."
+            misconception: current-ignores-resistance
+            short: "Same voltage, different resistance, different current."
+            feedback: |
+              **Not quite.** The same voltage gives different currents through different resistors. That is why the two lines are different.
+
+              **Y** lets more current through.
+        simpler: |
+          Steep line, lots of current.
+        deeper: |
+          A line lying flat along the bottom would be an insulator: no current at any voltage. A line going straight up the side would be a perfect conductor.
+
+  - type: question
+    id: rank-settings
+    held: true
+    question:
+      kind: order
+      prompt: |
+        Three circuits, each one battery and one resistor.
+
+        **Put them in order of current, biggest first.**
+      hints:
+        - "Two of them have the same resistor. Which of those has more voltage?"
+        - "Two of them have the same voltage. Which of those has less resistance?"
+      items:
+        - { id: mid, text: "6 V across 10 Ω" }
+        - { id: low, text: "6 V across 30 Ω" }
+        - { id: high, text: "12 V across 10 Ω" }
+      answer: [high, mid, low]
+      topLabel: Biggest current
+      bottomLabel: Smallest current
+      correct: |
+        **Right.** With the same 10 Ω resistor, 12 V drives more current than 6 V. With the same 6 V, 10 Ω lets more through than 30 Ω.
+      recognized:
+        - order: [low, mid, high]
+          misconception: reversed-order
+          feedback: |
+            **Right order, upside down.** That runs from the smallest current to the biggest.
+
+            The most voltage with the least resistance gives the biggest current, so 12 V across 10 Ω goes at the top.
+      fallback: |
+        **Not quite.** Compare them two at a time.
+
+        Same resistor (10 Ω): 12 V beats 6 V. Same voltage (6 V): 10 Ω beats 30 Ω.
+
+        So: **12 V across 10 Ω**, then **6 V across 10 Ω**, then **6 V across 30 Ω**.
+      simpler: |
+        More volts, more current. More ohms, less current.
+      deeper: |
+        The three currents are 1.20 A, 0.60 A and 0.20 A. You ranked them without calculating anything, which is a useful check on any calculation later.
+    variants:
+      - kind: order
+        prompt: |
+          Three circuits, each one battery and one resistor.
+
+          **Put them in order of current, smallest first.**
+        hints:
+          - "Compare the two with the same resistor, then the two with the same voltage."
+        items:
+          - { id: mid, text: "12 V across 60 Ω" }
+          - { id: high, text: "12 V across 20 Ω" }
+          - { id: low, text: "3 V across 60 Ω" }
+        answer: [low, mid, high]
+        topLabel: Smallest current
+        bottomLabel: Biggest current
+        correct: |
+          **Right.** With the same 60 Ω, 3 V drives less than 12 V. With the same 12 V, 60 Ω lets less through than 20 Ω.
+        recognized:
+          - order: [high, mid, low]
+            misconception: reversed-order
+            feedback: |
+              **Right order, upside down.** That runs from biggest to smallest.
+
+              The least voltage with the most resistance gives the smallest current, so 3 V across 60 Ω goes at the top.
+        fallback: |
+          **Not quite.** Same resistor (60 Ω): 3 V gives less than 12 V. Same voltage (12 V): 60 Ω gives less than 20 Ω.
+
+          So: **3 V across 60 Ω**, then **12 V across 60 Ω**, then **12 V across 20 Ω**.
+        simpler: |
+          Least push and most resistance: least current.
+        deeper: |
+          The currents are 0.05 A, 0.20 A and 0.60 A.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Choose the voltage and the resistance, and the current follows.**
+    points:
+      - More voltage, more current. Double one and the other doubles.
+      - More resistance, less current. Double the resistance and the current halves.
+      - Current can't be set on its own. To change it, change the voltage or the resistance.

@@ -1,0 +1,482 @@
+id: "1.5.4"
+title: "Ohm's law with real-world units"
+minutes: 5
+goal: Use Ohm's law with milliamps and kilohms without slipping by a thousand.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 5
+        showVolts: true
+        milli: true
+        parts:
+          - { id: r, kind: resistor, ohms: 1000 }
+        meters:
+          - { id: a, label: A, segment: 0, hidden: true }
+    prompt: |
+      So far the resistors have been tens of ohms. Most resistors in real electronics are far bigger: thousands of ohms.
+
+      Here a 5 V supply is connected to a **1 kΩ** resistor. Remember that 1 kΩ means 1,000 Ω.
+
+      **How much current flows?**
+    options:
+      - { id: b, text: "5 A" }
+      - { id: a, text: "5 mA, which is 0.005 A" }
+      - { id: c, text: "5,000 A" }
+      - { id: d, text: "0.2 mA" }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: ohmlab
+      config:
+        kilo: true
+        formula: true
+        volts: { value: 2, values: [2, 5, 10, 12] }
+        ohms: { value: 2, values: [1, 2, 5, 10] }
+    intro: |
+      **The same three dials, with real-world units.** The resistance is now in kilohms, and the current comes out in milliamps.
+
+      Under the dials, the sum is worked out twice: once the quick way, and once the long way in plain ohms and amps.
+    tasks:
+      - id: first
+        text: Set 5 V and 1 kΩ
+        event: set-5-1
+        caption: "5 mA. The long way: 5 ÷ 1,000 = 0.005 A, the same thing."
+      - id: second
+        text: Now 10 V and 2 kΩ
+        event: set-10-2
+        caption: "10 ÷ 2 = 5, and the dial reads 5 mA."
+      - id: third
+        text: Now 12 V and 10 kΩ. Try 12 ÷ 10 before you look
+        event: set-12-10
+        caption: "12 ÷ 10 = 1.2, and the dial reads 1.2 mA."
+    responses:
+      a: |
+        **Your guess: 5 mA. Correct.**
+
+        The long way: 1 kΩ is 1,000 Ω, so I = 5 ÷ 1,000 = 0.005 A. And 0.005 A is 5 mA.
+
+        The dials also showed a quicker way. Divide the volts by the *kilohms*, and the answer comes out already in *milliamps*: 5 ÷ 1 = 5 mA.
+      b: |
+        **Your guess: 5 A.**
+
+        That is 5 ÷ 1, and this is the classic slip. It treats 1 kΩ as if it were 1 Ω.
+
+        The "k" matters. 1 kΩ is 1,000 Ω, so I = 5 ÷ 1,000 = 0.005 A, which is **5 mA**. That is a thousand times smaller than 5 A.
+
+        The 5 isn't wrong, though. Volts divided by kilohms gives a correct number of *milliamps*.
+      c: |
+        **Your guess: 5,000 A.**
+
+        That multiplies 5 by 1,000. Resistance holds current back, so it divides. And a bigger resistance must give a *smaller* current.
+
+        I = 5 ÷ 1,000 = 0.005 A, which is **5 mA**.
+      d: |
+        **Your guess: 0.2 mA.**
+
+        That is 1 ÷ 5, upside down. The voltage goes on top.
+
+        I = 5 ÷ 1,000 = 0.005 A, which is **5 mA**. Or more quickly: 5 V ÷ 1 kΩ = 5 mA.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Make the units match first
+    figure:
+      scene: loop
+      config:
+        volts: 5
+        showVolts: true
+        milli: true
+        formula: true
+        parts:
+          - { id: r, kind: resistor, ohms: 1000 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+    body: |
+      **What is 2 meters plus 50 centimeters?** It isn't 52 of anything. You have to put both into the same unit first: 200 cm + 50 cm = 250 cm.
+
+      Ohm's law is the same. **I = V ÷ R works in volts, ohms and amps.** If a value arrives in kilohms or milliamps, convert it before you calculate.
+
+      The two conversions, from sections 1.2 and 1.4:
+
+      - **Kilohms to ohms: multiply by 1,000.** So 1 kΩ = 1,000 Ω, and 4.7 kΩ = 4,700 Ω.
+      - **Milliamps to amps: divide by 1,000.** So 20 mA = 0.020 A.
+
+      Then the sum is the one you already know:
+
+      I = 5 ÷ 1,000 = 0.005 A
+
+      An answer like 0.005 A is awkward to read, so convert it back at the end: 0.005 A = **5 mA**.
+
+      The slip to watch for is forgetting the "k", and writing 5 ÷ 1 = 5 A. That answer is a thousand times too big.
+    simpler: |
+      Turn everything into volts, ohms and amps. Then calculate.
+    deeper: |
+      Why are real resistors so big? Because most electronics runs on small currents. A chip's signal pins and its indicator lights need a few milliamps at most, and on a few volts that takes resistances in the thousands of ohms.
+
+      Small currents also mean less heat and longer battery life, which Chapter 4 takes up.
+    another: |
+      A recipe that needs 1.5 kg of flour is no use if your scale reads in grams, until you convert: 1,500 g. The amount of flour is the same. Only the way of writing it has changed.
+
+  - type: teach
+    title: "The shortcut: volts ÷ kilohms = milliamps"
+    body: |
+      Converting there and back every time is slow. There is a shortcut, and the dials were already using it:
+
+      **volts ÷ kilohms = milliamps**
+
+      So 5 V across 1 kΩ is 5 ÷ 1 = 5 mA. And 12 V across 10 kΩ is 12 ÷ 10 = 1.2 mA.
+
+      Why does that work? Kilohms make the resistance number a thousand times *smaller* than it is in ohms. Milliamps make the current number a thousand times *bigger* than it is in amps. The two thousands cancel.
+
+      The shortcut works for all three forms, as long as you keep to the same set of units:
+
+      - mA = V ÷ kΩ
+      - V = mA × kΩ
+      - kΩ = V ÷ mA
+
+      So there are two sets of units that work together:
+
+      - **volts, ohms, amps**
+      - **volts, kilohms, milliamps**
+
+      **Never mix the sets.** Milliamps with plain ohms, or amps with kilohms, will give an answer that is wrong by a thousand. If a problem mixes them, convert one value first.
+    breaks: |
+      The shortcut only works because kilo and milli are both a step of exactly one thousand.
+
+      Other pairings don't cancel so neatly. With megohms (millions of ohms) the current comes out in microamps. When in doubt, go back to plain volts, ohms and amps, which always work.
+    simpler: |
+      Volts ÷ kΩ gives mA. Don't mix mA with plain Ω.
+    deeper: |
+      Engineers almost always work in volts, kilohms and milliamps, because those are the sizes that turn up on a circuit board. The numbers stay small and easy: 3.3 V, 10 kΩ, 0.33 mA.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: nine-over-three-k
+    question:
+      kind: numeric
+      figure:
+        scene: loop
+        config:
+          volts: 9
+          showVolts: true
+          milli: true
+          parts:
+            - { id: r, kind: resistor, ohms: 3000 }
+          meters:
+            - { id: a, label: A, segment: 0, hidden: true }
+      prompt: |
+        A 9 V battery is connected to a 3 kΩ resistor.
+
+        **What current flows, in milliamps?**
+      template: "I = {ma}"
+      blanks:
+        - { id: ma, answer: 3, unit: mA }
+      hints:
+        - "Volts ÷ kilohms = milliamps."
+        - "9 ÷ 3 = ?"
+      correct: |
+        **Right: 3 mA.**
+
+        The shortcut: 9 V ÷ 3 kΩ = 3 mA. The long way: 9 ÷ 3,000 = 0.003 A, which is the same thing.
+      recognized:
+        - when: { ma: 0.003 }
+          misconception: amps-in-a-milliamp-box
+          feedback: |
+            **Right current, wrong unit.** 0.003 is the answer in *amps*: 9 ÷ 3,000 = 0.003 A.
+
+            The box asks for milliamps. Multiply by 1,000: 0.003 A = **3 mA**.
+        - when: { ma: 27 }
+          misconception: multiplies-instead
+          feedback: |
+            **Not quite.** That multiplies 9 by 3. Resistance divides.
+
+            9 V ÷ 3 kΩ = **3 mA**.
+        - when: { ma: 3000 }
+          misconception: kilo-slip
+          feedback: |
+            **A thousand times too big.** 3,000 mA would be 3 A, which is what 9 V drives through 3 Ω, not 3 kΩ.
+
+            9 V ÷ 3 kΩ = **3 mA**.
+      fallback: |
+        **Not quite.** Volts divided by kilohms gives milliamps.
+
+        9 V ÷ 3 kΩ = **3 mA**.
+      simpler: |
+        9 ÷ 3 = 3, and V ÷ kΩ gives mA.
+      deeper: |
+        A 9 V battery can keep up 3 mA for several days without a rest. Small currents are a large part of why real circuits use big resistors.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 12 V supply is connected to a 4 kΩ resistor.
+
+          **What current flows, in milliamps?**
+        template: "I = {ma}"
+        blanks:
+          - { id: ma, answer: 3, unit: mA }
+        hints:
+          - "Volts ÷ kilohms = milliamps."
+        correct: |
+          **Right: 3 mA.** 12 V ÷ 4 kΩ = 3 mA.
+        recognized:
+          - when: { ma: 0.003 }
+            misconception: amps-in-a-milliamp-box
+            feedback: |
+              **Right current, wrong unit.** 0.003 is the answer in amps. In milliamps it is **3 mA**.
+          - when: { ma: 48 }
+            misconception: multiplies-instead
+            feedback: |
+              **Not quite.** That multiplies. Resistance divides: 12 V ÷ 4 kΩ = **3 mA**.
+        fallback: |
+          **Not quite.** 12 V ÷ 4 kΩ = **3 mA**.
+        simpler: |
+          12 ÷ 4 = 3, and V ÷ kΩ gives mA.
+        deeper: |
+          The long way gives the same result: 12 ÷ 4,000 = 0.003 A.
+
+  - type: question
+    id: missing-k
+    question:
+      kind: choice
+      prompt: |
+        A student has a 12 V supply and a 4 kΩ resistor. Their working reads:
+
+        *"I = 12 ÷ 4 = 3 A"*
+
+        **What went wrong?**
+      hints:
+        - "What does the k in 4 kΩ stand for?"
+      options:
+        - id: a
+          text: "They ignored the k. 4 kΩ is 4,000 Ω, so the current is 3 mA."
+          correct: true
+          short: "Volts ÷ kilohms gives milliamps, not amps."
+          feedback: |
+            **Right.** The number 3 is fine, but the unit is not. Volts divided by kilohms gives milliamps: 3 mA, a thousand times smaller than 3 A.
+        - id: b
+          text: "Nothing. 3 A is correct."
+          misconception: kilo-slip
+          short: "4 kΩ is 4,000 Ω. The current is 3 mA."
+          feedback: |
+            **Not quite.** 3 A is what 12 V would drive through 4 Ω. This resistor is 4 kΩ, a thousand times more.
+
+            **They ignored the k.** The current is 3 mA.
+        - id: c
+          text: "They divided upside down. It should be 4 ÷ 12."
+          misconception: divides-upside-down
+          short: "12 ÷ 4 is the right way up. The unit is the slip."
+          feedback: |
+            **Not quite.** The voltage is on top, where it belongs. The slip is in the units.
+
+            **They ignored the k.** 12 V ÷ 4 kΩ = 3 mA, not 3 A.
+        - id: d
+          text: "The answer should be 3 kA, because the resistor is in kilohms."
+          misconception: prefix-carries-over
+          short: "A bigger resistance gives a smaller current: mA, not kA."
+          feedback: |
+            **Not quite.** It is tempting to carry the k across to the answer. But resistance is underneath in the formula, so a thousand times more resistance gives a thousand times *less* current.
+
+            **They ignored the k.** The current is 3 mA.
+      simpler: |
+        kΩ underneath gives mA on top.
+      deeper: |
+        The difference matters in practice. 3 mA would barely light an indicator. 3 A would need thick wire and would empty a small battery in minutes.
+    variants:
+      - kind: choice
+        prompt: |
+          A 10 V supply is connected to a 2 kΩ resistor.
+
+          **Which answer is right?**
+        hints:
+          - "Volts ÷ kilohms = milliamps."
+        options:
+          - id: a
+            text: "5 mA"
+            correct: true
+            short: "10 V ÷ 2 kΩ = 5 mA."
+            feedback: |
+              **Right.** 10 V ÷ 2 kΩ = 5 mA. The long way: 10 ÷ 2,000 = 0.005 A.
+          - id: b
+            text: "5 A"
+            misconception: kilo-slip
+            short: "That ignores the k. It is 5 mA."
+            feedback: |
+              **Not quite.** That treats 2 kΩ as 2 Ω. With kilohms underneath, the answer is in milliamps: **5 mA**.
+          - id: c
+            text: "20 mA"
+            misconception: multiplies-instead
+            short: "That multiplies. 10 ÷ 2 = 5 mA."
+            feedback: |
+              **Not quite.** That multiplies 10 by 2. Resistance divides: 10 V ÷ 2 kΩ = **5 mA**.
+          - id: d
+            text: "0.2 mA"
+            misconception: divides-upside-down
+            short: "That is 2 ÷ 10. The voltage goes on top: 5 mA."
+            feedback: |
+              **Upside down.** That is 2 ÷ 10. The voltage goes on top: 10 V ÷ 2 kΩ = **5 mA**.
+        simpler: |
+          10 ÷ 2 = 5, and V ÷ kΩ gives mA.
+        deeper: |
+          You set exactly this on the dials: 10 V and 2 kΩ gave 5 mA.
+
+  - type: question
+    id: pick-for-ten-milliamps
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        A 5 V supply should drive **10 mA** through a single resistor.
+
+        **What resistance is needed, in ohms?**
+      template: "R = {ohms}"
+      blanks:
+        - { id: ohms, answer: 500, unit: Ω }
+      hints:
+        - "R = V ÷ I. The units have to match first."
+        - "Either turn 10 mA into 0.010 A, or use V ÷ mA = kΩ and then convert to ohms."
+      correct: |
+        **Right: 500 Ω.**
+
+        Long way: 10 mA = 0.010 A, and R = 5 ÷ 0.010 = 500 Ω. Shortcut: 5 V ÷ 10 mA = 0.5 kΩ, which is 500 Ω.
+      recognized:
+        - when: { ohms: 0.5 }
+          misconception: kilohms-in-an-ohm-box
+          feedback: |
+            **Right resistance, wrong unit.** 5 V ÷ 10 mA = 0.5, but volts divided by milliamps gives *kilohms*.
+
+            0.5 kΩ = **500 Ω**.
+        - when: { ohms: 50 }
+          misconception: multiplies-instead
+          feedback: |
+            **Not quite.** That multiplies 5 by 10. To find a resistance, divide the voltage by the current.
+
+            5 V ÷ 0.010 A = **500 Ω**.
+        - when: { ohms: 2 }
+          misconception: divides-upside-down
+          feedback: |
+            **Upside down.** That is 10 ÷ 5. The voltage goes on top, and the units need to match.
+
+            5 V ÷ 0.010 A = **500 Ω**.
+      fallback: |
+        **Not quite.** Put the current into amps first: 10 mA = 0.010 A.
+
+        R = V ÷ I = 5 ÷ 0.010 = **500 Ω**.
+      simpler: |
+        5 V ÷ 10 mA = 0.5 kΩ = 500 Ω.
+      deeper: |
+        There is no 500 Ω in the common set of values. A designer would reach for 470 Ω or 560 Ω, giving a little more or a little less than 10 mA.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 12 V supply should drive **4 mA** through a single resistor.
+
+          **What resistance is needed, in kilohms?**
+        template: "R = {kohms}"
+        blanks:
+          - { id: kohms, answer: 3, unit: kΩ }
+        hints:
+          - "V ÷ mA = kΩ"
+        correct: |
+          **Right: 3 kΩ.** 12 V ÷ 4 mA = 3 kΩ.
+        recognized:
+          - when: { kohms: 3000 }
+            misconception: ohms-in-a-kilohm-box
+            feedback: |
+              **Right resistance, wrong unit.** 3,000 is the answer in ohms. The box asks for kilohms: **3 kΩ**.
+          - when: { kohms: 48 }
+            misconception: multiplies-instead
+            feedback: |
+              **Not quite.** That multiplies. To find a resistance, divide: 12 V ÷ 4 mA = **3 kΩ**.
+        fallback: |
+          **Not quite.** Volts divided by milliamps gives kilohms: 12 ÷ 4 = **3 kΩ**.
+        simpler: |
+          12 ÷ 4 = 3, and V ÷ mA gives kΩ.
+        deeper: |
+          Check it forwards: 12 V ÷ 3 kΩ = 4 mA.
+
+  - type: question
+    id: mixed-set
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A current of **20 mA** flows through a **150 Ω** resistor.
+
+        **What is the voltage across the resistor?**
+      template: "V = {volts}"
+      blanks:
+        - { id: volts, answer: 3, unit: V }
+      hints:
+        - "Milliamps and plain ohms are from different sets. Convert one of them first."
+        - "20 mA = 0.020 A. Then V = I × R."
+      correct: |
+        **Right: 3 V.**
+
+        20 mA = 0.020 A, and V = I × R = 0.020 × 150 = 3 V.
+      recognized:
+        - when: { volts: 3000 }
+          misconception: mixes-unit-sets
+          feedback: |
+            **A thousand times too big.** That is 20 × 150, which mixes milliamps with plain ohms.
+
+            Convert first: 20 mA = 0.020 A. Then V = 0.020 × 150 = **3 V**.
+        - when: { volts: 7.5 }
+          misconception: divides-instead-of-multiplying
+          feedback: |
+            **Not quite.** That is 150 ÷ 20. To find a voltage, multiply the current by the resistance.
+
+            20 mA = 0.020 A, and V = 0.020 × 150 = **3 V**.
+      fallback: |
+        **Not quite.** The current is in milliamps and the resistance is in plain ohms, so convert first: 20 mA = 0.020 A.
+
+        V = I × R = 0.020 × 150 = **3 V**.
+      simpler: |
+        0.020 A × 150 Ω = 3 V.
+      deeper: |
+        You could convert the other value: 150 Ω = 0.15 kΩ, and 20 mA × 0.15 kΩ = 3 V. Either way works, as long as both values end up in the same set.
+    variants:
+      - kind: numeric
+        prompt: |
+          A current of **5 mA** flows through a **600 Ω** resistor.
+
+          **What is the voltage across the resistor?**
+        template: "V = {volts}"
+        blanks:
+          - { id: volts, answer: 3, unit: V }
+        hints:
+          - "5 mA = 0.005 A. Then V = I × R."
+        correct: |
+          **Right: 3 V.** 5 mA = 0.005 A, and V = 0.005 × 600 = 3 V.
+        recognized:
+          - when: { volts: 3000 }
+            misconception: mixes-unit-sets
+            feedback: |
+              **A thousand times too big.** That is 5 × 600, which mixes milliamps with plain ohms.
+
+              Convert first: 5 mA = 0.005 A. Then V = 0.005 × 600 = **3 V**.
+          - when: { volts: 120 }
+            misconception: divides-instead-of-multiplying
+            feedback: |
+              **Not quite.** That is 600 ÷ 5. To find a voltage, multiply.
+
+              5 mA = 0.005 A, and V = 0.005 × 600 = **3 V**.
+        fallback: |
+          **Not quite.** Convert first: 5 mA = 0.005 A. Then V = I × R = 0.005 × 600 = **3 V**.
+        simpler: |
+          0.005 A × 600 Ω = 3 V.
+        deeper: |
+          Or: 600 Ω = 0.6 kΩ, and 5 mA × 0.6 kΩ = 3 V.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Make the units match before you calculate.** Volts ÷ kilohms = milliamps.
+    points:
+      - Ohm's law works in volts, ohms and amps. Convert kilohms and milliamps first.
+      - "The shortcut: volts, kilohms and milliamps also work together as a set."
+      - Never mix the two sets. A missing k makes the answer wrong by a thousand.

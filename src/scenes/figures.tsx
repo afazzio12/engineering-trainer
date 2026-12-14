@@ -881,3 +881,361 @@ export function HeightsFigure({ config }: FigureProps) {
     </svg>
   );
 }
+
+// ---------- Current against voltage: the graph used for Ohm's law ----------
+
+interface PlotSeries {
+  color: string;
+  /** The current (in the plot's own unit) at a given voltage. */
+  at: (volts: number) => number;
+}
+
+/** Steps for an axis: a few round numbers that cover the range. */
+function axisTicks(max: number, step: number): number[] {
+  return Array.from({ length: Math.floor(max / step + 1e-9) + 1 }, (_, k) => Number((k * step).toFixed(6)));
+}
+
+/**
+ * A graph of current (up) against voltage (across).
+ * `mark` puts a dot on every line at that voltage, with dashed guides to the axes when `guides` is set.
+ */
+function IVPlot({ maxVolts, maxAmps, xStep, yStep, unit = 'A', series, mark, guides = false, label }: { maxVolts: number; maxAmps: number; xStep: number; yStep: number; unit?: string; series: PlotSeries[]; mark?: number; guides?: boolean; label: string }) {
+  const X0 = 46;
+  const X1 = 384;
+  const Y0 = 176;
+  const Y1 = 30;
+  const x = (v: number) => X0 + ((X1 - X0) * v) / maxVolts;
+  const y = (i: number) => Y0 - ((Y0 - Y1) * Math.min(i, maxAmps * 1.04)) / maxAmps;
+  return (
+    <svg viewBox="0 0 400 214" className="w-full" role="img" aria-label={label}>
+      {axisTicks(maxAmps, yStep).map((t) => (
+        <g key={`y${t}`}>
+          <line x1={X0} y1={y(t)} x2={X1} y2={y(t)} stroke={INK} strokeWidth={1} opacity={t === 0 ? 0 : 0.12} />
+          <text x={X0 - 7} y={y(t) + 4} textAnchor="end" fontSize={12} fill={INK} opacity={0.8}>
+            {t}
+          </text>
+        </g>
+      ))}
+      {axisTicks(maxVolts, xStep).map((t) => (
+        <g key={`x${t}`}>
+          <line x1={x(t)} y1={Y0} x2={x(t)} y2={Y0 + 5} stroke={INK} strokeWidth={1.25} />
+          <text x={x(t)} y={Y0 + 19} textAnchor="middle" fontSize={12} fill={INK} opacity={0.8}>
+            {t}
+          </text>
+        </g>
+      ))}
+      <path d={`M${X0} ${Y1 - 8} V${Y0} H${X1 + 6}`} fill="none" stroke={INK} strokeWidth={1.75} strokeLinecap="round" />
+      <text x={X0 - 36} y={12} fontSize={12.5} fontWeight={600} fill={INK}>
+        current ({unit})
+      </text>
+      <text x={X1 + 6} y={Y0 + 35} textAnchor="end" fontSize={12.5} fontWeight={600} fill={INK}>
+        voltage (V)
+      </text>
+      {series.map((line, k) => (
+        <polyline key={k} points={Array.from({ length: 61 }, (_, j) => (maxVolts * j) / 60).filter((v) => line.at(v) <= maxAmps * 1.04).map((v) => `${x(v).toFixed(1)},${y(line.at(v)).toFixed(1)}`).join(' ')} fill="none" stroke={line.color} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" style={{ transition: 'all 0.15s' }} />
+      ))}
+      {mark !== undefined && (
+        <g>
+          {guides ? (
+            series.slice(0, 1).map((line, k) => <path key={k} d={`M${x(mark)} ${Y0} V${y(line.at(mark))} H${X0}`} fill="none" stroke={INK} strokeWidth={1.25} strokeDasharray="4 4" opacity={0.6} />)
+          ) : (
+            <line x1={x(mark)} y1={Y0} x2={x(mark)} y2={Y1} stroke={INK} strokeWidth={1.25} strokeDasharray="4 4" opacity={0.6} />
+          )}
+          {series.map((line, k) => (
+            <circle key={k} cx={x(mark)} cy={y(line.at(mark))} r={6.5} fill={line.color} stroke={FACE} strokeWidth={2} />
+          ))}
+        </g>
+      )}
+    </svg>
+  );
+}
+
+/** A current the way these pictures print it: two decimal places, or three when two would hide something. */
+function tidyAmps(amps: number): string {
+  return `${Math.abs(amps * 100 - Math.round(amps * 100)) < 1e-6 ? amps.toFixed(2) : amps.toFixed(3)} A`;
+}
+
+// ---------- Three dials: set the voltage and the resistance, and the current follows ----------
+
+interface DialSetting {
+  value: number;
+  values: number[];
+}
+
+/**
+ * config.volts / config.ohms: { value, values }: where each dial starts, and the settings its slider steps through.
+ * config.kilo: the resistance is in kilohms and the current in milliamps.
+ * config.formula: show Ohm's law worked out with the dials' numbers.
+ * config.graph: false leaves the graph out.
+ */
+export function OhmLabFigure({ config, interactive, onEvent }: FigureProps) {
+  const voltsDial = (config?.volts as DialSetting | undefined) ?? { value: 6, values: [3, 6, 9, 12] };
+  const ohmsDial = (config?.ohms as DialSetting | undefined) ?? { value: 10, values: [10, 20, 30, 60] };
+  const kilo = config?.kilo === true;
+  const [volts, setVolts] = useState(voltsDial.value);
+  const [ohms, setOhms] = useState(ohmsDial.value);
+  const [nudged, setNudged] = useState(false);
+
+  // In kilohm mode the current comes out in milliamps: volts ÷ kilohms = milliamps.
+  const current = volts / ohms;
+  const unit = kilo ? 'mA' : 'A';
+  const shownCurrent = kilo ? `${Number(current.toFixed(2))} mA` : tidyAmps(current);
+  const shownOhms = `${ohms} ${kilo ? 'kΩ' : 'Ω'}`;
+  const maxVolts = Math.max(...voltsDial.values);
+  const maxCurrent = maxVolts / Math.min(...ohmsDial.values);
+
+  const change = (v: number, r: number) => {
+    setVolts(v);
+    setOhms(r);
+    if (v !== volts) onEvent?.(`volts-${v.toFixed(1)}`);
+    if (r !== ohms) onEvent?.(`ohms-${r}`);
+    onEvent?.(`set-${v}-${r}`);
+    onEvent?.(`reads-${(v / r).toFixed(2)}`);
+  };
+  const dial = 'flex flex-col items-center rounded-2xl border px-1 py-2 text-center';
+  const slider = (name: string, shown: string, setting: DialSetting, now: number, pick: (value: number) => void) => (
+    <label className="flex w-full max-w-xs flex-col items-center gap-1 text-sm font-medium">
+      {name}: {shown}
+      <input type="range" className="w-full accent-ink" min={0} max={setting.values.length - 1} step={1} value={Math.max(0, setting.values.indexOf(now))} onChange={(e) => pick(setting.values[Number(e.target.value)])} />
+    </label>
+  );
+
+  return (
+    <div className="mx-auto w-full max-w-md">
+      <div className="mb-3 grid grid-cols-3 gap-2" role="group" aria-label={`Voltage ${volts} V, resistance ${shownOhms}, current ${shownCurrent}`}>
+        <div className={`${dial} border-mist bg-card`}>
+          <span className="text-xs text-ink-soft">Voltage</span>
+          <span className="text-xl font-bold tabular-nums">{volts} V</span>
+          <span className="text-xs text-ink-soft">you set</span>
+        </div>
+        <div className={`${dial} border-mist bg-card`}>
+          <span className="text-xs text-ink-soft">Resistance</span>
+          <span className="text-xl font-bold tabular-nums">{shownOhms}</span>
+          <span className="text-xs text-ink-soft">you set</span>
+        </div>
+        <button
+          className={`${dial} border-glow bg-glow-soft`}
+          disabled={!interactive}
+          aria-label={`Current: ${shownCurrent}. This dial has no knob: it follows the other two.`}
+          onClick={() => {
+            setNudged(true);
+            onEvent?.('locked');
+          }}
+        >
+          <span className="text-xs text-ink-soft">Current</span>
+          <span className="text-xl font-bold tabular-nums">{shownCurrent}</span>
+          <span className="text-xs text-ink-soft">follows</span>
+        </button>
+      </div>
+      {nudged && (
+        <p className="mt-2 mb-0 rounded-xl bg-glow-soft px-3 py-2 text-center text-sm" role="status">
+          The current dial has no knob. It shows whatever the voltage and the resistance produce between them.
+        </p>
+      )}
+      {config?.formula === true && (
+        <p className="mt-2 mb-0 text-center text-[1.05rem]" role="status">
+          {kilo ? (
+            <>
+              {volts} V ÷ {ohms} kΩ = <strong>{shownCurrent}</strong>
+              <span className="block text-sm text-ink-soft">
+                the long way: {volts} V ÷ {(ohms * 1000).toLocaleString('en-US')} Ω = {Number((volts / (ohms * 1000)).toPrecision(3))} A
+              </span>
+            </>
+          ) : (
+            <>
+              I = V ÷ R = {volts} ÷ {ohms} = <strong>{shownCurrent}</strong>
+            </>
+          )}
+        </p>
+      )}
+      {config?.graph !== false && (
+        <div className="mt-2">
+          <IVPlot maxVolts={maxVolts} maxAmps={maxCurrent} xStep={maxVolts / 4} yStep={maxCurrent / 4} unit={unit} series={[{ color: BLUE, at: (v) => v / ohms }]} mark={volts} guides label={`A graph of current against voltage for a ${shownOhms} resistor: a straight line through zero. At ${volts} V the current is ${shownCurrent}.`} />
+        </div>
+      )}
+      {interactive && (
+        <div className="mt-1 mb-3 flex flex-col items-center gap-2">
+          {slider('Voltage', `${volts} V`, voltsDial, volts, (v) => change(v, ohms))}
+          {slider('Resistance', shownOhms, ohmsDial, ohms, (r) => change(volts, r))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- A graph of current against voltage for one or more parts ----------
+
+interface GraphSeries {
+  label: string;
+  /** A fixed resistance: a straight line. */
+  ohms?: number;
+  /** Or measured points, [volts, amps], joined up: for parts that don't keep to one resistance. */
+  points?: [number, number][];
+}
+
+function seriesCurrent(line: GraphSeries, volts: number): number {
+  if (line.ohms !== undefined) return volts / line.ohms;
+  const pts = line.points ?? [];
+  // The slope at each measured point, taken from its neighbors, so the line bends smoothly through the points.
+  const slope = (k: number) => {
+    const lo = pts[Math.max(0, k - 1)];
+    const hi = pts[Math.min(pts.length - 1, k + 1)];
+    return (hi[1] - lo[1]) / (hi[0] - lo[0]);
+  };
+  for (let k = 1; k < pts.length; k++) {
+    if (volts <= pts[k][0]) {
+      const [v0, i0] = pts[k - 1];
+      const [v1, i1] = pts[k];
+      const h = v1 - v0;
+      const t = (volts - v0) / h;
+      return (2 * t ** 3 - 3 * t ** 2 + 1) * i0 + (t ** 3 - 2 * t ** 2 + t) * h * slope(k - 1) + (-2 * t ** 3 + 3 * t ** 2) * i1 + (t ** 3 - t ** 2) * h * slope(k);
+    }
+  }
+  return pts.length ? pts[pts.length - 1][1] : 0;
+}
+
+const SERIES_COLORS = [BLUE, AMBER, 'var(--color-leaf)'];
+
+/**
+ * config.maxVolts, config.maxAmps, config.xStep, config.yStep: the axes.
+ * config.series: the lines to draw (see GraphSeries).
+ * config.probe: { value, min, max, step }: a voltage the learner can slide, with each line's current read off.
+ * config.ratio: also show voltage ÷ current for each line at that voltage.
+ */
+export function GraphFigure({ config, interactive, onEvent }: FigureProps) {
+  const lines = (config?.series as GraphSeries[] | undefined) ?? [];
+  const probe = config?.probe as { value: number; min: number; max: number; step: number } | undefined;
+  const [volts, setVolts] = useState(probe?.value);
+  const maxVolts = (config?.maxVolts as number | undefined) ?? 6;
+  const maxAmps = (config?.maxAmps as number | undefined) ?? 0.3;
+  const ratio = config?.ratio === true;
+  return (
+    <div className="mx-auto w-full max-w-md">
+      <IVPlot
+        maxVolts={maxVolts}
+        maxAmps={maxAmps}
+        xStep={(config?.xStep as number | undefined) ?? maxVolts / 6}
+        yStep={(config?.yStep as number | undefined) ?? maxAmps / 3}
+        series={lines.map((line, k) => ({ color: SERIES_COLORS[k % SERIES_COLORS.length], at: (v) => seriesCurrent(line, v) }))}
+        mark={volts}
+        label={`A graph of current against voltage. ${lines.map((line) => `${line.label}: ${line.ohms !== undefined ? 'a straight line through zero' : 'a line that bends, rising more slowly as the voltage goes up'}`).join('. ')}.`}
+      />
+      <ul className="m-0 mt-1 mb-3 flex list-none flex-col gap-1 p-0 text-sm">
+        {lines.map((line, k) => {
+          const amps = volts === undefined ? undefined : seriesCurrent(line, volts);
+          return (
+            <li key={line.label} className="flex items-baseline gap-2">
+              <span className="inline-block h-1.5 w-6 shrink-0 translate-y-[-3px] rounded-full" style={{ background: SERIES_COLORS[k % SERIES_COLORS.length] }} />
+              <span>
+                <strong>{line.label}</strong>
+                {amps !== undefined && volts !== undefined && (
+                  <span role="status">
+                    : at {volts} V it carries <strong>{amps.toFixed(2)} A</strong>
+                    {ratio && amps > 0 && (
+                      <>
+                        . {volts} ÷ {amps.toFixed(2)} = <strong>{Number((volts / amps).toFixed(1))} Ω</strong>
+                      </>
+                    )}
+                  </span>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {interactive && probe && volts !== undefined && (
+        <div className="mt-2 mb-3 flex flex-col items-center">
+          <label className="flex w-full max-w-xs flex-col items-center gap-1 text-sm font-medium">
+            Voltage: {volts} V
+            <input
+              type="range"
+              className="w-full accent-ink"
+              min={probe.min}
+              max={probe.max}
+              step={probe.step}
+              value={volts}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setVolts(v);
+                onEvent?.(`volts-${v.toFixed(1)}`);
+              }}
+            />
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- One fact, three ways round: V = I × R ----------
+
+/**
+ * config.volts, config.amps, config.ohms: three numbers that fit together (volts = amps × ohms).
+ * The learner covers one card, and the picture shows how the other two give it back.
+ */
+export function FamilyFigure({ config, interactive, onEvent }: FigureProps) {
+  const volts = (config?.volts as number | undefined) ?? 12;
+  const amps = (config?.amps as number | undefined) ?? 3;
+  const ohms = (config?.ohms as number | undefined) ?? 4;
+  const [hidden, setHidden] = useState<'v' | 'i' | 'r' | null>(null);
+  const cards = [
+    { key: 'v' as const, letter: 'V', name: 'voltage', value: `${volts} V` },
+    { key: 'i' as const, letter: 'I', name: 'current', value: `${amps} A` },
+    { key: 'r' as const, letter: 'R', name: 'resistance', value: `${ohms} Ω` },
+  ];
+  const working = {
+    v: { rule: 'V = I × R', sum: `${amps} A × ${ohms} Ω`, result: `${volts} V` },
+    i: { rule: 'I = V ÷ R', sum: `${volts} V ÷ ${ohms} Ω`, result: `${amps} A` },
+    r: { rule: 'R = V ÷ I', sum: `${volts} V ÷ ${amps} A`, result: `${ohms} Ω` },
+  };
+  const card = (c: (typeof cards)[number]) => {
+    const covered = hidden === c.key;
+    return (
+      <button
+        key={c.key}
+        disabled={!interactive}
+        aria-pressed={covered}
+        aria-label={covered ? `${c.name}: covered. Tap to show it again.` : `${c.name}: ${c.value}. Tap to cover it.`}
+        className={`flex min-w-0 flex-1 flex-col items-center rounded-2xl border-2 px-1 py-2 ${covered ? 'border-dashed border-ink bg-glow-soft' : 'border-mist bg-card'}`}
+        onClick={() => {
+          setHidden(covered ? null : c.key);
+          if (!covered) onEvent?.(`find-${c.key}`);
+        }}
+      >
+        <span className="text-xs text-ink-soft">{c.name}</span>
+        <span className="text-2xl font-bold tabular-nums">{covered ? '?' : c.value}</span>
+        <span className="text-sm font-semibold">{c.letter}</span>
+      </button>
+    );
+  };
+  return (
+    <div className="mx-auto w-full max-w-md">
+      <div className="flex items-center gap-1.5">
+        {card(cards[0])}
+        <span className="text-xl font-bold">=</span>
+        {card(cards[1])}
+        <span className="text-xl font-bold">×</span>
+        {card(cards[2])}
+      </div>
+      <p className="mt-3 mb-3 rounded-xl border border-mist bg-card px-3 py-2 text-center" role="status">
+        {hidden === null ? (
+          interactive ? (
+            'Tap a card to cover it, as if you didn’t know that number.'
+          ) : (
+            <>
+              <strong>V = I × R</strong>
+            </>
+          )
+        ) : (
+          <>
+            <span className="block text-sm text-ink-soft">The other two give it back:</span>
+            <strong>{working[hidden].rule}</strong>
+            <span className="block text-[1.05rem]">
+              {working[hidden].sum} = <strong>{working[hidden].result}</strong>
+            </span>
+          </>
+        )}
+      </p>
+    </div>
+  );
+}

@@ -1,0 +1,494 @@
+id: "1.5.3"
+title: "Rearranging: finding V or R"
+minutes: 5
+goal: Rearrange Ohm's law to find whichever of the three is missing.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: loop
+      config:
+        volts: 10
+        expectCurrent: 0.5
+        parts:
+          - { id: r, kind: resistor, ohms: 20 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+    prompt: |
+      The label has worn off this battery, and you have no voltmeter.
+
+      But the resistor is marked 20 Ω, and the meter reads **0.50 A**.
+
+      **Can you work out the battery's voltage?**
+    options:
+      - { id: b, text: "No. A voltage can only be found by measuring it." }
+      - { id: c, text: "Yes: 20 ÷ 0.5 = 40 V." }
+      - { id: a, text: "Yes: 0.5 × 20 = 10 V." }
+      - { id: d, text: "Yes: 20 + 0.5 = 20.5 V." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: family
+      config:
+        volts: 12
+        amps: 3
+        ohms: 4
+    intro: |
+      **Start with plain numbers: 12 = 3 × 4.** If one of those three went missing, you could get it back from the other two.
+
+      The cards say the same thing about a circuit: 12 V = 3 A × 4 Ω.
+
+      Cover each card in turn, and see how the other two give it back.
+    tasks:
+      - id: v
+        text: Cover the voltage
+        event: find-v
+        caption: "Multiply the other two: 3 × 4 = 12 V."
+      - id: i
+        text: Cover the current
+        event: find-i
+        caption: "12 ÷ 4 = 3 A. This is the form from the last lesson."
+      - id: r
+        text: Cover the resistance
+        event: find-r
+        caption: "12 ÷ 3 = 4 Ω."
+    responses:
+      a: |
+        **Your guess: yes, 0.5 × 20 = 10 V. Correct.**
+
+        With the voltage card covered, the other two were multiplied to get it back. The same works for the mystery battery: 0.5 A × 20 Ω = 10 V.
+
+        Any two of the three numbers are enough to find the third.
+      b: |
+        **Your guess: no, a voltage has to be measured.**
+
+        Measuring is one way. But the three numbers in a circuit are tied together, so two of them are always enough to find the third.
+
+        With the voltage card covered, the other two were multiplied to get it back. For the mystery battery: 0.5 A × 20 Ω = **10 V**.
+      c: |
+        **Your guess: yes, 20 ÷ 0.5 = 40 V.**
+
+        You were right that it can be worked out. The sum is the wrong one, though.
+
+        With the voltage card covered, the other two were *multiplied*: 3 × 4 = 12. Voltage is the current times the resistance.
+
+        For the mystery battery: 0.5 A × 20 Ω = **10 V**.
+      d: |
+        **Your guess: yes, 20 + 0.5 = 20.5 V.**
+
+        You were right that it can be worked out. But ohms and amps are different kinds of thing, and can't be added together.
+
+        With the voltage card covered, the other two were *multiplied*: 3 × 4 = 12.
+
+        For the mystery battery: 0.5 A × 20 Ω = **10 V**.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: One fact, three ways round
+    figure:
+      scene: family
+      config:
+        volts: 12
+        amps: 3
+        ohms: 4
+    body: |
+      **12 = 3 × 4.** If you know that, you also know that 12 ÷ 4 = 3, and that 12 ÷ 3 = 4. Nobody learns those as three separate facts. They are one fact, seen from three sides.
+
+      Ohm's law is the same. It can be written three ways:
+
+      - **V = I × R** finds the voltage
+      - **I = V ÷ R** finds the current
+      - **R = V ÷ I** finds the resistance
+
+      **These are not three laws.** They are one relationship, and each line is just that relationship turned to face a different way.
+
+      So there is only one thing to remember: **V = I × R**. Voltage is the other two multiplied together.
+
+      To find either of the others, divide the voltage by the one you already have. Want the current? Divide V by R. Want the resistance? Divide V by I.
+    breaks: |
+      12 = 3 × 4 works whichever way round you say it. Circuits add one condition: the three numbers must all belong to the *same* part of the circuit.
+
+      The voltage across one resistor goes with the current through that resistor and with that resistor's resistance. Chapter 3 leans on this a great deal.
+    simpler: |
+      Remember V = I × R. To get I or R, divide V by the other one.
+    deeper: |
+      Rearranging a formula means doing the same thing to both sides, so that it stays true.
+
+      Start with V = I × R. Divide both sides by R, and the R on the right cancels: V ÷ R = I. Start again and divide both sides by I: V ÷ I = R.
+
+      Every formula in this course can be turned round the same way.
+    another: |
+      Many people picture a triangle: V in the top half, with I and R side by side underneath.
+
+      Cover the letter you want with a finger. If the two you can still see are side by side, multiply them. If one is above the other, divide the top by the bottom.
+
+  - type: teach
+    title: Which form for which job
+    figure:
+      scene: loop
+      config:
+        volts: 6
+        showVolts: true
+        formula: true
+        parts:
+          - { id: r, kind: resistor, ohms: 30 }
+        meters:
+          - { id: a, label: A, segment: 0 }
+    body: |
+      Each way round answers a different practical question.
+
+      **"How much current will flow?"** Use I = V ÷ R. This is for checking a design before you build it. A 6 V battery across 30 Ω gives 6 ÷ 30 = 0.2 A, as above.
+
+      **"Which resistor do I need?"** Use R = V ÷ I. This is the one designers use most. Say you have a 6 V battery and want exactly 0.2 A to flow:
+
+      R = 6 ÷ 0.2 = **30 Ω**
+
+      **"What voltage is this?"** Use V = I × R. If 0.2 A is flowing through a 30 Ω resistor, the voltage across it must be:
+
+      V = 0.2 × 30 = **6 V**
+
+      One warning about dividing by a number smaller than 1, such as 0.2. The answer comes out *bigger* than what you started with: 6 ÷ 0.2 = 30. That surprises people, but it is right. To hold the current down to a fraction of an amp takes a good deal of resistance.
+    simpler: |
+      Know two, find the third. Multiply for V. Divide V by the other one for I or R.
+    deeper: |
+      R = V ÷ I is how a multimeter measures resistance. It puts a small, known voltage across the part, measures the tiny current that flows, and does the division for you.
+
+      That is also why a part must be disconnected from its circuit before you measure its resistance. Any other current flowing through it would spoil the sum.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: find-volts
+    question:
+      kind: numeric
+      figure:
+        scene: loop
+        config:
+          volts: 6
+          expectCurrent: 0.4
+          parts:
+            - { id: r, kind: resistor, ohms: 15 }
+          meters:
+            - { id: a, label: A, segment: 0 }
+      prompt: |
+        The meter reads **0.40 A**, and the resistor is 15 Ω.
+
+        **What is the battery's voltage?**
+      template: "V = {volts}"
+      blanks:
+        - { id: volts, answer: 6, unit: V }
+      hints:
+        - "Which form finds the voltage?"
+        - "V = I × R = 0.4 × 15"
+      correct: |
+        **Right: 6 V.**
+
+        V = I × R = 0.4 × 15 = 6 V.
+      recognized:
+        - when: { volts: 37.5 }
+          misconception: divides-instead-of-multiplying
+          feedback: |
+            **Not quite.** That is 15 ÷ 0.4. To find the voltage, the other two are *multiplied*.
+
+            V = I × R = 0.4 × 15 = **6 V**.
+        - when: { volts: 15.4 }
+          misconception: adds-instead
+          feedback: |
+            **Not quite.** That adds the two numbers. Amps and ohms can't be added.
+
+            V = I × R = 0.4 × 15 = **6 V**.
+        - when: { volts: 0.03 }
+          misconception: divides-instead-of-multiplying
+          feedback: |
+            **Not quite.** That is 0.4 ÷ 15. To find the voltage, the other two are *multiplied*.
+
+            V = I × R = 0.4 × 15 = **6 V**.
+      fallback: |
+        **Not quite.** To find the voltage, multiply the current by the resistance.
+
+        V = I × R = 0.4 × 15 = **6 V**.
+      simpler: |
+        Volts = amps × ohms: 0.4 × 15 = 6.
+      deeper: |
+        To multiply by 0.4 in your head, multiply by 4 and move the decimal point: 4 × 15 = 60, so 0.4 × 15 = 6.
+    variants:
+      - kind: numeric
+        prompt: |
+          A current of 0.5 A flows through a 24 Ω resistor.
+
+          **What is the voltage across the resistor?**
+        template: "V = {volts}"
+        blanks:
+          - { id: volts, answer: 12, unit: V }
+        hints:
+          - "V = I × R"
+        correct: |
+          **Right: 12 V.** V = I × R = 0.5 × 24 = 12 V.
+        recognized:
+          - when: { volts: 48 }
+            misconception: divides-instead-of-multiplying
+            feedback: |
+              **Not quite.** That is 24 ÷ 0.5. To find the voltage, multiply.
+
+              V = 0.5 × 24 = **12 V**.
+          - when: { volts: 24.5 }
+            misconception: adds-instead
+            feedback: |
+              **Not quite.** That adds the two numbers. Amps and ohms can't be added.
+
+              V = 0.5 × 24 = **12 V**.
+        fallback: |
+          **Not quite.** V = I × R = 0.5 × 24 = **12 V**.
+        simpler: |
+          Half of 24 is 12.
+        deeper: |
+          Multiplying by 0.5 is the same as halving. Half an amp through any resistor gives a voltage that is half its number of ohms.
+
+  - type: question
+    id: find-ohms
+    question:
+      kind: numeric
+      figure:
+        scene: loop
+        config:
+          volts: 12
+          showVolts: true
+          expectCurrent: 0.25
+          parts:
+            - { id: r, kind: resistor, ohms: 48, hideValue: true }
+          meters:
+            - { id: a, label: A, segment: 0 }
+      prompt: |
+        The bands have rubbed off this resistor. On a 12 V battery, the meter reads **0.25 A**.
+
+        **What is its resistance?**
+      template: "R = {ohms}"
+      blanks:
+        - { id: ohms, answer: 48, unit: Ω }
+      hints:
+        - "Which form finds the resistance?"
+        - "R = V ÷ I = 12 ÷ 0.25. How many quarters are there in 12?"
+      correct: |
+        **Right: 48 Ω.**
+
+        R = V ÷ I = 12 ÷ 0.25 = 48 Ω.
+      recognized:
+        - when: { ohms: 3 }
+          misconception: multiplies-instead
+          feedback: |
+            **Not quite.** That is 12 × 0.25. Multiplying the voltage by the current doesn't give a resistance.
+
+            Divide the voltage by the current: R = 12 ÷ 0.25 = **48 Ω**.
+        - when: { ohms: 0.02 }
+          misconception: divides-upside-down
+          feedback: |
+            **Upside down.** That is 0.25 ÷ 12. The voltage goes on top.
+
+            R = 12 ÷ 0.25 = **48 Ω**.
+      fallback: |
+        **Not quite.** To find the resistance, divide the voltage by the current.
+
+        R = V ÷ I = 12 ÷ 0.25 = **48 Ω**.
+      simpler: |
+        Ohms = volts ÷ amps. There are 48 quarters in 12.
+      deeper: |
+        You have just done by hand what a multimeter does on its ohms setting: take a voltage and a current, and divide.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 9 V battery drives 0.3 A through a resistor.
+
+          **What is the resistor's resistance?**
+        template: "R = {ohms}"
+        blanks:
+          - { id: ohms, answer: 30, unit: Ω }
+        hints:
+          - "R = V ÷ I"
+        correct: |
+          **Right: 30 Ω.** R = V ÷ I = 9 ÷ 0.3 = 30 Ω.
+        recognized:
+          - when: { ohms: 2.7 }
+            misconception: multiplies-instead
+            feedback: |
+              **Not quite.** That is 9 × 0.3. To find a resistance, divide the voltage by the current.
+
+              R = 9 ÷ 0.3 = **30 Ω**.
+          - when: { ohms: 0.03 }
+            misconception: divides-upside-down
+            feedback: |
+              **Upside down.** That is 0.3 ÷ 9. The voltage goes on top.
+
+              R = 9 ÷ 0.3 = **30 Ω**.
+        fallback: |
+          **Not quite.** R = V ÷ I = 9 ÷ 0.3 = **30 Ω**.
+        simpler: |
+          9 ÷ 0.3 is the same as 90 ÷ 3.
+        deeper: |
+          Dividing by 0.3 is awkward in your head. Multiply both numbers by ten first: 9 ÷ 0.3 becomes 90 ÷ 3, which is 30.
+
+  - type: question
+    id: choose-resistor
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        You have a 12 V supply, and you want it to drive exactly **0.5 A** through a single resistor.
+
+        **Which resistor do you need?**
+      hints:
+        - "You know V and I, and want R."
+        - "R = V ÷ I = 12 ÷ 0.5"
+      options:
+        - id: a
+          text: "24 Ω"
+          correct: true
+          short: "R = V ÷ I = 12 ÷ 0.5 = 24."
+          feedback: |
+            **Right.** R = V ÷ I = 12 ÷ 0.5 = 24 Ω. Check it the other way: 12 ÷ 24 = 0.5 A.
+        - id: b
+          text: "6 Ω"
+          misconception: multiplies-instead
+          short: "That is 12 × 0.5. Dividing by a half doubles: 24 Ω."
+          feedback: |
+            **Not quite.** 6 is 12 × 0.5. Check it: 12 V across 6 Ω would drive 2 A, four times too much.
+
+            Dividing by a half *doubles* a number: R = 12 ÷ 0.5 = **24 Ω**.
+        - id: c
+          text: "0.04 Ω"
+          misconception: divides-upside-down
+          short: "That is 0.5 ÷ 12. The voltage goes on top: 24 Ω."
+          feedback: |
+            **Upside down.** 0.04 is roughly 0.5 ÷ 12. A resistance that small would be nearly a short circuit.
+
+            The voltage goes on top: R = 12 ÷ 0.5 = **24 Ω**.
+        - id: d
+          text: "12.5 Ω"
+          misconception: adds-instead
+          short: "That adds the two numbers. Divide instead: 24 Ω."
+          feedback: |
+            **Not quite.** That adds the voltage and the current, which can't be added.
+
+            R = V ÷ I = 12 ÷ 0.5 = **24 Ω**.
+      simpler: |
+        12 ÷ 0.5 = 24. Then check: 12 ÷ 24 = 0.5.
+      deeper: |
+        There is no 24 Ω resistor in the common set of twelve values from lesson 1.4.5. The nearest are 22 Ω and 27 Ω. A designer would usually pick 27 Ω, giving a little under 0.5 A.
+    variants:
+      - kind: choice
+        prompt: |
+          A 9 V battery should drive exactly **0.1 A** through a single resistor.
+
+          **Which resistor do you need?**
+        hints:
+          - "R = V ÷ I = 9 ÷ 0.1"
+        options:
+          - id: a
+            text: "90 Ω"
+            correct: true
+            short: "R = V ÷ I = 9 ÷ 0.1 = 90."
+            feedback: |
+              **Right.** R = 9 ÷ 0.1 = 90 Ω. Dividing by a tenth multiplies by ten.
+          - id: b
+            text: "0.9 Ω"
+            misconception: multiplies-instead
+            short: "That is 9 × 0.1. Dividing by a tenth gives ten times more: 90 Ω."
+            feedback: |
+              **Not quite.** 0.9 is 9 × 0.1. A resistor that small on 9 V would pass 10 A.
+
+              R = 9 ÷ 0.1 = **90 Ω**.
+          - id: c
+            text: "9.1 Ω"
+            misconception: adds-instead
+            short: "That adds the two numbers. Divide instead: 90 Ω."
+            feedback: |
+              **Not quite.** That adds the voltage and the current, which can't be added.
+
+              R = 9 ÷ 0.1 = **90 Ω**.
+        simpler: |
+          9 ÷ 0.1 = 90.
+        deeper: |
+          Checking by putting the answer back in is a habit worth keeping: 9 ÷ 90 = 0.1 A.
+
+  - type: question
+    id: three-laws
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A friend groans: *"V = I × R, I = V ÷ R, R = V ÷ I. That's three laws to memorize."*
+
+        **What would you tell them?**
+      hints:
+        - "Think of 12 = 3 × 4."
+      options:
+        - id: a
+          text: "It's one relationship. Remember V = I × R, and the other two are the same fact turned round."
+          correct: true
+          short: "One fact, three ways round, like 12 = 3 × 4."
+          feedback: |
+            **Right.** Like 12 = 3 × 4, 12 ÷ 4 = 3 and 12 ÷ 3 = 4, these are one fact seen from three sides.
+        - id: b
+          text: "They're right. Each one was a separate discovery and has to be learned separately."
+          misconception: three-separate-laws
+          short: "They are one law, rearranged."
+          feedback: |
+            **Not quite.** There was one discovery: how voltage, current and resistance are tied together. The three lines are that single fact rearranged.
+
+            **Remember V = I × R**, and divide V by the one you know to get the other.
+        - id: c
+          text: "Only I = V ÷ R is the real law. The other two are rough guides."
+          misconception: only-one-form-is-exact
+          short: "All three are exactly as true as each other."
+          feedback: |
+            **Not quite.** All three are exactly as true as each other, because they say the same thing.
+
+            **Remember V = I × R**, and the other two follow from it.
+      simpler: |
+        One law. Three ways to write it.
+      deeper: |
+        The same goes for most formulas you'll meet in this course. Learn one form and how to turn it round, and you have all the others for free.
+    variants:
+      - kind: choice
+        prompt: |
+          You can only remember **V = I × R**, and you need to find a resistance.
+
+          **What do you do?**
+        hints:
+          - "To undo a multiplication, divide."
+        options:
+          - id: a
+            text: "Divide the voltage by the current."
+            correct: true
+            short: "R = V ÷ I."
+            feedback: |
+              **Right.** V is I and R multiplied together, so dividing V by I leaves R.
+          - id: b
+            text: "Multiply the voltage by the current."
+            misconception: multiplies-instead
+            short: "V is already the product. To get R back out, divide."
+            feedback: |
+              **Not quite.** V is already I and R multiplied together. To get R back out, you undo the multiplication.
+
+              **Divide the voltage by the current.**
+          - id: c
+            text: "Divide the current by the voltage."
+            misconception: divides-upside-down
+            short: "The voltage goes on top: V ÷ I."
+            feedback: |
+              **Upside down.** With numbers: 12 = 3 × 4. To get the 4 back, you work out 12 ÷ 3, not 3 ÷ 12.
+
+              **Divide the voltage by the current.**
+        simpler: |
+          12 = 3 × 4, so 4 = 12 ÷ 3. In letters: R = V ÷ I.
+        deeper: |
+          If you are ever unsure which way up a rearrangement goes, test it with 12, 3 and 4. A formula that gives the wrong answer for easy numbers is wrong for hard ones too.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      Ohm's law is **one fact, three ways round**: V = I × R, I = V ÷ R, R = V ÷ I.
+    points:
+      - Know any two of voltage, current and resistance, and you can find the third.
+      - Remember V = I × R. Divide V by the one you know to get the other.
+      - Check an answer by putting it back in and seeing that the numbers still fit.

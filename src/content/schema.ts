@@ -20,6 +20,8 @@ export const loopPartSchema = z
     label: z.string().optional(),
     /** Resistance in ohms. Needed for everything except a switch, a gap or a plain wire. */
     ohms: z.number().positive().optional(),
+    /** Resistor only: draw it with blank bands and a "?" for its value, for questions that ask what it is. */
+    hideValue: z.boolean().optional(),
     /** Bulb only: the most current it can take. Above this the picture warns that it would burn out. */
     maxAmps: z.number().positive().optional(),
     /** Switch only: does it start closed? */
@@ -56,9 +58,21 @@ export const loopConfigSchema = z
     /** Wire segments that are missing from the start. */
     cut: z.array(z.number().int().min(0)).optional(),
     /** Interactive extras: let the learner cut wires, switch the flow view, change battery strength. */
-    controls: z.array(z.enum(['cut', 'direction', 'strength', 'ground', 'resistance'])).optional(),
-    /** Settings for the resistance slider: which part it changes, and over what range (in ohms). */
-    resistance: z.object({ part: z.string(), label: z.string(), min: z.number().positive(), max: z.number().positive(), step: z.number().positive() }).strict().optional(),
+    controls: z.array(z.enum(['cut', 'direction', 'strength', 'ground', 'resistance', 'short'])).optional(),
+    /**
+     * Settings for the resistance slider: which part it changes, and over what range (in ohms).
+     * Give either min, max and step, or a list of `values` to step through.
+     */
+    resistance: z
+      .object({ part: z.string(), label: z.string(), min: z.number().positive().optional(), max: z.number().positive().optional(), step: z.number().positive().optional(), values: z.array(z.number().positive()).min(2).optional() })
+      .strict()
+      .optional(),
+    /** A wire the learner can clip straight across one part (a short circuit). `on`: it is already there. */
+    short: z.object({ part: z.string(), on: z.boolean().optional() }).strict().optional(),
+    /** For circuits with kilohms in them: meters read in milliamps, and the dots are scaled up so they still move. */
+    milli: z.boolean().optional(),
+    /** Show Ohm's law worked out under the picture with the loop's own numbers: I = V ÷ R. */
+    formula: z.boolean().optional(),
     /**
      * A voltmeter. `red` and `black` say which wire segment each probe starts on
      * (numbered like meters: 0 is the wire from the battery's + end). Leave one out
@@ -92,7 +106,7 @@ export const loopConfigSchema = z
 
 export const figureSchema = z
   .object({
-    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights', 'wire', 'straws', 'symbols', 'colors', 'tolerance', 'series']),
+    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights', 'wire', 'straws', 'symbols', 'colors', 'tolerance', 'series', 'ohmlab', 'graph', 'family']),
     config: z.record(z.string(), z.unknown()).optional(),
     caption: z.string().optional(),
   })

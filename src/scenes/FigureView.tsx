@@ -1,7 +1,7 @@
 import type { Figure } from '../content/schema';
 import { loopConfigOf } from '../content/load';
 import { LoopScene, type SceneEvent } from './LoopScene';
-import { ChainFigure, ChargesFigure, ColorsFigure, HeightsFigure, LadderFigure, LanesFigure, MarblesFigure, PumpFigure, ResistorFigure, SeatsFigure, SeriesFigure, StrawsFigure, SymbolsFigure, ToleranceFigure, WireFigure } from './figures';
+import { ChainFigure, ChargesFigure, ColorsFigure, FamilyFigure, GraphFigure, HeightsFigure, LadderFigure, LanesFigure, MarblesFigure, OhmLabFigure, PumpFigure, ResistorFigure, SeatsFigure, SeriesFigure, StrawsFigure, SymbolsFigure, ToleranceFigure, WireFigure } from './figures';
 
 /** Draws whichever picture or simulation a lesson screen asks for. */
 export function FigureView({ figure, interactive = false, onEvent }: { figure: Figure; interactive?: boolean; onEvent?: SceneEvent }) {
@@ -24,6 +24,9 @@ export function FigureView({ figure, interactive = false, onEvent }: { figure: F
       {figure.scene === 'colors' && <ColorsFigure {...props} />}
       {figure.scene === 'tolerance' && <ToleranceFigure {...props} />}
       {figure.scene === 'series' && <SeriesFigure {...props} />}
+      {figure.scene === 'ohmlab' && <OhmLabFigure {...props} />}
+      {figure.scene === 'graph' && <GraphFigure {...props} />}
+      {figure.scene === 'family' && <FamilyFigure {...props} />}
       {figure.caption && <figcaption className="mt-1 text-center text-sm text-ink-soft">{figure.caption}</figcaption>}
     </figure>
   );
