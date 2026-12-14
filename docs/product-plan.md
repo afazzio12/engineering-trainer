@@ -1,6 +1,6 @@
 # Product Plan
 
-Working title: **Engineering Trainer** (name is open; see "Decisions to review" at the end).
+Name: **Blink**, after the mascot (chosen 2026-12-14). The working title was Engineering Trainer, and the folder, repository and web address still use it.
 
 A personal learning app that teaches electronics, and later other engineering subjects, to a complete beginner through short interactive lessons. Its one job that other apps do badly: **explain why**. Every answer, right or wrong, comes with the reasoning behind it in plain language.
 

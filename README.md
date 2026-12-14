@@ -1,4 +1,6 @@
-# Engineering Trainer
+# Blink
+
+(Working title while it was being built: Engineering Trainer. The folder and the web address still use that name.)
 
 A personal learning app that teaches electronics through short, interactive lessons, with an explanation of *why* after every answer.
 

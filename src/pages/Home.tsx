@@ -20,7 +20,7 @@ export function Home({ go }: { go: (path: string) => void }) {
       <header className="flex items-center gap-3">
         <Blink size={60} glow={streak.doneToday ? 1 : 0.45} />
         <div className="flex-1">
-          <h1 className="text-xl font-bold leading-tight">Engineering Trainer</h1>
+          <h1 className="text-xl font-bold leading-tight">Blink</h1>
           <p className="text-sm text-ink-soft">{course.subject}</p>
         </div>
         <button onClick={() => go('/settings')} aria-label="Settings" className="flex h-10 w-10 items-center justify-center rounded-full border border-mist bg-card text-lg">

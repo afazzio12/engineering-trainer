@@ -1,6 +1,6 @@
 {
-  "name": "Engineering Trainer",
-  "short_name": "Trainer",
+  "name": "Blink",
+  "short_name": "Blink",
   "description": "Short, interactive electronics lessons that explain why.",
   "start_url": ".",
   "scope": ".",

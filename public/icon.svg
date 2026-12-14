@@ -1,12 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#14213d"/>
-  <circle cx="32" cy="40" r="17" fill="#ffc300" opacity="0.35"/>
-  <ellipse cx="21" cy="26" rx="8.5" ry="5" fill="#b4cdf5"/>
-  <ellipse cx="43" cy="26" rx="8.5" ry="5" fill="#b4cdf5"/>
-  <ellipse cx="32" cy="29" rx="7.5" ry="9.5" fill="#24345a" stroke="#fbf8f1" stroke-width="0.8"/>
-  <ellipse cx="32" cy="40" rx="9.5" ry="10" fill="#ffc300"/>
-  <circle cx="32" cy="17" r="5.5" fill="#24345a" stroke="#fbf8f1" stroke-width="0.8"/>
-  <circle cx="29.8" cy="17" r="1" fill="#fbf8f1"/>
-  <circle cx="34.2" cy="17" r="1" fill="#fbf8f1"/>
-  <path d="M29.5 12.5 L26 7 M34.5 12.5 L38 7" stroke="#fbf8f1" stroke-width="1" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The browser-tab icon. Same drawing as design/app-icon.svg, with rounded corners. -->
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="64%" r="75%">
+      <stop offset="0%" stop-color="#2b3f70"/>
+      <stop offset="55%" stop-color="#18264a"/>
+      <stop offset="100%" stop-color="#0c1530"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff3a6" stop-opacity="0.95"/>
+      <stop offset="38%" stop-color="#ffc300" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#ffc300" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lamp" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#fffbe0"/>
+      <stop offset="45%" stop-color="#ffd84a"/>
+      <stop offset="100%" stop-color="#ffb300"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5b7cc4"/>
+      <stop offset="100%" stop-color="#3a5596"/>
+    </linearGradient>
+  </defs>
+  <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  <g clip-path="url(#tile)">
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <!-- Blink, drawn on the same 80-unit grid as the mascot inside the app -->
+  <g transform="translate(-4 14) scale(6.5)">
+    <circle cx="40" cy="55" r="33" fill="url(#glow)"/>
+    <ellipse cx="22.5" cy="36" rx="14.5" ry="9" fill="#d6e6ff" opacity="0.92" transform="rotate(-28 22.5 36)"/>
+    <ellipse cx="57.5" cy="36" rx="14.5" ry="9" fill="#d6e6ff" opacity="0.92" transform="rotate(28 57.5 36)"/>
+    <path d="M36 18 Q33 10.5 27.5 9.5" stroke="#6f8fd6" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M44 18 Q47 10.5 52.5 9.5" stroke="#6f8fd6" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="27.5" cy="9.5" r="1.9" fill="#6f8fd6"/>
+    <circle cx="52.5" cy="9.5" r="1.9" fill="#6f8fd6"/>
+    <ellipse cx="40" cy="44" rx="11.5" ry="15" fill="url(#body)"/>
+    <ellipse cx="40" cy="55.5" rx="10.5" ry="9" fill="url(#lamp)"/>
+    <circle cx="40" cy="26" r="10.5" fill="#5b7cc4"/>
+    <circle cx="36" cy="25" r="3.3" fill="#ffffff"/>
+    <circle cx="44" cy="25" r="3.3" fill="#ffffff"/>
+    <circle cx="36.6" cy="25.5" r="1.6" fill="#0c1530"/>
+    <circle cx="44.6" cy="25.5" r="1.6" fill="#0c1530"/>
+    <path d="M36.8 30.6 Q40 33.4 43.2 30.6" stroke="#ffffff" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  </g>
+  </g>
 </svg>

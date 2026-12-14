@@ -24,7 +24,7 @@ export function Settings({ go }: { go: (path: string) => void }) {
   /** Progress read from a file, waiting for the learner to choose what to do with it. */
   const [incoming, setIncoming] = useState<Progress | null>(null);
 
-  const progressFile = () => new File([backupText()], `engineering-trainer-progress-${today()}.json`, { type: 'application/json' });
+  const progressFile = () => new File([backupText()], `blink-progress-${today()}.json`, { type: 'application/json' });
 
   const saveFile = () => {
     const url = URL.createObjectURL(progressFile());
@@ -40,7 +40,7 @@ export function Settings({ go }: { go: (path: string) => void }) {
     const file = progressFile();
     if (navigator.canShare?.({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: 'Engineering Trainer progress' });
+        await navigator.share({ files: [file], title: 'Blink progress' });
         setMessage('Sent. On the other device, open Settings here and tap "Bring in from a file".');
       } catch (err) {
         // "AbortError" means the share menu was closed without choosing anything. Anything else: fall back to a plain file.
