@@ -1,0 +1,599 @@
+id: "8.2.1"
+title: "Capacitors meet AC"
+minutes: 6
+goal: Predict that a capacitor passes high frequencies more easily than low ones.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: reactance
+      config:
+        part: capacitor
+        microfarads: 1
+        volts: 5
+        freqs: [50, 5000]
+        still: true
+        hide: true
+      caption: "A 5 V AC source, a current meter and a 1 µF capacitor in a loop."
+    prompt: |
+      A **5 V AC** source drives a **1 µF capacitor**. A meter in the loop measures the current.
+
+      Lesson 8.1.2 gave AC a **frequency**: how many times a second it swings back and forth, in hertz.
+
+      The source starts at **50 Hz**. Then it is turned up to **5,000 Hz**, with the same 5 V.
+
+      **What happens to the current?**
+    options:
+      - { id: a, text: "It goes up. More current gets through at the higher frequency." }
+      - { id: b, text: "It goes down. The faster swings are harder to get through." }
+      - { id: c, text: "It stays the same. The capacitor has a fixed resistance." }
+      - { id: d, text: "It stays at zero. A capacitor has a gap, so it blocks AC as well as DC." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: reactance
+      config:
+        part: capacitor
+        microfarads: 1
+        volts: 5
+        freqs: [0, 50, 500, 5000]
+        startFreq: 50
+        expect:
+          - { at: 0, ohms: open, milliamps: 0 }
+          - { at: 50, ohms: 3180, milliamps: 1.57 }
+          - { at: 500, ohms: 318, milliamps: 15.7 }
+          - { at: 5000, ohms: 31.8, milliamps: 157 }
+    intro: |
+      **Here is that circuit, with the frequency on a slider.** The voltage stays at 5 V the whole time.
+
+      Under the drawing are the capacitor's **opposition**, which is how hard it holds the current back, in ohms, and the **current** itself. The bar grows with the current.
+
+      It starts at 50 Hz: about **3.18 kΩ** of opposition and about **1.57 mA** of current. From 50 Hz up, each step on the slider is ten times the frequency of the one before. The bottom step, DC, is 0 Hz: a steady voltage that never swings.
+    tasks:
+      - id: dc
+        text: Move the slider down to DC
+        event: dc
+        caption: "On DC, nothing flows at all. The picture says \"open: no path\". A steady voltage charges the capacitor once, and then the current stops."
+      - id: top
+        text: Move the slider all the way up to 5 kHz
+        event: freq-5000
+        caption: "At 5 kHz the opposition is only about 31.8 Ω, and about 157 mA flows. That is a hundred times the current at 50 Hz."
+      - id: up
+        text: Move the slider up one step
+        event: more-current
+        caption: "A higher frequency, and more current gets through. The capacitor holds back less as the swings get faster."
+    responses:
+      a: |
+        **Your guess: more current at the higher frequency. Correct.**
+
+        At 50 Hz about 1.57 mA flowed. At 5,000 Hz about 157 mA flowed, a hundred times as much, from the same 5 V.
+
+        On DC nothing flowed at all.
+
+        **The faster the voltage swings, the less a capacitor holds the current back.**
+      b: |
+        **Your guess: less current, because faster swings are harder to get through.**
+
+        It went the other way. At 50 Hz about 1.57 mA flowed. At 5,000 Hz about 157 mA flowed, a hundred times as much.
+
+        On DC, the slowest of all, nothing flowed.
+
+        **The faster the voltage swings, the less a capacitor holds the current back.**
+      c: |
+        **Your guess: the same current, because the capacitor has a fixed resistance.**
+
+        The current changed a great deal. At 50 Hz about 1.57 mA flowed. At 5,000 Hz about 157 mA flowed, a hundred times as much. The capacitor's opposition fell from about 3.18 kΩ to about 31.8 Ω.
+
+        **A capacitor has no single resistance. The faster the voltage swings, the less it holds the current back.**
+      d: |
+        **Your guess: zero, because a capacitor blocks AC as well as DC.**
+
+        That is true only of DC. With a steady voltage, nothing flowed. But at 50 Hz about 1.57 mA flowed, and at 5,000 Hz about 157 mA.
+
+        Lesson 5.1.6 found that a capacitor passes changes. AC never stops changing.
+
+        **A capacitor blocks DC, and the faster the voltage swings, the less it holds the current back.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Fast wiggles pass, slow pushes stall"
+    figure:
+      scene: reactance
+      config:
+        part: capacitor
+        microfarads: 1
+        volts: 5
+        freqs: [0, 50, 500, 5000]
+        startFreq: 500
+        expect:
+          - { at: 500, ohms: 318, milliamps: 15.7 }
+      caption: "The same capacitor. Slide through the frequencies again and watch the opposition."
+    body: |
+      **Go back to the tank with the rubber sheet from lesson 5.1.1.** The sheet stands for the insulator between a capacitor's plates. No water passes through it, but a push on one side moves water on the other.
+
+      Lesson 5.1.6 found that a steady push gets nowhere: the sheet stretches, pushes back, and the flow stops. A wiggle gets through.
+
+      Now think about **how fast** you wiggle.
+
+      - **A slow wiggle.** You push one way for a long time. The sheet stretches a long way and pushes back hard. The flow slows almost to a stop before you turn round. Not much water moves.
+      - **A fast wiggle.** You turn round long before the sheet has stretched much. It hardly pushes back, so the water moves freely back and forth.
+      - **A steady push** is the slowest wiggle there is. It never turns round, so the sheet stretches until the flow stops for good. That is DC.
+
+      A capacitor does the same with charge. On a slow AC voltage, its plates fill up and push back before the voltage turns round. On a fast one, they never get the chance.
+
+      This frequency-dependent opposition has its own name: **reactance**. It is measured in **ohms**, like resistance, and the readout in the picture shows it.
+
+      **A capacitor's reactance falls as the frequency rises.** Double the frequency and the reactance halves. Ten times the frequency, a tenth of the reactance. That is the slider's pattern: about 3.18 kΩ at 50 Hz, 318 Ω at 500 Hz, 31.8 Ω at 5 kHz.
+    breaks: |
+      The tank suggests that a fast enough wiggle meets no opposition at all. A real capacitor never quite gets there. Its leads and plates have a little resistance of their own, and at very high frequencies they start to behave like a tiny coil of wire, which lesson 8.2.3 shows holds fast swings back. For everyday frequencies, the tank's story holds well.
+    simpler: |
+      A capacitor fills up and pushes back if you give it time. Slow swings give it time, so little current flows. Fast swings don't, so lots flows. DC gives it all the time in the world, so nothing flows.
+    deeper: |
+      The sum for a capacitor's reactance is **X = 1 ÷ (2π × f × C)**, with f in hertz and C in farads. For 1 µF at 50 Hz: 1 ÷ (2 × 3.14 × 50 × 0.000001) = about 3,180 Ω.
+
+      C is on the bottom too. **A bigger capacitor has less reactance** at the same frequency. It is like a bigger, softer sheet: it takes more water before it pushes back hard.
+
+      Reactance is not quite the same as resistance. A resistor turns the energy it takes into heat. A perfect capacitor stores the energy for a moment and gives it back as the voltage swings the other way, so it doesn't get warm.
+    another: |
+      Think of a playground swing seat hanging from a rope, and your hand pushing it. Push and hold, and it swings out to a point and stops: your push goes nowhere. Push it back and forth quickly, a few inches each way, and your hand moves freely the whole time. The seat never gets far enough out to push back hard.
+
+  - type: teach
+    title: "No fixed resistance"
+    figure:
+      scene: reactance
+      config:
+        part: compare
+        parts: [resistor, capacitor]
+        ohms: 318
+        microfarads: 1
+        volts: 5
+        freqs: [50, 500, 5000]
+        startFreq: 500
+        expect:
+          - { at: 500, part: resistor, ohms: 318, milliamps: 15.7 }
+          - { at: 500, part: capacitor, ohms: 318, milliamps: 15.7 }
+          - { at: 50, part: resistor, ohms: 318, milliamps: 15.7 }
+          - { at: 50, part: capacitor, ohms: 3180, milliamps: 1.57 }
+          - { at: 5000, part: capacitor, ohms: 31.8, milliamps: 157 }
+      caption: "A 318 Ω resistor and a 1 µF capacitor on the same 5 V AC source."
+    body: |
+      **At 500 Hz, this resistor and this capacitor look exactly alike.** Each holds the current back with about 318 Ω. Each lets about 15.7 mA through.
+
+      Now move the slider.
+
+      - **The resistor** stays at 318 Ω and 15.7 mA at every frequency. A resistor doesn't care how fast the voltage swings.
+      - **The capacitor** goes to about 3.18 kΩ at 50 Hz, and down to about 31.8 Ω at 5 kHz.
+
+      So it makes no sense to ask "what is this capacitor's resistance?" The only fair answer is another question: **at what frequency?**
+
+      That is why capacitors are labeled in microfarads, not ohms. The microfarads stay the same. The reactance depends on what you feed it.
+
+      **A capacitor's opposition is not fixed. It blocks DC, and it lets AC through more easily the higher the frequency.**
+    simpler: |
+      A resistor holds current back the same at every frequency. A capacitor holds back a lot at low frequencies and little at high ones.
+    deeper: |
+      This is the whole basis of the filters in lessons 8.2.4 to 8.2.6. Put a capacitor and a resistor together, and the share of the voltage each one gets depends on the frequency. Low notes and high notes in a music signal can be split apart that way.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: capacitor-frequency-up
+    question:
+      kind: choice
+      prompt: |
+        A capacitor is on an AC source at **1 kHz**. The frequency is raised to **10 kHz**, with the same voltage.
+
+        **What happens to the capacitor's reactance, its opposition to the current?**
+      hints:
+        - "Think of the rubber sheet. Does a faster wiggle give it more time to stretch, or less?"
+      options:
+        - id: a
+          text: "It falls to about a tenth."
+          correct: true
+          short: "Ten times the frequency, a tenth of the reactance."
+          feedback: |
+            **Right.** A faster swing turns round before the capacitor has filled much, so it pushes back less. Ten times the frequency gives a tenth of the reactance.
+        - id: b
+          text: "It rises to about ten times as much."
+          misconception: faster-is-harder-for-a-capacitor
+          short: "That is backward. A capacitor holds fast swings back less."
+          feedback: |
+            **Not quite.** It feels as if faster swings should be harder to get through. For a capacitor it is the reverse. The faster the swing, the less time the plates have to fill and push back.
+
+            The reactance **falls to about a tenth**.
+        - id: c
+          text: "It stays the same. A capacitor has a fixed opposition."
+          misconception: capacitor-has-fixed-resistance
+          short: "Only a resistor's opposition is fixed. A capacitor's depends on frequency."
+          feedback: |
+            **Not quite.** A resistor's opposition is fixed. A capacitor's depends on the frequency, which is why it gets its own name, reactance.
+
+            Ten times the frequency, and it **falls to about a tenth**.
+        - id: d
+          text: "It is infinite at both. A capacitor lets no current through."
+          misconception: capacitor-blocks-ac
+          short: "That is only true of DC. AC keeps changing, and changes get through."
+          feedback: |
+            **Not quite.** A capacitor blocks a steady voltage. AC never stops changing, and changes get through, as lesson 5.1.6 found.
+
+            Ten times the frequency, and the reactance **falls to about a tenth**.
+      simpler: |
+        Faster swings, less opposition. Ten times faster, a tenth as much.
+      deeper: |
+        In the sum X = 1 ÷ (2π × f × C), the frequency is on the bottom. Multiply it by ten and the whole thing is divided by ten.
+    variants:
+      - kind: choice
+        prompt: |
+          A capacitor on a **100 Hz** AC source lets **2 mA** through.
+
+          The source is turned up to **1,000 Hz**. Its voltage doesn't change.
+
+          **About how much current flows now?**
+        hints:
+          - "Ten times the frequency. What does that do to a capacitor's opposition?"
+        options:
+          - id: a
+            text: "About 20 mA"
+            correct: true
+            short: "A tenth of the opposition lets ten times the current through."
+            feedback: |
+              **Right.** Ten times the frequency gives a tenth of the reactance. With the same voltage, a tenth of the opposition lets ten times the current through: about 20 mA.
+          - id: b
+            text: "About 0.2 mA"
+            misconception: faster-is-harder-for-a-capacitor
+            short: "Backward. A capacitor lets fast swings through more easily."
+            feedback: |
+              **Not quite.** That would be true if faster swings were harder to get through. For a capacitor it is the reverse: its reactance falls to a tenth.
+
+              So the current rises to **about 20 mA**.
+          - id: c
+            text: "Still 2 mA"
+            misconception: capacitor-has-fixed-resistance
+            short: "A capacitor's opposition changes with frequency."
+            feedback: |
+              **Not quite.** A resistor would still pass 2 mA. A capacitor's opposition depends on frequency, and at ten times the frequency it is a tenth as much.
+
+              So the current rises to **about 20 mA**.
+        simpler: |
+          Faster swings get through a capacitor more easily. Ten times faster, ten times the current.
+        deeper: |
+          This only works because the voltage stayed the same. Current = voltage ÷ opposition, the same idea as Ohm's law, so dividing the opposition by ten multiplies the current by ten.
+
+  - type: question
+    id: rank-capacitor-current
+    question:
+      kind: order
+      prompt: |
+        A **1 µF** capacitor is fed from a **5 V** source at different frequencies.
+
+        **Put them in order of the current that flows, most first.**
+      hints:
+        - "A capacitor lets faster swings through more easily."
+        - "Where does DC go? It is the slowest of all."
+      items:
+        - { id: f50, text: "50 Hz" }
+        - { id: dc, text: "DC (a steady 5 V)" }
+        - { id: f5k, text: "5 kHz" }
+        - { id: f500, text: "500 Hz" }
+      answer: [f5k, f500, f50, dc]
+      topLabel: Most current
+      bottomLabel: Least current
+      correct: |
+        **Right.** The higher the frequency, the less the capacitor holds back, so 5 kHz lets the most through: about 157 mA. Then 500 Hz with about 15.7 mA, and 50 Hz with about 1.57 mA. DC lets nothing through once the capacitor has charged.
+      recognized:
+        - order: [dc, f50, f500, f5k]
+          misconception: faster-is-harder-for-a-capacitor
+          feedback: |
+            **Not quite.** That is exactly backward. DC lets **nothing** through a capacitor, and the faster the swing, the more gets through.
+
+            The order is 5 kHz, 500 Hz, 50 Hz, then DC.
+        - order: [dc, f5k, f500, f50]
+          misconception: capacitor-blocks-ac
+          feedback: |
+            **Not quite.** You have the AC frequencies the right way round, but DC belongs at the bottom. A steady voltage charges the capacitor once, and then no current flows.
+
+            The order is 5 kHz, 500 Hz, 50 Hz, then DC.
+      fallback: |
+        **Not quite.** A capacitor's opposition falls as the frequency rises, so higher frequencies let more current through. DC lets nothing through.
+
+        The order is 5 kHz, 500 Hz, 50 Hz, then DC.
+      simpler: |
+        Highest frequency, most current. DC, none.
+      deeper: |
+        Each step down is a tenth of the frequency, so a tenth of the current. DC is not just "a very low frequency" in practice: it lets no current through at all, once the capacitor has charged.
+    variants:
+      - kind: order
+        prompt: |
+          The same capacitor is tried at four more settings.
+
+          **Put them in order of the capacitor's opposition, highest first.**
+        hints:
+          - "Opposition is the other way round from current."
+        items:
+          - { id: f200, text: "200 Hz" }
+          - { id: f2k, text: "2 kHz" }
+          - { id: dc, text: "DC" }
+          - { id: f20, text: "20 Hz" }
+        answer: [dc, f20, f200, f2k]
+        topLabel: Highest opposition
+        bottomLabel: Lowest opposition
+        correct: |
+          **Right.** DC meets a capacitor that is open, with no path at all. Then 20 Hz, 200 Hz and 2 kHz, each with a tenth of the opposition of the one before.
+        recognized:
+          - order: [f2k, f200, f20, dc]
+            misconception: faster-is-harder-for-a-capacitor
+            feedback: |
+              **Not quite.** That is backward. A capacitor holds slow swings back the most, and DC most of all.
+
+              The order is DC, 20 Hz, 200 Hz, then 2 kHz.
+        fallback: |
+          **Not quite.** A capacitor's opposition falls as the frequency rises, and DC finds no path at all.
+
+          The order is DC, 20 Hz, 200 Hz, then 2 kHz.
+        simpler: |
+          Slowest at the top, fastest at the bottom.
+        deeper: |
+          For a 1 µF capacitor those are no path, about 8 kΩ, about 800 Ω and about 80 Ω.
+
+  - type: question
+    id: capacitor-reactance-sum
+    question:
+      kind: numeric
+      prompt: |
+        A capacitor has a reactance of **800 Ω** at **200 Hz**.
+
+        **What is its reactance at 800 Hz?**
+      template: "Reactance at 800 Hz = {x}"
+      blanks:
+        - { id: x, answer: 200, tolerance: 1, unit: Ω }
+      hints:
+        - "How many times higher is 800 Hz than 200 Hz?"
+        - "Four times the frequency. Does a capacitor's reactance go up or down?"
+      correct: |
+        **Right: 200 Ω.**
+
+        800 Hz is four times 200 Hz. A capacitor's reactance falls as the frequency rises, so it becomes a quarter: 800 Ω ÷ 4 = 200 Ω.
+      recognized:
+        - when: { x: 3200 }
+          misconception: faster-is-harder-for-a-capacitor
+          feedback: |
+            **Not quite.** 3,200 is 800 × 4. That would be true if the reactance rose with frequency. A capacitor's falls.
+
+            Four times the frequency gives a quarter of the reactance: 800 ÷ 4 = **200 Ω**.
+        - when: { x: 800 }
+          misconception: capacitor-has-fixed-resistance
+          feedback: |
+            **Not quite.** A resistor would still be 800 Ω. A capacitor's reactance changes with frequency.
+
+            Four times the frequency gives a quarter of the reactance: 800 ÷ 4 = **200 Ω**.
+      fallback: |
+        **Not quite.** 800 Hz is four times 200 Hz. A capacitor's reactance falls in step: four times the frequency, a quarter of the reactance.
+
+        800 Ω ÷ 4 = **200 Ω**.
+      simpler: |
+        Frequency up four times, reactance down four times.
+      deeper: |
+        You didn't need the capacitor's value in microfarads. Because the reactance falls in exact step with frequency, one known pair of numbers is enough to find any other.
+    variants:
+      - kind: numeric
+        prompt: |
+          At **100 Hz**, a capacitor holds the current back with **1,500 Ω**.
+
+          **How much will it hold it back at 300 Hz?**
+        template: "Reactance at 300 Hz = {x}"
+        blanks:
+          - { id: x, answer: 500, tolerance: 1, unit: Ω }
+        hints:
+          - "300 Hz is three times 100 Hz."
+        correct: |
+          **Right: 500 Ω.**
+
+          Three times the frequency gives a third of the reactance: 1,500 Ω ÷ 3 = 500 Ω.
+        recognized:
+          - when: { x: 4500 }
+            misconception: faster-is-harder-for-a-capacitor
+            feedback: |
+              **Not quite.** 4,500 is 1,500 × 3. A capacitor's reactance falls as the frequency rises, so divide.
+
+              1,500 ÷ 3 = **500 Ω**.
+          - when: { x: 1500 }
+            misconception: capacitor-has-fixed-resistance
+            feedback: |
+              **Not quite.** That would be true of a resistor. A capacitor's reactance changes with frequency.
+
+              Three times the frequency gives a third: 1,500 ÷ 3 = **500 Ω**.
+        fallback: |
+          **Not quite.** Three times the frequency gives a capacitor a third of the reactance.
+
+          1,500 Ω ÷ 3 = **500 Ω**.
+        simpler: |
+          Three times the frequency, a third of the reactance.
+        deeper: |
+          At 30 Hz, a tenth of 300 Hz, it would be ten times 500 Ω: 5,000 Ω.
+
+  - type: question
+    id: blocks-dc-passes-ac
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        **Which sentence describes a capacitor correctly?**
+      hints:
+        - "Think of the three settings on the slider: DC, a low frequency, a high frequency."
+      options:
+        - id: a
+          text: "It blocks DC, and lets AC through more easily the higher the frequency."
+          correct: true
+          short: "No steady current, and less opposition the faster the swings."
+          feedback: |
+            **Right.** A steady voltage charges it once and then stops. AC keeps changing, so current keeps flowing, and the faster it swings, the less the capacitor holds it back.
+        - id: b
+          text: "It blocks both DC and AC, because nothing crosses the gap between its plates."
+          misconception: capacitor-blocks-ac
+          short: "Nothing crosses the gap, but AC current still flows in the wires."
+          feedback: |
+            **Not quite.** It is true that nothing crosses the gap. But as lesson 5.1.1 showed, charge piling onto one plate pushes the same amount off the other. With AC that happens over and over, so current keeps flowing in the wires.
+
+            A capacitor **blocks DC and lets AC through, more easily the higher the frequency**.
+        - id: c
+          text: "It acts like a resistor whose value is printed on it in microfarads."
+          misconception: capacitor-has-fixed-resistance
+          short: "Microfarads are not ohms. Its opposition changes with frequency."
+          feedback: |
+            **Not quite.** Microfarads measure how much charge it holds for each volt across it, as lesson 5.1.2 showed. They are not ohms. A capacitor's opposition depends on the frequency, and on DC there is no path at all.
+
+            It **blocks DC and lets AC through, more easily the higher the frequency**.
+        - id: d
+          text: "It lets DC through, and holds back fast AC."
+          misconception: faster-is-harder-for-a-capacitor
+          short: "That is the reverse of a capacitor. Lesson 8.2.3 meets a part that behaves that way."
+          feedback: |
+            **Not quite.** That is the reverse. A capacitor blocks DC and lets fast AC through most easily. Lesson 8.2.3 meets a part that does what this option describes.
+
+            A capacitor **blocks DC and lets AC through, more easily the higher the frequency**.
+      simpler: |
+        DC: blocked. AC: through, and the faster, the easier.
+      deeper: |
+        Engineers use this every day. A capacitor in a signal path, called a coupling capacitor, lets the swinging part of a signal through while stopping any steady voltage underneath it.
+    variants:
+      - kind: choice
+        prompt: |
+          A signal has a steady **2 V** with a **1 kHz** wobble riding on top of it. It passes through a capacitor in series.
+
+          **What comes out of the far side?**
+        hints:
+          - "Treat the steady part and the wobble separately."
+        options:
+          - id: a
+            text: "The 1 kHz wobble, without the steady 2 V."
+            correct: true
+            short: "The capacitor blocks the steady part and passes the changing part."
+            feedback: |
+              **Right.** The steady 2 V is DC, and a capacitor blocks DC. The wobble keeps changing, so it gets through.
+          - id: b
+            text: "Nothing. The capacitor blocks the whole signal."
+            misconception: capacitor-blocks-ac
+            short: "Only the steady part is blocked. The wobble gets through."
+            feedback: |
+              **Not quite.** A capacitor blocks only what is steady. The wobble keeps changing, so it passes.
+
+              Out comes **the 1 kHz wobble, without the steady 2 V**.
+          - id: c
+            text: "The whole signal, a little smaller, like going through a resistor."
+            misconception: capacitor-has-fixed-resistance
+            short: "A resistor would treat both parts alike. A capacitor doesn't."
+            feedback: |
+              **Not quite.** A resistor treats steady and changing voltages alike. A capacitor stops the steady part completely.
+
+              Out comes **the 1 kHz wobble, without the steady 2 V**.
+        simpler: |
+          Steady part blocked, wobble passed.
+        deeper: |
+          Lesson 5.1.6 mentioned this use: letting the swings of a music signal through while holding back a steady voltage beneath it.
+
+  - type: question
+    id: resistor-and-capacitor-split
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: reactance
+        config:
+          part: compare
+          parts: [resistor, capacitor]
+          ohms: 318
+          microfarads: 1
+          volts: 5
+          freqs: [50, 500]
+          startFreq: 500
+          still: true
+          hide: true
+          expect:
+            - { at: 500, part: resistor, milliamps: 15.7 }
+            - { at: 500, part: capacitor, milliamps: 15.7 }
+            - { at: 50, part: resistor, milliamps: 15.7 }
+            - { at: 50, part: capacitor, milliamps: 1.57 }
+        caption: "A resistor and a capacitor on the same 5 V AC source."
+      prompt: |
+        At **500 Hz**, a resistor and a capacitor each let **15.7 mA** through from the same 5 V AC source.
+
+        The frequency is turned down to **50 Hz**.
+
+        **What happens?**
+      hints:
+        - "Which of the two cares about frequency?"
+      options:
+        - id: a
+          text: "The resistor still lets 15.7 mA through. The capacitor lets much less through."
+          correct: true
+          short: "A resistor ignores frequency. A slower swing meets more opposition in a capacitor."
+          feedback: |
+            **Right.** A resistor's opposition is the same at every frequency. The capacitor's rises as the frequency falls: a tenth of the frequency gives ten times the reactance, so about 1.57 mA.
+        - id: b
+          text: "Both still let 15.7 mA through. They matched at 500 Hz, so they match everywhere."
+          misconception: capacitor-has-fixed-resistance
+          short: "They match only at 500 Hz. The capacitor's opposition changes with frequency."
+          feedback: |
+            **Not quite.** The two match only at 500 Hz. A capacitor has no fixed resistance, and a slower swing meets more of its opposition.
+
+            **The resistor stays at 15.7 mA, and the capacitor drops to about 1.57 mA.**
+        - id: c
+          text: "The resistor still lets 15.7 mA through. The capacitor lets much more through."
+          misconception: faster-is-harder-for-a-capacitor
+          short: "Backward. Slower swings meet more opposition in a capacitor."
+          feedback: |
+            **Not quite.** A capacitor holds slow swings back more, not less. At a tenth of the frequency, it has ten times the reactance.
+
+            **The resistor stays at 15.7 mA, and the capacitor drops to about 1.57 mA.**
+      simpler: |
+        Resistor: no change. Capacitor: slower swings, less current.
+      deeper: |
+        Going up instead, to 5 kHz, the capacitor would let about 157 mA through while the resistor stayed at 15.7 mA.
+    variants:
+      - kind: choice
+        prompt: |
+          At **2 kHz**, a 100 Ω resistor and a capacitor each let **50 mA** through from the same 5 V AC source.
+
+          The frequency is doubled to **4 kHz**.
+
+          **How much does each let through now?**
+        hints:
+          - "Double the frequency. What does that do to the capacitor's reactance?"
+        options:
+          - id: a
+            text: "Resistor 50 mA, capacitor 100 mA"
+            correct: true
+            short: "The resistor ignores frequency. The capacitor's reactance halves, so its current doubles."
+            feedback: |
+              **Right.** The resistor stays at 100 Ω and 50 mA. Doubling the frequency halves the capacitor's reactance to 50 Ω, so it lets 5 V ÷ 50 Ω = 100 mA through.
+          - id: b
+            text: "Both 50 mA"
+            misconception: capacitor-has-fixed-resistance
+            short: "The capacitor's reactance changes with frequency."
+            feedback: |
+              **Not quite.** They matched only at 2 kHz. Doubling the frequency halves the capacitor's reactance.
+
+              **The resistor stays at 50 mA, and the capacitor doubles to 100 mA.**
+          - id: c
+            text: "Resistor 50 mA, capacitor 25 mA"
+            misconception: faster-is-harder-for-a-capacitor
+            short: "Backward. A faster swing gets through a capacitor more easily."
+            feedback: |
+              **Not quite.** A faster swing meets **less** opposition in a capacitor, not more.
+
+              **The resistor stays at 50 mA, and the capacitor doubles to 100 mA.**
+        simpler: |
+          Double the frequency, double the capacitor's current. The resistor doesn't change.
+        deeper: |
+          The capacitor here is about 0.8 µF. You don't need that number: knowing it matched 100 Ω at 2 kHz is enough to work out any other frequency.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A capacitor blocks DC, and the faster an AC voltage swings, the less the capacitor holds the current back.**
+    points:
+      - "Opposition that depends on frequency is called **reactance**. It is measured in ohms."
+      - "A capacitor's reactance **falls** as frequency rises. Ten times the frequency, a tenth of the reactance."
+      - "A capacitor has no fixed resistance. Its value is in microfarads; its reactance depends on what you feed it."
+      - "The rubber sheet: a fast wiggle never gives it time to stretch and push back. A steady push stretches it until the flow stops."

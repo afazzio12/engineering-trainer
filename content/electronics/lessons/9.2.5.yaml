@@ -1,0 +1,588 @@
+id: "9.2.5"
+title: "The voltage follower"
+minutes: 6
+goal: Explain what a gain-of-one amplifier is good for.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: opamp
+      config:
+        mode: follower
+        divider: { top: 1000, bottom: 1000, load: 1000 }
+        buffer: true
+        hide: true
+        still: true
+        expect:
+          - { buffer: true, divider: 4.5, load: 4.5 }
+          - { buffer: false, divider: 3, load: 3 }
+      caption: "The divider from lesson 3.3.4, with an op-amp between it and the load."
+    prompt: |
+      Remember lesson 3.3.4? Two 1 kΩ resistors split 9 V to make **4.5 V**. Then a 1 kΩ gadget was connected to that output, and it **sagged to 3 V**.
+
+      Here is the same divider and the same 1 kΩ load. This time an op-amp sits between them. The divider's middle point goes to its + input. Its output is wired straight back to its − input, and it also feeds the load.
+
+      **What voltage does the load get now?**
+    options:
+      - { id: a, text: "About 4.5 V, what the divider makes with nothing connected." }
+      - { id: b, text: "3 V, just like before. An amplifier that doesn't amplify can't change anything." }
+      - { id: c, text: "9 V. The op-amp boosts it up to the supply." }
+      - { id: d, text: "Less than 3 V. The op-amp is one more thing loading the divider." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: opamp
+      config:
+        mode: follower
+        divider: { top: 1000, bottom: 1000, load: 1000 }
+        expect:
+          - { buffer: false, divider: 3, load: 3 }
+          - { buffer: true, divider: 4.5, load: 4.5 }
+      caption: "A 9 V divider of two 1 kΩ resistors, with a 1 kΩ load."
+    intro: |
+      **This starts the way lesson 3.3.4 left it:** the 1 kΩ load joined straight to the divider's middle point.
+
+      The bold numbers on the drawing are the voltage at the divider's middle point and the voltage the load gets.
+
+      The button puts an op-amp between them, wired as a **voltage follower**: output joined straight back to the − input. Try it both ways.
+    tasks:
+      - id: add
+        text: Add the buffer
+        event: buffer-on
+        caption: "4.5 V at the divider, and 4.5 V at the load. The sag is gone."
+      - id: remove
+        text: Remove the buffer again
+        event: buffer-off
+        caption: "The load is back on the divider's middle point, drawing its current from there. Both drop to 3 V."
+    responses:
+      a: |
+        **Your guess: about 4.5 V. Correct.**
+
+        Without the op-amp, the load dragged the divider down to 3 V. With it, the divider held 4.5 V, and the load got 4.5 V too.
+
+        An op-amp wired this way is called a **voltage follower**, or a **buffer**. Its output follows its input exactly: a gain of one.
+
+        **It copies the voltage, but it takes almost no current from the divider to do it.**
+      b: |
+        **Your guess: 3 V, because an amplifier that doesn't amplify can't change anything.**
+
+        It is the obvious thought. But the load got 4.5 V with the op-amp in place, and 3 V without it.
+
+        An op-amp wired this way is called a **voltage follower**, or a **buffer**. Its output does copy its input: a gain of one. What changed is where the load's current comes from. It no longer comes out of the divider.
+
+        **It copies the voltage, but it takes almost no current from the divider to do it.**
+      c: |
+        **Your guess: 9 V, the supply.**
+
+        The op-amp didn't boost it. With it in place, the load got 4.5 V. Without it, 3 V.
+
+        An op-amp wired this way is called a **voltage follower**, or a **buffer**. Its output follows its input exactly: a gain of one. The feedback wire holds it there.
+
+        **It copies the voltage, but it takes almost no current from the divider to do it.**
+      d: |
+        **Your guess: less than 3 V, because the op-amp loads the divider too.**
+
+        That would be true of any ordinary gadget. But the op-amp's input takes about no current, so it doesn't load the divider at all. With the op-amp in place, the load got 4.5 V. Without it, 3 V.
+
+        An op-amp wired this way is called a **voltage follower**, or a **buffer**. Its output follows its input exactly: a gain of one.
+
+        **It copies the voltage, but it takes almost no current from the divider to do it.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "How the buffer cures the sag"
+    figure:
+      scene: opamp
+      config:
+        mode: follower
+        divider: { top: 1000, bottom: 1000, load: 1000 }
+        buffer: true
+        expect:
+          - { buffer: true, divider: 4.5, load: 4.5 }
+          - { buffer: false, divider: 3, load: 3 }
+      caption: "The same circuit, starting with the buffer in place."
+    body: |
+      **Picture a delicate old pressure gauge that reads wrong if anyone presses on it.** An assistant reads it without touching it, then calls the number out loudly to the whole room. Everyone hears it clearly, and the gauge is never disturbed.
+
+      The voltage follower is that assistant. The two golden rules from lesson 9.2.4 explain it:
+
+      1. **No current flows into the inputs.** The + input reads the divider's middle point without taking anything from it. So, to the divider, nothing is connected. It stays at its full 4.5 V.
+      2. **With negative feedback, the output makes the inputs equal.** The output is wired straight to the − input. The only way to make − equal + is for the output to equal the input: 4.5 V.
+
+      **So where does the load's current come from?** The load has 4.5 V across it and is 1 kΩ, so it takes 4.5 mA. That current comes out of the op-amp's output, and the op-amp draws it from its **supply pins**. None of it comes from the divider.
+
+      Lesson 3.3.4 said that a divider sets a voltage but doesn't supply power. The follower splits those two jobs. **The divider sets the voltage. The op-amp supplies the current.**
+    breaks: |
+      The assistant's voice has limits. A small op-amp can give only a few tens of milliamps from its output, so a follower can't run a motor. And a real op-amp input takes a tiny current, though usually far too small to notice.
+    simpler: |
+      The op-amp looks at the divider without loading it, then drives the load itself, from its own supply.
+    deeper: |
+      Engineers describe this with two words. The follower has a very high **input impedance**: it looks like an enormous resistance to whatever feeds it. It has a very low **output impedance**: its output voltage barely changes whatever load you hang on it. (Impedance is a broader word for resistance.)
+
+      Lesson 3.3.4's rule was to keep a load at least ten times R2. With a buffer in between, the divider only ever sees the op-amp's input, which is far lighter than that.
+
+  - type: teach
+    title: "A gain of one is not pointless"
+    figure:
+      scene: opamp
+      config:
+        mode: follower
+        inputs: [-3, -1, 0, 1, 3]
+        start: { input: 1 }
+        show: [plus, out, current]
+        expect:
+          - { input: -3, out: -3 }
+          - { input: 1, out: 1 }
+          - { input: 3, out: 3 }
+      caption: "A voltage follower on its own. Slide the input, including below 0 V."
+    body: |
+      **"Its output equals its input, so it does nothing."** That's the natural first reaction to a voltage follower. The voltage gain really is one.
+
+      But voltage is only half the story. Look at the **current**:
+
+      - **On the input side**, the follower takes about none. Whatever feeds it doesn't have to work at all.
+      - **On the output side**, it gives whatever current the load needs, up to its limit, from its own supply.
+
+      So **the voltage stays the same, but the ability to deliver current goes up enormously.** That is a real gain, just not a voltage gain.
+
+      Slide the input. The output copies it every time, even below 0 V, because this op-amp runs from +9 V and −9 V.
+
+      **Use a follower whenever something weak has to feed something hungry:** a sensor divider feeding a meter, or one stage of a circuit feeding the next without dragging it down.
+    simpler: |
+      Same voltage out as in. But it takes no current in and can give plenty out.
+    deeper: |
+      Because the input takes no current and the output copies the voltage, a follower also keeps two parts of a circuit from affecting each other. Whatever happens on the output side, the input side never feels it. That is why it is called a **buffer**: it sits between them like a buffer between two railroad cars.
+    another: |
+      Think of a photocopier set to 100%. The copy is the same size as the original, so nothing has been enlarged. But now you can hand out a hundred copies, scribble on them and fold them, and the original is never touched.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: buffered-load-voltage
+    question:
+      kind: numeric
+      figure:
+        scene: opamp
+        config:
+          mode: follower
+          divider: { top: 2000, bottom: 1000, load: 1000 }
+          buffer: true
+          hide: true
+          still: true
+          expect:
+            - { buffer: true, divider: 3, load: 3 }
+            - { buffer: false, divider: 1.8, load: 1.8 }
+      prompt: |
+        A 9 V divider has **2 kΩ on top and 1 kΩ below**. A voltage follower copies its middle point to a **1 kΩ** load.
+
+        **What voltage does the load get?**
+      template: "The load gets {v}"
+      blanks:
+        - { id: v, answer: 3, tolerance: 0.01, unit: V }
+      hints:
+        - "The follower takes no current, so the divider works as if nothing were connected."
+        - "Lesson 3.1.5: V out = V in × R2 ÷ (R1 + R2)."
+      correct: |
+        **Right: 3 V.**
+
+        The follower doesn't load the divider, so it gives 9 × 1 kΩ ÷ (2 kΩ + 1 kΩ) = 3 V. The follower copies that to the load.
+      recognized:
+        - when: { v: 1.8 }
+          misconception: buffer-still-loads-divider
+          feedback: |
+            **Not quite.** 1.8 V is what the load would get **without** the follower, pulling the divider down. The follower's input takes no current, so the divider isn't loaded.
+
+            9 × 1 kΩ ÷ 3 kΩ = **3 V**, and the follower copies it.
+        - when: { v: 6 }
+          misconception: divider-uses-top-resistor
+          feedback: |
+            **Not quite.** 6 V is the top resistor's share. The middle point gives the bottom resistor's share: V in × R2 ÷ (R1 + R2).
+
+            9 × 1 kΩ ÷ 3 kΩ = **3 V**, and the follower copies it.
+        - when: { v: 9 }
+          misconception: follower-boosts-to-supply
+          feedback: |
+            **Not quite.** The follower copies its input. It doesn't boost it to the supply.
+
+            The divider gives 9 × 1 kΩ ÷ 3 kΩ = **3 V**, and the follower copies it.
+      fallback: |
+        **Not quite.** With the follower in place, the divider isn't loaded. It gives V in × R2 ÷ (R1 + R2) = 9 × 1 kΩ ÷ 3 kΩ = 3 V.
+
+        The follower copies that: the load gets **3 V**.
+      simpler: |
+        Work out the divider as if nothing were connected. The load gets the same.
+      deeper: |
+        Without the follower, the 1 kΩ load would sit in parallel with the 1 kΩ bottom resistor, making 500 Ω. Then the output would be 9 × 500 ÷ 2500 = 1.8 V. The follower saves 1.2 V.
+    variants:
+      - kind: numeric
+        figure:
+          scene: opamp
+          config:
+            mode: follower
+            divider: { top: 1000, bottom: 2000, load: 2000, supply: 6 }
+            buffer: true
+            hide: true
+            still: true
+            expect:
+              - { buffer: true, divider: 4, load: 4 }
+              - { buffer: false, divider: 3, load: 3 }
+        prompt: |
+          This divider runs from **6 V**. It has **1 kΩ on top and 2 kΩ below**. A buffer stands between its middle point and a **2 kΩ** load.
+
+          **How many volts reach the load?**
+        template: "Voltage across the load = {v}"
+        blanks:
+          - { id: v, answer: 4, tolerance: 0.01, unit: V }
+        hints:
+          - "The buffer's input takes no current. Work out the divider on its own."
+        correct: |
+          **Right: 4 V.**
+
+          The divider is unloaded: 6 × 2 kΩ ÷ (1 kΩ + 2 kΩ) = 4 V. The buffer copies it to the load.
+        recognized:
+          - when: { v: 3 }
+            misconception: buffer-still-loads-divider
+            feedback: |
+              **Not quite.** 3 V is what the load would get joined straight to the divider. With the buffer, the divider isn't loaded.
+
+              6 × 2 kΩ ÷ 3 kΩ = **4 V**.
+          - when: { v: 2 }
+            misconception: divider-uses-top-resistor
+            feedback: |
+              **Not quite.** 2 V is the top resistor's share. The middle point gives the bottom one's.
+
+              6 × 2 kΩ ÷ 3 kΩ = **4 V**.
+        fallback: |
+          **Not quite.** The buffer doesn't load the divider, so: 6 × 2 kΩ ÷ (1 kΩ + 2 kΩ) = **4 V**. The buffer copies that to the load.
+        simpler: |
+          Unloaded divider, then copy.
+        deeper: |
+          Without the buffer, the 2 kΩ load and the 2 kΩ bottom resistor would make 1 kΩ together. Then the divider would give 6 × 1 ÷ 2 = 3 V.
+
+  - type: question
+    id: what-a-follower-is-for
+    question:
+      kind: choice
+      prompt: |
+        A friend looks at a voltage follower and says:
+
+        "Its output equals its input. It does nothing. Leave it out and save the part."
+
+        **What does it actually do?**
+      hints:
+        - "Compare the current on its input side with the current on its output side."
+      options:
+        - id: a
+          text: "It copies the voltage while taking almost no current from the source, and gives the load the current it needs from its own supply."
+          correct: true
+          short: "Same voltage, but the source is no longer loaded."
+          feedback: |
+            **Right.** Its voltage gain is one, but its input takes about no current and its output can supply plenty. Leave it out, and the load would drag the source down.
+        - id: b
+          text: "Nothing. Your friend is right."
+          misconception: gain-of-one-is-pointless
+          short: "Without it, a load can drag a weak source down, as in lesson 3.3.4."
+          feedback: |
+            **Not quite.** The voltage is the same, but the current isn't. Without the follower, the load takes its current from the source and drags it down, as the divider sagged in lesson 3.3.4.
+
+            The follower **copies the voltage while taking almost no current from the source**.
+        - id: c
+          text: "It raises the voltage a little, to make up for losses in the wires."
+          misconception: follower-boosts-voltage
+          short: "Its output equals its input. It doesn't add any voltage."
+          feedback: |
+            **Not quite.** A follower's output equals its input. It doesn't add any voltage.
+
+            What it does is **copy the voltage while taking almost no current from the source**.
+        - id: d
+          text: "It stops the voltage from ever going above a safe limit."
+          misconception: follower-is-a-limiter
+          short: "It copies whatever comes in, within its supply. It isn't a limiter."
+          feedback: |
+            **Not quite.** It copies whatever voltage comes in, as far as its supply allows. Protecting against high voltage is a different job.
+
+            It **copies the voltage while taking almost no current from the source**.
+      simpler: |
+        Same voltage. No current taken from the source. Current supplied to the load.
+      deeper: |
+        You will see followers on almost every sensor board. The sensor makes a small, weak voltage. The follower makes it strong enough to be passed along wires and to other circuits without sagging.
+    variants:
+      - kind: choice
+        prompt: |
+          **Which sentence about a voltage follower is true?**
+        hints:
+          - "Think about voltage and current separately."
+        options:
+          - id: a
+            text: "Its voltage gain is one, but it can deliver far more current than the source it copies."
+            correct: true
+            short: "No voltage gain, but a big gain in the current available."
+            feedback: |
+              **Right.** The voltage out equals the voltage in. But the source gives about no current, while the output can give the load whatever it needs, from the op-amp's supply.
+          - id: b
+            text: "Its output is identical to its input in every way, so it adds nothing."
+            misconception: gain-of-one-is-pointless
+            short: "The voltage is identical. The current it can deliver is not."
+            feedback: |
+              **Not quite.** The voltage is the same, but the current is not. The input takes about none, and the output can give plenty.
+
+              **It can deliver far more current than the source it copies.**
+          - id: c
+            text: "It multiplies the input voltage by the op-amp's huge factor."
+            misconception: follower-has-open-loop-gain
+            short: "The feedback trades the huge factor for a gain of exactly one."
+            feedback: |
+              **Not quite.** The huge factor applies only with no feedback. With the output wired back to the − input, the gain is exactly one.
+
+              **It can deliver far more current than the source it copies.**
+        simpler: |
+          Voltage gain: one. Current: much more available.
+        deeper: |
+          In lesson 9.2.4's language, rule 1 keeps the input side light, and rule 2 makes the output copy the input.
+
+  - type: question
+    id: where-the-load-current-comes-from
+    question:
+      kind: choice
+      prompt: |
+        With the buffer in place, the 1 kΩ load gets 4.5 V, so it takes **4.5 mA**.
+
+        **Where does that 4.5 mA come from?**
+      hints:
+        - "Golden rule 1: how much current goes into the + input?"
+      options:
+        - id: a
+          text: "From the op-amp's supply pins, out through its output."
+          correct: true
+          short: "The op-amp supplies the load from its own power."
+          feedback: |
+            **Right.** The op-amp's output gives the load its current, and the op-amp draws it from its supply pins. None of it comes from the divider.
+        - id: b
+          text: "From the divider's middle point, through the op-amp's + input."
+          misconception: inputs-draw-current
+          short: "Rule 1: about no current goes into the + input."
+          feedback: |
+            **Not quite.** If it did, the divider would sag again. Rule 1: the + input takes about no current.
+
+            The current comes **from the op-amp's supply pins, out through its output**.
+        - id: c
+          text: "From the − input, through the feedback wire."
+          misconception: current-flows-from-feedback
+          short: "The − input takes no current either. The feedback wire only carries the voltage back."
+          feedback: |
+            **Not quite.** The − input takes about no current, like the + input. The feedback wire only lets the op-amp see its own output voltage.
+
+            The current comes **from the op-amp's supply pins, out through its output**.
+        - id: d
+          text: "The op-amp makes it. That is what an amplifier does."
+          misconception: amplifier-creates-energy
+          short: "An amplifier only steers energy from its supply."
+          feedback: |
+            **Not quite.** Nothing makes current from nothing. The op-amp controls current that it draws from its power supply.
+
+            The current comes **from the op-amp's supply pins, out through its output**.
+      simpler: |
+        From the op-amp's own supply. Not from the divider.
+      deeper: |
+        The op-amp's supply also runs the op-amp itself, which takes a small steady current of its own, often around a milliamp. When you plan a battery's life, that counts too.
+    variants:
+      - kind: choice
+        prompt: |
+          The buffer is feeding a load that takes **4.5 mA**.
+
+          **How much of that current comes out of the divider's middle point?**
+        hints:
+          - "What does the buffer's + input take?"
+        options:
+          - id: a
+            text: "About none."
+            correct: true
+            short: "The + input takes about no current."
+            feedback: |
+              **Right.** The + input takes about no current, so the divider supplies none of the load's current. The op-amp supplies it from its own power.
+          - id: b
+            text: "All 4.5 mA. It has to come from somewhere."
+            misconception: inputs-draw-current
+            short: "It does come from somewhere: the op-amp's supply."
+            feedback: |
+              **Not quite.** It does come from somewhere, but not from the divider. The op-amp draws it from its supply pins.
+
+              The divider gives **about none**.
+          - id: c
+            text: "3 mA, the same as before the buffer was added."
+            misconception: buffer-still-loads-divider
+            short: "With the buffer, the load is no longer on the divider."
+            feedback: |
+              **Not quite.** 3 mA flowed when the load was joined straight to the divider. With the buffer in between, the divider only sees the op-amp's input.
+
+              The divider gives **about none**.
+        simpler: |
+          The input takes nothing, so the divider gives nothing to the load.
+        deeper: |
+          The divider still carries its own small current down through its two resistors, all the time. The buffer just adds nothing to it.
+
+  - type: question
+    id: is-a-buffer-needed
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A divider of two **10 kΩ** resistors makes 4.5 V from 9 V. You want to measure it with a meter. On its voltage setting the meter is about **10 million ohms**, as lesson 2.2.4 said.
+
+        **Do you need a buffer between them?**
+      hints:
+        - "Lesson 3.3.4's rule: a load of at least ten times R2 changes the output very little."
+      options:
+        - id: a
+          text: "Hardly. The meter is a very light load, about a thousand times R2."
+          correct: true
+          short: "10 million ohms is far more than ten times 10 kΩ."
+          feedback: |
+            **Right.** 10 million ohms is about a thousand times the 10 kΩ bottom resistor. The meter barely loads the divider, so a buffer would change almost nothing.
+        - id: b
+          text: "Yes. A divider should always be buffered."
+          misconception: always-buffer-a-divider
+          short: "Only a load that is heavy next to R2 needs one."
+          feedback: |
+            **Not quite.** A buffer helps when the load is heavy next to R2. This meter is about a thousand times R2: a very light load.
+
+            **Hardly**: the divider barely notices the meter.
+        - id: c
+          text: "Yes. The meter will pull the output down to about half."
+          misconception: overestimates-light-load
+          short: "That happens with a load equal to R2, not a thousand times it."
+          feedback: |
+            **Not quite.** A load equal to R2 pulls the output down a third, as in lesson 3.3.4. This meter is about a thousand times R2.
+
+            **Hardly**: the divider barely notices the meter.
+      simpler: |
+        Light load, no buffer needed. Heavy load, buffer.
+      deeper: |
+        That is why a meter is built with such a high resistance: so that measuring a voltage doesn't change it. A buffer would give your circuit the same politeness toward whatever it feeds.
+    variants:
+      - kind: choice
+        prompt: |
+          A divider of two **10 kΩ** resistors makes 4.5 V from 9 V. It must feed a small circuit that behaves like a **1 kΩ** load.
+
+          **Is a buffer worth adding?**
+        hints:
+          - "How does 1 kΩ compare with the 10 kΩ bottom resistor?"
+        options:
+          - id: a
+            text: "Yes. The load is a tenth of R2, so it would drag the output a long way down."
+            correct: true
+            short: "A load much smaller than R2 is heavy. Buffer it."
+            feedback: |
+              **Right.** A 1 kΩ load next to a 10 kΩ bottom resistor is a heavy load, and the output would collapse. A buffer keeps the divider at 4.5 V and drives the load itself.
+          - id: b
+            text: "No. 1 kΩ is a resistor, so it adds resistance and the output stays the same."
+            misconception: load-adds-resistance
+            short: "The load goes in parallel with R2, which lowers the resistance."
+            feedback: |
+              **Not quite.** The load sits side by side with R2, as lesson 3.3.4 showed. That lowers the bottom resistance, and the output sags.
+
+              **Yes**, the buffer is worth it here.
+          - id: c
+            text: "No. A buffer has a gain of one, so it can't help."
+            misconception: gain-of-one-is-pointless
+            short: "It helps by taking no current from the divider."
+            feedback: |
+              **Not quite.** The buffer helps by taking no current from the divider and driving the load itself.
+
+              **Yes**, the buffer is worth it here.
+        simpler: |
+          A load smaller than R2 is heavy. Buffer it.
+        deeper: |
+          With the buffer, the load takes 4.5 V ÷ 1 kΩ = 4.5 mA from the op-amp, which is easy for a small op-amp to supply.
+
+  - type: question
+    id: follower-copies-negative
+    held: true
+    question:
+      kind: numeric
+      figure:
+        scene: opamp
+        config:
+          mode: follower
+          inputs: -2.5
+          hide: true
+          still: true
+          expect: { out: -2.5 }
+      prompt: |
+        This voltage follower runs from +9 V and −9 V. Its input is **−2.5 V**.
+
+        **What is its output?**
+      template: "Output = {v}"
+      blanks:
+        - { id: v, answer: -2.5, tolerance: 0.01, unit: V }
+      hints:
+        - "The output must make the − input equal the + input. They are wired together."
+      correct: |
+        **Right: −2.5 V.**
+
+        The output is wired to the − input, and it must equal the + input. So it copies the input, minus sign and all.
+      recognized:
+        - when: { v: 2.5 }
+          misconception: follower-drops-the-sign
+          feedback: |
+            **Not quite.** The follower copies the voltage exactly, including its sign. With a −9 V supply it can go below 0 V.
+
+            The output is **−2.5 V**.
+        - when: { v: -9 }
+          misconception: rules-hold-without-feedback
+          feedback: |
+            **Not quite.** Without feedback the output would run to a rail. Here the feedback holds it at the input voltage.
+
+            The output is **−2.5 V**.
+      fallback: |
+        **Not quite.** A follower's output equals its input. The output is **−2.5 V**.
+      simpler: |
+        Output = input.
+      deeper: |
+        If this op-amp ran from 0 V and +9 V instead, it couldn't go below 0 V, and it couldn't copy −2.5 V. Lesson 9.2.8, on real op-amp limits, deals with that.
+    variants:
+      - kind: numeric
+        figure:
+          scene: opamp
+          config:
+            mode: follower
+            inputs: 6.2
+            hide: true
+            still: true
+            expect: { out: 6.2, vminus: 6.2 }
+        prompt: |
+          A buffer, powered from ±9 V, is fed **6.2 V**.
+
+          **Fill in its output and its − input.**
+        template: "Output = {v}. − input = {vm}"
+        blanks:
+          - { id: v, answer: 6.2, tolerance: 0.01, unit: V }
+          - { id: vm, answer: 6.2, tolerance: 0.01, unit: V }
+        hints:
+          - "The output and the − input are joined by a wire."
+        correct: |
+          **Right: 6.2 V and 6.2 V.**
+
+          The output is wired straight to the − input, so they share one voltage. Rule 2 makes that equal the + input.
+        recognized:
+          - when: { vm: 0 }
+            misconception: minus-input-sits-at-ground
+            feedback: |
+              **Not quite.** The − input is wired straight to the output, so it is at the same voltage: **6.2 V**. Both blanks are 6.2 V.
+        fallback: |
+          **Not quite.** A buffer's output copies its input: 6.2 V. The − input is wired to the output, so it is at 6.2 V too.
+        simpler: |
+          Everything here is 6.2 V.
+        deeper: |
+          Strictly, the − input sits a few tens of millionths of a volt below the + input. Rule 2 rounds that to zero.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A voltage follower copies a voltage while taking almost no current from its source. It cures the sag from lesson 3.3.4.**
+    points:
+      - "Wiring: the input goes to +, and the output is wired straight back to −. Its gain is one."
+      - "Its input takes about no current, so it doesn't load whatever it reads."
+      - "Its output supplies the load's current from the op-amp's own supply pins."
+      - "A gain of one isn't pointless: the voltage stays the same, but the ability to deliver current goes up enormously."

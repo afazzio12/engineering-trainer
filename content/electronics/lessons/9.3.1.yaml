@@ -1,0 +1,648 @@
+id: "9.3.1"
+title: "Sensors turn the world into voltage"
+minutes: 6
+goal: Use a light or temperature sensor in a voltage divider, and say which way its voltage moves.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: sensor
+      config:
+        stage: divider
+        sensor: ldr
+        start: room
+        hide: true
+        still: true
+      caption: "A 9 V battery, a light-dependent resistor on top and a 10 kΩ resistor underneath. The meter reads the point between them."
+    prompt: |
+      A **light-dependent resistor**, or **LDR**, is a resistor whose value changes with the light falling on it. **More light, less resistance.**
+
+      Here one sits on top of a fixed **10 kΩ** resistor, across a **9 V** battery. It is the voltage divider from lesson 3.1.5, with the LDR as the top resistor.
+
+      The light in the room gets **brighter**.
+
+      **What happens to the voltage at the point between them?**
+    options:
+      - { id: a, text: "It rises. The LDR's resistance falls, so the bottom resistor gets a bigger share of the 9 V." }
+      - { id: b, text: "It falls. Less resistance in the LDR means less voltage." }
+      - { id: c, text: "It stays the same. Only the battery sets the voltage." }
+      - { id: d, text: "It rises, because the LDR turns the light into extra volts, like a small solar cell." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: sensor
+      config:
+        stage: divider
+        sensor: ldr
+        expect:
+          - { level: dark, sensorOhms: 100000, volts: 0.82 }
+          - { level: dim, sensorOhms: 20000, volts: 3 }
+          - { level: room, sensorOhms: 5000, volts: 6 }
+          - { level: bright, sensorOhms: 1000, volts: 8.18 }
+          - { level: sun, sensorOhms: 200, volts: 8.82 }
+      caption: "The slider sets the light. The picture prints the LDR's resistance and the meter's reading."
+    intro: |
+      **Here is that divider, starting in the dark.** The slider under it sets how much light falls on the LDR, from dark to full sunlight.
+
+      Watch two numbers as you slide: the LDR's resistance, and the voltage at the middle point.
+    tasks:
+      - id: room
+        text: Set the light to room light
+        event: level-room
+        caption: "Room light: the LDR is about 5 kΩ, and the middle point is at about 6 V."
+      - id: sun
+        text: Set it to full sunlight
+        event: level-sun
+        caption: "Sunlight: the LDR falls to about 200 Ω, and the middle point climbs to about 8.82 V, close to the whole 9 V."
+      - id: dark
+        text: Go back to dark
+        event: level-dark
+        caption: "Dark: the LDR rises to about 100 kΩ, and the middle point falls to about 0.82 V."
+    responses:
+      a: |
+        **Your guess: it rises, because the bottom resistor gets a bigger share. Correct.**
+
+        In the dark the LDR was about 100 kΩ and the middle point sat at about 0.82 V. In sunlight it was only about 200 Ω, and the middle point climbed to about 8.82 V.
+
+        The battery did all the pushing. The LDR only changed how the 9 V was shared.
+
+        **The sensor changes its resistance. The divider turns that change into a voltage.**
+      b: |
+        **Your guess: it falls, because less resistance means less voltage.**
+
+        Less resistance does mean less voltage **across the LDR**. But the meter reads the other part, the 10 kΩ resistor underneath. Whatever the LDR gives up, the bottom resistor gains.
+
+        In the dark the middle point sat at about 0.82 V. In sunlight it climbed to about 8.82 V.
+
+        **The sensor changes its resistance. The divider turns that change into a voltage.**
+      c: |
+        **Your guess: it stays the same, because only the battery sets the voltage.**
+
+        The battery sets the total, 9 V. How that 9 V is shared depends on the two resistances, and one of them was changing.
+
+        In the dark the middle point sat at about 0.82 V. In sunlight it climbed to about 8.82 V.
+
+        **The sensor changes its resistance. The divider turns that change into a voltage.**
+      d: |
+        **Your guess: it rises, because the LDR turns light into extra volts.**
+
+        It did rise: from about 0.82 V in the dark to about 8.82 V in sunlight. But it never went past the battery's 9 V, and the LDR made none of it.
+
+        An LDR is a resistor and nothing more. Light changes its value from about 100 kΩ to about 200 Ω. The battery does the pushing, and the divider shares it out.
+
+        **The sensor changes its resistance. The divider turns that change into a voltage.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "A resistance that follows the light"
+    figure:
+      scene: sensor
+      config:
+        stage: divider
+        sensor: ldr
+        start: dim
+        still: true
+        expect:
+          - { level: dim, sensorOhms: 20000, volts: 3 }
+      caption: "Dim light: the LDR is 20 kΩ, and the middle point is at 3 V."
+    body: |
+      **Think of a garden hose with a pinch in it that loosens in the light.** In the dark, the pinch is tight and little water gets through. In sunlight, it opens up.
+
+      An LDR is that pinch. Its resistance follows the light:
+
+      - **dark:** about 100 kΩ
+      - **room light:** about 5 kΩ
+      - **sunlight:** about 200 Ω
+
+      **An LDR makes no voltage of its own.** Take the battery away and the meter reads 0 V, in any light. What changes is only how hard it is for current to get through.
+
+      That is why it needs a partner. With a fixed resistor beneath it, the two make a voltage divider, and lesson 3.1.5 gave the rule for its middle point:
+
+      **V out = V in × R2 ÷ (R1 + R2)**
+
+      In dim light the LDR is 20 kΩ on top, and the 10 kΩ resistor is underneath:
+
+      9 × 10 ÷ (20 + 10) = **3 V**
+
+      More light makes the LDR smaller, so the bottom resistor's share grows and the voltage rises.
+
+      **A sensor in a divider turns a change in the world into a change in voltage that another circuit can read.**
+    breaks: |
+      A pinched hose limits the flow, and so does an LDR. But a hose on its own still delivers water. An LDR on its own across a battery gives no useful reading at all: it always has the whole 9 V across it, whatever the light. Only with a partner does its change show up as a voltage.
+    simpler: |
+      The LDR is a resistor that changes with light. Put it in a divider, and the middle point's voltage changes with the light too.
+    deeper: |
+      The figures here are rounded, typical values. Real LDRs vary a lot from one to the next, and they are slow: they take a fraction of a second to settle after the light changes. For a night-light that doesn't matter at all.
+
+      An LDR's resistance doesn't change evenly. Going from dark to dim cuts it by five times, and so does going from room light to bright. That is why the slider's steps are spaced as they are.
+
+      The partner's value matters. A fixed resistor close to the sensor's value in the middle of its range, here 10 kΩ, gives the biggest swing in voltage for a given change in light.
+    another: |
+      Lesson 3.1.6 showed a potentiometer: a divider whose split you set by turning a knob. An LDR in a divider is the same thing, with the light turning the knob for you.
+
+  - type: teach
+    title: "Heat, and which way round"
+    figure:
+      scene: sensor
+      config:
+        stage: divider
+        sensor: ntc
+        start: 25
+        expect:
+          - { level: 0, sensorOhms: 33000, volts: 2.09 }
+          - { level: 25, sensorOhms: 10000, volts: 4.5 }
+          - { level: 40, sensorOhms: 5000, volts: 6 }
+          - { level: 80, sensorOhms: 1200, volts: 8.04 }
+      caption: "A thermistor on top of a 10 kΩ resistor. The slider sets the temperature."
+    body: |
+      **A thermistor is a resistor whose value changes with temperature.** The common kind, called **NTC**, has less resistance as it warms. This one is 10 kΩ at 25 °C, an ordinary room.
+
+      Put it in the same divider and slide the temperature:
+
+      - **0 °C:** about 33 kΩ, and the middle point is at about 2.09 V
+      - **25 °C:** 10 kΩ over 10 kΩ, so exactly half: **4.5 V**
+      - **40 °C:** about 5 kΩ, and about 6 V
+      - **80 °C:** about 1.2 kΩ, and about 8.04 V
+
+      The idea is the one you just met. **The sensor changes its resistance, and the divider turns that into a voltage.**
+
+      **You choose which way the voltage moves by where you put the sensor.**
+
+      - **Sensor on top:** less resistance up there gives the bottom resistor a bigger share. The voltage **rises** with light or heat.
+      - **Sensor underneath:** now the sensor's own share is the output. As it loses resistance, it loses share. The voltage **falls** with light or heat, and **rises in the dark or the cold**.
+
+      A night-light wants a voltage that rises as it gets dark. That means the LDR goes underneath. Lesson 9.3.2 builds it.
+    simpler: |
+      A thermistor is the heat version of an LDR. Put the sensor on top and the voltage rises with light or heat. Put it underneath and it falls.
+    deeper: |
+      NTC stands for **negative temperature coefficient**: the resistance goes the opposite way to the temperature. PTC thermistors also exist, whose resistance climbs as they warm. They are mostly used as self-resetting fuses rather than as thermometers.
+
+      A thermistor is sensitive but not even. Its resistance roughly halves for each 15 to 20 °C it warms. Thermometers that need to be accurate correct for that with a formula or a table, as this picture does.
+
+      Many other sensors work the same way: bend sensors, pressure pads, and moisture probes are all resistances that change. Each one goes into a divider.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: sensor-alone
+    question:
+      kind: choice
+      prompt: |
+        An LDR's two legs are connected straight to a voltmeter. Nothing else is in the circuit: no battery.
+
+        The LDR is held in **bright sunlight**.
+
+        **What does the voltmeter read?**
+      hints:
+        - "Where would the push come from?"
+      options:
+        - id: a
+          text: "0 V. An LDR only changes its resistance. It makes no voltage of its own."
+          correct: true
+          short: "No battery, no push. The LDR is a resistor and nothing more."
+          feedback: |
+            **Right.** An LDR is a resistor whose value follows the light. It makes no voltage. With no battery in the circuit, there is nothing to share out, so the meter reads 0 V in any light.
+        - id: b
+          text: "A few volts, more in brighter light."
+          misconception: sensor-makes-voltage
+          short: "That is a solar cell. An LDR makes nothing."
+          feedback: |
+            **Not quite.** That is what a solar cell would do. An LDR doesn't make a voltage. Light only changes its resistance.
+
+            With no battery, **the meter reads 0 V**.
+        - id: c
+          text: "About 9 V, the same as in a divider."
+          misconception: sensor-makes-voltage
+          short: "The 9 V in the divider came from its battery, not from the LDR."
+          feedback: |
+            **Not quite.** In the divider, the 9 V came from the battery. The LDR only changed how it was shared.
+
+            Take the battery away and **the meter reads 0 V**.
+        - id: d
+          text: "It reads ohms, about 200 Ω."
+          misconception: voltmeter-reads-resistance
+          short: "A meter on its volts setting reads volts, not ohms."
+          feedback: |
+            **Not quite.** On its volts setting, a meter shows volts. To read the LDR's resistance you would switch the dial to ohms, with the LDR out of any powered circuit, as lesson 2.2.6 did.
+
+            On volts, with no battery, **the meter reads 0 V**.
+      simpler: |
+        An LDR is just a resistor. No battery, no voltage.
+      deeper: |
+        Some sensors do make a voltage of their own: a solar cell, a thermocouple, a microphone. They are the exceptions. Most sensors in hobby circuits are resistances that change, and they always need a battery and a partner resistor.
+    variants:
+      - kind: choice
+        prompt: |
+          A 10 kΩ thermistor is dropped into a cup of hot water. Its legs are joined to a multimeter set to **volts**, and to nothing else.
+
+          **What does the meter show, and why?**
+        hints:
+          - "Does heat turn a thermistor into a battery?"
+        options:
+          - id: a
+            text: "A small voltage that grows as the water heats it."
+            misconception: sensor-makes-voltage
+            short: "A thermistor makes no voltage. Heat only changes its resistance."
+            feedback: |
+              **Not quite.** The heat does change the thermistor, but only its resistance. It makes no voltage of its own.
+
+              **The meter shows 0 V**, because nothing in the loop is pushing.
+          - id: b
+            text: "0 V. The thermistor's resistance has changed, but nothing is pushing current through it."
+            correct: true
+            short: "A changed resistance gives no voltage without a battery."
+            feedback: |
+              **Right.** The hot water lowers the thermistor's resistance. But a resistance only shows up as a voltage when a battery pushes current through it. With no battery, the meter shows 0 V.
+          - id: c
+            text: "About 10 kΩ, its value at room temperature."
+            misconception: voltmeter-reads-resistance
+            short: "On volts, a meter shows volts. And the hot water has changed its value."
+            feedback: |
+              **Not quite.** On the volts setting, the meter shows volts, not ohms. And in hot water it would no longer be 10 kΩ anyway.
+
+              **The meter shows 0 V**, because nothing is pushing.
+        simpler: |
+          Heat changes the resistance. Without a battery, that shows as 0 V.
+        deeper: |
+          To see the change, give it a partner: a 10 kΩ resistor and a battery. The middle point then moves as the water warms, as the thermistor picture showed.
+
+  - type: question
+    id: divider-reading
+    question:
+      kind: numeric
+      figure:
+        scene: sensor
+        config:
+          stage: divider
+          sensor: ldr
+          supply: 6
+          start: room
+          hide: true
+          still: true
+          expect:
+            - { level: room, sensorOhms: 5000, volts: 4 }
+      prompt: |
+        An LDR sits **on top** of a **10 kΩ** resistor, across a **6 V** battery pack.
+
+        In room light, the LDR measures **5 kΩ**.
+
+        **What does the meter read at the middle point?**
+      template: "Middle point = {v}"
+      blanks:
+        - { id: v, answer: 4, tolerance: 0.05, unit: V }
+      hints:
+        - "The meter reads across the bottom resistor. That is R2."
+        - "V out = 6 × 10 ÷ (5 + 10)."
+      correct: |
+        **Right: 4 V.**
+
+        V out = V in × R2 ÷ (R1 + R2) = 6 × 10 ÷ (5 + 10) = 60 ÷ 15 = 4 V. The 10 kΩ resistor is two thirds of the total, so it gets two thirds of the 6 V.
+      recognized:
+        - when: { v: 2 }
+          misconception: divider-uses-top-resistor
+          feedback: |
+            **Not quite.** 2 V is the LDR's share, the top part. The meter reads across the bottom resistor.
+
+            6 × 10 ÷ (5 + 10) = **4 V**.
+        - when: { v: 3 }
+          misconception: divider-always-halves
+          feedback: |
+            **Not quite.** A divider halves the voltage only when its two parts are equal. Here the bottom is 10 kΩ out of 15 kΩ.
+
+            6 × 10 ÷ 15 = **4 V**.
+        - when: { v: 12 }
+          misconception: divides-by-one-resistor
+          feedback: |
+            **Not quite.** 12 is 6 × 10 ÷ 5, which divides by the LDR alone. A divider can never give more than goes in. Divide by the total.
+
+            6 × 10 ÷ (5 + 10) = **4 V**.
+      fallback: |
+        **Not quite.** Use the divider rule from lesson 3.1.5, with the LDR as R1 and the 10 kΩ resistor as R2.
+
+        6 × 10 ÷ (5 + 10) = **4 V**.
+      simpler: |
+        The bottom resistor's share: 10 out of 15, so two thirds of 6 V.
+      deeper: |
+        In the dark the same LDR might be 100 kΩ. Then the middle point would be 6 × 10 ÷ 110, only about 0.55 V. That big swing between room light and dark is what makes an LDR so easy to use.
+    variants:
+      - kind: numeric
+        figure:
+          scene: sensor
+          config:
+            stage: divider
+            sensor: ntc
+            supply: 6
+            start: 10
+            hide: true
+            still: true
+            expect:
+              - { level: 10, sensorOhms: 20000, volts: 2 }
+        prompt: |
+          A thermistor is wired **above** a **10 kΩ** resistor, with **6 V** across the pair.
+
+          On a cold morning, at 10 °C, the thermistor is **20 kΩ**.
+
+          **What voltage is at the point between them?**
+        template: "Voltage at the middle = {v}"
+        blanks:
+          - { id: v, answer: 2, tolerance: 0.05, unit: V }
+        hints:
+          - "Work out the bottom resistor's share of the total resistance."
+        correct: |
+          **Right: 2 V.**
+
+          6 × 10 ÷ (20 + 10) = 60 ÷ 30 = 2 V. The bottom resistor is a third of the total, so it gets a third of the 6 V.
+        recognized:
+          - when: { v: 4 }
+            misconception: divider-uses-top-resistor
+            feedback: |
+              **Not quite.** 4 V is the thermistor's share, on top. The middle point is measured across the bottom resistor.
+
+              6 × 10 ÷ (20 + 10) = **2 V**.
+          - when: { v: 3 }
+            misconception: divider-always-halves
+            feedback: |
+              **Not quite.** Half would need two equal parts. The bottom is 10 kΩ out of 30 kΩ.
+
+              6 × 10 ÷ 30 = **2 V**.
+        fallback: |
+          **Not quite.** The bottom resistor's share of the voltage is its share of the resistance.
+
+          6 × 10 ÷ (20 + 10) = **2 V**.
+        simpler: |
+          10 out of 30 is a third. A third of 6 V is 2 V.
+        deeper: |
+          At 25 °C the thermistor would be 10 kΩ, and the middle point would sit at exactly half: 3 V. Colder means more resistance on top, and a lower voltage.
+
+  - type: question
+    id: which-way-it-moves
+    question:
+      kind: choice
+      figure:
+        scene: sensor
+        config:
+          stage: divider
+          sensor: ldr
+          position: bottom
+          start: room
+          hide: true
+          still: true
+        caption: "This time the LDR is underneath, and the 10 kΩ resistor is on top."
+      prompt: |
+        Here the LDR is **underneath** the 10 kΩ resistor. The meter still reads the point between them.
+
+        Evening comes, and the light fades.
+
+        **What does the voltage at the middle point do?**
+      hints:
+        - "Which part's share does the meter read now?"
+        - "As the light fades, what happens to the LDR's resistance?"
+      options:
+        - id: a
+          text: "It rises. The LDR's resistance grows in the dark, and the meter now reads the LDR's own share."
+          correct: true
+          short: "LDR underneath: its share is the output, and its share grows in the dark."
+          feedback: |
+            **Right.** In the dark the LDR's resistance climbs. With the LDR underneath, its own share of the battery is what the meter reads, so the voltage rises as the light fades.
+        - id: b
+          text: "It falls, as it did with the LDR on top."
+          misconception: sensor-position-ignored
+          short: "Swapping the two parts swaps the direction."
+          feedback: |
+            **Not quite.** With the LDR on top, the voltage fell in the dark. Swap the two parts and the direction swaps too, because the meter now reads the LDR's own share.
+
+            **The voltage rises as the light fades.**
+        - id: c
+          text: "It falls, because the LDR makes less voltage in the dark."
+          misconception: sensor-makes-voltage
+          short: "The LDR makes no voltage. Its resistance changes."
+          feedback: |
+            **Not quite.** The LDR makes no voltage in any light. In the dark its resistance grows, so its share of the battery grows.
+
+            With the LDR underneath, that share is the output: **the voltage rises as the light fades.**
+        - id: d
+          text: "It stays the same. The meter reads the fixed resistor, which doesn't change."
+          misconception: fixed-part-fixes-voltage
+          short: "A fixed resistance still gets a changing share if its partner changes."
+          feedback: |
+            **Not quite.** Here the meter reads across the LDR, not the fixed resistor. And even a fixed resistor's voltage changes when its partner changes, because the sharing changes.
+
+            **The voltage rises as the light fades.**
+      simpler: |
+        LDR underneath: dark makes the voltage go up.
+      deeper: |
+        With 10 kΩ on top and the LDR underneath, the voltage in the dark is 9 × 100 ÷ (10 + 100), about 8.18 V. In room light it is 9 × 5 ÷ 15 = 3 V. Those are the numbers lesson 9.3.2 will use.
+    variants:
+      - kind: choice
+        prompt: |
+          A thermistor is wired **below** a 10 kΩ resistor, with a battery across the pair. A meter reads the joint between them.
+
+          Someone warms the thermistor between their fingers.
+
+          **Which way does the reading go?**
+        hints:
+          - "An NTC thermistor loses resistance as it warms."
+        options:
+          - id: a
+            text: "Up, because a warm thermistor gives more voltage."
+            misconception: sensor-makes-voltage
+            short: "It gives no voltage. Its resistance falls."
+            feedback: |
+              **Not quite.** A thermistor makes no voltage. Warming lowers its resistance, so its share of the battery shrinks.
+
+              It is underneath, so its share is the reading: **the reading goes down.**
+          - id: b
+            text: "Down. Its resistance falls, so its own share of the battery shrinks."
+            correct: true
+            short: "Thermistor underneath: warming lowers its share, so the reading falls."
+            feedback: |
+              **Right.** Warm fingers lower the thermistor's resistance. It is the bottom part, so the meter reads its own share, and that share gets smaller.
+          - id: c
+            text: "Up, the same way it goes with the thermistor on top."
+            misconception: sensor-position-ignored
+            short: "On top it rises with heat. Underneath, it falls."
+            feedback: |
+              **Not quite.** With the thermistor on top, the reading does rise with heat. Underneath, the meter reads the thermistor's own share, and that shrinks as it warms.
+
+              **The reading goes down.**
+        simpler: |
+          Sensor underneath: heat makes the reading fall.
+        deeper: |
+          A heater control would want the opposite of a fan control. With the thermistor underneath, the voltage rises in the cold, which suits switching a heater on when it gets chilly.
+
+  - type: question
+    id: why-a-partner
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Someone connects an LDR straight across a 9 V battery, with nothing else, and puts a voltmeter across the LDR.
+
+        They cover it, then shine a flashlight on it. The meter reads **9 V both times**.
+
+        **Why does the reading not change?**
+      hints:
+        - "What is the LDR sharing the battery with?"
+      options:
+        - id: a
+          text: "The LDR has nothing to share the 9 V with, so it gets all of it, whatever its resistance."
+          correct: true
+          short: "Alone across a battery, any resistance gets the whole voltage. Only the current changes."
+          feedback: |
+            **Right.** On its own across the battery, the LDR always has the whole 9 V across it. Its resistance changes the current, not the voltage. A fixed resistor in series gives it something to share with, and then the split moves with the light.
+        - id: b
+          text: "The LDR is broken. A working one would change the reading."
+          misconception: sensor-makes-voltage
+          short: "A working LDR gives the same 9 V here. It needs a partner."
+          feedback: |
+            **Not quite.** A working LDR would read 9 V too. Across a battery on its own, any resistance gets the whole voltage.
+
+            **It has nothing to share the 9 V with.** Add a fixed resistor in series and the reading moves.
+        - id: c
+          text: "The flashlight is not bright enough to change it."
+          misconception: needs-more-light
+          short: "No light would change it. The circuit is the problem."
+          feedback: |
+            **Not quite.** Even full sunlight would leave the reading at 9 V. The LDR's resistance does change, but alone across the battery it always gets the whole voltage.
+
+            **It has nothing to share the 9 V with.**
+      simpler: |
+        One part alone across a battery always gets all of it. A sensor needs a partner to share with.
+      deeper: |
+        The current did change. In the dark it would be about 9 V ÷ 100 kΩ = 0.09 mA, and in bright light much more. A meter in line would see it. But most circuits read voltages, which is why the divider is the standard way to use a sensor.
+    variants:
+      - kind: choice
+        prompt: |
+          A thermistor is wired across a **6 V** battery pack, all by itself. A voltmeter across it reads **6 V** at room temperature.
+
+          The thermistor is then warmed.
+
+          **What does the meter read now?**
+        hints:
+          - "Is there anything else in the loop for it to share with?"
+        options:
+          - id: a
+            text: "Less than 6 V, because its resistance has fallen."
+            misconception: lone-sensor-changes-voltage
+            short: "Alone, it gets the whole 6 V at any resistance."
+            feedback: |
+              **Not quite.** Its resistance has fallen, but it is the only part across the battery. It gets the whole 6 V whatever its value. Only the current changes.
+
+              **The meter still reads 6 V.**
+          - id: b
+            text: "Still 6 V. Alone across the battery, it gets all of it at any resistance."
+            correct: true
+            short: "Nothing to share with: the whole 6 V, warm or cold."
+            feedback: |
+              **Right.** On its own, the thermistor has the battery's whole voltage across it. Warming changes the current through it, not the voltage. To see a change in voltage, it needs a partner resistor.
+          - id: c
+            text: "More than 6 V, because the heat adds to it."
+            misconception: sensor-makes-voltage
+            short: "A thermistor makes no voltage, and adds none."
+            feedback: |
+              **Not quite.** A thermistor makes no voltage. And nothing passive can give more than its battery does.
+
+              **The meter still reads 6 V.**
+        simpler: |
+          Alone across a battery: always the battery's voltage.
+        deeper: |
+          This is lesson 3.2.1's rule seen another way: parts joined straight across a battery all get the battery's voltage. The divider works because its two parts are in series, not side by side.
+
+  - type: question
+    id: divider-current
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        An LDR on top of a **10 kΩ** resistor runs from a **9 V** battery. In room light the LDR is **5 kΩ**.
+
+        **How much current does the divider take from the battery?**
+      template: "Current = {i}"
+      blanks:
+        - { id: i, answer: 0.6, tolerance: 0.01, unit: mA }
+      hints:
+        - "The two are in series, so add them first."
+        - "9 V ÷ 15 kΩ. Volts divided by kilohms gives milliamps."
+      correct: |
+        **Right: 0.6 mA.**
+
+        The LDR and the resistor are in series: 5 + 10 = 15 kΩ. Then I = V ÷ R = 9 V ÷ 15 kΩ = 0.6 mA.
+      recognized:
+        - when: { i: 0.9 }
+          misconception: ignores-series-partner
+          feedback: |
+            **Not quite.** 0.9 mA is 9 ÷ 10, using the fixed resistor alone. The current goes through both parts, one after the other, so add them first.
+
+            9 V ÷ (5 + 10) kΩ = **0.6 mA**.
+        - when: { i: 1.8 }
+          misconception: ignores-series-partner
+          feedback: |
+            **Not quite.** 1.8 mA is 9 ÷ 5, using the LDR alone. The current goes through both parts, so add them first.
+
+            9 V ÷ 15 kΩ = **0.6 mA**.
+        - when: { i: 600 }
+          misconception: unit-slip
+          feedback: |
+            **Close, but check the units.** 9 ÷ 15,000 is 0.0006 A. That is 0.6 mA, not 600.
+
+            9 V ÷ 15 kΩ = **0.6 mA**.
+      fallback: |
+        **Not quite.** Add the two resistances, then use Ohm's law.
+
+        9 V ÷ (5 + 10) kΩ = **0.6 mA**.
+      simpler: |
+        Total resistance 15 kΩ. 9 ÷ 15 = 0.6 mA.
+      deeper: |
+        Lesson 3.1.5 said the size of a divider's resistors sets the current it takes all the time. Here that changes with the light: in the dark it is 9 ÷ 110 kΩ, under 0.1 mA. A battery night-light cares about this, because the divider runs all day and all night.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 10 kΩ thermistor at 25 °C is wired above a **10 kΩ** resistor, across a **9 V** battery.
+
+          **How much current flows down through the pair?**
+        template: "Current = {i}"
+        blanks:
+          - { id: i, answer: 0.45, tolerance: 0.01, unit: mA }
+        hints:
+          - "At 25 °C the thermistor is 10 kΩ. Add the two."
+        correct: |
+          **Right: 0.45 mA.**
+
+          10 + 10 = 20 kΩ in series, and 9 V ÷ 20 kΩ = 0.45 mA.
+        recognized:
+          - when: { i: 0.9 }
+            misconception: ignores-series-partner
+            feedback: |
+              **Not quite.** 0.9 mA is 9 ÷ 10, one resistor alone. The current passes through both, so the total is 20 kΩ.
+
+              9 V ÷ 20 kΩ = **0.45 mA**.
+        fallback: |
+          **Not quite.** In series the resistances add: 20 kΩ. Then 9 V ÷ 20 kΩ = **0.45 mA**.
+        simpler: |
+          20 kΩ in total. 9 ÷ 20 = 0.45 mA.
+        deeper: |
+          As the room warms, the thermistor's resistance falls, so this current creeps up. Even at 80 °C it is only about 9 ÷ 11.2 kΩ, about 0.8 mA.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Light and temperature sensors are resistors that change. Put one in a divider with a fixed resistor, and its change becomes a voltage another circuit can read.**
+    points:
+      - "An LDR has less resistance in more light. An NTC thermistor has less resistance when warmer."
+      - "A sensor makes no voltage of its own. The battery pushes, and the divider shares it out."
+      - "Sensor on top: the voltage rises with light or heat. Sensor underneath: it rises in the dark or the cold."
+      - "V out = V in × R2 ÷ (R1 + R2), the rule from lesson 3.1.5, works with a sensor as either part."
+    bench:
+      text: |
+        **Read a light sensor's divider in light and in dark.** You need an LDR, a 10 kΩ resistor, a 9 V battery with a clip, a breadboard and a multimeter.
+
+        Plug the LDR and the 10 kΩ resistor into the breadboard in series, with the LDR on top: battery + to one LDR leg, the other LDR leg to the resistor, and the resistor's other leg to battery −.
+
+        Set the meter to volts. Put the black probe on battery − and the red probe on the joint between the LDR and the resistor.
+
+        Read it in room light. Then cover the LDR with your hand, and then shine a phone's flashlight on it. The reading should fall in the dark and climb toward 9 V in bright light.
+
+        Real LDRs vary a lot, so your numbers won't match the app's. The direction is what to check. Then swap the LDR and the resistor, and watch the direction flip.
+
+        If you have a 10 kΩ thermistor, try it in place of the LDR and warm it between your fingers.

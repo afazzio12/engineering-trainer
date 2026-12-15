@@ -1,0 +1,599 @@
+id: "8.1.2"
+title: "Anatomy of a wave"
+minutes: 6
+goal: Read a wave's amplitude, period and frequency from its graph, and get one from the other with f = 1 ÷ T.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: wave
+      config:
+        amplitude: 5
+        frequency: 50
+        span: 40
+        hide: true
+        expect: { period: 20, frequency: 50 }
+      caption: "The push of an AC source against time. It goes back and forth 50 times every second."
+    prompt: |
+      Lesson 8.1.1 showed that an AC supply pushes one way, then the other, over and over. This graph shows that push against time, in **milliseconds** (thousandths of a second).
+
+      This source goes back and forth **50 times every second**.
+
+      Now it is turned up to go back and forth **100 times every second**.
+
+      **What happens to the wave on the graph?**
+    options:
+      - { id: a, text: "It gets taller. Faster means stronger." }
+      - { id: b, text: "The waves crowd closer together. Its height stays the same." }
+      - { id: c, text: "Both: it gets taller, and the waves crowd together." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: wave
+      config:
+        amplitude: [2, 4, 6, 8, 10]
+        startAmplitude: 6
+        frequency: [25, 50, 100]
+        startFrequency: 50
+        span: 40
+        mark: true
+        expect: { period: 20, frequency: 50 }
+      caption: "A wave with two sliders: one for its height, one for how often it repeats. The graph always shows 40 ms."
+    intro: |
+      **Here is a wave with two sliders.** One sets its height, called the **amplitude**. The other sets how many times a second it repeats, called the **frequency**. The lines under the graph read both out, along with the time one cycle takes.
+
+      The graph always shows the same 40 ms.
+
+      You can also tap the dots on the wave to mark out a stretch of time.
+    tasks:
+      - id: faster
+        text: Set the frequency to 100 Hz
+        event: freq-100
+        caption: "At 100 Hz each cycle takes only 10 ms, so four cycles fit on the graph. The frequency slider never changes the wave's height."
+      - id: taller
+        text: Set the amplitude to 10 V
+        event: amp-10
+        caption: "The wave now reaches 10 V at its top. The time for one cycle didn't change: the amplitude slider never moves the period readout."
+      - id: mark
+        text: Tap a dot on the wave, then the matching dot one full cycle later
+        event: marked-cycle
+        caption: "The time between your two marks is one cycle: the period. It is the same as the period readout under the graph."
+    responses:
+      b: |
+        **Your guess: the waves crowd together, and the height stays the same. Correct.**
+
+        At 100 Hz, four cycles fitted into the 40 ms where two had been. The wave was no taller.
+
+        And the amplitude slider did the opposite: it changed the height and left the timing alone.
+
+        **How tall a wave is and how often it repeats are two separate things.**
+      a: |
+        **Your guess: it gets taller.**
+
+        It didn't. At 100 Hz, four cycles fitted into the 40 ms where two had been, but the wave was no taller.
+
+        The amplitude slider changed the height, and it left the timing alone.
+
+        **How tall a wave is and how often it repeats are two separate things.**
+      c: |
+        **Your guess: both taller and crowded together.**
+
+        Half right. The waves did crowd together: at 100 Hz, four cycles fitted into the 40 ms where two had been. But the wave was no taller.
+
+        Only the amplitude slider changed the height, and it left the timing alone.
+
+        **How tall a wave is and how often it repeats are two separate things.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Three numbers that describe a wave"
+    figure:
+      scene: wave
+      config:
+        amplitude: 5
+        frequency: 50
+        span: 40
+        expect: { period: 20, frequency: 50 }
+      caption: "A wave with a 5 V amplitude at 50 Hz. The bracket marks one cycle."
+    body: |
+      **Think of a playground swing.** You can describe its motion with three questions:
+
+      - **How high does it go?** For a wave, that is the **amplitude**: how far it rises above the middle line, the 0 V line. This wave's amplitude is 5 V.
+      - **How long does one swing take?** For a wave, that is the **period**, written **T**: the time for one complete cycle, out one way, back, out the other way and back again. This wave's period is 20 ms.
+      - **How many swings a second?** For a wave, that is the **frequency**, written **f**. It is counted in **hertz**, written **Hz**. One hertz is one cycle every second. This wave is 50 Hz.
+
+      Period and frequency are two ways of saying the same thing. If one swing takes half a second, it makes two swings a second.
+
+      **f = 1 ÷ T**, with T in seconds.
+
+      This wave: 20 ms is 0.02 s, and 1 ÷ 0.02 = **50 Hz**.
+
+      To find one cycle on a graph, start anywhere on the wave. Move along until the wave is back at the **same height, heading the same way**. That stretch is one period.
+
+      **Amplitude is how far the wave rises. The period is how long one cycle takes. The frequency is how many cycles fit in a second: f = 1 ÷ T.**
+    breaks: |
+      A real swing slowly loses height unless someone keeps pushing it. An electrical source keeps its wave the same height, cycle after cycle.
+
+      A swing also has its own natural timing, set by the length of its ropes. A source's frequency is whatever the source is built to give.
+    simpler: |
+      Amplitude: how high. Period: how long one cycle takes. Frequency: how many cycles a second.
+
+      To get frequency from the period: turn the period into seconds, then work out 1 ÷ that.
+    deeper: |
+      The rule works backward too: **T = 1 ÷ f**. Wall power in North America is 60 Hz, so one cycle takes 1 ÷ 60 s, about 0.0167 s, or about 16.7 ms. In places with 50 Hz wall power, one cycle takes 1 ÷ 50 s = 20 ms.
+
+      Faster signals use bigger units. **1 kilohertz (kHz) is 1,000 Hz**, and 1 megahertz (MHz) is a million. The sounds a person can hear run from about 20 Hz to about 20 kHz. Wi-Fi works at billions of hertz.
+
+      A wave can be described from any starting point. Going from one top to the next top gives the same period as going from one rising zero crossing to the next.
+
+  - type: teach
+    title: "Taller is not faster"
+    figure:
+      scene: wave
+      config:
+        amplitude: 8
+        frequency: 25
+        span: 40
+        compare: { amplitude: 3, frequency: 100 }
+        labels: [tall and slow, short and fast]
+        readouts: [amplitude, frequency]
+        expect: { period: 40, frequency: 25 }
+      caption: "Two waves on the same axes. The tall one repeats 25 times a second. The short one repeats 100 times a second."
+    body: |
+      A wave that is crowded together can look more energetic, and it is easy to call it "bigger". But look at the two waves on this graph.
+
+      - The **tall** wave has an amplitude of 8 V, and it repeats only **25** times a second. One cycle fills the whole graph.
+      - The **short** wave has an amplitude of only 3 V, and it repeats **100** times a second. Four cycles fit across the graph.
+
+      The short wave has the **higher frequency**. The tall wave has the **bigger amplitude**.
+
+      Back on the swing: push a child higher and the swing goes higher, but it doesn't swing any more often. The time for each swing stays about the same.
+
+      **Frequency is how crowded together the cycles are, left to right. Amplitude is how tall they are, up and down. Changing one doesn't change the other.**
+    simpler: |
+      Count the cycles to find the frequency. Measure the height to find the amplitude. They are different measurements.
+    deeper: |
+      Sound shows the difference well. A sound's amplitude is how loud it is. Its frequency is how high or low it sounds, its **pitch**. A quiet high whistle has a small amplitude and a high frequency. A loud low drum has a big amplitude and a low frequency.
+
+      So "a higher frequency means a taller wave" is the same mistake as "a higher note is always louder".
+    another: |
+      Think of waves on a beach. How tall each wave is has nothing to do with how often they arrive. A calm sea can bring small waves every few seconds, and a swell after a distant storm can bring huge waves with long gaps between them.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: frequency-from-period
+    question:
+      kind: numeric
+      prompt: |
+        One full cycle of a wave takes **10 ms**.
+
+        **What is its frequency?**
+      template: "Frequency = {f}"
+      blanks:
+        - { id: f, answer: 100, unit: Hz }
+      hints:
+        - "f = 1 ÷ T, with T in seconds."
+        - "10 ms is 10 thousandths of a second: 0.01 s."
+      correct: |
+        **Right: 100 Hz.**
+
+        10 ms is 0.01 s, and 1 ÷ 0.01 = 100. If each cycle takes a hundredth of a second, a hundred of them fit in one second.
+      recognized:
+        - when: { f: 0.1 }
+          misconception: period-left-in-milliseconds
+          feedback: |
+            **Not quite.** 0.1 is 1 ÷ 10, using the period in milliseconds. The rule needs it in seconds.
+
+            10 ms = 0.01 s, and 1 ÷ 0.01 = **100 Hz**.
+        - when: { f: 10 }
+          misconception: period-and-frequency-are-the-same-number
+          feedback: |
+            **Not quite.** 10 is the period, the time one cycle takes. The frequency is how many cycles fit in a second.
+
+            10 ms = 0.01 s, and 1 ÷ 0.01 = **100 Hz**.
+      fallback: |
+        **Not quite.** Turn the period into seconds, then divide 1 by it.
+
+        10 ms = 0.01 s, and 1 ÷ 0.01 = **100 Hz**.
+      simpler: |
+        A hundredth of a second per cycle means a hundred cycles a second.
+      deeper: |
+        A shortcut for periods in milliseconds: frequency in hertz = 1,000 ÷ the period in ms. Here, 1,000 ÷ 10 = 100 Hz. It works because there are 1,000 ms in a second.
+    variants:
+      - kind: numeric
+        prompt: |
+          A signal repeats once every **25 ms**.
+
+          **How many times a second does it repeat?**
+        template: "Frequency = {f}"
+        blanks:
+          - { id: f, answer: 40, unit: Hz }
+        hints:
+          - "Turn 25 ms into seconds first."
+          - "25 ms = 0.025 s. Now work out 1 ÷ 0.025."
+        correct: |
+          **Right: 40 Hz.**
+
+          25 ms is 0.025 s, and 1 ÷ 0.025 = 40. Forty cycles of 25 ms each fill one second.
+        recognized:
+          - when: { f: 0.04 }
+            misconception: period-left-in-milliseconds
+            feedback: |
+              **Not quite.** 0.04 is 1 ÷ 25, using the period in milliseconds. The rule needs seconds.
+
+              25 ms = 0.025 s, and 1 ÷ 0.025 = **40 Hz**.
+          - when: { f: 25 }
+            misconception: period-and-frequency-are-the-same-number
+            feedback: |
+              **Not quite.** 25 is the period, the time one cycle takes. The frequency is how many cycles fit in a second.
+
+              25 ms = 0.025 s, and 1 ÷ 0.025 = **40 Hz**.
+        fallback: |
+          **Not quite.** Turn the period into seconds, then divide 1 by it.
+
+          25 ms = 0.025 s, and 1 ÷ 0.025 = **40 Hz**.
+        simpler: |
+          How many 25 ms cycles fit in 1,000 ms? Forty.
+        deeper: |
+          Check it the other way: 40 cycles × 25 ms = 1,000 ms, exactly one second.
+
+  - type: question
+    id: taller-is-not-faster
+    question:
+      kind: choice
+      figure:
+        scene: wave
+        config:
+          amplitude: 8
+          frequency: 25
+          span: 40
+          compare: { amplitude: 3, frequency: 75 }
+          labels: [tall wave, short wave]
+          hide: true
+          expect: { frequency: 25 }
+        caption: "Two waves on the same graph."
+      prompt: |
+        **Which of these two waves has the higher frequency?**
+      hints:
+        - "Count how many cycles each wave fits into the same 40 ms."
+      options:
+        - id: a
+          text: "The short wave."
+          correct: true
+          short: "It fits three cycles into the time the tall one takes for one."
+          feedback: |
+            **Right.** The short wave fits three cycles into the 40 ms, and the tall wave only one. More cycles in the same time is a higher frequency. Its height has nothing to do with it.
+        - id: b
+          text: "The tall wave."
+          misconception: taller-means-higher-frequency
+          short: "Taller is a bigger amplitude, not a higher frequency."
+          feedback: |
+            **Not quite.** Being taller means a bigger **amplitude**. Frequency is how many cycles fit in a given time, and the tall wave fits only one into the 40 ms.
+
+            **The short wave** fits three, so it has the higher frequency.
+        - id: c
+          text: "Neither. They start at the same place, so they have the same frequency."
+          misconception: same-start-means-same-frequency
+          short: "Where a wave starts says nothing about how often it repeats."
+          feedback: |
+            **Not quite.** Both start at zero, but that says nothing about how often they repeat. Count the cycles: the tall wave fits one into the 40 ms, and the short wave fits three.
+
+            **The short wave** has the higher frequency.
+      simpler: |
+        More cycles across the same graph: higher frequency.
+      deeper: |
+        The tall wave is 25 Hz and the short one is 75 Hz: three times as fast. The tall one has a bigger amplitude, 8 V against 3 V. Each wave wins on one measurement.
+    variants:
+      - kind: choice
+        prompt: |
+          Two signals:
+
+          - One rises to **10 V** and repeats **50** times a second.
+          - The other rises to **2 V** and repeats **200** times a second.
+
+          **Which one completes more cycles each second?**
+        hints:
+          - "Which number is the frequency? Ignore the volts."
+        options:
+          - id: a
+            text: "The 2 V signal."
+            correct: true
+            short: "200 cycles a second beats 50. The volts are the amplitude."
+            feedback: |
+              **Right.** Its frequency is 200 Hz, four times the other's 50 Hz. The volts tell you the amplitude, and that is a separate thing.
+          - id: b
+            text: "The 10 V signal."
+            misconception: taller-means-higher-frequency
+            short: "10 V is a bigger amplitude, not more cycles."
+            feedback: |
+              **Not quite.** 10 V is how far it rises: its amplitude. How often it repeats is 50 times a second.
+
+              **The 2 V signal** repeats 200 times a second, so it completes more cycles.
+          - id: c
+            text: "You can't tell without seeing their graphs."
+            misconception: frequency-only-from-a-graph
+            short: "The numbers give the frequencies directly: 50 and 200."
+            feedback: |
+              **Not quite.** "Repeats 200 times a second" is the frequency. No graph is needed.
+
+              **The 2 V signal**, at 200 Hz, completes more cycles than the 10 V one at 50 Hz.
+        simpler: |
+          Frequency is the "times a second" number. The volts are something else.
+        deeper: |
+          Drawn on one graph, the 2 V signal would be short and crowded, and the 10 V one tall and spread out, just like the two waves in this lesson.
+
+  - type: question
+    id: read-a-graph
+    question:
+      kind: numeric
+      figure:
+        scene: wave
+        config:
+          amplitude: 5
+          frequency: 25
+          span: 80
+          hide: true
+          expect: { period: 40, frequency: 25 }
+        caption: "A wave. Time along the bottom is in milliseconds."
+      prompt: |
+        Read the time for one full cycle off the graph. Then work out the frequency.
+      template: "Period = {t}, so frequency = {f}"
+      blanks:
+        - { id: t, answer: 40, unit: ms }
+        - { id: f, answer: 25, unit: Hz }
+      hints:
+        - "Start where the wave rises through zero at 0 ms. Where does it next rise through zero, heading up again?"
+        - "One cycle is 40 ms, which is 0.04 s. Now work out 1 ÷ 0.04."
+      correct: |
+        **Right: 40 ms, so 25 Hz.**
+
+        The wave rises through zero at 0 ms and next rises through zero, heading up again, at 40 ms. 40 ms is 0.04 s, and 1 ÷ 0.04 = 25 Hz.
+      recognized:
+        - when: { t: 20 }
+          misconception: half-cycle-as-period
+          feedback: |
+            **Not quite.** At 20 ms the wave is back at zero, but heading **down**. That is only half a cycle. A full cycle ends at the same height, heading the same way: at **40 ms**.
+
+            40 ms = 0.04 s, and 1 ÷ 0.04 = **25 Hz**.
+        - when: { t: 80 }
+          misconception: whole-graph-as-period
+          feedback: |
+            **Not quite.** 80 ms is the whole graph, and it holds two cycles. One cycle is half of that: **40 ms**.
+
+            40 ms = 0.04 s, and 1 ÷ 0.04 = **25 Hz**.
+        - when: { t: 40, f: 0.025 }
+          misconception: period-left-in-milliseconds
+          feedback: |
+            **Not quite.** 40 ms is the right period. But 0.025 is 1 ÷ 40, using milliseconds. Use seconds: 40 ms = 0.04 s.
+
+            1 ÷ 0.04 = **25 Hz**.
+      fallback: |
+        **Not quite.** Start where the wave rises through zero at 0 ms. It next rises through zero, heading up again, at **40 ms**. That is one period.
+
+        40 ms = 0.04 s, and 1 ÷ 0.04 = **25 Hz**.
+      simpler: |
+        Find where the wave is back at the same height, heading the same way. Read that time. Then 1 ÷ it, in seconds.
+      deeper: |
+        Measuring across several cycles and dividing is more accurate on a real graph. Here, two cycles take 80 ms, so one takes 40 ms. Lesson 8.1.4 uses the same trick on an oscilloscope screen.
+    variants:
+      - kind: numeric
+        figure:
+          scene: wave
+          config:
+            amplitude: 3
+            frequency: 200
+            span: 15
+            hide: true
+            expect: { period: 5, frequency: 200 }
+          caption: "Another wave. Time along the bottom is in milliseconds."
+        prompt: |
+          From the graph, find how long this wave takes to repeat. Then find how many times a second it repeats.
+        template: "Period = {t}, so frequency = {f}"
+        blanks:
+          - { id: t, answer: 5, unit: ms }
+          - { id: f, answer: 200, unit: Hz }
+        hints:
+          - "Start at 0 ms, where the wave rises through zero. When does it next rise through zero, heading up?"
+          - "5 ms is 0.005 s."
+        correct: |
+          **Right: 5 ms, so 200 Hz.**
+
+          The wave rises through zero at 0 ms, 5 ms, 10 ms and 15 ms. One cycle is 5 ms, which is 0.005 s, and 1 ÷ 0.005 = 200 Hz.
+        recognized:
+          - when: { t: 2.5 }
+            misconception: half-cycle-as-period
+            feedback: |
+              **Not quite.** At 2.5 ms the wave is back at zero, but heading **down**. That is half a cycle. A full cycle ends heading the same way: at **5 ms**.
+
+              5 ms = 0.005 s, and 1 ÷ 0.005 = **200 Hz**.
+          - when: { t: 15 }
+            misconception: whole-graph-as-period
+            feedback: |
+              **Not quite.** 15 ms is the whole graph, which holds three cycles. One cycle is **5 ms**.
+
+              5 ms = 0.005 s, and 1 ÷ 0.005 = **200 Hz**.
+          - when: { t: 5, f: 0.2 }
+            misconception: period-left-in-milliseconds
+            feedback: |
+              **Not quite.** 5 ms is right. But 0.2 is 1 ÷ 5, using milliseconds. Use seconds: 5 ms = 0.005 s.
+
+              1 ÷ 0.005 = **200 Hz**.
+        fallback: |
+          **Not quite.** The wave rises through zero at 0, 5, 10 and 15 ms, so one cycle is **5 ms**.
+
+          5 ms = 0.005 s, and 1 ÷ 0.005 = **200 Hz**.
+        simpler: |
+          Three cycles in 15 ms: 5 ms each. Then 1 ÷ 0.005 s.
+        deeper: |
+          Shortcut: 1,000 ÷ 5 ms = 200 Hz.
+
+  - type: question
+    id: amplitude-from-a-graph
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: wave
+        config:
+          amplitude: 10
+          frequency: 50
+          span: 40
+          hide: true
+          expect: { peakToPeak: 20, period: 20 }
+        caption: "A wave. Voltage up the side, time along the bottom."
+      prompt: |
+        **What is this wave's amplitude?**
+      hints:
+        - "Amplitude is measured from the middle line, 0 V."
+      options:
+        - id: a
+          text: "10 V"
+          correct: true
+          short: "From the 0 V line up to the top: 10 V."
+          feedback: |
+            **Right.** The amplitude is how far the wave rises above the middle line. It goes from 0 V up to 10 V.
+        - id: b
+          text: "20 V"
+          misconception: amplitude-is-top-to-bottom
+          short: "That is top to bottom. Amplitude is middle to top."
+          feedback: |
+            **Not quite.** 20 V is from the bottom of the wave to the top. That measurement has its own name, coming in lesson 8.1.3. The amplitude is measured from the middle line.
+
+            From 0 V to the top is **10 V**.
+        - id: c
+          text: "0 V. It spends as long below zero as above, so it averages out."
+          misconception: amplitude-is-the-average
+          short: "The average is 0 V, but the amplitude is how far it swings."
+          feedback: |
+            **Not quite.** The wave's average is indeed 0 V. But amplitude asks how far it swings away from the middle, not where it is on average.
+
+            From 0 V to the top is **10 V**.
+      simpler: |
+        Middle line to the top.
+      deeper: |
+        The wave swings just as far below the middle as above it: down to −10 V. So the bottom tells you the amplitude too, read downward from 0 V.
+    variants:
+      - kind: choice
+        prompt: |
+          A signal rises to **+3 V**, falls through zero to **−3 V**, and comes back, over and over.
+
+          **What is its amplitude?**
+        hints:
+          - "How far does it get from 0 V?"
+        options:
+          - id: a
+            text: "3 V"
+            correct: true
+            short: "It gets 3 V from the middle line, either way."
+            feedback: |
+              **Right.** The amplitude is how far the signal gets from the middle line, 0 V. That is 3 V, whether you look up or down.
+          - id: b
+            text: "6 V"
+            misconception: amplitude-is-top-to-bottom
+            short: "6 V is top to bottom. Amplitude is from the middle."
+            feedback: |
+              **Not quite.** 6 V is from the lowest point to the highest. The amplitude is measured from the middle line.
+
+              The amplitude is **3 V**.
+          - id: c
+            text: "0 V"
+            misconception: amplitude-is-the-average
+            short: "0 V is the middle, not how far it swings."
+            feedback: |
+              **Not quite.** 0 V is the middle line, where the signal averages out. The amplitude is how far it swings from there.
+
+              The amplitude is **3 V**.
+        simpler: |
+          From 0 V to the top: 3 V.
+        deeper: |
+          Amplitude is also called the **peak** value. Lesson 8.1.3 compares it with the other ways of stating an AC voltage.
+
+  - type: question
+    id: wall-power-period
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        In much of the world, wall power is **50 Hz**.
+
+        **How long does one cycle take?**
+      template: "Period = {t}"
+      blanks:
+        - { id: t, answer: 20, unit: ms }
+      hints:
+        - "T = 1 ÷ f gives the answer in seconds."
+        - "1 ÷ 50 = 0.02 s. How many milliseconds is that?"
+      correct: |
+        **Right: 20 ms.**
+
+        T = 1 ÷ f = 1 ÷ 50 = 0.02 s, and 0.02 s is 20 ms. Fifty cycles of 20 ms each fill one second.
+      recognized:
+        - when: { t: "<1" }
+          misconception: period-left-in-seconds
+          feedback: |
+            **Not quite.** That looks like the answer in seconds: 1 ÷ 50 = 0.02 s. The blank asks for milliseconds. Multiply by 1,000.
+
+            0.02 s = **20 ms**.
+        - when: { t: 50 }
+          misconception: period-and-frequency-are-the-same-number
+          feedback: |
+            **Not quite.** 50 is the frequency: cycles each second. The period is how long one cycle takes.
+
+            1 ÷ 50 = 0.02 s = **20 ms**.
+      fallback: |
+        **Not quite.** Use T = 1 ÷ f, then turn seconds into milliseconds.
+
+        1 ÷ 50 = 0.02 s = **20 ms**.
+      simpler: |
+        Fifty cycles share one second, 1,000 ms. Each gets 20 ms.
+      deeper: |
+        In North America, wall power is 60 Hz, so each cycle is a little shorter: about 16.7 ms.
+    variants:
+      - kind: numeric
+        prompt: |
+          In North America, wall power is **60 Hz**.
+
+          **How long does one cycle take?** Give your answer to one decimal place.
+        template: "Period = {t}"
+        blanks:
+          - { id: t, answer: 16.7, tolerance: 0.05, unit: ms }
+        hints:
+          - "T = 1 ÷ f gives seconds."
+          - "1,000 ms ÷ 60 cycles."
+        correct: |
+          **Right: about 16.7 ms.**
+
+          T = 1 ÷ 60 ≈ 0.0167 s, which is about 16.7 ms. Sixty cycles of 16.7 ms each fill one second.
+        recognized:
+          - when: { t: "<1" }
+            misconception: period-left-in-seconds
+            feedback: |
+              **Not quite.** That looks like the answer in seconds: 1 ÷ 60 ≈ 0.0167 s. The blank asks for milliseconds. Multiply by 1,000.
+
+              0.0167 s ≈ **16.7 ms**.
+          - when: { t: 60 }
+            misconception: period-and-frequency-are-the-same-number
+            feedback: |
+              **Not quite.** 60 is the frequency: cycles each second. The period is how long one cycle takes.
+
+              1 ÷ 60 ≈ 0.0167 s ≈ **16.7 ms**.
+        fallback: |
+          **Not quite.** Use T = 1 ÷ f, then turn seconds into milliseconds.
+
+          1 ÷ 60 ≈ 0.0167 s ≈ **16.7 ms**.
+        simpler: |
+          Sixty cycles share 1,000 ms. Each gets about 16.7 ms.
+        deeper: |
+          The exact answer is 16.666… ms, repeating forever. That is why it is given to one decimal place.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Amplitude is how high a wave rises from the middle line. The period is how long one cycle takes. The frequency is how many cycles a second, in hertz: f = 1 ÷ T.**
+    points:
+      - "One cycle ends where the wave is back at the **same height, heading the same way**."
+      - "Turn the period into **seconds** before working out 1 ÷ T. A 20 ms period is 0.02 s: 50 Hz."
+      - "**Taller is not faster.** Amplitude and frequency are separate: changing one leaves the other alone."
+      - "Wall power is **60 Hz** in North America and **50 Hz** in much of the rest of the world: one cycle every 16.7 ms or 20 ms."

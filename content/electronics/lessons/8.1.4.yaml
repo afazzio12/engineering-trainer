@@ -1,0 +1,661 @@
+id: "8.1.4"
+title: "Reading an oscilloscope"
+minutes: 6
+goal: Measure a signal's amplitude and frequency from a scope screen.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: scope
+      config:
+        signal: { shape: sine, peak: 3, frequency: 500 }
+        vdiv: 1
+        tdiv: 0.5
+        fixed: true
+        hide: true
+        expect: { divisionsTall: 6, divisionsPerCycle: 4 }
+      caption: "An oscilloscope showing a sine wave. The settings are printed along the bottom of the screen."
+    prompt: |
+      An **oscilloscope**, or **scope**, draws a graph of voltage against time, live.
+
+      Its screen is a grid of squares called **divisions**. A knob sets how many volts each division stands for. Here it is set to **1 V per division**, and the wave is **6 divisions** tall.
+
+      Someone turns that knob to **2 V per division**.
+
+      **What happens?**
+    options:
+      - { id: a, text: "The wave grows to 12 divisions tall. The scope is now putting twice the voltage into the circuit." }
+      - { id: b, text: "The wave shrinks to 3 divisions tall. The signal itself hasn't changed." }
+      - { id: c, text: "The wave shrinks to 3 divisions tall, because the signal has been turned down to half." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: scope
+      config:
+        signal: { shape: sine, peak: 3, frequency: 500 }
+        vdivs: [0.5, 1, 2, 5]
+        tdivs: [0.1, 0.2, 0.5, 1, 2]
+        vdiv: 5
+        tdiv: 0.1
+        expect: { divisionsTall: 1.2, divisionsPerCycle: 20, peak: 3, frequency: 500 }
+      caption: "A virtual scope. In this course the scope is used in the app only."
+    intro: |
+      **Here is a scope with its two knobs, shown as − and + buttons.**
+
+      - **Volts per division** sets how much voltage each square stands for, up and down.
+      - **Time per division** sets how much time each square stands for, across.
+
+      The same sine wave is connected the whole time. Right now the knobs are badly set: the wave is squashed flat, and you can't see even one whole cycle. Try both knobs.
+    tasks:
+      - id: zoom-out
+        text: Set the volts knob to 2 V/div
+        event: vdiv-2
+        caption: "3 divisions tall: 3 × 2 V = 6 V from bottom to top. That is the same 6 V you get at any other setting."
+      - id: fit
+        text: Find the volts setting that makes the wave fill most of the screen without running off
+        event: fits
+        caption: "At 1 V/div the wave is 6 divisions tall. 6 × 1 V = 6 V from bottom to top, so the peak is 3 V."
+      - id: overflow
+        text: Set the volts knob to 0.5 V/div
+        event: vdiv-0.5
+        caption: "The trace runs off the top and bottom. The signal is just as big as before: you zoomed in too far."
+      - id: cycle
+        text: Set the time knob to 0.5 ms/div
+        event: tdiv-0.5
+        caption: "One cycle now takes 4 divisions across: 4 × 0.5 ms = 2 ms. So f = 1 ÷ 0.002 s = 500 Hz."
+    responses:
+      b: |
+        **Your guess: it shrinks to 3 divisions, and the signal hasn't changed. Correct.**
+
+        At 2 V/div the wave was 3 divisions tall. At 1 V/div it was 6. At 0.5 V/div it ran off the screen. Every time, the divisions × the volts per division gave the same **6 V** from bottom to top.
+
+        **The knobs change the view, not the signal.** A scope only watches. It puts nothing into the circuit.
+      a: |
+        **Your guess: it grows, because the scope puts twice the voltage in.**
+
+        It went the other way. At 2 V/div each square is worth more, so the same wave needs fewer of them: it shrank to 3 divisions. Every time, the divisions × the volts per division gave the same **6 V** from bottom to top.
+
+        **The knobs change the view, not the signal.** A scope only watches. It puts nothing into the circuit.
+      c: |
+        **Your guess: it shrinks, because the signal was turned down.**
+
+        It did shrink to 3 divisions. But the signal was the same all along. 3 divisions × 2 V = 6 V, exactly what 6 divisions × 1 V gave.
+
+        **The knobs change the view, not the signal.** A scope only watches. It puts nothing into the circuit.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Graph paper, drawn live"
+    figure:
+      scene: scope
+      config:
+        signal: { shape: sine, peak: 3, frequency: 500 }
+        vdiv: 1
+        tdiv: 0.5
+        fixed: true
+        cursors: true
+        expect: { divisionsTall: 6, divisionsPerCycle: 4, peak: 3, frequency: 500 }
+      caption: "The same wave at 1 V/div and 0.5 ms/div. The readout under the screen works the numbers out."
+    body: |
+      **A scope screen is graph paper that draws itself, with one zoom knob for each direction.** It is 10 divisions across and 8 divisions up and down. The small arrow at the left edge marks 0 V.
+
+      **Up and down: volts.** Count the divisions from the bottom of the wave to the top, then multiply by the volts per division.
+
+      - 6 divisions × 1 V = **6 V** peak-to-peak.
+      - The peak is half of that: **3 V**. That is the amplitude, from lesson 8.1.2.
+
+      **Across: time.** Find one whole cycle and count the divisions it takes. Multiply by the time per division.
+
+      - 4 divisions × 0.5 ms = **2 ms**. That is the period, T.
+      - Lesson 8.1.2 gave f = 1 ÷ T. Turn the milliseconds into seconds first: 2 ms = 0.002 s.
+      - f = 1 ÷ 0.002 = **500 Hz**.
+
+      **Measuring with a scope is always the same two steps: count the divisions, then multiply by what each one is worth.**
+    breaks: |
+      Graph paper is drawn once and stays put. A scope redraws its graph many times a second, so a changing signal shows up as a changing picture. A real scope also needs help holding a wave still: a setting called the **trigger** starts each new sweep at the same point on the wave. The virtual scope here does that for you.
+    simpler: |
+      Height in divisions × volts per division = volts. Width in divisions × time per division = time.
+    deeper: |
+      The ms in "ms/div" means milliseconds, thousandths of a second. Fast signals use μs/div, microseconds, millionths of a second.
+
+      A scope is a voltmeter that draws. Like the meter in lesson 2.2.4, it measures **across** two points: a probe tip on one, and a ground clip on the other.
+
+      Real scopes can do these sums for you and print the results on the screen. It is still worth knowing how, so you can tell when a printed number is nonsense.
+
+      Real scopes are for the app in this course. Never connect one to wall power.
+    another: |
+      Think of a map with a scale bar: "1 cm = 1 km". Measure 6 cm on the map and the real distance is 6 km. Zoom the map out to "1 cm = 2 km" and the same road is only 3 cm long, but it is still 6 km. The volts-per-division and time-per-division settings are the scope's two scale bars.
+
+  - type: teach
+    title: "The knobs change the view, not the signal"
+    figure:
+      scene: scope
+      config:
+        signal: { shape: sine, peak: 3, frequency: 500 }
+        vdiv: 2
+        tdiv: 0.2
+        fixed: true
+        cursors: true
+        expect: { divisionsTall: 3, divisionsPerCycle: 10, peak: 3, frequency: 500 }
+      caption: "The same wave again, at 2 V/div and 0.2 ms/div."
+    body: |
+      Here is the very same 3 V, 500 Hz wave, with both knobs set differently. It looks shorter and wider.
+
+      - **Height:** 3 divisions × 2 V = **6 V** peak-to-peak. The same as before.
+      - **One cycle:** 10 divisions × 0.2 ms = **2 ms**. The same as before, so still **500 Hz**.
+
+      **The scope only watches. Its knobs change how the picture is drawn. They never change the signal.**
+
+      **Choosing good settings:**
+
+      1. **Volts per division:** make the wave as tall as you can without running off the top or bottom. Bigger divisions are easier to count.
+      2. **Time per division:** show at least one whole cycle. Two or three is easier to read.
+
+      If the wave runs off the screen, **turn the volts per division up**, to a bigger number. If you can't see one whole cycle, **turn the time per division up**.
+    simpler: |
+      Different knob settings, same signal, same answer. Pick settings that make the wave big and show a whole cycle.
+    deeper: |
+      The knobs go in steps of 1, 2 and 5: 0.5, 1, 2, 5, 10 and so on. That pattern keeps the sums easy.
+
+      Strictly, a real scope does take a tiny current from the circuit, the way any meter does. For the circuits in this course it is far too small to notice.
+    another: |
+      It is like the zoom on a phone camera. Zoom in on a tree and it fills the picture. Zoom out and it looks small. The tree didn't change size.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: read-the-height
+    question:
+      kind: numeric
+      figure:
+        scene: scope
+        config:
+          signal: { shape: sine, peak: 4, frequency: 1000 }
+          vdiv: 2
+          tdiv: 0.5
+          fixed: true
+          hide: true
+          expect: { divisionsTall: 4, peak: 4 }
+        caption: "A sine wave centered on 0 V. The settings are along the bottom of the screen."
+      prompt: |
+        Read this sine wave's size from the screen.
+
+        **What is its peak-to-peak voltage, and its amplitude (peak)?**
+      template: "Peak-to-peak = {pp}, amplitude = {pk}"
+      blanks:
+        - { id: pp, answer: 8, tolerance: 0.05, unit: V }
+        - { id: pk, answer: 4, tolerance: 0.05, unit: V }
+      hints:
+        - "Count the big squares from the bottom of the wave to the top."
+        - "It is 4 divisions tall, at 2 V per division."
+      correct: |
+        **Right: 8 V peak-to-peak, and a 4 V peak.**
+
+        4 divisions × 2 V = 8 V from bottom to top. The peak is half of that: 4 V.
+      recognized:
+        - when: { pp: 4 }
+          misconception: reads-divisions-as-volts
+          feedback: |
+            **Not quite.** 4 is the number of divisions, not volts. Each division is worth 2 V here.
+
+            4 × 2 V = **8 V** peak-to-peak, and the peak is half: **4 V**.
+        - when: { pp: 2 }
+          misconception: divides-by-volts-per-division
+          feedback: |
+            **Not quite.** 2 is 4 ÷ 2. Multiply the divisions by the volts per division.
+
+            4 × 2 V = **8 V** peak-to-peak, and the peak is half: **4 V**.
+        - when: { pk: 8 }
+          misconception: confuses-peak-and-peak-to-peak
+          feedback: |
+            **Not quite.** 8 V is the whole height, bottom to top: the peak-to-peak. The peak is measured from the middle, 0 V, so it is half.
+
+            Peak-to-peak **8 V**, peak **4 V**.
+      fallback: |
+        **Not quite.** The wave is 4 divisions tall, and each is worth 2 V.
+
+        4 × 2 V = **8 V** peak-to-peak. Half of that is the peak: **4 V**.
+      simpler: |
+        Divisions × volts per division. Then halve it for the peak.
+      deeper: |
+        Halving works because this wave is centered on 0 V. If a wave sits above or below the 0 V line, the peak-to-peak is still bottom to top, but the highest voltage has to be read from the 0 V arrow.
+    variants:
+      - kind: numeric
+        figure:
+          scene: scope
+          config:
+            signal: { shape: sine, peak: 1.5, frequency: 1000 }
+            vdiv: 0.5
+            tdiv: 0.5
+            fixed: true
+            hide: true
+            expect: { divisionsTall: 6, peak: 1.5 }
+          caption: "A sine wave centered on 0 V, at a different volts setting."
+        prompt: |
+          Here is a different sine wave, at a different setting.
+
+          **What is its peak-to-peak voltage, and its peak?**
+        template: "Peak-to-peak = {pp}, peak = {pk}"
+        blanks:
+          - { id: pp, answer: 3, tolerance: 0.05, unit: V }
+          - { id: pk, answer: 1.5, tolerance: 0.05, unit: V }
+        hints:
+          - "How many divisions tall is it? What is each one worth?"
+          - "6 divisions, at 0.5 V per division."
+        correct: |
+          **Right: 3 V peak-to-peak, and a 1.5 V peak.**
+
+          6 divisions × 0.5 V = 3 V from bottom to top. Half of that is 1.5 V.
+        recognized:
+          - when: { pp: 6 }
+            misconception: reads-divisions-as-volts
+            feedback: |
+              **Not quite.** 6 is the number of divisions. Each is worth only 0.5 V.
+
+              6 × 0.5 V = **3 V** peak-to-peak, and the peak is **1.5 V**.
+          - when: { pp: 12 }
+            misconception: divides-by-volts-per-division
+            feedback: |
+              **Not quite.** 12 is 6 ÷ 0.5. Multiply the divisions by the volts per division.
+
+              6 × 0.5 V = **3 V** peak-to-peak, and the peak is **1.5 V**.
+          - when: { pk: 3 }
+            misconception: confuses-peak-and-peak-to-peak
+            feedback: |
+              **Not quite.** 3 V is bottom to top, the peak-to-peak. The peak is half: **1.5 V**.
+        fallback: |
+          **Not quite.** The wave is 6 divisions tall, at 0.5 V each.
+
+          6 × 0.5 V = **3 V** peak-to-peak, and half of that, **1.5 V**, is the peak.
+        simpler: |
+          6 × 0.5 = 3. Half of 3 is 1.5.
+        deeper: |
+          Lesson 8.1.3 would put this wave's RMS at 1.5 ÷ 1.414, about 1.06 V. A scope shows the peak directly. The RMS you work out.
+
+  - type: question
+    id: read-the-frequency
+    question:
+      kind: numeric
+      figure:
+        scene: scope
+        config:
+          signal: { shape: sine, peak: 2, frequency: 250 }
+          vdiv: 1
+          tdiv: 1
+          fixed: true
+          hide: true
+          expect: { divisionsPerCycle: 4, frequency: 250 }
+        caption: "A sine wave, with the time per division along the bottom right."
+      prompt: |
+        Read the timing of this wave from the screen.
+
+        **What is its period, and its frequency?**
+      template: "Period = {t}, frequency = {f}"
+      blanks:
+        - { id: t, answer: 4, tolerance: 0.05, unit: ms }
+        - { id: f, answer: 250, tolerance: 1, unit: Hz }
+      hints:
+        - "Find a point where the wave rises through the middle line. Count the divisions across to the next one like it."
+        - "One cycle is 4 divisions, at 1 ms per division. Turn ms into seconds before you work out 1 ÷ T."
+      correct: |
+        **Right: 4 ms, and 250 Hz.**
+
+        One cycle takes 4 divisions × 1 ms = 4 ms = 0.004 s. f = 1 ÷ 0.004 = 250 Hz.
+      recognized:
+        - when: { f: 0.25 }
+          misconception: forgets-ms-to-seconds
+          feedback: |
+            **Nearly.** 0.25 is 1 ÷ 4, with the period still in milliseconds. Hertz means cycles per **second**, so turn 4 ms into 0.004 s first.
+
+            1 ÷ 0.004 = **250 Hz**.
+        - when: { t: 1 }
+          misconception: reads-time-per-division-as-period
+          feedback: |
+            **Not quite.** 1 ms is the time for one division. One cycle takes 4 divisions.
+
+            4 × 1 ms = **4 ms**, and 1 ÷ 0.004 s = **250 Hz**.
+        - when: { t: 2 }
+          misconception: measures-half-a-cycle
+          feedback: |
+            **Not quite.** 2 divisions is only half a cycle: from rising through the middle to falling through it. A whole cycle ends where the wave is back at the same height, heading the same way.
+
+            4 × 1 ms = **4 ms**, and 1 ÷ 0.004 s = **250 Hz**.
+      fallback: |
+        **Not quite.** One cycle takes 4 divisions, and each is worth 1 ms.
+
+        Period = 4 × 1 ms = **4 ms** = 0.004 s. Frequency = 1 ÷ 0.004 = **250 Hz**.
+      simpler: |
+        Divisions for one cycle × time per division = period. Frequency = 1 ÷ period, in seconds.
+      deeper: |
+        There are 10 divisions across, so this screen shows 10 ms. 250 cycles a second is 2.5 cycles every 10 ms, which is just what you can see: two and a half waves.
+    variants:
+      - kind: numeric
+        figure:
+          scene: scope
+          config:
+            signal: { shape: sine, peak: 2, frequency: 50 }
+            vdiv: 1
+            tdiv: 5
+            fixed: true
+            hide: true
+            expect: { divisionsPerCycle: 4, frequency: 50 }
+          caption: "A slower sine wave, at a different time setting."
+        prompt: |
+          Here is a slower wave, at a different time setting.
+
+          **What are its period and frequency?**
+        template: "Period = {t}, frequency = {f}"
+        blanks:
+          - { id: t, answer: 20, tolerance: 0.1, unit: ms }
+          - { id: f, answer: 50, tolerance: 0.5, unit: Hz }
+        hints:
+          - "Count the divisions for one whole cycle, then look at the ms/div setting."
+          - "4 divisions at 5 ms each."
+        correct: |
+          **Right: 20 ms, and 50 Hz.**
+
+          4 divisions × 5 ms = 20 ms = 0.02 s. f = 1 ÷ 0.02 = 50 Hz.
+        recognized:
+          - when: { f: 0.05 }
+            misconception: forgets-ms-to-seconds
+            feedback: |
+              **Nearly.** 0.05 is 1 ÷ 20, with the period still in milliseconds. Turn 20 ms into 0.02 s first.
+
+              1 ÷ 0.02 = **50 Hz**.
+          - when: { t: 5 }
+            misconception: reads-time-per-division-as-period
+            feedback: |
+              **Not quite.** 5 ms is one division. One cycle takes 4 of them.
+
+              4 × 5 ms = **20 ms**, and 1 ÷ 0.02 s = **50 Hz**.
+        fallback: |
+          **Not quite.** One cycle is 4 divisions, at 5 ms each.
+
+          Period = 4 × 5 ms = **20 ms** = 0.02 s. Frequency = 1 ÷ 0.02 = **50 Hz**.
+        simpler: |
+          4 × 5 ms = 20 ms. 1 ÷ 0.02 s = 50 Hz.
+        deeper: |
+          50 Hz is the frequency of wall power in much of the world. On a real bench it is the most common unwanted signal there is, picked up by long wires from the building's wiring.
+
+  - type: question
+    id: knobs-change-the-view
+    question:
+      kind: choice
+      prompt: |
+        A sine wave is **2 divisions** tall on a scope set to **2 V/div**.
+
+        You turn the knob to **0.5 V/div**. Now it is **8 divisions** tall.
+
+        **What happened to the signal?**
+      hints:
+        - "Work out the volts from bottom to top, before and after."
+      options:
+        - id: a
+          text: "Nothing. It is 4 V from bottom to top both times."
+          correct: true
+          short: "2 × 2 V = 4 V, and 8 × 0.5 V = 4 V. Only the view changed."
+          feedback: |
+            **Right.** Before: 2 divisions × 2 V = 4 V. After: 8 divisions × 0.5 V = 4 V. The scope zoomed in. The signal stayed the same.
+        - id: b
+          text: "It became four times bigger."
+          misconception: knobs-change-the-signal
+          short: "The picture grew four times. The signal didn't."
+          feedback: |
+            **Not quite.** The picture grew, because each division is now worth less. Work out the volts: 2 × 2 V = 4 V before, 8 × 0.5 V = 4 V after.
+
+            **Nothing happened to the signal.** Only the view changed.
+        - id: c
+          text: "The scope amplified it, so the circuit now has a bigger voltage in it."
+          misconception: scope-drives-the-circuit
+          short: "A scope only watches. It puts nothing into the circuit."
+          feedback: |
+            **Not quite.** A scope is a measuring instrument, like a voltmeter. It doesn't push anything back into the circuit. Turning its knobs only changes the drawing.
+
+            2 × 2 V = 4 V, and 8 × 0.5 V = 4 V. **Nothing happened to the signal.**
+        - id: d
+          text: "It became four times smaller, because each division is now worth less."
+          misconception: knobs-change-the-signal
+          short: "Smaller divisions mean more of them, for the same voltage."
+          feedback: |
+            **Not quite.** Each division is worth less, but the wave now covers more of them. The two changes cancel exactly.
+
+            2 × 2 V = 4 V, and 8 × 0.5 V = 4 V. **Nothing happened to the signal.**
+      simpler: |
+        Same volts before and after. The knob only zooms.
+      deeper: |
+        Turning the knob the other way, to a bigger V/div, shrinks the picture. Go far enough and a small signal becomes a nearly flat line. It is still there. You just zoomed out too far to see it.
+    variants:
+      - kind: choice
+        prompt: |
+          A scope shows a sine wave with one cycle every **2 divisions** at **1 ms/div**.
+
+          You turn the time knob to **0.2 ms/div**. Now one cycle takes **10 divisions**, and the wave looks stretched out.
+
+          **What happened to the wave's frequency?**
+        hints:
+          - "Work out the period before and after."
+        options:
+          - id: a
+            text: "It fell to a fifth. The wave is now slower."
+            misconception: knobs-change-the-signal
+            short: "It looks slower, but the period is still 2 ms."
+            feedback: |
+              **Not quite.** Stretched out looks slower, but work out the period. Before: 2 × 1 ms = 2 ms. After: 10 × 0.2 ms = 2 ms.
+
+              **The frequency didn't change: still 500 Hz.**
+          - id: b
+            text: "Nothing. The period is 2 ms both times, so it is still 500 Hz."
+            correct: true
+            short: "2 × 1 ms = 10 × 0.2 ms = 2 ms. Only the view changed."
+            feedback: |
+              **Right.** Before: 2 × 1 ms = 2 ms. After: 10 × 0.2 ms = 2 ms. Same period, same frequency: 1 ÷ 0.002 s = 500 Hz. The time knob only stretched the drawing.
+          - id: c
+            text: "It rose five times, because each division is now a shorter time."
+            misconception: knobs-change-the-signal
+            short: "Shorter divisions, but more of them. The period is unchanged."
+            feedback: |
+              **Not quite.** Each division is shorter, but one cycle now spans more of them. The two changes cancel.
+
+              2 × 1 ms = 10 × 0.2 ms = 2 ms. **The frequency didn't change: still 500 Hz.**
+        simpler: |
+          Same period before and after, so the same frequency.
+        deeper: |
+          On a real scope a signal's frequency can only change if something in the circuit changes it. The scope can't.
+
+  - type: question
+    id: choose-good-settings
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        You want to look at a sine wave with a **3 V peak** at **100 Hz**. One cycle takes 10 ms.
+
+        The screen is 8 divisions tall and 10 across.
+
+        **Which settings show it best: tall, all on the screen, and at least one whole cycle?**
+      hints:
+        - "Peak-to-peak is 6 V. How many divisions is that at each setting?"
+        - "How many divisions does one 10 ms cycle take at each setting?"
+      options:
+        - id: a
+          text: "1 V/div and 2 ms/div"
+          correct: true
+          short: "6 divisions tall, and a cycle every 5 divisions: two whole cycles."
+          feedback: |
+            **Right.** 6 V ÷ 1 V = 6 divisions tall, which fits in 8. 10 ms ÷ 2 ms = 5 divisions per cycle, so two whole cycles fit across the 10.
+        - id: b
+          text: "0.5 V/div and 2 ms/div"
+          misconception: smaller-setting-is-always-better
+          short: "6 V needs 12 divisions. The screen has only 8."
+          feedback: |
+            **Not quite.** At 0.5 V/div the 6 V wave needs 12 divisions, and the screen has only 8. It runs off the top and bottom.
+
+            **1 V/div and 2 ms/div** fits it: 6 divisions tall, two whole cycles across.
+        - id: c
+          text: "5 V/div and 2 ms/div"
+          misconception: any-setting-that-fits-will-do
+          short: "Only 1.2 divisions tall: too small to read well."
+          feedback: |
+            **Not quite.** It fits, but 6 V ÷ 5 V is only 1.2 divisions. A wave that small is hard to measure.
+
+            **1 V/div and 2 ms/div** makes it 6 divisions tall.
+        - id: d
+          text: "1 V/div and 0.5 ms/div"
+          misconception: less-than-a-cycle-on-screen
+          short: "A cycle would need 20 divisions. Only half of one fits."
+          feedback: |
+            **Not quite.** The height is right, but at 0.5 ms/div one 10 ms cycle needs 20 divisions. The screen shows only half a cycle.
+
+            **1 V/div and 2 ms/div** shows two whole cycles.
+      simpler: |
+        As tall as fits, with at least one whole cycle across.
+      deeper: |
+        Many scopes have an "auto" button that picks settings like these. It is handy, but it is worth being able to do by hand, because auto sometimes picks badly for odd-shaped signals.
+    variants:
+      - kind: choice
+        prompt: |
+          A sine wave has a **0.4 V peak** at **500 Hz**. One cycle takes 2 ms.
+
+          **Which settings show it tall, all on the 8-division screen, with at least one whole cycle across the 10 divisions?**
+        hints:
+          - "Peak-to-peak is 0.8 V."
+        options:
+          - id: a
+            text: "1 V/div and 0.5 ms/div"
+            misconception: any-setting-that-fits-will-do
+            short: "0.8 V at 1 V/div is under one division tall."
+            feedback: |
+              **Not quite.** 0.8 V at 1 V/div is less than one division. It fits, but it is too small to read.
+
+              **0.2 V/div and 0.5 ms/div** makes it 4 divisions tall, with a cycle every 4 divisions.
+          - id: b
+            text: "0.05 V/div and 0.5 ms/div"
+            misconception: smaller-setting-is-always-better
+            short: "0.8 V needs 16 divisions. It runs off the screen."
+            feedback: |
+              **Not quite.** At 0.05 V/div, 0.8 V needs 16 divisions, twice the screen's height.
+
+              **0.2 V/div and 0.5 ms/div** makes it 4 divisions tall, with a cycle every 4 divisions.
+          - id: c
+            text: "0.2 V/div and 0.5 ms/div"
+            correct: true
+            short: "4 divisions tall, and a cycle every 4 divisions."
+            feedback: |
+              **Right.** 0.8 V ÷ 0.2 V = 4 divisions tall, which fits. 2 ms ÷ 0.5 ms = 4 divisions per cycle, so two and a half cycles fit across.
+          - id: d
+            text: "0.2 V/div and 0.1 ms/div"
+            misconception: less-than-a-cycle-on-screen
+            short: "A 2 ms cycle needs 20 divisions at 0.1 ms/div."
+            feedback: |
+              **Not quite.** The height is fine, but at 0.1 ms/div a 2 ms cycle needs 20 divisions. Only half a cycle shows.
+
+              **0.2 V/div and 0.5 ms/div** shows whole cycles.
+        simpler: |
+          0.8 V tall and 2 ms wide. Pick settings that fit both.
+        deeper: |
+          0.1 V/div would make this wave 8 divisions tall, filling the screen exactly. That works too, but a wave touching the edges is easy to clip. A little room above and below is kinder.
+
+  - type: question
+    id: which-knob
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        On a scope, the trace runs off the **top and bottom** of the screen.
+
+        **What should you do?**
+      hints:
+        - "Each division needs to stand for more volts."
+      options:
+        - id: a
+          text: "Turn the volts per division up, to a bigger number."
+          correct: true
+          short: "Each division stands for more volts, so the wave takes fewer of them."
+          feedback: |
+            **Right.** With more volts per division, the same wave covers fewer divisions, and it fits.
+        - id: b
+          text: "Turn the volts per division down, to a smaller number."
+          misconception: knob-direction-backward
+          short: "That makes the picture taller still."
+          feedback: |
+            **Not quite.** Fewer volts per division means more divisions for the same wave. It would run off even further.
+
+            **Turn the volts per division up.**
+        - id: c
+          text: "Turn the time per division up."
+          misconception: wrong-knob
+          short: "The time knob stretches or squeezes sideways. Height needs the volts knob."
+          feedback: |
+            **Not quite.** The time knob changes how much of the wave fits across, not how tall it is.
+
+            **Turn the volts per division up.**
+        - id: d
+          text: "Turn the signal down. It is too big for the scope."
+          misconception: knobs-change-the-signal
+          short: "Fix the view, not the signal. You want to see the signal as it really is."
+          feedback: |
+            **Not quite.** The point of a scope is to see the signal as it really is. Changing the circuit to suit the scope defeats that. Change the view instead.
+
+            **Turn the volts per division up.**
+      simpler: |
+        Too tall: more volts per division.
+      deeper: |
+        Every scope does have an upper limit on the voltage its input can take. In this course that never comes up, because the scope is used in the app only.
+    variants:
+      - kind: choice
+        prompt: |
+          A scope shows only **a quarter of one cycle** stretched across the whole screen.
+
+          **What should you change?**
+        hints:
+          - "You need each division to stand for more time."
+        options:
+          - id: a
+            text: "Turn the time per division up, to a bigger number."
+            correct: true
+            short: "More time per division fits more of the wave across."
+            feedback: |
+              **Right.** With more time per division, the screen covers more time from left to right, so whole cycles fit.
+          - id: b
+            text: "Turn the time per division down, to a smaller number."
+            misconception: knob-direction-backward
+            short: "That stretches it further. Even less would fit."
+            feedback: |
+              **Not quite.** Less time per division stretches the wave further. You would see even less of a cycle.
+
+              **Turn the time per division up.**
+          - id: c
+            text: "Turn the volts per division up."
+            misconception: wrong-knob
+            short: "That changes the height, not how much fits across."
+            feedback: |
+              **Not quite.** The volts knob only changes the height. How much fits across is set by the time knob.
+
+              **Turn the time per division up.**
+        simpler: |
+          Too little of a cycle: more time per division.
+        deeper: |
+          Turn it up too far and the cycles get squashed together until the wave looks like a solid band. Aim for one to a few whole cycles.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **On a scope, count divisions and multiply by what each is worth: volts per division up and down, time per division across. The knobs change the view, never the signal.**
+    points:
+      - "Height × volts per division = peak-to-peak voltage. Half of that is the peak, for a wave centered on 0 V."
+      - "Divisions for one cycle × time per division = the period T. Then f = 1 ÷ T, with T in seconds."
+      - "Set the volts knob so the wave is tall but on the screen, and the time knob so at least one whole cycle shows."
+      - "Different settings give a different picture, and the same answer."
+    bench:
+      text: |
+        **App only. Measure a sine wave's amplitude and frequency on the scope.**
+
+        Go back to the scope in this lesson's experiment, and have paper and a pencil ready.
+
+        1. Set the knobs so the wave is tall, all on the screen, and shows at least one whole cycle.
+        2. Count the divisions from bottom to top. Multiply by the volts per division, then halve it. That is the amplitude.
+        3. Count the divisions for one cycle. Multiply by the time per division to get the period. Then work out f = 1 ÷ T, with T in seconds.
+        4. Change both knobs to a different setting that still shows the whole wave, and measure again.
+
+        Both measurements should give the same answer: a 3 V amplitude and 500 Hz. If they don't, check your counting.

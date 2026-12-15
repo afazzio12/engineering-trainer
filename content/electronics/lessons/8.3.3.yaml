@@ -1,0 +1,568 @@
+id: "8.3.3"
+title: "The bridge rectifier"
+minutes: 6
+goal: Trace how four diodes use both halves of the AC cycle.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: rectifier
+      config:
+        type: bridge
+        peak: 12
+        output: false
+        hide: true
+        still: true
+        expect: { outPeak: 10.6 }
+      caption: "Four diodes in a diamond, between AC from the virtual bench and a load."
+    prompt: |
+      Lesson 8.3.2's single diode threw away half of every cycle. This circuit uses **four diodes**, arranged in a diamond. It is called a **bridge rectifier**.
+
+      The AC comes in at the left and right corners of the diamond. The load hangs from the top and bottom corners.
+
+      **During one half of the AC cycle, how many of the four diodes carry current?**
+    options:
+      - { id: a, text: "All four. Each one adds its share of the current." }
+      - { id: b, text: "Two of them. The other two block." }
+      - { id: c, text: "Just one, like the half-wave rectifier." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: rectifier
+      config:
+        type: bridge
+        peak: 12
+        steps: true
+        expect: { outPeak: 10.6, ripple: 10.6, average: 6.75 }
+    intro: |
+      **Here is the bridge with its output drawn in.** The diodes are labeled D1 to D4.
+
+      Each button picks one half of the AC cycle. The diodes that carry current turn blue, and the current's whole path is highlighted. The arrows show which way it goes through the load.
+
+      Try both halves, and watch the arrows on the load each time.
+    tasks:
+      - id: first
+        text: Show the first half of the cycle
+        event: conduct-d1-d4
+        caption: "First half: D1 and D4 conduct, D2 and D3 block. Current goes down through the load, from + to −."
+      - id: second
+        text: Show the second half of the cycle
+        event: conduct-d2-d3
+        caption: "Second half: D2 and D3 conduct, D1 and D4 block. Current still goes down through the load, from + to −."
+    responses:
+      b: |
+        **Your guess: two conduct and two block. Correct.**
+
+        In the first half, D1 and D4 carried the current. In the second half, D2 and D3 did. Each time, the other pair blocked.
+
+        **And both times the current went the same way through the load.** So the output got a hump from every half of the cycle, with no gaps.
+      a: |
+        **Your guess: all four at once.**
+
+        Only two ever conducted together. In the first half it was D1 and D4. In the second half it was D2 and D3. Each time, the other pair was facing the wrong way for that push, and blocked.
+
+        **And both times the current went the same way through the load.** So the output got a hump from every half of the cycle, with no gaps.
+      c: |
+        **Your guess: just one, like the half-wave rectifier.**
+
+        It took two each time. In the first half, D1 and D4 carried the current. In the second half, D2 and D3 did. A current has to get to the load and back again, and the bridge needs a diode for each trip.
+
+        **And both times the current went the same way through the load.** So the output got a hump from every half of the cycle, with no gaps.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "One exit, whichever way the crowd surges"
+    figure:
+      scene: rectifier
+      config:
+        type: bridge
+        peak: 12
+        still: true
+        hide: [ripple]
+        expect: { outPeak: 10.6, average: 6.75 }
+      caption: "A hump on every half of the cycle, all the same way up."
+    body: |
+      **Picture a hall with four one-way doors, and a crowd outside that surges in from the left, then from the right.** The doors are placed so that, whichever side the crowd comes from, it is let in, steered across the hall, and leaves by the **same exit**.
+
+      The four diodes are those doors.
+
+      - **First half:** the push comes in at the left corner. **D1** lets it up to the top corner. It goes down through the load, then **D4** lets it back out at the right corner.
+      - **Second half:** the push comes in at the right corner. **D2** lets it up to the top corner. It goes down through the load the same way, then **D3** lets it back out at the left corner.
+
+      **On each half, two diodes conduct and the other two block.** Never all four at once.
+
+      **The current always goes through the load the same way**: in at the top, out at the bottom. So the top of the load is always +. The lower half of each cycle is not thrown away, as in lesson 8.3.2. The bridge steers it through the load the right way round.
+
+      This is a **full-wave rectifier**: it uses both halves of each cycle.
+    breaks: |
+      A real crowd could push through two doors at once. The diodes can't share the work that way: in each half, two of them have the push against them and stay firmly shut.
+    simpler: |
+      Two diodes per half. Whichever way the AC pushes, the load gets current the same way round.
+    deeper: |
+      Why can't all four conduct together? In the first half, D2 and D3 each have the push coming at them from their blocking side, just as the single diode did in the blocked half of lesson 8.3.2.
+
+      Bridges are so common that they are sold as one part: a small block with four legs. Two legs are marked **~** for the AC, and the other two **+** and **−** for the output.
+
+  - type: teach
+    title: "The price: two diode drops"
+    figure:
+      scene: rectifier
+      config:
+        type: bridge
+        peak: 12
+        steps: true
+        hide: [ripple]
+        expect: { outPeak: 10.6, average: 6.75 }
+      caption: "Press either button and count the blue diodes in the path."
+    body: |
+      **The current passes through two conducting diodes on every trip.** Lesson 6.1.3 showed that each conducting silicon diode keeps about 0.7 V. Two of them keep about 1.4 V:
+
+      12 V − 1.4 V = **about 10.6 V** at the top of each hump.
+
+      That is lower than the single diode's 11.3 V in lesson 8.3.2. **But the bridge gives a hump on every half, not every other half.** Its average comes to **about 6.8 V**, against about 3.6 V for the half-wave rectifier. Nearly twice as much, from the same AC.
+
+      **The humps also come twice as often.** At 60 hertz, a bridge gives **120 humps a second**.
+
+      A sealed mains adapter for a gadget often holds exactly this pair: a transformer to bring the voltage down (lesson 8.3.1), then a bridge to make it one-way.
+
+      The output is still bumpy. Lesson 8.3.4 adds a capacitor to smooth it.
+    simpler: |
+      Two diodes in the path: lose about 1.4 V. But no half is wasted.
+    deeper: |
+      Losing 1.4 V matters little from a 12 V peak. From a 3 V peak it would be nearly half. Very low-voltage supplies use other tricks, such as diodes with a smaller drop.
+
+      The rough average of full-wave humps with no smoothing is twice the peak divided by π: 2 × 10.6 ÷ 3.14 ≈ 6.75 V.
+    another: |
+      Think of a toll road. The half-wave road has one toll booth, but it is closed half the day. The bridge road has two toll booths on every trip, so each traveler pays twice. It is open all day, though, so far more gets through.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: trace-the-first-half
+    question:
+      kind: order
+      figure:
+        scene: rectifier
+        config:
+          type: bridge
+          peak: 12
+          output: false
+          hide: true
+          still: true
+      prompt: |
+        In the first half of the cycle, the source's **top** terminal is +. It connects to the **left** corner of the diamond.
+
+        **Put the current's path in order, from the source's + terminal round to its − terminal.**
+      items:
+        - { id: load, text: "Down through the load" }
+        - { id: d4, text: "Through D4, from the bottom corner to the right corner" }
+        - { id: plus, text: "Out of the source's top terminal to the left corner" }
+        - { id: minus, text: "Back into the source's bottom terminal" }
+        - { id: d1, text: "Through D1, from the left corner to the top corner" }
+      answer: [plus, d1, load, d4, minus]
+      topLabel: "Leaves the source"
+      bottomLabel: "Returns to the source"
+      hints:
+        - "From the left corner, which diode points toward the top corner?"
+        - "After the load, the current reaches the bottom corner. Which diode leads from there to the right?"
+      correct: |
+        **Right.** Out of the top terminal to the left corner, up through D1, down through the load, through D4 to the right corner, and back into the source.
+
+        D2 and D3 block for this whole half.
+      recognized:
+        - order: [plus, d4, load, d1, minus]
+          misconception: diode-direction-ignored
+          feedback: |
+            **Not quite.** D4 doesn't touch the left corner. From the left corner, the diode pointing up to the top corner is **D1**.
+
+            The path: top terminal, **D1**, the load, **D4**, back into the source.
+        - order: [plus, d1, d4, load, minus]
+          misconception: skips-the-load
+          feedback: |
+            **Not quite.** D1 leads to the top corner, and the load hangs from there. The current has to go **through the load** before it reaches the bottom corner and D4.
+
+            The path: top terminal, D1, **the load**, D4, back into the source.
+      fallback: |
+        **Not quite.** Follow the arrows of the diodes.
+
+        From the left corner, **D1** points up to the top corner. The current goes **down through the load** to the bottom corner. **D4** points from there to the right corner, which leads back to the source.
+      simpler: |
+        Up through D1, down through the load, out through D4.
+      deeper: |
+        Every complete path from the source runs through exactly two diodes and the load. That is where the bridge's 1.4 V loss comes from.
+    variants:
+      - kind: order
+        figure:
+          scene: rectifier
+          config:
+            type: bridge
+            peak: 12
+            output: false
+            hide: true
+            still: true
+        prompt: |
+          Now the second half: the source's **bottom** terminal is +, and the push reaches the **right** corner of the diamond first.
+
+          **Order the current's journey, starting where it leaves the source.**
+        items:
+          - { id: d3, text: "D3, from the bottom corner to the left corner" }
+          - { id: load, text: "The load, top to bottom" }
+          - { id: plus, text: "The source's bottom terminal, out to the right corner" }
+          - { id: d2, text: "D2, from the right corner to the top corner" }
+          - { id: minus, text: "The source's top terminal, back in" }
+        answer: [plus, d2, load, d3, minus]
+        topLabel: "Leaves the source"
+        bottomLabel: "Returns to the source"
+        hints:
+          - "From the right corner, which diode points up to the top corner?"
+        correct: |
+          **Right.** Out to the right corner, up through D2, down through the load, through D3 to the left corner, and back into the source.
+
+          The load is crossed top to bottom, the same as in the first half.
+        recognized:
+          - order: [plus, d3, load, d2, minus]
+            misconception: diode-direction-ignored
+            feedback: |
+              **Not quite.** D3 doesn't touch the right corner. From the right corner, **D2** points up to the top corner.
+
+              The path: bottom terminal, **D2**, the load, **D3**, back into the source.
+          - order: [plus, d2, d3, load, minus]
+            misconception: skips-the-load
+            feedback: |
+              **Not quite.** From the top corner the current has to go **through the load** before it reaches the bottom corner and D3.
+
+              The path: bottom terminal, D2, **the load**, D3, back into the source.
+        fallback: |
+          **Not quite.** From the right corner, **D2** points up to the top corner. Then **down through the load** to the bottom corner, and **D3** leads to the left corner and back to the source.
+        simpler: |
+          Up through D2, down through the load, out through D3.
+        deeper: |
+          Compare the two halves: different diodes, same direction through the load. That is the whole point of the bridge.
+
+  - type: question
+    id: bridge-output-peak
+    question:
+      kind: numeric
+      figure:
+        scene: rectifier
+        config:
+          type: bridge
+          peak: 9
+          output: false
+          hide: true
+          still: true
+          expect: { outPeak: 7.6 }
+      prompt: |
+        A bridge rectifier made of silicon diodes is fed AC with a **9 V** peak.
+
+        **About how high do the output humps reach?**
+      template: "Peak of each hump ≈ {v}"
+      blanks:
+        - { id: v, answer: 7.6, tolerance: 0.05, unit: V }
+      hints:
+        - "How many conducting diodes does the current pass through on each trip?"
+        - "Two diodes at about 0.7 V each."
+      correct: |
+        **Right: about 7.6 V.**
+
+        The current passes through two conducting diodes each time: 2 × 0.7 V = 1.4 V. Then 9 V − 1.4 V = 7.6 V.
+      recognized:
+        - when: { v: 8.3 }
+          misconception: one-diode-drop-in-bridge
+          feedback: |
+            **Not quite.** 8.3 V takes off one diode's 0.7 V. In a bridge the current passes through **two** conducting diodes on every trip.
+
+            9 V − 1.4 V = **7.6 V**.
+        - when: { v: 6.2 }
+          misconception: all-four-diodes-conduct
+          feedback: |
+            **Not quite.** 6.2 V takes off four diodes' worth. Only two conduct at a time.
+
+            9 V − 1.4 V = **7.6 V**.
+        - when: { v: 9 }
+          misconception: forgets-diode-drop
+          feedback: |
+            **Not quite.** Each conducting diode keeps about 0.7 V, and there are two in the path.
+
+            9 V − 1.4 V = **7.6 V**.
+      fallback: |
+        **Not quite.** Two conducting diodes in the path, about 0.7 V each.
+
+        9 V − 1.4 V = **7.6 V**.
+      simpler: |
+        Peak minus 1.4 V.
+      deeper: |
+        A half-wave rectifier on the same AC would reach 8.3 V. The bridge gives up 0.7 V of peak in return for using both halves of the cycle.
+    variants:
+      - kind: numeric
+        figure:
+          scene: rectifier
+          config:
+            type: bridge
+            peak: 20
+            output: false
+            hide: true
+            still: true
+            expect: { outPeak: 18.6 }
+        prompt: |
+          AC with a **20 V** peak goes into a four-diode bridge.
+
+          **Roughly what is the highest voltage the load sees?**
+        template: "Highest voltage ≈ {v}"
+        blanks:
+          - { id: v, answer: 18.6, tolerance: 0.05, unit: V }
+        hints:
+          - "Count the conducting diodes in the path."
+        correct: |
+          **Right: about 18.6 V.**
+
+          Two conducting diodes keep about 1.4 V: 20 V − 1.4 V = 18.6 V.
+        recognized:
+          - when: { v: 19.3 }
+            misconception: one-diode-drop-in-bridge
+            feedback: |
+              **Not quite.** That takes off one diode. The current passes through **two**.
+
+              20 V − 1.4 V = **18.6 V**.
+          - when: { v: 17.2 }
+            misconception: all-four-diodes-conduct
+            feedback: |
+              **Not quite.** That takes off four diodes. Only two conduct at once.
+
+              20 V − 1.4 V = **18.6 V**.
+          - when: { v: 20 }
+            misconception: forgets-diode-drop
+            feedback: |
+              **Not quite.** The two conducting diodes keep about 0.7 V each.
+
+              20 V − 1.4 V = **18.6 V**.
+        fallback: |
+          **Not quite.** Take two diode drops, about 1.4 V, off the peak.
+
+          20 V − 1.4 V = **18.6 V**.
+        simpler: |
+          20 minus 1.4.
+        deeper: |
+          At 20 V the two drops cost only 7% of the peak.
+
+  - type: question
+    id: which-diodes-second-half
+    question:
+      kind: choice
+      figure:
+        scene: rectifier
+        config:
+          type: bridge
+          peak: 12
+          output: false
+          hide: true
+          still: true
+      prompt: |
+        In this bridge, D1 and D4 conduct during the first half of the cycle.
+
+        **Which diodes carry the current during the second half?**
+      hints:
+        - "In the second half the push comes in at the right corner."
+      options:
+        - id: a
+          text: "D2 and D3."
+          correct: true
+          short: "The other pair. D1 and D4 now block."
+          feedback: |
+            **Right.** In the second half the push comes in at the right corner. D2 leads up to the top, and D3 leads back out at the left. D1 and D4 block.
+        - id: b
+          text: "All four. In the second half everything joins in."
+          misconception: all-four-diodes-conduct
+          short: "Only two at a time. D1 and D4 face the wrong way for this push."
+          feedback: |
+            **Not quite.** D1 and D4 have the push coming at them from their blocking side, so they stay shut. Only **D2 and D3** conduct.
+        - id: c
+          text: "D1 and D4 again."
+          misconception: same-diodes-both-halves
+          short: "They face the wrong way for the second half's push."
+          feedback: |
+            **Not quite.** If D1 and D4 conducted again, the current would go through the load backward. They block, and **D2 and D3** take over.
+        - id: d
+          text: "None. The bridge blocks the second half."
+          misconception: bridge-is-half-wave
+          short: "That is what one diode does. The bridge uses both halves."
+          feedback: |
+            **Not quite.** A single diode blocks the second half. The bridge uses it: **D2 and D3** conduct.
+      simpler: |
+        First half: D1 and D4. Second half: D2 and D3.
+      deeper: |
+        Each pair works for half the time, so each diode carries current only half the time. That helps them stay cool.
+    variants:
+      - kind: choice
+        prompt: |
+          A bridge rectifier is running from AC.
+
+          **At any moment while current flows, how many of its four diodes are conducting?**
+        hints:
+          - "Count the diodes on one complete path from the source to the load and back."
+        options:
+          - id: a
+            text: "Two."
+            correct: true
+            short: "One to reach the load, one to return. The other two block."
+            feedback: |
+              **Right.** One diode lets the current up to the load, another lets it back to the source. The other pair blocks. **Two** at a time.
+          - id: b
+            text: "Four."
+            misconception: all-four-diodes-conduct
+            short: "Two of them always have the push against them."
+            feedback: |
+              **Not quite.** On each half, two of the diodes face the wrong way for the push and block. **Two** conduct at a time.
+          - id: c
+            text: "One."
+            misconception: bridge-is-half-wave
+            short: "The current has to pass a diode on the way out and on the way back."
+            feedback: |
+              **Not quite.** Every path through the bridge crosses one diode going to the load and another coming back. **Two** at a time.
+        simpler: |
+          Always two.
+        deeper: |
+          That is why the bridge loses two diode drops: about 1.4 V.
+
+  - type: question
+    id: same-way-through-load
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        In a bridge rectifier, the current goes down through the load during the first half of the cycle.
+
+        **Which way does it go through the load during the second half?**
+      hints:
+        - "What is the bridge for?"
+      options:
+        - id: a
+          text: "Down through the load again, the same way."
+          correct: true
+          short: "Different diodes, same direction. That is the bridge's whole job."
+          feedback: |
+            **Right.** The second pair of diodes steers the current so that it crosses the load **the same way**. The output keeps the same polarity: the top of the load is always +.
+        - id: b
+          text: "Up through the load, the other way."
+          misconception: bridge-output-reverses
+          short: "Then the load would get AC, and nothing would be rectified."
+          feedback: |
+            **Not quite.** If it reversed, the load would still be getting AC. The bridge steers it so it goes **down through the load again, the same way**.
+        - id: c
+          text: "It doesn't go through the load at all in the second half."
+          misconception: bridge-is-half-wave
+          short: "That is the half-wave rectifier. The bridge uses both halves."
+          feedback: |
+            **Not quite.** That describes a single diode. The bridge sends the second half **down through the load the same way**.
+      simpler: |
+        Always the same way through the load.
+      deeper: |
+        Because the load's top is always +, a bridge can feed a circuit that must never see a backward voltage, such as an LED or an electrolytic capacitor.
+    variants:
+      - kind: choice
+        prompt: |
+          You put a meter across the load of a bridge rectifier, red probe on the top, black on the bottom.
+
+          **What does it show over a whole AC cycle?**
+        hints:
+          - "Does the top of the load ever become −?"
+        options:
+          - id: a
+            text: "Positive humps all the time, never below 0 V."
+            correct: true
+            short: "The top of the load is always +."
+            feedback: |
+              **Right.** Both halves are steered the same way through the load, so the top is always +. The meter sees **positive humps, never below 0 V**.
+          - id: b
+            text: "A positive hump, then a negative one, in turn."
+            misconception: bridge-output-reverses
+            short: "That would be AC. The bridge turns the second half round."
+            feedback: |
+              **Not quite.** That would be AC. The bridge steers the second half through the load the same way, so the meter sees **positive humps, never below 0 V**.
+          - id: c
+            text: "A positive hump, then 0 V for a half, in turn."
+            misconception: bridge-is-half-wave
+            short: "That is a half-wave output. The bridge fills the gaps with humps."
+            feedback: |
+              **Not quite.** That is what one diode gives. The bridge uses both halves: **positive humps all the time, never below 0 V**.
+        simpler: |
+          Humps, all positive, no gaps.
+        deeper: |
+          "Never below 0 V", but it does touch 0 V briefly between humps, while the input is too small to push through two diodes.
+
+  - type: question
+    id: bridge-humps-per-second
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A bridge rectifier is fed AC at **60 hertz**.
+
+        **How many humps per second does the load get?**
+      hints:
+        - "How many humps does each cycle give in a bridge?"
+      options:
+        - id: a
+          text: "120"
+          correct: true
+          short: "Two humps per cycle, one from each half."
+          feedback: |
+            **Right.** The bridge gives a hump from each half of every cycle: 2 × 60 = **120** humps a second.
+        - id: b
+          text: "60"
+          misconception: bridge-is-half-wave
+          short: "That is the half-wave count. The bridge uses both halves."
+          feedback: |
+            **Not quite.** 60 is what a single diode gives. The bridge adds a hump from the other half of each cycle: **120**.
+        - id: c
+          text: "240"
+          misconception: all-four-diodes-conduct
+          short: "Four diodes, but only two humps per cycle."
+          feedback: |
+            **Not quite.** There are four diodes, but they work in pairs, one pair per half. Two humps per cycle: **120**.
+      simpler: |
+        Two humps per cycle: 120 a second.
+      deeper: |
+        Twice as many humps means half as long to wait between them. Lesson 8.3.4 shows why that makes a bridge's output easier to smooth.
+    variants:
+      - kind: choice
+        prompt: |
+          In a country where the AC runs at **50 hertz**, a bridge rectifier feeds a load.
+
+          **How many times a second does the load's voltage peak?**
+        hints:
+          - "One peak from each half of each cycle."
+        options:
+          - id: a
+            text: "100"
+            correct: true
+            short: "Both halves of 50 cycles."
+            feedback: |
+              **Right.** Both halves of each cycle give a peak: 2 × 50 = **100** a second.
+          - id: b
+            text: "50"
+            misconception: bridge-is-half-wave
+            short: "That counts only one half of each cycle."
+            feedback: |
+              **Not quite.** That counts one half of each cycle. The bridge uses both: **100**.
+          - id: c
+            text: "25"
+            misconception: halves-the-frequency
+            short: "The bridge adds humps; it doesn't remove them."
+            feedback: |
+              **Not quite.** The bridge gives more humps than cycles, not fewer: **100**.
+        simpler: |
+          Double the AC frequency.
+        deeper: |
+          A scope on the output would show humps 10 milliseconds apart.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A bridge rectifier's four diodes work in pairs. On each half of the cycle, two conduct and two block, and the current always goes through the load the same way.**
+    points:
+      - "First half: D1 and D4. Second half: D2 and D3. Never all four at once."
+      - "The load gets a hump from every half: 120 a second from 60 hertz AC."
+      - "Two diodes in the path cost about 1.4 V of peak, but nothing is thrown away."
+      - "The output is one-way but still bumpy. Smoothing comes next."

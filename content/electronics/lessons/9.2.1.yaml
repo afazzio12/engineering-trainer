@@ -1,0 +1,651 @@
+id: "9.2.1"
+title: "The op-amp: a ready-made amplifier"
+minutes: 6
+goal: Identify an op-amp's inputs, output and supply pins, and say what it amplifies.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: opamp
+      config:
+        mode: open
+        plus: 2
+        minus: 2
+        hide: true
+        still: true
+      caption: "The circuit symbol for an op-amp: a triangle pointing right."
+    prompt: |
+      An **op-amp** is a complete amplifier inside one small chip. On a circuit drawing it is a triangle.
+
+      On the triangle's left side are two pins, one marked **+** and one marked **−**.
+
+      **What are those two pins for?**
+    options:
+      - { id: a, text: "They are where the battery's + and − connect, to power the chip." }
+      - { id: b, text: "They are two inputs. The op-amp compares their voltages." }
+      - { id: c, text: "The + pin is the input and the − pin is the output." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: opamp
+      config:
+        mode: open
+        plus: [1.999, 2.00002, 2.00005, 2.001]
+        minus: 2
+        start: { plus: 2.00002 }
+        tap: true
+        expect:
+          - { plus: 2.00002, out: 2, diff: 0.00002, clipped: false }
+          - { plus: 2.00005, out: 5, diff: 0.00005, clipped: false }
+          - { plus: 2.001, out: 9, clipped: true }
+          - { plus: 1.999, out: -9, clipped: true }
+      caption: "The − input is held at 2 V. The slider sets the + input."
+    intro: |
+      **Here is an op-amp with something on every pin.** Tap any pin to find out what it is.
+
+      The **−** input is held at exactly **2 V**. A slider sets the **+** input, always very close to 2 V.
+
+      The slider's label shows only three decimal places, so two of its settings both read "2 V". The **Difference** box shows the true gap between the inputs, in millionths of a volt (µV) where it needs to.
+    tasks:
+      - id: tap-supply
+        text: Tap the pin sticking up from the top of the triangle
+        event: pin-vpos
+        caption: "A supply pin. The +9 V side of the power connects here. It powers the chip, and it is not an input."
+      - id: tap-plus
+        text: Tap the pin marked + on the triangle's left side
+        event: pin-plus
+        caption: "The + input. The op-amp compares its voltage with the − input's."
+      - id: middle
+        text: Set the + slider to one of the two settings that read "2 V"
+        event: out-mid
+        caption: "A gap of 20 µV gives 2 V out. A gap of 50 µV gives 5 V out. Millionths of a volt in, whole volts out."
+      - id: high
+        text: Set + to 2.001 V, one thousandth of a volt above −
+        event: out-high
+        caption: "The output is at +9 V, the top supply. 100,000 × 1 mV would be 100 V, so it goes as high as it can."
+      - id: low
+        text: Set + to 1.999 V, one thousandth of a volt below −
+        event: out-low
+        caption: "The output is at −9 V, the bottom supply. The gap is just as small, but now − is the higher one."
+    responses:
+      b: |
+        **Your guess: two inputs, which the op-amp compares. Correct.**
+
+        The power went in at two separate pins, at the top and bottom of the triangle. The + and − pins were inputs.
+
+        And the op-amp was astonishingly touchy about them. A gap of 50 millionths of a volt gave 5 V out. A gap of one thousandth of a volt sent the output all the way to a supply.
+
+        **An op-amp amplifies the difference between its two inputs, by an enormous amount.**
+      a: |
+        **Your guess: the battery's + and − connect there.**
+
+        The marks do look like a battery's. But the power went in at two separate pins, at the top and bottom of the triangle. The + and − pins were **inputs**.
+
+        And the op-amp was astonishingly touchy about them. A gap of 50 millionths of a volt gave 5 V out. A gap of one thousandth of a volt sent the output all the way to a supply.
+
+        **An op-amp amplifies the difference between its two inputs, by an enormous amount.**
+      c: |
+        **Your guess: + is the input and − is the output.**
+
+        Both of those pins were inputs. The output was the pin at the triangle's point, on the right.
+
+        And the op-amp was astonishingly touchy about its two inputs. A gap of 50 millionths of a volt gave 5 V out. A gap of one thousandth of a volt sent the output all the way to a supply.
+
+        **An op-amp amplifies the difference between its two inputs, by an enormous amount.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Five pins: two in, one out, two for power"
+    figure:
+      scene: opamp
+      config:
+        mode: open
+        plus: 2
+        minus: 2
+        names: true
+        hide: true
+        still: true
+      caption: "Every pin named. The power pins are at the top and bottom, away from the inputs."
+    body: |
+      Lesson 9.1.3 was about using a single transistor as an amplifier. An **op-amp** is a whole amplifier, made from dozens of transistors, finished and sealed inside one chip. You add a few resistors and it does the rest.
+
+      Its symbol is a triangle pointing the way the signal travels: in on the left, out at the point.
+
+      - **The + input**, also called the **non-inverting** input. Raise it, and the output goes up.
+      - **The − input**, also called the **inverting** input. Raise it, and the output goes down.
+      - **The output**, at the point of the triangle.
+      - **Two supply pins**, at the top and bottom. Here they go to **+9 V** and **−9 V**. Lesson 1.3.4 said a negative voltage is simply one below ground.
+
+      **The + and − marks name the two inputs. They are not the power connections.** The power has its own two pins.
+
+      One thing to watch for: many circuit drawings leave the supply pins out, to save clutter. They are still there, and still connected. An op-amp with no power does nothing.
+    simpler: |
+      Two inputs on the left (+ and −). One output on the right. Power at the top and bottom.
+    deeper: |
+      A real op-amp chip often has eight legs. A common kind holds **two** op-amps that share one pair of supply pins, so the eight legs are 2 × 3 signal pins plus 2 for power. The datasheet's pin drawing says which leg is which.
+
+      "Op-amp" is short for **operational amplifier**. The name comes from early computers that did sums with voltages. Op-amps were the parts that carried out the operations: adding, subtracting, multiplying by a constant.
+
+  - type: teach
+    title: "It amplifies the difference"
+    figure:
+      scene: opamp
+      config:
+        mode: open
+        plus: [1.999, 2.00002, 2.00005, 2.001]
+        minus: 2
+        start: { plus: 2.00005 }
+        show: [plus, minus, diff, out, gain]
+        expect:
+          - { plus: 2.00005, out: 5, diff: 0.00005, gain: 100000 }
+          - { plus: 2.001, out: 9, clipped: true }
+      caption: "The same op-amp. The line under the readouts works out each answer."
+    body: |
+      **An op-amp looks only at the difference between its inputs: the + input's voltage minus the − input's.** It multiplies that difference by a huge number, its **open-loop gain**. This picture uses **100,000**.
+
+      **Output = 100,000 × (+ input − − input)**
+
+      Check it with the slider. The + input is 2.00005 V and the − input is 2 V. The difference is 0.00005 V, which is 50 µV.
+
+      100,000 × 0.00005 V = **5 V**
+
+      **Picture an extremely sensitive balance.** Put the + input's voltage in one pan and the − input's in the other. The smallest difference tips it right over.
+
+      Now set + to 2.001 V, only 1 mV above. 100,000 × 0.001 V would be 100 V. The output can't go past its supply, so it stops at **+9 V**. Lesson 9.1.4 is about this: clipping at the rails.
+
+      So the output only sits in between when the inputs are within about 90 µV of each other. Any bigger difference sends it to one end or the other.
+    breaks: |
+      A real balance has no middle ground once it tips. An op-amp does have a narrow in-between: within about 90 µV, the output is a scaled copy of the difference. That window is far too narrow to use as it stands, which is why later lessons add a way to tame the op-amp.
+    simpler: |
+      It takes + minus − and multiplies by about 100,000. Even a tiny difference gives a big output.
+    deeper: |
+      Real open-loop gains vary from one chip to another, from about 100,000 to several million, and they change with temperature. No one designs on the exact figure. The trick in lesson 9.2.3, negative feedback, makes the exact figure stop mattering.
+
+      Because only the difference counts, raising both inputs together changes nothing. If both rose from 2 V to 3 V, the difference would still be zero. Engineers call this ignoring the **common** voltage, and it is useful: a hum picked up equally by two wires cancels out.
+    another: |
+      Think of a referee watching a tug-of-war. They don't care how strong each team is, only which side is winning and by how much. And this referee shouts the result 100,000 times louder than the margin.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: battery-goes-to-supply-pins
+    question:
+      kind: choice
+      prompt: |
+        You are powering an op-amp from a **+9 V** and **−9 V** supply.
+
+        **Where does the +9 V connect?**
+      hints:
+        - "The + and − on the triangle's left side are inputs."
+      options:
+        - id: a
+          text: "To the supply pin at the top of the triangle."
+          correct: true
+          short: "Power has its own pins, at the top and bottom of the triangle."
+          feedback: |
+            **Right.** The power goes to the two supply pins: +9 V to the top one, −9 V to the bottom one. The + and − on the left side are the two inputs.
+        - id: b
+          text: "To the pin marked + on the triangle's left side."
+          misconception: inputs-are-power-pins
+          short: "That + marks an input, not a power connection."
+          feedback: |
+            **Not quite.** The + on the left side names an **input**. It is the pin the op-amp compares with the − input.
+
+            **The +9 V goes to the supply pin at the top of the triangle.**
+        - id: c
+          text: "To the output, at the point of the triangle."
+          misconception: output-is-power-pin
+          short: "The output is where the result comes out. It is not powered from there."
+          feedback: |
+            **Not quite.** The output is where the op-amp's result appears. Pushing a supply into it would fight the op-amp.
+
+            **The +9 V goes to the supply pin at the top of the triangle.**
+        - id: d
+          text: "Nowhere. An op-amp takes its power from its inputs."
+          misconception: no-supply-needed
+          short: "An op-amp needs its own supply, even when the drawing leaves it out."
+          feedback: |
+            **Not quite.** The inputs take almost no current, so they could never power the chip. Drawings often leave the supply pins out, but they are always connected.
+
+            **The +9 V goes to the supply pin at the top of the triangle.**
+      simpler: |
+        Power goes to the top and bottom pins. The + and − on the left are inputs.
+      deeper: |
+        A chip's datasheet usually names the supply pins V+ and V−, or VCC and VEE. The inputs are often named IN+ and IN−. The similar names cause a lot of beginners' wiring mistakes, so check the pin drawing every time.
+    variants:
+      - kind: choice
+        prompt: |
+          A friend joins a 9 V battery's **+** terminal to an op-amp's **+ input**, and its **−** terminal to the **− input**. Nothing else is joined to the battery.
+
+          The circuit does nothing at all.
+
+          **Why not?**
+        hints:
+          - "Which pins does the chip draw its power from?"
+        options:
+          - id: a
+            text: "The battery is the wrong voltage for this op-amp."
+            misconception: blames-the-battery
+            short: "9 V suits most op-amps. The battery is on the wrong pins."
+            feedback: |
+              **Not quite.** 9 V is fine for most op-amps. The trouble is where the battery is joined.
+
+              **The + and − inputs are not power pins. The chip has no power, because its supply pins are joined to nothing.**
+          - id: b
+            text: "The + and − inputs are not power pins. The chip's supply pins are joined to nothing, so it has no power."
+            correct: true
+            short: "The marks name inputs. Power goes to the separate supply pins."
+            feedback: |
+              **Right.** The + and − marks name the two inputs. The chip draws its power through its own supply pins, and those are not connected, so it can't work.
+          - id: c
+            text: "The battery is backward. Its − should go to the + input."
+            misconception: inputs-are-power-pins
+            short: "Neither way round is right. The battery belongs on the supply pins."
+            feedback: |
+              **Not quite.** Turning it round would not help, because those are inputs, not power pins.
+
+              **The chip's supply pins are joined to nothing, so it has no power.**
+        simpler: |
+          The battery is on the inputs. It belongs on the supply pins.
+        deeper: |
+          With the battery across its inputs, the op-amp sees a 9 V difference. If it were powered, its output would go straight to its top limit. That is a hint of the next lesson, the comparator.
+
+  - type: question
+    id: amplifies-the-difference
+    question:
+      kind: choice
+      figure:
+        scene: opamp
+        config:
+          mode: open
+          plus: 4
+          minus: 4
+          hide: true
+          still: true
+          expect: { out: 0, diff: 0 }
+      prompt: |
+        This op-amp runs from **+9 V** and **−9 V**, with a gain of 100,000.
+
+        Its + input is at **4 V**. Its − input is also at **4 V**.
+
+        **What is the output?**
+      hints:
+        - "What does the op-amp multiply by 100,000?"
+      options:
+        - id: a
+          text: "0 V"
+          correct: true
+          short: "The difference is zero, and 100,000 × 0 is 0."
+          feedback: |
+            **Right.** The op-amp multiplies only the difference. 4 V − 4 V = 0, and 100,000 × 0 = 0 V.
+        - id: b
+          text: "+9 V. 4 V × 100,000 is enormous, so the output goes to the top."
+          misconception: amplifies-each-input
+          short: "It amplifies the difference, not each input."
+          feedback: |
+            **Not quite.** The op-amp doesn't multiply either input on its own. It multiplies the **difference**, and here that is 4 V − 4 V = 0.
+
+            100,000 × 0 = **0 V**.
+        - id: c
+          text: "8 V, the two inputs added together."
+          misconception: adds-the-inputs
+          short: "The op-amp subtracts the − input from the + input."
+          feedback: |
+            **Not quite.** The op-amp takes the − input **away from** the + input. 4 V − 4 V = 0.
+
+            100,000 × 0 = **0 V**.
+        - id: d
+          text: "4 V, a copy of the inputs."
+          misconception: output-copies-input
+          short: "With no difference, there is nothing to amplify."
+          feedback: |
+            **Not quite.** The output doesn't copy either input. It is 100,000 × the difference, and the difference is zero.
+
+            So the output is **0 V**.
+      simpler: |
+        Same voltage on both inputs: no difference, so 0 V out.
+      deeper: |
+        Real op-amps are never perfectly balanced inside. Even with the inputs joined together, a real one usually drifts to one supply or the other. Datasheets call the cause the **input offset voltage**, often around a thousandth of a volt.
+    variants:
+      - kind: choice
+        prompt: |
+          An op-amp's two inputs are both at **1.5 V**, and its output sits at **0 V**.
+
+          Then **both** inputs are raised together to **2.5 V**.
+
+          **What happens to the output?**
+        hints:
+          - "Did the difference between the inputs change?"
+        options:
+          - id: a
+            text: "It jumps to the top supply. Both inputs went up by a whole volt."
+            misconception: amplifies-each-input
+            short: "Both went up together, so the difference stayed at zero."
+            feedback: |
+              **Not quite.** Each input rose by 1 V, but they rose together. The difference between them was 0 before and is 0 after.
+
+              **The output stays at 0 V.**
+          - id: b
+            text: "It stays at 0 V."
+            correct: true
+            short: "The difference is still zero."
+            feedback: |
+              **Right.** Only the difference counts. 2.5 V − 2.5 V = 0, just as 1.5 V − 1.5 V was. So the output stays at 0 V.
+          - id: c
+            text: "It rises to 1 V, the amount the inputs rose."
+            misconception: output-copies-input
+            short: "The output follows the difference, not the inputs."
+            feedback: |
+              **Not quite.** The output doesn't follow the inputs themselves. It follows the difference between them, and that is still zero.
+
+              **The output stays at 0 V.**
+        simpler: |
+          Both moved together, so there is still no difference. 0 V out.
+        deeper: |
+          This is the op-amp ignoring the **common** voltage, the part both inputs share. It is why op-amps are good at picking a small signal out of a noisy cable: noise that lands on both wires equally cancels.
+
+  - type: question
+    id: tiny-difference-output
+    question:
+      kind: numeric
+      figure:
+        scene: opamp
+        config:
+          mode: open
+          plus: 3.00003
+          minus: 3
+          hide: true
+          still: true
+          expect: { out: 3, diff: 0.00003 }
+      prompt: |
+        This op-amp has a gain of **100,000** and runs from **+9 V** and **−9 V**.
+
+        - + input: **3.00003 V**
+        - − input: **3 V**
+
+        **What is the output?**
+      template: "Output = {v}"
+      blanks:
+        - { id: v, answer: 3, tolerance: 0.05, unit: V }
+      hints:
+        - "First find the difference: + input − − input."
+        - "The difference is 0.00003 V. Multiply it by 100,000."
+      correct: |
+        **Right: 3 V.**
+
+        The difference is 3.00003 − 3 = 0.00003 V. Then 100,000 × 0.00003 V = 3 V. That is inside the ±9 V supply, so the output can reach it.
+      recognized:
+        - when: { v: 0.00003 }
+          misconception: output-equals-difference
+          feedback: |
+            **Not quite.** 0.00003 V is the difference itself. The op-amp multiplies it by 100,000.
+
+            100,000 × 0.00003 V = **3 V**.
+        - when: { v: 9 }
+          misconception: always-at-a-rail
+          feedback: |
+            **Not quite.** A big difference would send the output to +9 V. But this one is tiny enough that the answer fits inside the supply.
+
+            100,000 × 0.00003 V = **3 V**.
+        - when: { v: 300000 }
+          misconception: amplifies-each-input
+          feedback: |
+            **Not quite.** That is 3 V × 100,000. The op-amp multiplies the **difference**, 0.00003 V, not the input's voltage.
+
+            100,000 × 0.00003 V = **3 V**.
+      fallback: |
+        **Not quite.** Find the difference, then multiply by the gain.
+
+        3.00003 V − 3 V = 0.00003 V. Then 100,000 × 0.00003 V = **3 V**.
+      simpler: |
+        Difference × 100,000. 0.00003 × 100,000 = 3.
+      deeper: |
+        0.00003 V is 30 µV. A typical multimeter can't even show a difference that small, yet the op-amp turns it into 3 V.
+    variants:
+      - kind: numeric
+        figure:
+          scene: opamp
+          config:
+            mode: open
+            plus: 1
+            minus: 0.99996
+            hide: true
+            still: true
+            expect: { out: 4, diff: 0.00004 }
+        prompt: |
+          An op-amp with a gain of **100,000** is powered from **±9 V**.
+
+          Its + input is at **1 V** and its − input at **0.99996 V**.
+
+          **What voltage appears at its output?**
+        template: "Output = {v}"
+        blanks:
+          - { id: v, answer: 4, tolerance: 0.05, unit: V }
+        hints:
+          - "+ input minus − input, then times 100,000."
+        correct: |
+          **Right: 4 V.**
+
+          1 − 0.99996 = 0.00004 V, and 100,000 × 0.00004 V = 4 V.
+        recognized:
+          - when: { v: 0.00004 }
+            misconception: output-equals-difference
+            feedback: |
+              **Not quite.** That is the difference. The op-amp multiplies it by 100,000.
+
+              100,000 × 0.00004 V = **4 V**.
+          - when: { v: -4 }
+            misconception: subtracts-backward
+            feedback: |
+              **Not quite.** The + input is the higher one here, so the output goes **up**. It is + minus −: 1 − 0.99996 = +0.00004 V.
+
+              100,000 × 0.00004 V = **4 V**.
+          - when: { v: 9 }
+            misconception: always-at-a-rail
+            feedback: |
+              **Not quite.** The difference is small enough that the answer fits inside the supply.
+
+              100,000 × 0.00004 V = **4 V**.
+        fallback: |
+          **Not quite.** Take the − input from the + input, then multiply by 100,000.
+
+          1 − 0.99996 = 0.00004 V, and 100,000 × 0.00004 V = **4 V**.
+        simpler: |
+          0.00004 × 100,000 = 4.
+        deeper: |
+          If the − input were the higher one by the same amount, the output would be −4 V. The sign of the difference sets which way the output goes.
+
+  - type: question
+    id: which-input-pushes-down
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        An op-amp's output is sitting at 0 V.
+
+        **Raising the voltage on which pin pushes the output down?**
+      hints:
+        - "One input is called the inverting input."
+      options:
+        - id: a
+          text: "The − input, the inverting input."
+          correct: true
+          short: "The output is + minus −, so raising − lowers it."
+          feedback: |
+            **Right.** The output is 100,000 × (+ input − − input). Raising the − input makes that difference smaller, or negative, so the output goes down. That is why it is called the **inverting** input.
+        - id: b
+          text: "The + input."
+          misconception: plus-and-minus-swapped
+          short: "Raising + pushes the output up."
+          feedback: |
+            **Not quite.** Raising the + input makes the difference bigger, so the output goes **up**. That is why it is called the non-inverting input.
+
+            **Raising the − input pushes the output down.**
+        - id: c
+          text: "The bottom supply pin."
+          misconception: inputs-are-power-pins
+          short: "Supply pins power the chip. They are not inputs."
+          feedback: |
+            **Not quite.** The supply pins only power the chip and set how far the output can go. They are not inputs.
+
+            **Raising the − input pushes the output down.**
+      simpler: |
+        − input up, output down. That is what "inverting" means.
+      deeper: |
+        "Inverting" means turning upside down. Lesson 9.2.7 builds an amplifier around that input whose output is an upside-down copy of its input.
+    variants:
+      - kind: choice
+        prompt: |
+          The **+ input** of an op-amp is held fixed. A slider slowly lowers the voltage on its **− input**.
+
+          **Which way does the output move?**
+        hints:
+          - "Output = 100,000 × (+ input − − input)."
+        options:
+          - id: a
+            text: "Down, because the − input went down."
+            misconception: output-copies-input
+            short: "Lowering − makes + minus − bigger, so the output rises."
+            feedback: |
+              **Not quite.** The − input is the inverting one, so the output moves the **opposite** way to it. Lowering it makes + minus − bigger.
+
+              **The output rises.**
+          - id: b
+            text: "Up."
+            correct: true
+            short: "Lowering the inverting input raises the output."
+            feedback: |
+              **Right.** The output is 100,000 × (+ − −). Lowering the − input makes that difference bigger, so the output rises.
+          - id: c
+            text: "It doesn't move. Only the + input changes the output."
+            misconception: only-plus-matters
+            short: "Both inputs count. The output depends on their difference."
+            feedback: |
+              **Not quite.** The op-amp watches both inputs. The output depends on the difference between them, so moving either one changes it.
+
+              **The output rises.**
+        simpler: |
+          − input down, output up.
+        deeper: |
+          With such a big gain, the output would not rise gently. Once the − input is a few tens of microvolts below the + input, the output is already at its top limit.
+
+  - type: question
+    id: tiny-difference-hits-the-rail
+    held: true
+    question:
+      kind: numeric
+      figure:
+        scene: opamp
+        config:
+          mode: open
+          plus: 5.0002
+          minus: 5
+          hide: true
+          still: true
+          expect: { out: 9, clipped: true }
+      prompt: |
+        An op-amp with a gain of **100,000** runs from **+9 V** and **−9 V**.
+
+        Its + input is at **5.0002 V** and its − input at **5 V**.
+
+        **What is the output?**
+      template: "Output = {v}"
+      blanks:
+        - { id: v, answer: 9, tolerance: 0.05, unit: V }
+      hints:
+        - "100,000 × 0.0002 V is more than the supply allows."
+        - "Lesson 9.1.4 is about clipping at the rails."
+      correct: |
+        **Right: 9 V.**
+
+        100,000 × 0.0002 V would be 20 V. The output can't go past the +9 V supply, so it stops there.
+      recognized:
+        - when: { v: 20 }
+          misconception: ignores-the-rails
+          feedback: |
+            **Not quite.** 20 V is what the sum gives, but the output can't go beyond its supply. It stops at the +9 V rail.
+
+            The output is **9 V**.
+        - when: { v: 0.0002 }
+          misconception: output-equals-difference
+          feedback: |
+            **Not quite.** That is the difference. The op-amp multiplies it by 100,000, which would be 20 V, and then the supply stops it at 9 V.
+
+            The output is **9 V**.
+        - when: { v: -9 }
+          misconception: plus-and-minus-swapped
+          feedback: |
+            **Not quite.** The + input is the higher one, so the output goes **up**, to the top supply.
+
+            The output is **+9 V**.
+      fallback: |
+        **Not quite.** 5.0002 − 5 = 0.0002 V, and 100,000 × 0.0002 V would be 20 V. The output can't pass the +9 V supply.
+
+        So the output is **9 V**.
+      simpler: |
+        The sum says 20 V. The supply only allows 9 V. So 9 V.
+      deeper: |
+        Any difference bigger than about 90 µV does the same thing, because 9 V ÷ 100,000 = 0.00009 V. That is why an op-amp with nothing else around it is almost always at one rail or the other. Lesson 9.2.2 turns that into something useful.
+    variants:
+      - kind: numeric
+        figure:
+          scene: opamp
+          config:
+            mode: open
+            plus: 1
+            minus: 1.0001
+            hide: true
+            still: true
+            expect: { out: -9, clipped: true }
+        prompt: |
+          An op-amp (gain **100,000**, supplies **+9 V** and **−9 V**) has **1 V** on its + input and **1.0001 V** on its − input.
+
+          **Where does its output end up?**
+        template: "Output = {v}"
+        blanks:
+          - { id: v, answer: -9, tolerance: 0.05, unit: V }
+        hints:
+          - "Which input is higher? That sets the direction."
+          - "100,000 × 0.0001 V = 10 V, which is more than the supply allows."
+        correct: |
+          **Right: −9 V.**
+
+          + minus − is 1 − 1.0001 = −0.0001 V. Times 100,000 that would be −10 V, past the −9 V supply. So the output stops at −9 V.
+        recognized:
+          - when: { v: -10 }
+            misconception: ignores-the-rails
+            feedback: |
+              **Not quite.** −10 V is what the sum gives, but the output can't go below its −9 V supply.
+
+              The output is **−9 V**.
+          - when: { v: 9 }
+            misconception: plus-and-minus-swapped
+            feedback: |
+              **Not quite.** The − input is the higher one, so the output goes **down**, to the bottom supply.
+
+              The output is **−9 V**.
+          - when: { v: 10 }
+            misconception: plus-and-minus-swapped
+            feedback: |
+              **Not quite.** Two slips: the − input is the higher one, so the output goes down, and it can't pass the −9 V supply.
+
+              The output is **−9 V**.
+        fallback: |
+          **Not quite.** 1 − 1.0001 = −0.0001 V. Times 100,000 that would be −10 V, but the output stops at the −9 V supply.
+
+          The output is **−9 V**.
+        simpler: |
+          − is higher, so the output goes down as far as it can: −9 V.
+        deeper: |
+          Real op-amps often stop a volt or two short of their supplies. Lesson 9.2.8 looks at those limits.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **An op-amp is a ready-made amplifier with two inputs. It multiplies the difference between them, + minus −, by an enormous gain.**
+    points:
+      - "Five pins: the + (non-inverting) input, the − (inverting) input, the output, and two supply pins for power."
+      - "The + and − marks name the inputs. Power goes to the separate supply pins, even when a drawing leaves them out."
+      - "With a gain of about 100,000, millionths of a volt in can give volts out."
+      - "Any bigger difference sends the output as far as its supply allows, toward the higher input's side."

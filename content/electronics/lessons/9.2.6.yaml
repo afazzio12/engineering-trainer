@@ -1,0 +1,622 @@
+id: "9.2.6"
+title: "The non-inverting amplifier"
+minutes: 6
+goal: Set an amplifier's gain with two resistors.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: opamp
+      config:
+        mode: noninverting
+        inputs: 0.5
+        rf: 9000
+        rg: 1000
+        hide: true
+        still: true
+        expect: { out: 5, gain: 10, vminus: 0.5 }
+      caption: "An op-amp with Rf = 9 kΩ and Rg = 1 kΩ. The input is 0.5 V."
+    prompt: |
+      In lesson 9.2.1 the op-amp multiplied the difference between its inputs by a huge factor. The op-amp in these pictures uses 100,000.
+
+      This one is fed **0.5 V**. Its output goes back to the − input through **Rf, 9 kΩ**, and **Rg, 1 kΩ**, runs from the − input to 0 V. It is powered from +9 V and −9 V.
+
+      **What will the output be?**
+    options:
+      - { id: a, text: "About +9 V, against the top rail. The chip multiplies by 100,000." }
+      - { id: b, text: "0.5 V. The feedback makes the output copy the input, like a follower." }
+      - { id: c, text: "Something in between, set by the two resistors." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: opamp
+      config:
+        mode: noninverting
+        inputs: [0.25, 0.5]
+        rf: [1000, 2000, 4000, 9000]
+        rg: [1000, 2000]
+        start: { input: 0.5, rf: 1000, rg: 1000 }
+        expect:
+          - { out: 1, gain: 2, vminus: 0.5 }
+          - { rf: 9000, out: 5, gain: 10, vminus: 0.5 }
+          - { rf: 4000, out: 2.5, gain: 5 }
+          - { rf: 9000, rg: 2000, out: 2.75, gain: 5.5 }
+          - { rg: 2000, out: 0.75, gain: 1.5 }
+          - { input: 0.25, rf: 9000, out: 2.5, gain: 10 }
+      caption: "A non-inverting amplifier with sliders for the input, Rf and Rg."
+    intro: |
+      **Here is the circuit with three sliders:** the input, Rf and Rg.
+
+      Under the drawing are the two inputs, the output and the **gain**: how many times bigger the output is than the input. The line below works the gain out.
+
+      Try the sliders. Each time, glance at the − input as well.
+    tasks:
+      - id: big-rf
+        text: Slide Rf up to 9 kΩ
+        event: rf-9000
+        caption: "A bigger Rf gave a bigger gain. The line under the readouts shows the sum: 1 + Rf ÷ Rg."
+      - id: big-rg
+        text: Set Rg to 2 kΩ
+        event: rg-2000
+        caption: "The gain fell. A bigger Rg means Rf is divided by more."
+      - id: half-input
+        text: Set the input to 0.25 V
+        event: in-0.25
+        caption: "Half the input gave half the output. The gain didn't move: the input doesn't set it. The resistors do."
+    responses:
+      c: |
+        **Your guess: something in between, set by the two resistors. Correct.**
+
+        With Rf at 9 kΩ and Rg at 1 kΩ, the output was 5 V: ten times the input. Change Rf or Rg and the gain changed. Change the input and it didn't.
+
+        Through it all, the − input kept matching the + input, just as lesson 9.2.4's rule 2 says.
+
+        **The gain of this circuit is 1 + Rf ÷ Rg.** With 9 kΩ and 1 kΩ: 1 + 9 = 10.
+      a: |
+        **Your guess: against the top rail, because the chip multiplies by 100,000.**
+
+        That is what happens with no feedback. With feedback, the output was 5 V: ten times the input. Change Rf or Rg and the gain changed. Change the input and it didn't.
+
+        The chip's huge factor is still there, but the feedback takes control. The − input kept matching the + input, just as lesson 9.2.4's rule 2 says.
+
+        **The gain of this circuit is 1 + Rf ÷ Rg.** With 9 kΩ and 1 kΩ: 1 + 9 = 10.
+      b: |
+        **Your guess: 0.5 V, a copy of the input.**
+
+        That is what the follower from lesson 9.2.5 does, with its output wired straight back. Here the output goes back through Rf and Rg, and it came out at 5 V: ten times the input. Change Rf or Rg and the gain changed.
+
+        What does still hold is that the − input matched the + input, just as lesson 9.2.4's rule 2 says.
+
+        **The gain of this circuit is 1 + Rf ÷ Rg.** With 9 kΩ and 1 kΩ: 1 + 9 = 10.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Why the gain is 1 + Rf ÷ Rg"
+    figure:
+      scene: opamp
+      config:
+        mode: noninverting
+        inputs: 0.5
+        rf: 9000
+        rg: 1000
+        still: true
+        expect: { out: 5, gain: 10, vminus: 0.5 }
+      caption: "Rf = 9 kΩ, Rg = 1 kΩ, input 0.5 V."
+    body: |
+      **Go back to the assistant from lesson 9.2.4,** turning a knob until two gauges match. This time there's a catch. The gauge that is meant to show the output is fed through a divider, so it only shows **a tenth** of the output.
+
+      To make that gauge match the input, the assistant has to turn the output up to **ten times** the input.
+
+      **Rf and Rg are that divider.** They run from the output down to 0 V, with the − input at their middle point. The − input takes no current (rule 1), so it is an ordinary divider, like the ones in lesson 3.1.5:
+
+      − input = output × Rg ÷ (Rf + Rg) = output × 1 kΩ ÷ 10 kΩ = **one tenth of the output**
+
+      Rule 2 says the − input must equal the + input, 0.5 V:
+
+      one tenth of the output = 0.5 V, so **output = 5 V**
+
+      In general, the output is (Rf + Rg) ÷ Rg times the input. Split that fraction in two, and you get the formula everyone uses:
+
+      **Gain = 1 + Rf ÷ Rg**
+
+      Check it here: 1 + 9 kΩ ÷ 1 kΩ = 1 + 9 = 10. And 10 × 0.5 V = 5 V.
+
+      It is called **non-inverting** because the output goes the same way as the input. Input up, output up.
+    breaks: |
+      A real assistant would take a moment to turn the knob. The op-amp settles in millionths of a second.
+
+      And the knob has an end stop. With a gain of 10, an input of 1 V would need a 10 V output, but this op-amp runs from ±9 V. The output would stop at the rail and the inputs would no longer match. Lesson 9.2.8, on real op-amp limits, covers this.
+    simpler: |
+      The − input sees only part of the output. To make that part equal the input, the output has to be bigger. How much bigger: 1 + Rf ÷ Rg.
+    deeper: |
+      The working, step by step:
+
+      output × Rg ÷ (Rf + Rg) = input
+
+      output ÷ input = (Rf + Rg) ÷ Rg = Rg ÷ Rg + Rf ÷ Rg = 1 + Rf ÷ Rg
+
+      The "1" is there because the − input always sees at least part of the output through Rg. The smallest gain this circuit can have is 1.
+    another: |
+      Think of a lever with the pivot at one end. You hold a point one tenth of the way along, and lift it 0.5 cm. The far end rises 5 cm. Rf and Rg set where along the lever you hold it.
+
+  - type: teach
+    title: "The resistors set the gain, not the chip"
+    figure:
+      scene: opamp
+      config:
+        mode: noninverting
+        inputs: [0.1, 0.5]
+        rf: 10000
+        rg: 1000
+        expect:
+          - { out: 1.1, gain: 11 }
+          - { input: 0.5, out: 5.5, gain: 11 }
+      caption: "A gain of 11, from Rf = 10 kΩ and Rg = 1 kΩ."
+    body: |
+      **"The gain is fixed by the chip."** That's a natural guess, and it is the opposite of the truth.
+
+      The chip's own huge factor is wild. It varies from one chip to the next, and it drifts with temperature. Nobody designs around it.
+
+      **Negative feedback trades that huge, unreliable factor for a gain set by two resistors.** Resistors are cheap, accurate and steady. Swap the op-amp for a different model and the gain barely changes. Swap Rf and the gain changes at once.
+
+      **Designing for a gain** takes two steps:
+
+      1. Pick Rg. A value from 1 kΩ to 10 kΩ is a common choice.
+      2. Work out Rf = (gain − 1) × Rg.
+
+      Say you want a gain of 11, with Rg = 1 kΩ:
+
+      Rf = (11 − 1) × 1 kΩ = **10 kΩ**
+
+      Check: 1 + 10 kΩ ÷ 1 kΩ = 11. That is this picture. Slide the input: 0.1 V gives 1.1 V, and 0.5 V gives 5.5 V.
+
+      **The follower from lesson 9.2.5 is the same circuit at its smallest.** Make Rf a plain wire (0 Ω) and leave Rg out, and the gain is 1 + 0 = 1.
+    simpler: |
+      Gain = 1 + Rf ÷ Rg. Choose the resistors, choose the gain.
+    deeper: |
+      Real resistors come in standard values (lesson 6.2.3 chose an LED's resistor from them), so you may not hit a gain exactly. Engineers pick the nearest values, or put two resistors together to get closer. A 1% resistor makes the gain good to about 1% too.
+
+      There is a price for the extra gain: the higher the gain, the lower the highest frequency the amplifier can handle. That comes with real op-amp limits in lesson 9.2.8.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: gain-and-output
+    question:
+      kind: numeric
+      figure:
+        scene: opamp
+        config:
+          mode: noninverting
+          inputs: 0.5
+          rf: 3000
+          rg: 1000
+          hide: true
+          still: true
+          expect: { out: 2, gain: 4 }
+      prompt: |
+        This non-inverting amplifier has **Rf = 3 kΩ** and **Rg = 1 kΩ**. Its input is **0.5 V**.
+
+        **Work out the gain, then the output.**
+      template: "Gain = {g}. Output = {v}"
+      blanks:
+        - { id: g, answer: 4, tolerance: 0.01 }
+        - { id: v, answer: 2, tolerance: 0.01, unit: V }
+      hints:
+        - "Gain = 1 + Rf ÷ Rg."
+        - "Output = gain × input."
+      correct: |
+        **Right: a gain of 4, and 2 V out.**
+
+        Gain = 1 + 3 kΩ ÷ 1 kΩ = 1 + 3 = 4. Output = 4 × 0.5 V = 2 V.
+      recognized:
+        - when: { g: 3 }
+          misconception: forgets-the-one
+          feedback: |
+            **Not quite.** 3 is Rf ÷ Rg on its own. The formula adds 1: the − input always sees part of the output.
+
+            Gain = 1 + 3 = **4**, and the output is 4 × 0.5 V = **2 V**.
+        - when: { g: 1.33 }
+          misconception: swaps-rf-and-rg
+          feedback: |
+            **Not quite.** That is 1 + Rg ÷ Rf: the resistors are the wrong way up. Rf, the one from the output, goes on top.
+
+            Gain = 1 + 3 kΩ ÷ 1 kΩ = **4**, and the output is **2 V**.
+        - when: { g: ">1000" }
+          misconception: gain-fixed-by-chip
+          feedback: |
+            **Not quite.** The chip's huge factor is the gain with no feedback. With feedback, the resistors set the gain.
+
+            Gain = 1 + 3 kΩ ÷ 1 kΩ = **4**, and the output is **2 V**.
+        - when: { v: 0.125 }
+          misconception: divides-by-the-gain
+          feedback: |
+            **Not quite on the output.** 0.125 V is 0.5 ÷ 4. An amplifier multiplies its input by the gain.
+
+            4 × 0.5 V = **2 V**.
+      fallback: |
+        **Not quite.** Gain = 1 + Rf ÷ Rg = 1 + 3 kΩ ÷ 1 kΩ = **4**.
+
+        Output = gain × input = 4 × 0.5 V = **2 V**.
+      simpler: |
+        1 + 3 = 4. Then 4 × 0.5 V = 2 V.
+      deeper: |
+        Check it with the rules. The − input gets 1 kΩ ÷ 4 kΩ = a quarter of the output. A quarter of 2 V is 0.5 V, which matches the + input.
+    variants:
+      - kind: numeric
+        figure:
+          scene: opamp
+          config:
+            mode: noninverting
+            inputs: 1.2
+            rf: 20000
+            rg: 5000
+            hide: true
+            still: true
+            expect: { out: 6, gain: 5 }
+        prompt: |
+          Here **Rf is 20 kΩ** and **Rg is 5 kΩ**. A **1.2 V** signal goes in.
+
+          **How much does it amplify, and what comes out?**
+        template: "It amplifies {g} times, giving {v}"
+        blanks:
+          - { id: g, answer: 5, tolerance: 0.01 }
+          - { id: v, answer: 6, tolerance: 0.01, unit: V }
+        hints:
+          - "20 kΩ ÷ 5 kΩ first. Then add 1."
+        correct: |
+          **Right: 5 times, giving 6 V.**
+
+          Gain = 1 + 20 kΩ ÷ 5 kΩ = 1 + 4 = 5. Output = 5 × 1.2 V = 6 V.
+        recognized:
+          - when: { g: 4 }
+            misconception: forgets-the-one
+            feedback: |
+              **Not quite.** 4 is Rf ÷ Rg alone. Add the 1: the gain is **5**, and 5 × 1.2 V = **6 V**.
+          - when: { g: 1.25 }
+            misconception: swaps-rf-and-rg
+            feedback: |
+              **Not quite.** That is 1 + 5 ÷ 20, with the resistors swapped. Rf goes on top: 1 + 20 ÷ 5 = **5**, giving **6 V**.
+        fallback: |
+          **Not quite.** Gain = 1 + 20 kΩ ÷ 5 kΩ = **5**. Output = 5 × 1.2 V = **6 V**.
+        simpler: |
+          1 + 4 = 5. Then 5 × 1.2 V = 6 V.
+        deeper: |
+          20 kΩ and 5 kΩ give the same gain as 4 kΩ and 1 kΩ. Only the ratio matters, as with any divider.
+
+  - type: question
+    id: choose-the-pair
+    question:
+      kind: choice
+      prompt: |
+        You need a non-inverting amplifier with a gain of exactly **5**.
+
+        **Which pair of resistors gives it?**
+      hints:
+        - "Gain = 1 + Rf ÷ Rg. So Rf ÷ Rg must be 4."
+      options:
+        - id: a
+          text: "Rf = 40 kΩ, Rg = 10 kΩ"
+          correct: true
+          short: "1 + 40 ÷ 10 = 5."
+          feedback: |
+            **Right.** 1 + 40 kΩ ÷ 10 kΩ = 1 + 4 = 5.
+        - id: b
+          text: "Rf = 50 kΩ, Rg = 10 kΩ"
+          misconception: forgets-the-one
+          short: "1 + 50 ÷ 10 = 6, one too many."
+          feedback: |
+            **Not quite.** Rf ÷ Rg = 5, but the formula adds 1, so this gives a gain of 6.
+
+            For 5, Rf ÷ Rg must be 4: **Rf = 40 kΩ, Rg = 10 kΩ**.
+        - id: c
+          text: "Rf = 10 kΩ, Rg = 40 kΩ"
+          misconception: swaps-rf-and-rg
+          short: "Swapped: 1 + 10 ÷ 40 = 1.25."
+          feedback: |
+            **Not quite.** These are the wrong way round. 1 + 10 kΩ ÷ 40 kΩ = 1.25.
+
+            Rf, the resistor from the output, must be the bigger one: **Rf = 40 kΩ, Rg = 10 kΩ**.
+        - id: d
+          text: "Any pair will do. Pick an op-amp chip with a gain of 5."
+          misconception: gain-fixed-by-chip
+          short: "With feedback, the resistors set the gain, not the chip."
+          feedback: |
+            **Not quite.** Op-amps aren't sold by gain. With negative feedback, the two resistors set it.
+
+            For 5: **Rf = 40 kΩ, Rg = 10 kΩ**.
+      simpler: |
+        Rf must be 4 times Rg.
+      deeper: |
+        Any pair with Rf four times Rg works: 4 kΩ and 1 kΩ, or 400 kΩ and 100 kΩ. Very high values pick up electrical noise, and very low values make the output work hard pushing current through them, so the middle range is the usual choice.
+    variants:
+      - kind: choice
+        prompt: |
+          An amplifier must make a sensor's signal **3 times** bigger.
+
+          **Which resistors should go in the feedback path?**
+        hints:
+          - "For a gain of 3, Rf ÷ Rg must be 2."
+        options:
+          - id: a
+            text: "Rf of 2 kΩ, Rg of 1 kΩ"
+            correct: true
+            short: "1 + 2 ÷ 1 = 3."
+            feedback: |
+              **Right.** 1 + 2 kΩ ÷ 1 kΩ = 1 + 2 = 3.
+          - id: b
+            text: "Rf of 3 kΩ, Rg of 1 kΩ"
+            misconception: forgets-the-one
+            short: "That gives 1 + 3 = 4."
+            feedback: |
+              **Not quite.** Rf ÷ Rg is 3, but the formula adds 1, so the gain is 4.
+
+              For 3: **Rf of 2 kΩ, Rg of 1 kΩ**.
+          - id: c
+            text: "Rf of 1 kΩ, Rg of 2 kΩ"
+            misconception: swaps-rf-and-rg
+            short: "Swapped: 1 + 1 ÷ 2 = 1.5."
+            feedback: |
+              **Not quite.** That puts the resistors the wrong way round: 1 + 1 ÷ 2 = 1.5.
+
+              For 3: **Rf of 2 kΩ, Rg of 1 kΩ**.
+          - id: d
+            text: "It doesn't matter. The op-amp decides how much it amplifies."
+            misconception: gain-fixed-by-chip
+            short: "With feedback, the resistors decide."
+            feedback: |
+              **Not quite.** With negative feedback, the gain is 1 + Rf ÷ Rg, whatever the chip.
+
+              For 3: **Rf of 2 kΩ, Rg of 1 kΩ**.
+        simpler: |
+          Rf must be twice Rg.
+        deeper: |
+          Check with the rules: the − input gets 1 kΩ ÷ 3 kΩ = a third of the output. For that third to match the input, the output must be three times the input.
+
+  - type: question
+    id: design-rf
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        You need a gain of **21**. You have chosen **Rg = 1 kΩ**.
+
+        **What value of Rf do you need?**
+      template: "Rf = {rf}"
+      blanks:
+        - { id: rf, answer: 20, tolerance: 0.05, unit: kΩ }
+      hints:
+        - "Gain = 1 + Rf ÷ Rg. Take the 1 away first."
+        - "Rf = (gain − 1) × Rg."
+      correct: |
+        **Right: 20 kΩ.**
+
+        Rf = (21 − 1) × 1 kΩ = 20 kΩ. Check: 1 + 20 kΩ ÷ 1 kΩ = 21.
+      recognized:
+        - when: { rf: 21 }
+          misconception: forgets-the-one
+          feedback: |
+            **Not quite.** With 21 kΩ the gain would be 1 + 21 = 22. Take the 1 away first.
+
+            Rf = (21 − 1) × 1 kΩ = **20 kΩ**.
+        - when: { rf: 22 }
+          misconception: adds-the-one-instead
+          feedback: |
+            **Not quite.** That adds 1 when it should take it away. With 22 kΩ the gain would be 23.
+
+            Rf = (21 − 1) × 1 kΩ = **20 kΩ**.
+      fallback: |
+        **Not quite.** Gain = 1 + Rf ÷ Rg, so Rf = (gain − 1) × Rg.
+
+        Rf = (21 − 1) × 1 kΩ = **20 kΩ**.
+      simpler: |
+        Gain minus one, times Rg.
+      deeper: |
+        20 kΩ is a standard resistor value, which is one reason a gain of 21 is a popular choice. A gain of exactly 20 would need 19 kΩ, which is harder to buy.
+    variants:
+      - kind: numeric
+        prompt: |
+          A design calls for a gain of **6**. The resistor from the − input to 0 V, **Rg**, is **2 kΩ**.
+
+          **What should the feedback resistor, Rf, be?**
+        template: "Rf = {rf}"
+        blanks:
+          - { id: rf, answer: 10, tolerance: 0.05, unit: kΩ }
+        hints:
+          - "Rf = (gain − 1) × Rg."
+        correct: |
+          **Right: 10 kΩ.**
+
+          Rf = (6 − 1) × 2 kΩ = 10 kΩ. Check: 1 + 10 kΩ ÷ 2 kΩ = 1 + 5 = 6.
+        recognized:
+          - when: { rf: 12 }
+            misconception: forgets-the-one
+            feedback: |
+              **Not quite.** 12 kΩ is 6 × 2 kΩ. That would give 1 + 6 = 7. Take the 1 away first.
+
+              Rf = (6 − 1) × 2 kΩ = **10 kΩ**.
+          - when: { rf: 5 }
+            misconception: forgets-to-multiply-by-rg
+            feedback: |
+              **Not quite.** 5 is gain − 1, but it still has to be multiplied by Rg. With 5 kΩ the gain would be 1 + 5 ÷ 2 = 3.5.
+
+              Rf = (6 − 1) × 2 kΩ = **10 kΩ**.
+          - when: { rf: 3 }
+            misconception: divides-by-rg
+            feedback: |
+              **Not quite.** 3 is 6 ÷ 2. Multiply by Rg instead, after taking the 1 away.
+
+              Rf = (6 − 1) × 2 kΩ = **10 kΩ**.
+        fallback: |
+          **Not quite.** Rf = (gain − 1) × Rg = (6 − 1) × 2 kΩ = **10 kΩ**.
+        simpler: |
+          (6 − 1) × 2 kΩ.
+        deeper: |
+          Check with the rules: the − input gets 2 kΩ ÷ 12 kΩ, a sixth of the output. For that sixth to match the input, the output must be six times the input.
+
+  - type: question
+    id: swap-the-chip
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        An amplifier has **Rf = 9 kΩ** and **Rg = 1 kΩ**. Its op-amp multiplies by about 100,000 on its own.
+
+        You swap it for a model that multiplies by about **200,000** on its own. Nothing else changes.
+
+        **What happens to the amplifier's gain?**
+      hints:
+        - "What sets the gain once there is negative feedback?"
+      options:
+        - id: a
+          text: "It stays at about 10."
+          correct: true
+          short: "The resistors set the gain: 1 + 9 ÷ 1 = 10."
+          feedback: |
+            **Right.** With feedback, the gain is 1 + Rf ÷ Rg = 10, whichever op-amp you use. The extra raw gain only makes the inputs match a little more closely.
+        - id: b
+          text: "It doubles to about 20."
+          misconception: gain-fixed-by-chip
+          short: "The resistors set the gain, not the chip."
+          feedback: |
+            **Not quite.** With feedback, the chip's own factor doesn't set the gain. The resistors do.
+
+            The gain **stays at about 10**.
+        - id: c
+          text: "It becomes about 200,000."
+          misconception: gain-fixed-by-chip
+          short: "That is the gain with no feedback at all."
+          feedback: |
+            **Not quite.** That is the chip's gain with no feedback. With feedback, 1 + Rf ÷ Rg sets it.
+
+            The gain **stays at about 10**.
+      simpler: |
+        Same resistors, same gain.
+      deeper: |
+        This is the great gift of negative feedback. Chips vary, but your circuit behaves the same with any of them, because it depends on the resistors.
+    variants:
+      - kind: choice
+        prompt: |
+          **Which change would alter a non-inverting amplifier's gain?**
+        hints:
+          - "Gain = 1 + Rf ÷ Rg. What is in that formula?"
+        options:
+          - id: a
+            text: "Fitting a bigger Rf."
+            correct: true
+            short: "Rf is in the formula. Bigger Rf, bigger gain."
+            feedback: |
+              **Right.** The gain is 1 + Rf ÷ Rg. A bigger Rf makes it bigger.
+          - id: b
+            text: "Swapping the op-amp for a model with more raw gain."
+            misconception: gain-fixed-by-chip
+            short: "With feedback, the chip doesn't set the gain."
+            feedback: |
+              **Not quite.** With feedback, the gain is 1 + Rf ÷ Rg. The chip's own gain doesn't appear.
+
+              **Fitting a bigger Rf** changes it.
+          - id: c
+            text: "Feeding in a bigger input voltage."
+            misconception: input-sets-gain
+            short: "A bigger input gives a bigger output, but the same gain."
+            feedback: |
+              **Not quite.** A bigger input gives a bigger output, but the output is still the same number of times bigger. The gain hasn't changed.
+
+              **Fitting a bigger Rf** changes it.
+          - id: d
+            text: "Using a higher-voltage supply."
+            misconception: supply-sets-gain
+            short: "The supply sets how far the output can go, not the gain."
+            feedback: |
+              **Not quite.** The supply sets how far the output can swing before it hits a rail. It doesn't change the gain.
+
+              **Fitting a bigger Rf** changes it.
+        simpler: |
+          Only Rf and Rg set the gain.
+        deeper: |
+          In the experiment, halving the input halved the output, and the gain line didn't move. Only the Rf and Rg sliders changed it.
+
+  - type: question
+    id: rf-as-a-wire
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        In Gain = 1 + Rf ÷ Rg, replace Rf with a **plain wire (0 Ω)**.
+
+        **What gain do you get?**
+      hints:
+        - "0 divided by anything is 0."
+      options:
+        - id: a
+          text: "1. It has become a voltage follower."
+          correct: true
+          short: "1 + 0 = 1: the follower from lesson 9.2.5."
+          feedback: |
+            **Right.** 1 + 0 ÷ Rg = 1. With the output wired straight to the − input, it is the voltage follower from lesson 9.2.5.
+        - id: b
+          text: "0. No resistance means no gain."
+          misconception: forgets-the-one
+          short: "The formula starts with 1. The gain can't fall below 1."
+          feedback: |
+            **Not quite.** Rf ÷ Rg is 0, but the formula adds 1. The output still has to make the − input match the + input.
+
+            The gain is **1**: a voltage follower.
+        - id: c
+          text: "Enormous. With no resistance in the way, nothing holds it back."
+          misconception: no-feedback-resistance-means-no-feedback
+          short: "A wire is the strongest feedback there is: the whole output goes back."
+          feedback: |
+            **Not quite.** A wire feeds the **whole** output back to the − input. That is the most feedback possible, not none.
+
+            The gain is **1**: a voltage follower.
+      simpler: |
+        1 + 0 = 1. A follower.
+      deeper: |
+        With Rf as a wire, Rg does nothing useful: the output drives it directly. So in a follower, Rg is simply left out.
+    variants:
+      - kind: choice
+        prompt: |
+          An amplifier is built with **Rf = 1 kΩ** and a huge **Rg = 1 MΩ** (a million ohms).
+
+          **Roughly what is its gain?**
+        hints:
+          - "Rf ÷ Rg is a tiny number here."
+        options:
+          - id: a
+            text: "About 1. It behaves almost like a follower."
+            correct: true
+            short: "1 + 0.001 is about 1."
+            feedback: |
+              **Right.** 1 kΩ ÷ 1 MΩ = 0.001, so the gain is 1.001: as good as 1. Nearly the whole output reaches the − input, so it acts almost like a follower.
+          - id: b
+            text: "About 1,000."
+            misconception: swaps-rf-and-rg
+            short: "That is Rg ÷ Rf: upside down."
+            feedback: |
+              **Not quite.** 1,000 is Rg ÷ Rf, the wrong way up. Rf goes on top: 1 + 1 kΩ ÷ 1 MΩ = 1.001.
+
+              The gain is **about 1**.
+          - id: c
+            text: "About 0.001."
+            misconception: forgets-the-one
+            short: "That is Rf ÷ Rg alone. Add the 1."
+            feedback: |
+              **Not quite.** 0.001 is Rf ÷ Rg on its own. The formula adds 1, so the gain is 1.001.
+
+              The gain is **about 1**.
+        simpler: |
+          Rf ÷ Rg is almost 0, so the gain is almost 1.
+        deeper: |
+          To get a big gain, Rf must be big **compared with** Rg. For a gain of 1,000 you'd swap them round: about 1 MΩ for Rf and 1 kΩ for Rg.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A non-inverting amplifier's gain is set by two resistors: Gain = 1 + Rf ÷ Rg. The chip doesn't set it.**
+    points:
+      - "Rf and Rg form a divider, so the − input sees only part of the output. To make that part match the input, the output must be bigger."
+      - "To design one: pick Rg, then Rf = (gain − 1) × Rg."
+      - "The output goes the same way as the input: that is what non-inverting means."
+      - "With Rf as a wire, the gain is 1: the voltage follower."

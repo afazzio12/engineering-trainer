@@ -1,0 +1,628 @@
+id: "10.1.4"
+title: "A power budget"
+minutes: 7
+goal: Add up a project's current, choose a battery and check that nothing overheats.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: budget
+      config:
+        parts:
+          - { id: led1, label: "White LED 1", milliamps: 20 }
+          - { id: led2, label: "White LED 2", milliamps: 20 }
+          - { id: comp, label: "Comparator chip", milliamps: 1 }
+          - { id: sensor, label: "Light sensor divider", milliamps: 1 }
+        batteries:
+          - { id: pp3, label: "9 V battery", mah: 500, volts: 9 }
+        regulator: { vout: 5, maxWatts: 0.25 }
+        still: true
+        hide: true
+      caption: "A camping lamp's parts, each with the current it draws, and a 9 V battery."
+    prompt: |
+      A camping lamp switches itself on at dusk. Its parts run from a 5 V regulator, which needs a 9 V battery or pack to feed it.
+
+      Two batteries both say **9 V** on the label:
+
+      - a **9 V battery**, 500 mAh
+      - a pack of **6 × AA** cells, 2,000 mAh
+
+      **Which runs the lamp longer?**
+    options:
+      - { id: a, text: "They run it for the same time. Both are 9 V, and that's what the lamp needs." }
+      - { id: b, text: "The 6 × AA pack, about four times as long." }
+      - { id: c, text: "The 9 V battery. One battery wastes less than six cells." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: budget
+      config:
+        parts:
+          - { id: led1, label: "White LED 1", milliamps: 20 }
+          - { id: led2, label: "White LED 2", milliamps: 20 }
+          - { id: led3, label: "White LED 3", milliamps: 20, on: false }
+          - { id: comp, label: "Comparator chip", milliamps: 1 }
+          - { id: sensor, label: "Light sensor divider", milliamps: 1 }
+        batteries:
+          - { id: pp3, label: "9 V battery", mah: 500, volts: 9 }
+          - { id: aa6, label: "6 × AA", mah: 2000, volts: 9 }
+          - { id: aa8, label: "8 × AA", mah: 2000, volts: 12 }
+        start: pp3
+        regulator: { vout: 5, maxWatts: 0.25 }
+        target: 35
+        expect: { totalMilliamps: 42, hours: 11.9, watts: 0.17 }
+    intro: |
+      **This is the lamp's power budget.** Each row is a part and the current it draws. Tap a row to switch that part on or off. The buttons choose the battery.
+
+      The bar adds up the total current. Under it are the run time and the heat in the 5 V regulator, which can shed **0.25 W** at most.
+
+      The goal: at least **35 hours** on one battery, with the regulator within its limit. It starts at about 11.9 hours on the 9 V battery.
+    tasks:
+      - id: third-led
+        text: Switch on the third LED
+        event: part-led3-on
+        caption: "The total jumps by 20 mA, and the run time drops. Every part's current adds to one total."
+      - id: big-pack
+        text: Choose the 6 × AA pack
+        event: battery-aa6
+        caption: "Same 9 V as the 9 V battery, but four times the capacity, so four times the run time."
+      - id: too-hot
+        text: Make the regulator overheat
+        event: too-hot
+        caption: "Too hot. The 8 × AA pack gives 12 V, so the regulator has 7 V to burn off instead of 4 V."
+      - id: works
+        text: Find a setup that reaches 35 hours and stays cool
+        event: ok
+        caption: "A budget that works: enough hours, and a regulator inside its limit."
+    responses:
+      b: |
+        **Your guess: the 6 × AA pack, about four times as long. Correct.**
+
+        The labels match on voltage, but not on capacity. 500 mAh against 2,000 mAh is a factor of four, and lesson 4.2.2's run time is capacity ÷ current.
+
+        And more voltage was no better. The 12 V pack ran no longer than the 9 V one, and cooked the regulator.
+
+        **Matching the voltage is only the first check. A battery must also last long enough, and keep every part cool.**
+      a: |
+        **Your guess: the same time, because both are 9 V.**
+
+        That is the trap. Voltage says how hard the battery pushes, not how long it can keep going. 500 mAh against 2,000 mAh is a factor of four, and the 6 × AA pack lasted four times as long.
+
+        And more voltage was no better. The 12 V pack ran no longer than the 9 V one, and cooked the regulator.
+
+        **Matching the voltage is only the first check. A battery must also last long enough, and keep every part cool.**
+      c: |
+        **Your guess: the 9 V battery, because one battery wastes less.**
+
+        A 9 V battery is small inside, and that is the catch: 500 mAh against the pack's 2,000. The 6 × AA pack lasted four times as long.
+
+        And more voltage was no better. The 12 V pack ran no longer than the 9 V one, and cooked the regulator.
+
+        **Matching the voltage is only the first check. A battery must also last long enough, and keep every part cool.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Three sums"
+    figure:
+      scene: budget
+      config:
+        parts:
+          - { id: led1, label: "White LED 1", milliamps: 20 }
+          - { id: led2, label: "White LED 2", milliamps: 20 }
+          - { id: led3, label: "White LED 3", milliamps: 20, on: false }
+          - { id: comp, label: "Comparator chip", milliamps: 1 }
+          - { id: sensor, label: "Light sensor divider", milliamps: 1 }
+        batteries:
+          - { id: aa6, label: "6 × AA", mah: 2000, volts: 9 }
+        regulator: { vout: 5, maxWatts: 0.25 }
+        target: 35
+        still: true
+        expect: { totalMilliamps: 42, hours: 47.6, watts: 0.17 }
+      caption: "The lamp with two LEDs on, running from 6 × AA."
+    body: |
+      **Lesson 4.1.4 compared power to a household budget.** Here is the same idea for a whole project. The battery is the money in the bank. The parts are the monthly bills. The question is how many months the money lasts, and whether anything gets overspent.
+
+      **1. Add up the current.** List every part and what it draws. The datasheets of lesson 10.1.1 give the figures. The parts all hang off the same supply, so their currents add, as lesson 3.2.2 showed for branches.
+
+      20 + 20 + 1 + 1 = **42 mA**, with two LEDs on.
+
+      **2. Work out the run time.** Lesson 4.2.2 gave run time = capacity ÷ current.
+
+      2,000 mAh ÷ 42 mA = about **47.6 hours**. Counting on about 80%, as that lesson advised, it is still about 38 hours. The 35-hour target is met.
+
+      **3. Check the heat.** A regulator like this one holds its output at 5 V by turning the spare voltage into heat. The heat is the spare voltage × the current, which is lesson 4.1.2's power = voltage × current.
+
+      (9 V − 5 V) × 0.042 A = about **0.17 W**. That is under the regulator's 0.25 W limit.
+
+      **Three sums: total current, run time, heat. A design passes only when all three do.**
+    breaks: |
+      A household budget is usually checked once a month. A circuit's current can change from moment to moment: an LED switching on, a motor starting. Budget for the time when the most parts are on together, not for a quiet moment.
+    simpler: |
+      Add the currents. Divide the battery's mAh by the total. Multiply the regulator's spare voltage by the total to get its heat.
+    deeper: |
+      Parts that switch on and off can be averaged. A buzzer drawing 30 mA for 1 second in every 10 adds about 3 mA to the average, which is what sets the run time. But the regulator and battery must still handle the full 30 mA during that second.
+
+      A real regulator draws a few milliamps of its own, even with nothing connected. Its datasheet lists it under the electrical characteristics. In a long-running battery project, that can matter as much as the LEDs.
+
+  - type: teach
+    title: "Matching the voltage is only the first check"
+    figure:
+      scene: budget
+      config:
+        parts:
+          - { id: led1, label: "White LED 1", milliamps: 20 }
+          - { id: led2, label: "White LED 2", milliamps: 20 }
+          - { id: comp, label: "Comparator chip", milliamps: 1 }
+          - { id: sensor, label: "Light sensor divider", milliamps: 1 }
+        batteries:
+          - { id: aa8, label: "8 × AA", mah: 2000, volts: 12 }
+        regulator: { vout: 5, maxWatts: 0.25 }
+        still: true
+        expect: { totalMilliamps: 42, hours: 47.6, watts: 0.29 }
+      caption: "The same lamp on 8 × AA cells: 12 V."
+    body: |
+      **A battery is good enough only when it passes every check, not just the voltage.**
+
+      - **Voltage.** Enough for the circuit, with a little to spare. Many common 5 V regulators need about 2 V more in than they give out, so 9 V suits this lamp and 6 V would be too little.
+      - **Run time.** The 9 V battery and the 6 × AA pack have the same voltage. But 500 mAh ÷ 42 mA is about 11.9 hours, and 2,000 mAh ÷ 42 mA is about 47.6. Same voltage, a quarter of the run time.
+      - **Current.** A small battery's voltage sags when a lot of current is drawn, as lesson 3.3.6 showed. A coin cell that is happy at 1 mA can't feed three LEDs.
+      - **Heat.** More voltage than you need is not a bonus. The picture shows the same lamp on 12 V. The run time is the same 47.6 hours, because the regulator still passes 42 mA. But it now burns off 7 V instead of 4 V: (12 − 5) × 0.042 = about **0.29 W**, over its 0.25 W limit.
+
+      **Through a regulator like this one, extra voltage doesn't make the battery last longer. It just becomes heat.**
+    simpler: |
+      Same voltage doesn't mean same battery. Check the hours and the heat as well.
+    deeper: |
+      Lesson 4.2.3 said the 12 V pack holds more energy than the 9 V one: more watt-hours from the same mAh. The regulator here simply throws that extra energy away as heat.
+
+      A different kind of regulator, a **switching regulator**, can turn extra voltage into extra current instead of heat. With one of those, the 12 V pack really would last longer. They are more complicated, and are used in phones and laptops for exactly this reason.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: add-up-and-divide
+    question:
+      kind: numeric
+      figure:
+        scene: budget
+        config:
+          parts:
+            - { id: chip, label: "Control chip", milliamps: 15 }
+            - { id: led, label: "Indicator LED", milliamps: 10 }
+            - { id: sensor, label: "Temperature sensor", milliamps: 5 }
+          batteries:
+            - { id: pack, label: "Battery pack", mah: 900, volts: 6 }
+          still: true
+          hide: true
+          expect: { totalMilliamps: 30, hours: 30 }
+        caption: "A thermometer gadget's parts and its battery."
+      prompt: |
+        A thermometer gadget has three parts: a control chip drawing **15 mA**, an indicator LED drawing **10 mA**, and a temperature sensor drawing **5 mA**. Its battery pack holds **900 mAh**.
+
+        **Find the total current, then the best-case run time.**
+      template: "Total current = {total}\nRun time = {hours}"
+      blanks:
+        - { id: total, answer: 30, tolerance: 0.1, unit: mA }
+        - { id: hours, answer: 30, tolerance: 0.2, unit: hours }
+      hints:
+        - "Add the three currents."
+        - "Then divide the battery's mAh by that total."
+      correct: |
+        **Right: 30 mA, and 30 hours.**
+
+        15 + 10 + 5 = 30 mA. Then 900 mAh ÷ 30 mA = 30 hours. Counting on 80%, about 24.
+      recognized:
+        - when: { total: 30, hours: 27000 }
+          misconception: multiplies-capacity-by-current
+          feedback: |
+            **The total is right. The run time needs a divide.** 27,000 is 900 × 30. Capacity is already current × time, so to find the time, divide by the current.
+
+            900 mAh ÷ 30 mA = **30 hours**.
+        - when: { total: 30, hours: 24 }
+          misconception: applies-margin-when-not-asked
+          feedback: |
+            **Good instinct, different question.** 24 hours is what you would count on after lesson 4.2.2's 80% margin. This asks for the best case.
+
+            900 mAh ÷ 30 mA = **30 hours**.
+        - when: { hours: 60 }
+          misconception: counts-one-part-only
+          feedback: |
+            **Not quite.** 60 hours is 900 ÷ 15: the chip alone. Every part draws from the same battery, so add them all first.
+
+            15 + 10 + 5 = **30 mA**, and 900 ÷ 30 = **30 hours**.
+      fallback: |
+        **Not quite.** Two steps.
+
+        1. Add the currents: 15 + 10 + 5 = **30 mA**.
+        2. Divide the capacity by the total: 900 mAh ÷ 30 mA = **30 hours**.
+      simpler: |
+        Add them up. Then divide 900 by the total.
+      deeper: |
+        The chip takes half the budget on its own. In real battery gadgets the chip is often made to "sleep" most of the time, waking briefly to measure. That can cut its average current a hundredfold.
+    variants:
+      - kind: numeric
+        prompt: |
+          A model railway signal has a small control chip drawing **8 mA**, a red LED drawing **12 mA** and a green LED drawing **20 mA**. Both LEDs can be on at once. Its battery holds **2,400 mAh**.
+
+          **Find the total current with everything on, then the best-case run time.**
+        template: "Total current = {total}\nRun time = {hours}"
+        blanks:
+          - { id: total, answer: 40, tolerance: 0.1, unit: mA }
+          - { id: hours, answer: 60, tolerance: 0.2, unit: hours }
+        hints:
+          - "8 + 12 + 20"
+          - "2,400 ÷ the total"
+        correct: |
+          **Right: 40 mA, and 60 hours.**
+
+          8 + 12 + 20 = 40 mA. 2,400 mAh ÷ 40 mA = 60 hours.
+        recognized:
+          - when: { total: 40, hours: 96000 }
+            misconception: multiplies-capacity-by-current
+            feedback: |
+              **The total is right. The run time needs a divide.** 96,000 is 2,400 × 40.
+
+              2,400 mAh ÷ 40 mA = **60 hours**.
+          - when: { total: 40, hours: 48 }
+            misconception: applies-margin-when-not-asked
+            feedback: |
+              **Good instinct, different question.** 48 is the 80% figure. This asks for the best case.
+
+              2,400 ÷ 40 = **60 hours**.
+        fallback: |
+          **Not quite.** Add first: 8 + 12 + 20 = **40 mA**. Then 2,400 mAh ÷ 40 mA = **60 hours**.
+        simpler: |
+          Add the three. Divide 2,400 by the answer.
+        deeper: |
+          A signal only shows one color at a time. If only one LED is ever on, the worst case is 8 + 20 = 28 mA, and the run time is longer. Budget for the most that can be on together.
+
+  - type: question
+    id: regulator-heat
+    question:
+      kind: numeric
+      figure:
+        scene: budget
+        config:
+          parts:
+            - { id: all, label: "Everything after the regulator", milliamps: 80 }
+          batteries:
+            - { id: pack, label: "8 × AA", mah: 2000, volts: 12 }
+          regulator: { vout: 5, maxWatts: 1 }
+          still: true
+          hide: true
+          expect: { watts: 0.56 }
+        caption: "A 12 V pack feeding a 5 V regulator."
+      prompt: |
+        A **12 V** pack feeds a **5 V** regulator. Everything after the regulator draws **80 mA** in total.
+
+        **How much heat does the regulator make?**
+      template: "Heat = {w}"
+      blanks:
+        - { id: w, answer: 0.56, tolerance: 0.01, unit: W }
+      hints:
+        - "The regulator burns off the difference: 12 V − 5 V."
+        - "Change 80 mA to amps before multiplying."
+      correct: |
+        **Right: 0.56 W.**
+
+        The regulator burns off 12 − 5 = 7 V, while carrying 0.08 A. 7 × 0.08 = 0.56 W.
+      recognized:
+        - when: { w: 0.4 }
+          misconception: uses-output-voltage-for-heat
+          feedback: |
+            **Not quite.** 0.4 is 5 × 0.08: the power that reaches the circuit. The regulator's heat comes from the voltage it **drops**: 12 − 5 = 7 V.
+
+            7 V × 0.08 A = **0.56 W**.
+        - when: { w: 0.96 }
+          misconception: uses-battery-voltage-for-heat
+          feedback: |
+            **Not quite.** 0.96 is 12 × 0.08: all the power leaving the battery. Some of that is used by the circuit. The regulator only turns the spare 7 V into heat.
+
+            7 V × 0.08 A = **0.56 W**.
+        - when: { w: 560 }
+          misconception: milliamps-not-converted
+          feedback: |
+            **Nearly.** 560 is 7 × 80, with the current left in milliamps. 80 mA is 0.08 A.
+
+            7 V × 0.08 A = **0.56 W**.
+      fallback: |
+        **Not quite.** Heat = the voltage the regulator drops × the current through it.
+
+        (12 − 5) V × 0.08 A = 7 × 0.08 = **0.56 W**.
+      simpler: |
+        12 minus 5 is 7. Multiply by 0.08.
+      deeper: |
+        Lesson 4.3.3 would call this an efficiency problem. The circuit uses 5 × 0.08 = 0.4 W, and 0.96 W leaves the battery. Efficiency is 0.4 ÷ 0.96, about 42%. More than half the battery's energy becomes heat in the regulator.
+    variants:
+      - kind: numeric
+        prompt: |
+          A **9 V** battery feeds a **5 V** regulator. The circuit after it draws **150 mA**.
+
+          **How much heat does the regulator make?**
+        template: "Heat = {w}"
+        blanks:
+          - { id: w, answer: 0.6, tolerance: 0.01, unit: W }
+        hints:
+          - "(9 − 5) × the current in amps."
+        correct: |
+          **Right: 0.6 W.**
+
+          9 − 5 = 4 V dropped. 4 × 0.15 = 0.6 W.
+        recognized:
+          - when: { w: 0.75 }
+            misconception: uses-output-voltage-for-heat
+            feedback: |
+              **Not quite.** 0.75 is 5 × 0.15: the power the circuit gets. The heat comes from the 4 V the regulator drops.
+
+              4 × 0.15 = **0.6 W**.
+          - when: { w: 1.35 }
+            misconception: uses-battery-voltage-for-heat
+            feedback: |
+              **Not quite.** 1.35 is 9 × 0.15: everything the battery gives. Only the spare 4 V becomes heat.
+
+              4 × 0.15 = **0.6 W**.
+          - when: { w: 600 }
+            misconception: milliamps-not-converted
+            feedback: |
+              **Nearly.** 600 is 4 × 150, with the current in milliamps. 150 mA is 0.15 A.
+
+              4 × 0.15 = **0.6 W**.
+        fallback: |
+          **Not quite.** (9 − 5) V × 0.15 A = 4 × 0.15 = **0.6 W**.
+        simpler: |
+          4 V dropped, times 0.15 A.
+        deeper: |
+          0.6 W is more than a small regulator can shed in open air. A larger one bolted to a metal plate, called a heat sink, would cope.
+
+  - type: question
+    id: voltage-is-not-enough
+    question:
+      kind: choice
+      prompt: |
+        A gadget runs from a 5 V regulator that needs about **9 V** to feed it. The gadget draws **100 mA**, and must run for at least **30 hours** on one battery.
+
+        **Which battery should it use?**
+      hints:
+        - "Work out each one's run time: capacity ÷ 100 mA."
+        - "Then think about the voltage, and the heat."
+      options:
+        - id: a
+          text: "6 × C cells: 9 V, 6,000 mAh"
+          correct: true
+          short: "60 hours, or about 48 with the usual margin. 9 V keeps the regulator heat down."
+          feedback: |
+            **Right.** 6,000 ÷ 100 = 60 hours, and about 48 counting on 80%. That clears 30 hours easily, at the voltage the regulator wants.
+        - id: b
+          text: "A 9 V battery: 9 V, 500 mAh. The voltage is exactly right."
+          misconception: voltage-matches-is-enough
+          short: "500 ÷ 100 = 5 hours. Right voltage, far too little capacity."
+          feedback: |
+            **Not quite.** The voltage is right, but voltage isn't the only check. 500 mAh ÷ 100 mA = 5 hours, a sixth of what is needed.
+
+            **6 × C cells** give 60 hours.
+        - id: c
+          text: "6 × AA cells: 9 V, 2,000 mAh"
+          misconception: skips-the-run-time-sum
+          short: "2,000 ÷ 100 = 20 hours. Short of 30."
+          feedback: |
+            **Not quite.** It looks generous, but 2,000 mAh ÷ 100 mA = 20 hours. Short of the 30 needed.
+
+            **6 × C cells** give 60 hours.
+        - id: d
+          text: "8 × AA cells: 12 V, 2,000 mAh. More volts will last longer."
+          misconception: more-voltage-runs-longer
+          short: "Still 20 hours, and the regulator gets hotter."
+          feedback: |
+            **Not quite.** Through this kind of regulator, the current is the same 100 mA whatever the battery's voltage. 2,000 ÷ 100 = 20 hours. And the regulator burns off 7 V instead of 4 V, so it runs hotter.
+
+            **6 × C cells** give 60 hours.
+      simpler: |
+        Divide each battery's mAh by 100. Only one reaches 30 hours at 9 V.
+      deeper: |
+        C cells are the larger round cells used in big flashlights. They have the same 1.5 V as an AA, but hold several times the charge, simply because there is more inside.
+    variants:
+      - kind: choice
+        prompt: |
+          A project draws **25 mA** through a 5 V regulator. It must run at least **40 hours**, counting on 80% of the best case. The regulator can shed at most **0.15 W**.
+
+          **Which battery passes every check?**
+        hints:
+          - "Find each run time, then 80% of it."
+          - "Heat = (battery − 5 V) × 0.025 A."
+        options:
+          - id: a
+            text: "6 × AA: 9 V, 2,000 mAh"
+            correct: true
+            short: "80 hours, 64 with the margin. Heat 4 × 0.025 = 0.1 W."
+            feedback: |
+              **Right.** 2,000 ÷ 25 = 80 hours, and 80% of that is 64. Heat: (9 − 5) × 0.025 = 0.1 W, under the 0.15 W limit.
+          - id: b
+            text: "A 9 V battery: 9 V, 500 mAh"
+            misconception: voltage-matches-is-enough
+            short: "20 hours, 16 with the margin. Short of 40."
+            feedback: |
+              **Not quite.** The voltage suits the regulator, but 500 ÷ 25 = 20 hours, and only 16 counting on 80%.
+
+              **6 × AA** passes every check.
+          - id: c
+            text: "8 × AA: 12 V, 2,000 mAh"
+            misconception: more-voltage-is-better
+            short: "Enough hours, but (12 − 5) × 0.025 = 0.175 W: too hot."
+            feedback: |
+              **Not quite.** It lasts as long as the 9 V pack: 80 hours, 64 with the margin. But the regulator burns off 7 V: 7 × 0.025 = 0.175 W, over its 0.15 W limit.
+
+              **6 × AA** passes every check.
+        simpler: |
+          Check hours and heat for each. Only one passes both.
+        deeper: |
+          This is the whole lesson in one question: the right voltage, enough hours, and a cool regulator. Fail any one and the design fails.
+
+  - type: question
+    id: higher-voltage-same-run-time
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A lamp runs through a 5 V regulator from a **9 V** pack of 6 × AA cells.
+
+        You swap in a **12 V** pack of 8 × AA cells, the same kind of cell.
+
+        **What changes?**
+      hints:
+        - "Does the regulator let more current through when it gets more voltage?"
+      options:
+        - id: a
+          text: "The run time stays about the same, and the regulator runs hotter."
+          correct: true
+          short: "Same current, same mAh, so same hours. The extra 3 V becomes heat."
+          feedback: |
+            **Right.** The regulator still gives 5 V, so the parts still draw the same current. Same mAh ÷ same current = same hours. The extra 3 V is burned off in the regulator.
+        - id: b
+          text: "It runs longer. More voltage means more energy."
+          misconception: more-voltage-runs-longer
+          short: "The pack does hold more energy, but this regulator wastes the extra as heat."
+          feedback: |
+            **Not quite.** The 12 V pack does hold more energy, as lesson 4.2.3 would say. But this regulator turns the extra into heat. The current is unchanged, so the run time is too.
+
+            **Same run time, hotter regulator.**
+        - id: c
+          text: "The LEDs get brighter."
+          misconception: regulator-passes-extra-voltage
+          short: "The regulator still gives exactly 5 V."
+          feedback: |
+            **Not quite.** That is the regulator's whole job: 5 V out, whatever comes in. The LEDs see no change.
+
+            **Same run time, hotter regulator.**
+      simpler: |
+        Same 5 V out, same current, same hours. More heat.
+      deeper: |
+        That is why designers choose a battery only a few volts above the regulator's output. Every volt more is wasted as heat.
+    variants:
+      - kind: choice
+        prompt: |
+          To keep a 5 V regulator cool, someone suggests feeding it from **4 × AA**: 6 V.
+
+          **What is the problem?**
+        hints:
+          - "Does a regulator like this need anything spare?"
+        options:
+          - id: a
+            text: "6 V is too little. Many common 5 V regulators need about 2 V more in than they give out."
+            correct: true
+            short: "Too little spare voltage, and the output sags below 5 V."
+            feedback: |
+              **Right.** With only 1 V to spare, a regulator like this can't hold its output at 5 V. As the cells run down, the output sags with them.
+          - id: b
+            text: "There is no problem. 6 V is more than 5 V."
+            misconception: any-higher-voltage-will-do
+            short: "Just above isn't enough. It needs room to work."
+            feedback: |
+              **Not quite.** A regulator like this needs room to work: about 2 V above its output. 6 V leaves only 1 V.
+
+              **6 V is too little.**
+          - id: c
+            text: "It would run hotter, because the cells are smaller."
+            misconception: regulator-heat-from-cell-size
+            short: "Lower voltage in means less heat, not more."
+            feedback: |
+              **Not quite.** Less spare voltage means **less** heat, not more. The real problem is that 6 V doesn't leave enough room.
+
+              **6 V is too little.**
+        simpler: |
+          The regulator needs a couple of volts to spare. 6 V gives it only one.
+        deeper: |
+          Some regulators are made to work with much less to spare, a few tenths of a volt. They are called low-dropout regulators. Their datasheets say how much they need, under the electrical characteristics.
+
+  - type: question
+    id: budget-with-margin
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A project draws **25 mA** in total. Its battery holds **1,000 mAh**.
+
+        **Find the best-case run time, then the run time you would count on, using lesson 4.2.2's 80%.**
+      template: "Best case = {best}\nCounting on 80% = {real}"
+      blanks:
+        - { id: best, answer: 40, tolerance: 0.1, unit: hours }
+        - { id: real, answer: 32, tolerance: 0.1, unit: hours }
+      hints:
+        - "1,000 ÷ 25 gives the best case."
+        - "Then multiply by 0.8."
+      correct: |
+        **Right: 40 hours, and 32 to count on.**
+
+        1,000 mAh ÷ 25 mA = 40 hours. 40 × 0.8 = 32 hours.
+      recognized:
+        - when: { best: 40, real: 50 }
+          misconception: margin-applied-backward
+          feedback: |
+            **The best case is right. The margin went the wrong way.** 50 is 40 ÷ 0.8, which makes it longer. A margin should make it shorter.
+
+            40 × 0.8 = **32 hours**.
+        - when: { best: 40, real: 8 }
+          misconception: gives-the-margin-not-the-remainder
+          feedback: |
+            **The best case is right. 8 hours is the part you give up.** What you count on is the other 80%.
+
+            40 × 0.8 = **32 hours**.
+      fallback: |
+        **Not quite.** Best case: 1,000 ÷ 25 = **40 hours**. Counting on 80%: 40 × 0.8 = **32 hours**.
+      simpler: |
+        Divide, then take 80%.
+      deeper: |
+        If a design must last a set time, put the margin in at the start: aim for a best case at least a quarter longer than you need. 32 hours needed means a 40-hour best case.
+    variants:
+      - kind: numeric
+        prompt: |
+          A project draws **50 mA**. Its battery pack holds **2,500 mAh**.
+
+          **Find the best-case run time, then the run time you would count on, at 80%.**
+        template: "Best case = {best}\nCounting on 80% = {real}"
+        blanks:
+          - { id: best, answer: 50, tolerance: 0.1, unit: hours }
+          - { id: real, answer: 40, tolerance: 0.1, unit: hours }
+        hints:
+          - "2,500 ÷ 50, then × 0.8."
+        correct: |
+          **Right: 50 hours, and 40 to count on.**
+
+          2,500 ÷ 50 = 50 hours. 50 × 0.8 = 40 hours.
+        recognized:
+          - when: { best: 50, real: 62.5 }
+            misconception: margin-applied-backward
+            feedback: |
+              **The best case is right. The margin went the wrong way.** 62.5 is 50 ÷ 0.8.
+
+              50 × 0.8 = **40 hours**.
+          - when: { best: 50, real: 10 }
+            misconception: gives-the-margin-not-the-remainder
+            feedback: |
+              **The best case is right. 10 hours is what you give up.**
+
+              50 × 0.8 = **40 hours**.
+        fallback: |
+          **Not quite.** 2,500 ÷ 50 = **50 hours**. 50 × 0.8 = **40 hours**.
+        simpler: |
+          Divide, then take 80%.
+        deeper: |
+          Cold weather can cut a battery's capacity far more than 20%. A camping lamp meant for winter nights deserves a bigger margin.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A power budget is three sums: add every part's current, divide the battery's capacity by the total, and check the regulator's heat. Matching the voltage is only the first check.**
+    points:
+      - "Currents of parts on the same supply add up. Budget for the most that can be on together."
+      - "Run time = capacity ÷ total current. Count on about 80% of it."
+      - "Regulator heat = (battery voltage − output voltage) × current. Keep it inside the limit."
+      - "Through a regulator like this, extra battery voltage adds no run time. It only adds heat."
+    bench:
+      text: |
+        **Budget a circuit you built.** Take any LED circuit from earlier chapters on a 9 V battery.
+
+        Measure its current with the meter in line, as lesson 2.2.5 showed. Write it down.
+
+        Look up your battery's capacity: a typical 9 V alkaline battery is about 500 mAh, and an AA about 2,000 mAh. Work out the best-case run time, then 80% of it.
+
+        Would a pack of 6 × AA cells be a better choice? By how many times?

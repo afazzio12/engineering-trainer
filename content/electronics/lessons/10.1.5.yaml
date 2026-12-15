@@ -1,0 +1,672 @@
+id: "10.1.5"
+title: "Capstone: design a battery night-light"
+minutes: 8
+goal: Design, simulate and (optionally) build a light that switches itself on in the dark and runs for a target time on batteries.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: nightlight
+      config:
+        resistors: [10000]
+        thresholds: [2]
+        ledResistors: [150]
+        batteries:
+          - { id: aa3, label: "3 × AA", volts: 4.5, mah: 2000 }
+        still: true
+        hide: true
+      caption: "A battery night-light: a light sensor divider, a comparator, a transistor and an LED."
+    prompt: |
+      This is the last project of the course: a night-light that switches itself on when it gets dark, and runs for many nights on batteries.
+
+      It uses the night-light circuit from lesson 10.1.2, without the regulator. You choose four things: the fixed resistor above the light sensor, the comparator's threshold, the LED's resistor and the battery.
+
+      **Is there one right set of values?**
+    options:
+      - { id: a, text: "Yes. There is one correct combination, and the job is to find it." }
+      - { id: b, text: "No. Many combinations work, and each one trades brightness, run time and when it switches on." }
+      - { id: c, text: "No. Any values will work, as long as the parts are wired correctly." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: nightlight
+      config:
+        resistors: [1000, 10000, 47000]
+        thresholds: [1, 2, 3, 4]
+        ledResistors: [100, 150, 330, 1000]
+        batteries:
+          - { id: aa3, label: "3 × AA", volts: 4.5, mah: 2000 }
+          - { id: pp3, label: "9 V battery", volts: 9, mah: 500 }
+        start: { resistor: 1000, threshold: 2, ledResistor: 150, battery: aa3, light: day }
+        expect: { ledMilliamps: 15.3, works: false }
+    intro: |
+      **Here is a first attempt, in broad daylight.** It has a fault: the LED is on during the day.
+
+      The sliders set the light level, the fixed resistor, the threshold and the LED's resistor. The buttons choose the battery. Under the drawing are the divider's voltage, the LED's current, and how long the battery lasts at night.
+
+      The light sensor is modeled simply: about 1 kΩ in daylight, 10 kΩ at dusk and 100 kΩ at night. The LED can take at most 20 mA.
+    tasks:
+      - id: works
+        text: Make a design that works
+        event: works
+        caption: "It works: off by day, on at night, and the LED inside its limit. There is more than one way to get here."
+      - id: dusk
+        text: Set the light to dusk
+        event: light-dusk
+        caption: "At dusk the sensor is about 10 kΩ. Whether the LED is on yet depends on the fixed resistor and the threshold."
+      - id: brighter
+        text: Try the 100 Ω LED resistor
+        event: rled-100
+        caption: "Brighter, but over the LED's 20 mA limit on either battery. A smaller resistor always means more current."
+      - id: nine-volt
+        text: Try the 9 V battery
+        event: battery-pp3
+        caption: "More voltage pushes more current through the same LED resistor, and the battery holds only 500 mAh. It runs down far sooner."
+    responses:
+      b: |
+        **Your guess: many combinations work, each with its own trade-offs. Correct.**
+
+        You could fix the daylight fault by raising the fixed resistor, or by raising the threshold. Both work. They differ in when the light comes on.
+
+        The LED resistor trades brightness against run time. The battery trades size against hours.
+
+        **Design is not finding the one right answer. It is choosing the trade-offs that suit the job, then checking the design does the job.**
+      a: |
+        **Your guess: one correct combination.**
+
+        You could fix the daylight fault by raising the fixed resistor, or by raising the threshold. Both work. They differ in when the light comes on.
+
+        The LED resistor trades brightness against run time. A dim light that lasts a month and a bright one that lasts a week can both be right, for different jobs.
+
+        **Design is not finding the one right answer. It is choosing the trade-offs that suit the job, then checking the design does the job.**
+      c: |
+        **Your guess: any values work, if the wiring is right.**
+
+        The first attempt was wired correctly and still came on in daylight. The 100 Ω resistor would burn the LED out. The wiring was the same every time; the values made the difference.
+
+        Many combinations work, though, and they differ in brightness, run time and when the light comes on.
+
+        **Design is not finding the one right answer. It is choosing the trade-offs that suit the job, then checking the design does the job.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "One circuit, every chapter"
+    figure:
+      scene: nightlight
+      config:
+        resistors: [10000]
+        thresholds: [2]
+        ledResistors: [150]
+        batteries:
+          - { id: aa3, label: "3 × AA", volts: 4.5, mah: 2000 }
+        still: true
+        expect: { ledMilliamps: 15.3, hours: 126.3, works: true }
+      caption: "A design that works: 10 kΩ, a 2 V threshold, 150 Ω and 3 × AA cells, at night."
+    body: |
+      **Think of cooking a whole meal after learning the dishes one at a time.** Each dish is familiar. The new skill is getting them onto the table together.
+
+      Here is a working design, block by block, as lesson 10.1.2 taught.
+
+      **Power.** 3 × AA cells: 4.5 V, 2,000 mAh. Everything runs straight from them.
+
+      **Input.** A 10 kΩ resistor on top and the light sensor below: the divider of lesson 3.1.5, used the way lesson 9.3.1 does.
+
+      - At night, about 100 kΩ: 4.5 × 100 ÷ 110 = about **4.09 V**.
+      - By day, about 1 kΩ: 4.5 × 1 ÷ 11 = about **0.41 V**.
+
+      **Decision.** The comparator of lesson 9.2.2 turns the LED on when the divider is above **2 V**. At night 4.09 V is above it: on. By day 0.41 V is below it: off.
+
+      **Output.** A transistor switch, as in Chapter 7, and an LED with its resistor, as in lesson 6.2.2. The resistor gets what the LED's 2 V and the fully-on transistor's 0.2 V leave: 4.5 − 2 − 0.2 = 2.3 V. Then 2.3 V ÷ 150 Ω = about **15.3 mA**, under the LED's 20 mA limit.
+
+      **Power budget.** As in lesson 10.1.4, add the night-time currents: 15.3 mA for the LED, 0.5 mA for the comparator, and about 0.04 mA for the divider. That is about 15.8 mA. 2,000 mAh ÷ 15.8 mA = about **126 hours**: more than 12 nights of 10 hours. Counting on 80%, about 10 nights.
+
+      **Every chapter of the course is in this one small circuit.**
+    breaks: |
+      A meal is finished once it is cooked. A real night-light needs one more round: build it, test it in a real dark room, and adjust. A real light sensor doesn't jump between three values; it changes smoothly, and two sensors of the same type can differ a lot. That is why the real build in the bench task sets its threshold with a knob.
+    simpler: |
+      Sensor divider: light becomes voltage. Comparator: is it dark? Transistor: switch the LED. Resistor: protect it. Battery: add up the current and divide.
+    deeper: |
+      The model behind this picture is simple, and the numbers are "about" for that reason. A real comparator's own current might be anywhere from a tenth of a milliamp to a milliamp or two, and its datasheet says how much. The LED's forward voltage varies too, as lesson 10.1.1 showed.
+
+      Right at the switching point, at dusk, a real circuit can flicker on and off as the light wavers. Lesson 9.3.3 is about that problem and its cure.
+
+  - type: teach
+    title: "Design means choosing trade-offs"
+    figure:
+      scene: nightlight
+      config:
+        resistors: [1000, 10000, 47000]
+        thresholds: [1, 2, 3, 4]
+        ledResistors: [150, 330, 1000]
+        batteries:
+          - { id: aa3, label: "3 × AA", volts: 4.5, mah: 2000 }
+          - { id: pp3, label: "9 V battery", volts: 9, mah: 500 }
+        start: { resistor: 10000, threshold: 2, ledResistor: 330, battery: aa3, light: night }
+        expect: { ledMilliamps: 7.0, hours: 265.2, works: true }
+      caption: "The same design with a 330 Ω LED resistor. Try the other choices."
+    body: |
+      **There is no single right night-light.** Each choice buys something and costs something.
+
+      **The LED resistor: brightness against run time.**
+
+      - 150 Ω: about 15.3 mA, and about 126 hours.
+      - 330 Ω: about 7.0 mA, and about 265 hours. More than twice as long.
+      - Lesson 6.2.3 showed an LED on half the current still looks nearly as bright. For a night-light, 330 Ω may be the better buy.
+
+      **The fixed resistor and threshold: when it comes on.**
+
+      - 10 kΩ with a 2 V threshold: at dusk the divider gives 2.25 V, so it is already on. Good for a porch light.
+      - 10 kΩ with a 3 V threshold: still off at dusk, on in full dark. Good for a bedroom.
+      - 1 kΩ with a 2 V threshold: on in daylight. That is the fault from the experiment.
+
+      **The battery: size against hours.** The 9 V battery pushes more current through the same LED resistor, and holds a quarter of the charge.
+
+      So a designer starts from the job: how bright, from when, and for how long. Then picks values, and checks the design against every requirement, just as the picture does.
+
+      **Design means choosing trade-offs to suit the job, then checking that every requirement is met.**
+    simpler: |
+      Brighter costs battery. Earlier costs battery. Pick what the job needs, then check it.
+    deeper: |
+      Professional designs start with a written list of requirements: "on below a set light level, off by day, visible from across a room, at least 14 nights on one set of cells". Every choice is then checked against the list. When two requirements fight, the list says which one wins.
+
+      The design you can't see here is cost. A bigger battery costs more, and a project for sale may choose a slightly shorter run time to save money.
+    another: |
+      Think of planning a road trip. The fastest route, the cheapest and the prettiest are different roads. None of them is "the right one" until you know whether you're in a hurry, on a budget, or on holiday.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: choose-the-led-resistor
+    question:
+      kind: numeric
+      prompt: |
+        Your night-light will run on **4 × AA** cells: **6 V**.
+
+        The LED keeps about **2 V**, and the fully-on transistor about **0.2 V**. You want about **10 mA** through the LED.
+
+        **What resistance does the sum give, and which standard value would you buy?** Standard values near it are 330 Ω and 390 Ω.
+      template: "Resistance from the sum = {r}\nStandard value to buy = {std}"
+      blanks:
+        - { id: r, answer: 380, tolerance: 1, unit: Ω }
+        - { id: std, answer: 390, tolerance: 0, unit: Ω }
+      hints:
+        - "The resistor gets what is left: 6 − 2 − 0.2."
+        - "Divide by 0.01 A. Then lesson 6.2.3: round up, not down."
+      correct: |
+        **Right: 380 Ω, so buy 390 Ω.**
+
+        6 − 2 − 0.2 = 3.8 V for the resistor. 3.8 ÷ 0.01 = 380 Ω. Lesson 6.2.3 said to take the next standard value **up**, so the current stays at or under what you chose: 390 Ω gives about 9.7 mA.
+      recognized:
+        - when: { r: 400 }
+          misconception: forgets-transistor-drop
+          feedback: |
+            **Not quite.** 400 Ω leaves out the transistor's 0.2 V. In this circuit the LED's current passes through the transistor too.
+
+            (6 − 2 − 0.2) ÷ 0.01 = **380 Ω**, so buy **390 Ω**.
+        - when: { r: 600 }
+          misconception: forgets-forward-voltage
+          feedback: |
+            **Not quite.** 600 is 6 ÷ 0.01. The LED and transistor keep their share first.
+
+            (6 − 2 − 0.2) ÷ 0.01 = **380 Ω**, so buy **390 Ω**.
+        - when: { r: 380, std: 330 }
+          misconception: rounds-led-resistor-down
+          feedback: |
+            **The sum is right. Round the other way.** 330 Ω would let more current through than you chose. Lesson 6.2.3: for a current-limiting resistor, take the next value **up**.
+
+            Buy **390 Ω**.
+        - when: { r: 0.38 }
+          misconception: milliamps-not-converted
+          feedback: |
+            **Nearly.** 0.38 is 3.8 ÷ 10, with the current in milliamps. 10 mA is 0.01 A.
+
+            3.8 ÷ 0.01 = **380 Ω**, so buy **390 Ω**.
+      fallback: |
+        **Not quite.** Take away the LED's and transistor's share, then divide by the current in amps.
+
+        (6 − 2 − 0.2) ÷ 0.01 = 3.8 ÷ 0.01 = **380 Ω**. Round up to the next standard value: **390 Ω**.
+      simpler: |
+        6 − 2.2 = 3.8 V. Divide by 0.01 A. Round up.
+      deeper: |
+        Check the resistor's power, as lesson 6.2.3 did: 3.8 V × 0.0097 A is about 0.04 W. A ¼ W resistor runs cold.
+    variants:
+      - kind: numeric
+        prompt: |
+          A night-light runs on a **9 V** battery. The LED keeps about **2 V**, and the fully-on transistor about **0.2 V**. You want about **15 mA**.
+
+          **What resistance does the sum give, and which standard value would you buy?** Standard values near it are 390 Ω and 470 Ω.
+        template: "Resistance from the sum = {r}\nStandard value to buy = {std}"
+        blanks:
+          - { id: r, answer: 453.3, tolerance: 1, unit: Ω }
+          - { id: std, answer: 470, tolerance: 0, unit: Ω }
+        hints:
+          - "9 − 2 − 0.2 = 6.8 V. Divide by 0.015 A."
+        correct: |
+          **Right: about 453 Ω, so buy 470 Ω.**
+
+          6.8 ÷ 0.015 = about 453 Ω. Round up to 470 Ω, which gives about 14.5 mA.
+        recognized:
+          - when: { r: 466.7 }
+            misconception: forgets-transistor-drop
+            feedback: |
+              **Not quite.** 467 Ω leaves out the transistor's 0.2 V.
+
+              (9 − 2 − 0.2) ÷ 0.015 = about **453 Ω**, so buy **470 Ω**.
+          - when: { r: 600 }
+            misconception: forgets-forward-voltage
+            feedback: |
+              **Not quite.** 600 is 9 ÷ 0.015. Take off the LED's and transistor's share first.
+
+              6.8 ÷ 0.015 = about **453 Ω**, so buy **470 Ω**.
+          - when: { std: 390 }
+            misconception: rounds-led-resistor-down
+            feedback: |
+              **Round the other way.** 390 Ω would pass more than 15 mA. Take the next value **up**: **470 Ω**.
+        fallback: |
+          **Not quite.** (9 − 2 − 0.2) ÷ 0.015 = 6.8 ÷ 0.015 = about **453 Ω**. Round up: **470 Ω**.
+        simpler: |
+          6.8 V ÷ 0.015 A. Then round up.
+        deeper: |
+          On 9 V the resistor burns off 6.8 V while the LED uses 2 V. Most of the battery's energy becomes heat in the resistor, which is one reason the lower-voltage pack lasts longer.
+
+  - type: question
+    id: nights-on-one-battery
+    question:
+      kind: numeric
+      prompt: |
+        A night-light's LED draws **9.5 mA** when it is on, and its comparator always draws **0.5 mA**. The divider's tiny current can be left out.
+
+        It runs on cells holding **1,500 mAh**, and a night lasts **10 hours**.
+
+        **Work out the current at night, the run time, and how many nights that is.**
+      template: "Current at night = {ma}\nRun time = {hours}\nNights of 10 hours = {nights}"
+      blanks:
+        - { id: ma, answer: 10, tolerance: 0.05, unit: mA }
+        - { id: hours, answer: 150, tolerance: 0.5, unit: hours }
+        - { id: nights, answer: 15, tolerance: 0.1 }
+      hints:
+        - "At night both the LED and the comparator draw current. Add them."
+        - "Then 1,500 ÷ that total. Then divide the hours by 10."
+      correct: |
+        **Right: 10 mA, 150 hours, 15 nights.**
+
+        9.5 + 0.5 = 10 mA. 1,500 mAh ÷ 10 mA = 150 hours. 150 ÷ 10 = 15 nights. Counting on 80%, about 12.
+      recognized:
+        - when: { ma: 9.5 }
+          misconception: counts-one-part-only
+          feedback: |
+            **Not quite.** The comparator draws its 0.5 mA all the time, including at night. Add it in.
+
+            9.5 + 0.5 = **10 mA**. Then 1,500 ÷ 10 = **150 hours**, which is **15 nights**.
+        - when: { ma: 10, hours: 15000 }
+          misconception: multiplies-capacity-by-current
+          feedback: |
+            **The current is right. The run time needs a divide.** 15,000 is 1,500 × 10.
+
+            1,500 ÷ 10 = **150 hours**, which is **15 nights**.
+        - when: { ma: 10, hours: 150, nights: 6.25 }
+          misconception: counts-whole-days
+          feedback: |
+            **Nearly.** 6.25 is 150 ÷ 24: whole days. But it only draws this current while it is on, for 10 hours a night.
+
+            150 ÷ 10 = **15 nights**.
+      fallback: |
+        **Not quite.** Three steps.
+
+        1. Night current: 9.5 + 0.5 = **10 mA**.
+        2. Run time: 1,500 mAh ÷ 10 mA = **150 hours**.
+        3. Nights: 150 ÷ 10 = **15**.
+      simpler: |
+        Add the two currents. Divide 1,500 by the total. Divide by 10.
+      deeper: |
+        By day the LED is off, but the comparator still draws 0.5 mA for 14 hours: 7 mAh a day. Over 15 days that is about 105 mAh, which shortens the total a little. A careful budget counts the daytime too.
+    variants:
+      - kind: numeric
+        prompt: |
+          A brighter night-light's LED draws **19.5 mA**, and its comparator **0.5 mA**. It runs on **2,000 mAh** cells, for **10 hours** a night.
+
+          **Work out the current at night, the run time, and how many nights that is.**
+        template: "Current at night = {ma}\nRun time = {hours}\nNights of 10 hours = {nights}"
+        blanks:
+          - { id: ma, answer: 20, tolerance: 0.05, unit: mA }
+          - { id: hours, answer: 100, tolerance: 0.5, unit: hours }
+          - { id: nights, answer: 10, tolerance: 0.1 }
+        hints:
+          - "19.5 + 0.5, then 2,000 ÷ the total, then ÷ 10."
+        correct: |
+          **Right: 20 mA, 100 hours, 10 nights.**
+
+          19.5 + 0.5 = 20 mA. 2,000 ÷ 20 = 100 hours. 100 ÷ 10 = 10 nights.
+        recognized:
+          - when: { ma: 19.5 }
+            misconception: counts-one-part-only
+            feedback: |
+              **Not quite.** Add the comparator's 0.5 mA: it is on all night too.
+
+              **20 mA**, then **100 hours**, then **10 nights**.
+          - when: { ma: 20, hours: 100, nights: 4.17 }
+            misconception: counts-whole-days
+            feedback: |
+              **Nearly.** 4.17 is 100 ÷ 24. It only runs for 10 hours a night.
+
+              100 ÷ 10 = **10 nights**.
+        fallback: |
+          **Not quite.** 19.5 + 0.5 = **20 mA**. 2,000 ÷ 20 = **100 hours**. 100 ÷ 10 = **10 nights**.
+        simpler: |
+          Add, divide, divide again.
+        deeper: |
+          Twice the current means half the nights: on the same 2,000 mAh cells, a design drawing 10 mA would last about 20 nights. The LED's current is nearly the whole budget, so it is the first thing to look at when a design needs to last longer.
+
+  - type: question
+    id: two-designs-that-both-work
+    question:
+      kind: choice
+      prompt: |
+        Two people design the night-light on the same 3 × AA cells.
+
+        - Sam uses a **150 Ω** LED resistor: about 15.3 mA, and about 126 hours.
+        - Ana uses a **330 Ω** LED resistor: about 7.0 mA, and about 265 hours.
+
+        Both turn on at night, off by day, and stay inside the LED's 20 mA limit.
+
+        **Whose design is right?**
+      hints:
+        - "Do both meet the requirements?"
+      options:
+        - id: a
+          text: "Both. Sam's is brighter, Ana's lasts longer. Which is better depends on the job."
+          correct: true
+          short: "Two working designs, two different trade-offs."
+          feedback: |
+            **Right.** Both meet every requirement. Sam traded run time for brightness; Ana did the opposite. If the job says "lasts two weeks", only Ana's passes. If it says "lights a hallway", Sam's might be the one.
+        - id: b
+          text: "Sam's. It is closer to the LED's 20 mA, so it uses the LED properly."
+          misconception: closest-to-limit-is-best
+          short: "Nearer the limit isn't more correct. It's a choice."
+          feedback: |
+            **Not quite.** Running nearer the limit isn't more correct, just brighter. Lesson 10.1.1 said to stay well inside limits, and both do.
+
+            **Both are right.** The job decides which is better.
+        - id: c
+          text: "Ana's. Longer run time is always better."
+          misconception: one-figure-always-wins
+          short: "Not if the job needs a brighter light."
+          feedback: |
+            **Not quite.** Longer run time is better only if the job values it more than brightness.
+
+            **Both are right.** The job decides which is better.
+        - id: d
+          text: "Neither. A proper design works out the one exact resistor value."
+          misconception: design-has-one-right-answer
+          short: "The sum gives a floor. Above it, you choose."
+          feedback: |
+            **Not quite.** Lesson 6.2.3 said the calculated resistor is a floor, not a target. Anything above it is safe, and you choose where by how bright and how long.
+
+            **Both are right.** The job decides which is better.
+      simpler: |
+        Both work. They trade brightness and hours differently.
+      deeper: |
+        Engineers often show a choice like this as a small table: each option against each requirement. It makes the trade-off visible, so the person paying for the design can choose.
+    variants:
+      - kind: choice
+        prompt: |
+          Two night-lights both use a 10 kΩ fixed resistor and 3 × AA cells.
+
+          - One has a **2 V** threshold. It is already on at dusk.
+          - The other has a **3 V** threshold. It waits until full dark.
+
+          **Which threshold is correct?**
+        hints:
+          - "Where would each one be used?"
+        options:
+          - id: a
+            text: "Either. It depends on whether you want light from dusk or only in full dark."
+            correct: true
+            short: "Both work. They suit different places."
+            feedback: |
+              **Right.** A porch light is useful at dusk. A bedroom night-light that turns on at dusk would be on while people are still awake with the lamps lit. Both designs work; the job picks.
+          - id: b
+            text: "2 V. Coming on earlier is always safer."
+            misconception: one-figure-always-wins
+            short: "Earlier also means more hours lit, and a shorter battery life."
+            feedback: |
+              **Not quite.** Coming on earlier also means more hours lit each day, and fewer nights per battery.
+
+              **Either can be correct**, depending on the job.
+          - id: c
+            text: "Neither. Only one exact threshold makes it work."
+            misconception: design-has-one-right-answer
+            short: "Any threshold between the day and night voltages works."
+            feedback: |
+              **Not quite.** Any threshold between the daytime voltage, about 0.41 V, and the night voltage, about 4.09 V, gives a working light. Where you put it sets when it comes on.
+
+              **Either can be correct**, depending on the job.
+        simpler: |
+          Both work. One comes on earlier.
+        deeper: |
+          A real light sensor varies a lot from one to the next. That is why real designs often make the threshold adjustable with a knob, as the bench task does, and set it by trying it in the room where it will be used.
+
+  - type: question
+    id: on-in-daylight
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: nightlight
+        config:
+          resistors: [1000]
+          thresholds: [2]
+          ledResistors: [150]
+          batteries:
+            - { id: aa3, label: "3 × AA", volts: 4.5, mah: 2000 }
+          start: { resistor: 1000, threshold: 2, ledResistor: 150, battery: aa3, light: day }
+          still: true
+          hide: true
+          expect: { works: false }
+        caption: "A night-light design, in daylight."
+      prompt: |
+        This design uses a **1 kΩ** fixed resistor, a **2 V** threshold and 3 × AA cells: 4.5 V.
+
+        In daylight the sensor is about 1 kΩ, so the divider gives about **2.25 V**. The light stays on all day.
+
+        **Which single change fixes it?**
+      hints:
+        - "The daytime voltage has to fall below 2 V. Which part sets it?"
+      options:
+        - id: a
+          text: "Change the fixed resistor to 10 kΩ."
+          correct: true
+          short: "By day the divider then gives about 0.41 V: below 2 V."
+          feedback: |
+            **Right.** With 10 kΩ on top, the daytime divider gives 4.5 × 1 ÷ 11 = about 0.41 V, well below the 2 V threshold. At night it still gives about 4.09 V, so the light still comes on.
+        - id: b
+          text: "Use a smaller LED resistor."
+          misconception: led-resistor-sets-timing
+          short: "That changes brightness, not when it switches."
+          feedback: |
+            **Not quite.** The LED resistor sets how bright it is, not when it turns on. That is decided in the input and decision blocks.
+
+            **Change the fixed resistor to 10 kΩ.**
+        - id: c
+          text: "Lower the threshold to 1 V."
+          misconception: moves-threshold-wrong-way
+          short: "That makes it easier to switch on, not harder."
+          feedback: |
+            **Not quite.** A lower threshold makes the light easier to switch on. 2.25 V is even further above 1 V.
+
+            **Change the fixed resistor to 10 kΩ.**
+        - id: d
+          text: "Use cells with more mAh."
+          misconception: capacity-fixes-everything
+          short: "Capacity sets how long, not when."
+          feedback: |
+            **Not quite.** More mAh makes it last longer, including all the hours it is wrongly on by day. It doesn't change when it switches.
+
+            **Change the fixed resistor to 10 kΩ.**
+      simpler: |
+        A bigger fixed resistor pulls the daytime voltage down below the threshold.
+      deeper: |
+        Raising the threshold to 3 V would also have worked: 2.25 V is below 3 V. Two different fixes, which is the point of this lesson. With that fix, though, the light would come on only later in the evening.
+    variants:
+      - kind: choice
+        figure:
+          scene: nightlight
+          config:
+            resistors: [47000]
+            thresholds: [4]
+            ledResistors: [150]
+            batteries:
+              - { id: aa3, label: "3 × AA", volts: 4.5, mah: 2000 }
+            still: true
+            hide: true
+            expect: { works: false }
+          caption: "Another design, at night."
+        prompt: |
+          This design uses a **47 kΩ** fixed resistor and a **4 V** threshold on 4.5 V.
+
+          At night the sensor is about 100 kΩ, so the divider gives about **3.06 V**. The light never comes on.
+
+          **Which single change fixes it?**
+        hints:
+          - "The night voltage has to be above the threshold."
+        options:
+          - id: a
+            text: "Lower the threshold to 2 V."
+            correct: true
+            short: "3.06 V at night is above 2 V."
+            feedback: |
+              **Right.** At night the divider gives about 3.06 V, which is above 2 V, so the light comes on. By day it gives under 0.1 V, so it stays off.
+          - id: b
+            text: "Raise the threshold to 5 V."
+            misconception: moves-threshold-wrong-way
+            short: "Higher makes it harder to switch on, not easier."
+            feedback: |
+              **Not quite.** A higher threshold is even harder to reach. 3.06 V is already below 4 V.
+
+              **Lower the threshold to 2 V.**
+          - id: c
+            text: "Use a bigger LED resistor."
+            misconception: led-resistor-sets-timing
+            short: "That dims the LED. It doesn't make it switch on."
+            feedback: |
+              **Not quite.** The LED resistor only matters once the LED is switched on. Here the comparator never says yes.
+
+              **Lower the threshold to 2 V.**
+        simpler: |
+          The night voltage, 3.06 V, must be above the threshold. Lower it to 2 V.
+        deeper: |
+          Changing the fixed resistor back to 10 kΩ would also work: the night voltage would rise to about 4.09 V, just above 4 V. But that leaves very little room, and a slightly brighter night would stop it switching on.
+
+  - type: question
+    id: why-the-9v-runs-out-first
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: nightlight
+        config:
+          resistors: [10000]
+          thresholds: [2]
+          ledResistors: [1000]
+          batteries:
+            - { id: pp3, label: "9 V battery", volts: 9, mah: 500 }
+          still: true
+          hide: true
+          expect: { ledMilliamps: 6.8, hours: 67.7, works: true }
+        caption: "The night-light on a 9 V battery, with a 1 kΩ LED resistor."
+      prompt: |
+        Two working night-lights give their LEDs nearly the same current:
+
+        - On a **9 V battery** (500 mAh) with a 1 kΩ LED resistor: about 6.8 mA, and about **68 hours**.
+        - On **3 × AA** (4.5 V, 2,000 mAh) with a 330 Ω LED resistor: about 7.0 mA, and about **265 hours**.
+
+        **Why does the 9 V battery run out nearly four times sooner?**
+      hints:
+        - "Lesson 10.1.4: matching voltage isn't the only check."
+      options:
+        - id: a
+          text: "It holds a quarter of the charge: 500 mAh against 2,000. Its extra voltage only becomes heat in the LED resistor."
+          correct: true
+          short: "Run time is mAh ÷ mA. Similar mA, a quarter of the mAh."
+          feedback: |
+            **Right.** The currents are about the same, so the run time follows the capacity. 500 mAh is a quarter of 2,000. The 9 V battery's higher voltage buys nothing here: the 1 kΩ resistor turns it into heat.
+        - id: b
+          text: "Higher voltage drains a battery faster, whatever the current."
+          misconception: voltage-drains-battery
+          short: "Run time depends on current and capacity."
+          feedback: |
+            **Not quite.** Lesson 4.2.2's run time is capacity ÷ current. Voltage isn't in it. The currents are nearly equal, so the difference is the capacity: **500 mAh against 2,000**.
+        - id: c
+          text: "The LED takes more current on 9 V."
+          misconception: ignores-the-resistor
+          short: "The 1 kΩ resistor holds it to 6.8 mA, a little less."
+          feedback: |
+            **Not quite.** The bigger resistor keeps the LED to about 6.8 mA, a little **less** than the other design. The difference is the capacity: **500 mAh against 2,000**.
+      simpler: |
+        Same current, a quarter of the mAh, a quarter of the hours.
+      deeper: |
+        In watt-hours, the measure of lesson 4.2.3, the 9 V battery holds about 4.5 Wh and the 3 × AA cells about 9 Wh. Even counted that way, the AA pack holds twice as much. And the 9 V design wastes more of its share as heat.
+    variants:
+      - kind: choice
+        prompt: |
+          A night-light must last a two-week camping trip: **14 nights of 10 hours**, which is 140 hours.
+
+          **Which design should go on the trip?**
+        hints:
+          - "Which designs reach 140 hours? Which stay inside the LED's 20 mA limit?"
+        options:
+          - id: a
+            text: "3 × AA with a 330 Ω LED resistor: 7.0 mA, about 265 hours."
+            correct: true
+            short: "Plenty of hours, even counting on 80%: about 212."
+            feedback: |
+              **Right.** 265 hours is well over 140, and still about 212 counting on 80%. The LED is clearly lit on 7 mA, as lesson 6.2.3 promised.
+          - id: b
+            text: "3 × AA with a 150 Ω LED resistor: 15.3 mA, about 126 hours. It is brighter."
+            misconception: one-figure-always-wins
+            short: "Brighter, but 126 hours is short of 140."
+            feedback: |
+              **Not quite.** It is brighter, but it fails the requirement: 126 hours is short of 140, and it would go dark on night 13.
+
+              **3 × AA with 330 Ω** passes.
+          - id: c
+            text: "A 9 V battery with a 330 Ω LED resistor: 20.6 mA, about 24 hours. Higher voltage is stronger."
+            misconception: more-voltage-is-better
+            short: "Over the LED's limit, and only 24 hours."
+            feedback: |
+              **Not quite.** It fails twice: 20.6 mA is over the LED's 20 mA limit, and 24 hours is barely two nights.
+
+              **3 × AA with 330 Ω** passes.
+        simpler: |
+          Only one design reaches 140 hours and stays inside the limit.
+        deeper: |
+          This is design by requirements. "Lasts the trip" rules out two designs before brightness is even discussed. Among the designs that pass every requirement, you can then choose by taste.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **You designed a whole circuit from the parts of every chapter: a sensor divider, a comparator, a transistor switch, an LED resistor and a power budget. Design is not finding one right answer. It is choosing trade-offs to suit the job, and checking every requirement is met.**
+    points:
+      - "The divider turns light into a voltage. The comparator turns that into yes or no. The transistor does the heavy lifting. The resistor protects the LED."
+      - "The LED resistor trades brightness for run time. The fixed resistor and threshold set when the light comes on."
+      - "Check a design against every requirement: off by day, on at night, inside the LED's limit, and long enough on its battery."
+      - "That completes the electronics course. You can read a datasheet, read a schematic by its blocks, find a fault by method, budget the power, and design a circuit of your own. Well done."
+    bench:
+      text: |
+        **Build the night-light.** You need: a holder for 4 × AA cells (6 V), an LM358 chip, a light sensor (LDR), a 47 kΩ resistor, a 10 kΩ resistor, a 10 kΩ potentiometer, an NPN transistor such as a 2N2222 or BC547, a 4.7 kΩ resistor, an LED, a 330 Ω resistor, a breadboard and wires.
+
+        The LM358 holds two op-amps. You will use one of them as the comparator. **Find its pins on its datasheet first**, as lesson 10.1.1 taught. On most LM358s: pin 8 is supply +, pin 4 is supply −, pin 3 is the + input, pin 2 is the − input and pin 1 is the output. Check yours.
+
+        Keep the battery unplugged while you build.
+
+        1. **Power:** battery + to one rail, battery − to the other. Wire pin 8 to + and pin 4 to −.
+        2. **Input:** the 47 kΩ resistor from the + rail to an empty row, and the light sensor from that row to the − rail. Wire the row to pin 3. (The app used 10 kΩ. On a real LM358 running from 6 V, the inputs only work properly up to about 4.5 V. The bigger resistor keeps this voltage below that even in deep dark.)
+        3. **Threshold:** the 10 kΩ resistor from the + rail to one outer leg of the potentiometer, and the other outer leg to −. Its middle leg to pin 2. The knob now sets a threshold from 0 V to about 3 V, inside the chip's input range.
+        4. **Output:** pin 1 through the 4.7 kΩ resistor to the transistor's base. Emitter to the − rail. Collector to the LED's short leg. The LED's long leg through the 330 Ω resistor to the + rail. Check your transistor's legs on its datasheet.
+
+        Plug in the battery. Cover the sensor with your hand and turn the knob slowly until the LED just comes on. Uncover it, and the LED should go out.
+
+        If it doesn't work, use lesson 10.1.3's method: the battery first, then pin 3 as you cover and uncover the sensor, then pin 1, then the LED.
+
+        Finally, budget it. The LED gets about (6 − 2 − 0.2) ÷ 330 = about 11.5 mA. Measure the real current with your meter in line, and work out how many nights your cells will last.

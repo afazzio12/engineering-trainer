@@ -1,0 +1,680 @@
+id: "9.2.8"
+title: "Real op-amp limits"
+minutes: 6
+goal: Spot when a real op-amp cannot do what the golden rules promise.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: opamp
+      config:
+        mode: noninverting
+        rails: [0, 9]
+        limits: true
+        inputs: 4
+        rf: 10000
+        rg: 10000
+        hide: true
+        still: true
+        expect: { out: 7.5, gain: 2, clipped: true }
+      caption: "A non-inverting amplifier with a gain of 2, powered by a single 9 V battery."
+    prompt: |
+      This non-inverting amplifier has **Rf = 10 kΩ** and **Rg = 10 kΩ**. Lesson 9.2.6's formula gives a gain of 1 + 10 ÷ 10 = **2**.
+
+      It runs from a **single 9 V battery**. Its supply rails are **0 V** and **9 V**.
+
+      **4 V** goes in. The golden rules say the output should be 4 × 2 = **8 V**. That is below the 9 V rail.
+
+      **What does a real op-amp give?**
+    options:
+      - { id: a, text: "8 V. It is below the supply, and the golden rules are exact." }
+      - { id: b, text: "Somewhat less than 8 V. The output can't get very close to the supply." }
+      - { id: c, text: "0 V. An op-amp can't work from a single battery." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: opamp
+      config:
+        mode: noninverting
+        rails: [0, 9]
+        limits: true
+        inputs: [0, 1, 2, 3, 4, 8]
+        rf: 10000
+        rg: 10000
+        start: { input: 2 }
+        expect:
+          - { input: 2, out: 4, gain: 2, clipped: false }
+          - { input: 1, out: 2, clipped: false }
+          - { input: 3, out: 6, clipped: false }
+          - { input: 4, out: 7.5, vminus: 3.75, clipped: true }
+          - { input: 0, out: 1.5, clipped: true }
+          - { input: 8, out: 1.5 }
+      caption: "The same amplifier, now with a slider for the input. It behaves like a typical older op-amp."
+    intro: |
+      **Here is that amplifier, with real limits switched on.** It starts with 2 V in, and the output is 4 V, just as the rules say.
+
+      The readouts show both inputs and the output. While the amplifier is working, the + and − inputs match.
+
+      Try the other inputs. Watch for the moments when the output is **not** twice the input, and for the moments when the − input stops matching the + input.
+    tasks:
+      - id: top
+        text: Set the input to 4 V
+        event: in-4
+        caption: "The rules want 8 V. The output stops at 7.5 V, 1.5 V short of the 9 V rail, and the two inputs no longer match."
+      - id: bottom
+        text: Set the input to 0 V
+        event: in-0
+        caption: "The rules want 0 V. The output can't get below 1.5 V, 1.5 V short of the 0 V rail, so it sits there."
+      - id: range
+        text: Set the input to 8 V
+        event: out-of-range
+        caption: "8 V is above the highest voltage this op-amp's inputs work at, 7.5 V. The output jumps to the wrong end: 1.5 V."
+    responses:
+      b: |
+        **Your guess: somewhat less than 8 V. Correct.**
+
+        With 4 V in, the output stopped at **7.5 V**. This op-amp's output can't get closer than 1.5 V to either rail. At the other end, 0 V in gave 1.5 V out, not 0 V.
+
+        And 8 V in broke it completely: the output went to 1.5 V, the wrong end.
+
+        **The golden rules only hold while the op-amp stays inside its limits.**
+      a: |
+        **Your guess: 8 V, because the golden rules are exact.**
+
+        With 4 V in, the output stopped at **7.5 V**. This op-amp's output can't get closer than 1.5 V to either rail, so 8 V is out of reach. At the other end, 0 V in gave 1.5 V out, not 0 V.
+
+        And 8 V in broke it completely: the output went to 1.5 V, the wrong end.
+
+        **The golden rules only hold while the op-amp stays inside its limits.**
+      c: |
+        **Your guess: 0 V, because an op-amp can't work from a single battery.**
+
+        It worked: 2 V in gave 4 V out. Many op-amps run happily from one battery. But with 4 V in, the output stopped at **7.5 V**, 1.5 V short of the 9 V rail. And 0 V in gave 1.5 V out, not 0 V.
+
+        8 V in broke it completely: the output went to 1.5 V, the wrong end.
+
+        **The golden rules only hold while the op-amp stays inside its limits.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Limited reach: the output range"
+    figure:
+      scene: opamp
+      config:
+        mode: noninverting
+        rails: [0, 9]
+        limits: true
+        inputs: 4
+        rf: 10000
+        rg: 10000
+        still: true
+        expect: { out: 7.5, vminus: 3.75, clipped: true }
+      caption: "4 V in. The output is stuck at 7.5 V, and the − input has fallen behind the + input."
+    body: |
+      **Think of a tireless assistant turning a knob until two gauges match.** The knob has end stops. Once it hits one, the assistant can't turn any further, however hard they try.
+
+      An op-amp's output is that knob. Its end stops are near the supply rails.
+
+      - Many older op-amps get no closer than about **1.5 V** to either rail. From 0 V and 9 V, the output can only reach **1.5 V to 7.5 V**.
+      - Newer **rail-to-rail** op-amps get within a few hundredths of a volt. They still can't go **past** the rails.
+
+      **When the output hits a stop, golden rule 2 breaks.** In the picture, the + input is at 4 V. To bring the − input up to 4 V, the output would need 8 V. It can only reach 7.5 V, so the − input sits at 3.75 V. The inputs no longer match, and the output is stuck. This is the clipping of lesson 9.1.4.
+
+      **A single supply has a special trap.** Its bottom rail is 0 V. The output can never go below 0 V, and an older op-amp can't even reach it. An inverting amplifier, which flips signals below 0 V, simply doesn't work on a single supply without extra parts.
+
+      **Before trusting the rules, check that the output they ask for is inside the output range.**
+    breaks: |
+      A knob's end stop is fixed and exact. An op-amp's limit isn't. It moves with the part, the temperature and how much current the output is giving. The 1.5 V in this picture is a typical, rounded figure. Read your op-amp's datasheet for its own.
+    simpler: |
+      The output can't go everywhere. It stops short of each supply rail, and then the rules stop working.
+    deeper: |
+      The 1.5 V gap comes from the transistors inside the output stage. Each needs a little voltage across it to work, as a fully-on transistor kept about 0.2 V for itself in lesson 7.1.4. Rail-to-rail parts use a different output stage that can get much closer.
+
+      On a single supply, designers often lift the signal so it swings around the middle of the supply, 4.5 V here, instead of around 0 V. Then it has room to go both up and down.
+    another: |
+      Think of a car's steering wheel. Turn it far enough and it hits full lock. Past that point, turning harder doesn't make the car turn any tighter, and the car no longer goes where you are aiming it.
+
+  - type: teach
+    title: "The inputs have a range too"
+    figure:
+      scene: opamp
+      config:
+        mode: follower
+        limits: true
+        inputRange: [-7, 6]
+        inputs: [4, 6, 7]
+        start: { input: 6 }
+        expect:
+          - { input: 4, out: 4 }
+          - { input: 6, out: 6 }
+          - { input: 7, out: -7.5 }
+      caption: "A follower on +9 V and −9 V. This op-amp's inputs work only from −7 V to +6 V. Slide to 7 V."
+    body: |
+      **The inputs have limits as well.** A datasheet lists an **input voltage range**: the voltages the inputs work properly at. It is often narrower than the supply.
+
+      This follower runs from +9 V and −9 V, but its inputs only work from **−7 V to +6 V**.
+
+      - At 4 V or 6 V, it copies the input, as lesson 9.2.5 promised.
+      - At **7 V**, the input is out of range. The op-amp's insides stop comparing properly, and **the rules no longer hold at all.**
+
+      Look where the output went: **−7.5 V**. The follower should copy 7 V, and 7 V is inside its output range. Instead it threw its output to the opposite end.
+
+      Real op-amps vary here. Some stick at one rail, some flip to the other, like this one. Either way, the output is wrong, and it is wrong in a confusing way.
+
+      **Keep every input inside the input range, with some room to spare.**
+    simpler: |
+      Inputs must stay inside their range too. Outside it, the output can do something strange, even jump the wrong way.
+    deeper: |
+      The jump to the wrong rail is sometimes called **phase reversal**. It made some older op-amps notorious: a signal drifting slightly too high could suddenly slam the output the other way.
+
+      Many modern op-amps work with their inputs right down to the bottom rail, which suits single supplies. Datasheets say "input range includes ground" or "rail-to-rail inputs". The experiment's op-amp worked from 0 V up to 7.5 V.
+    another: |
+      Picture a bathroom scale. Within its range it reads your weight. Stand on it holding something far too heavy and it doesn't just show its biggest number. It may show an error, a zero or nonsense. Outside its range, a reading means nothing.
+
+  - type: teach
+    title: "Reaction time: limited speed"
+    figure:
+      scene: scope
+      config:
+        signal: { shape: square, peak: 1, frequency: 1000, label: input }
+        ch2: { shape: triangle, peak: 0.6, frequency: 1000, label: output }
+        vdiv: 0.5
+        vdiv2: 0.5
+        tdiv: 0.2
+        fixed: true
+        expect: { peak: 1, frequency: 1000, divisionsTall: 4, divisionsPerCycle: 5 }
+      caption: "A follower fed a square wave that jumps between +1 V and −1 V. The output, in yellow, can't keep up."
+    body: |
+      **Even the best assistant has a reaction time.** An op-amp's output can only change so fast.
+
+      The screen shows voltage against time, like the oscilloscope of lesson 8.1.4. The green trace is the input to a follower: it jumps between +1 V and −1 V. The yellow trace is the output.
+
+      A follower should copy the jumps. Instead, each time the input jumps, the output **ramps** toward it at its top speed. Before it gets there, the input has jumped back. The output ends up a smaller, sloping copy: about 0.6 V each way instead of 1 V.
+
+      The top speed is called the **slew rate**. Datasheets give it in volts per microsecond, a millionth of a second.
+
+      This picture is slowed down to make the point. A common op-amp keeps up with a 1,000 Hz signal easily. The trouble starts with fast signals, hundreds of thousands of times a second, or with big, sudden jumps.
+
+      **If the output's edges slope where the input's are sharp, the op-amp is too slow for the job.**
+    simpler: |
+      The output can only move so fast. Ask it to jump faster than that and it falls behind.
+    deeper: |
+      A common older op-amp might have a slew rate of about 0.5 V per microsecond. To swing 10 V takes it 20 microseconds. That is fine for sound, but not for fast signals.
+
+      There is a second speed limit. An op-amp's huge open-loop gain shrinks as the frequency rises, so at high frequencies there isn't enough gain left to make the rules work. Datasheets give this as a **gain-bandwidth** figure.
+    another: |
+      Ask someone to copy your hand as you wave it. Wave slowly and they match you. Wave fast and they fall behind, their hand swinging less far and lagging, however hard they try.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: flat-topped-output
+    question:
+      kind: choice
+      figure:
+        scene: scope
+        config:
+          signal: { shape: sine, peak: 2, frequency: 100, label: input }
+          ch2: { shape: sine, peak: 10, frequency: 100, clip: { high: 7.5, low: -7.5 }, label: output }
+          vdiv: 2
+          vdiv2: 2
+          tdiv: 2
+          fixed: true
+          hide: true
+          expect: { peak: 2, frequency: 100 }
+        caption: "Both traces at 2 V per division. Green: input. Yellow: output."
+      prompt: |
+        A non-inverting amplifier with a gain of **5** runs from **+9 V and −9 V**. Its op-amp's output stops about 1.5 V short of each rail.
+
+        The input (green) is a wave with a **2 V** peak, at 100 Hz. The output (yellow) should be a wave with a 10 V peak.
+
+        **What is wrong?**
+      hints:
+        - "Look at the shape of the yellow trace's tops and bottoms."
+        - "5 × 2 V = 10 V. How far can this output reach?"
+      options:
+        - id: a
+          text: "The output is clipping. It needs 10 V, but it can only reach about 7.5 V, so its tops and bottoms are flat."
+          correct: true
+          short: "Gain × input asks for more than the output range. The tops are cut off."
+          feedback: |
+            **Right.** 5 × 2 V = 10 V, but this output can only reach about 7.5 V each way. Every peak is sliced off flat. Lower the gain or the input, or use a bigger supply.
+        - id: b
+          text: "The input is outside the op-amp's input range."
+          misconception: blames-input-range
+          short: "2 V is well inside. And an input out of range throws the output to the wrong end, not into neat flat tops."
+          feedback: |
+            **Not quite.** A 2 V input is well inside a ±9 V op-amp's range. An input out of range makes the output jump somewhere wrong, not follow the wave with its tops cut off.
+
+            The **output is clipping**: it needs 10 V and can only reach about 7.5 V.
+        - id: c
+          text: "The op-amp is too slow to keep up."
+          misconception: blames-speed
+          short: "Too slow gives sloping ramps. These are flat tops, and 100 Hz is slow."
+          feedback: |
+            **Not quite.** A slow op-amp turns sharp changes into slopes. This output follows the wave fine until it hits a level and goes flat. And 100 Hz is no challenge for any op-amp.
+
+            The **output is clipping** at about 7.5 V.
+        - id: d
+          text: "Nothing. The golden rules promise 10 V, so the scope must be misreading."
+          misconception: golden-rules-always-hold
+          short: "The rules only hold inside the output range. 10 V is outside it."
+          feedback: |
+            **Not quite.** The golden rules hold only while the output can do what they ask. Here they ask for 10 V and the output can only reach about 7.5 V. The scope is right: **the output is clipping**.
+      simpler: |
+        Flat tops at the same level every time: the output has hit its limit.
+      deeper: |
+        Clipping changes the sound of music: flat-topped waves sound harsh and buzzy. Guitar distortion pedals do this on purpose.
+    variants:
+      - kind: choice
+        figure:
+          scene: opamp
+          config:
+            mode: inverting
+            rails: [0, 9]
+            limits: true
+            inputs: 1
+            rin: 10000
+            rf: 20000
+            hide: true
+            expect: { out: 1.5, gain: -2, clipped: true }
+          caption: "An inverting amplifier with a gain of −2, on a single 9 V battery."
+        prompt: |
+          An inverting amplifier (**Rin 10 kΩ, Rf 20 kΩ**) runs from a **single 9 V battery**: rails at 0 V and 9 V. Its + input goes to 0 V. Its output stops about 1.5 V short of each rail.
+
+          **1 V** goes in. A meter on the output reads about **1.5 V**, and it barely moves whatever positive input is used.
+
+          **What is wrong?**
+        hints:
+          - "The gain is −2. What output do the rules ask for?"
+        options:
+          - id: a
+            text: "The rules ask for −2 V. This output can't go below about 1.5 V, so it is stuck at the bottom."
+            correct: true
+            short: "A single supply has no voltages below 0 V to give."
+            feedback: |
+              **Right.** 1 V × −2 = −2 V, below the 0 V rail. The output is stuck at its bottom stop, about 1.5 V. An inverting amplifier needs a supply that goes below 0 V, or extra parts to lift the signal.
+          - id: b
+            text: "The op-amp is damaged."
+            misconception: blames-the-part
+            short: "A new op-amp would do the same. The circuit asks for a voltage the supply can't give."
+            feedback: |
+              **Not quite.** A new op-amp would do exactly the same. 1 V × −2 asks for **−2 V**, and this supply has nothing below 0 V. The output is stuck at its bottom stop.
+          - id: c
+            text: "The output is clipping at the top: the gain is too high."
+            misconception: wrong-rail
+            short: "It is stuck at the bottom, not the top. A gain of −2 asks for −2 V."
+            feedback: |
+              **Not quite.** 1.5 V is the **bottom** stop on this supply, not the top. The rules ask for 1 V × −2 = **−2 V**, below the 0 V rail, so the output is stuck at the bottom.
+        simpler: |
+          The circuit wants a negative output. A single battery can't give one.
+        deeper: |
+          The usual fix is to wire the + input to 4.5 V, half the supply, instead of 0 V. Then the virtual ground sits at 4.5 V, and the output swings up and down around it.
+
+  - type: question
+    id: output-at-wrong-end
+    question:
+      kind: choice
+      figure:
+        scene: opamp
+        config:
+          mode: follower
+          rails: [0, 9]
+          limits: true
+          inputs: 8.5
+          hide: true
+          expect: { input: 8.5, out: 1.5 }
+        caption: "A follower on a single 9 V battery."
+      prompt: |
+        A follower runs from a **single 9 V battery**. Its datasheet says the inputs work from **0 V to 7.5 V**.
+
+        It is fed **8.5 V**. It should copy it. Instead, the output reads **1.5 V**, down near the bottom rail. A new op-amp does the same.
+
+        **What is causing it?**
+      hints:
+        - "Compare the input with the range the datasheet gives."
+      options:
+        - id: a
+          text: "8.5 V is above the input range, so the golden rules no longer hold."
+          correct: true
+          short: "Out of range, the output can't be trusted. This one jumped to the wrong end."
+          feedback: |
+            **Right.** The inputs only work up to 7.5 V. At 8.5 V the op-amp stops comparing properly, and this one threw its output to the wrong end. Keep the input below 7.5 V, with room to spare.
+        - id: b
+          text: "The output is clipping. It can't reach 8.5 V."
+          misconception: clipping-explains-everything
+          short: "Clipping would leave it at the top, about 7.5 V. 1.5 V is the wrong end."
+          feedback: |
+            **Not quite.** The output can't reach 8.5 V, true. But clipping would leave it at its **top** stop, about 7.5 V. An output at the wrong end points to an **input out of range**.
+        - id: c
+          text: "The + input is taking too much current from the source."
+          misconception: inputs-draw-current
+          short: "Golden rule 1: the inputs take almost no current."
+          feedback: |
+            **Not quite.** An op-amp's inputs take almost no current. That is the whole point of a follower. The cause is the input voltage: **8.5 V is above the input range**.
+      simpler: |
+        The input is outside the range the inputs work at, so the output goes haywire.
+      deeper: |
+        To fix it, keep the input in range: a divider could scale 8.5 V down first. Or choose an op-amp whose inputs work right up to the top rail, described as "rail-to-rail inputs".
+    variants:
+      - kind: choice
+        figure:
+          scene: opamp
+          config:
+            mode: open
+            limits: true
+            plus: 8
+            minus: 7
+            hide: true
+            expect: { plus: 8, minus: 7, out: -7.5 }
+          caption: "A comparator on +9 V and −9 V."
+        prompt: |
+          A comparator (lesson 9.2.2) runs from **+9 V and −9 V**. Its inputs work from −9 V up to **7.5 V**.
+
+          The + input gets **8 V**. The − input gets **7 V**. Since + is higher, the output should go high. It sits at **−7.5 V**, the low end.
+
+          **Why?**
+        hints:
+          - "Check each input against the range."
+        options:
+          - id: a
+            text: "The + input is above the input range, so the comparison can't be trusted."
+            correct: true
+            short: "8 V is past 7.5 V. Out of range, the output can go the wrong way."
+            feedback: |
+              **Right.** 7 V is inside the range, but 8 V is past 7.5 V. With an input out of range the op-amp doesn't compare properly, and this one gave the wrong answer.
+          - id: b
+            text: "The output can't reach +9 V, so it went to the other rail instead."
+            misconception: clipping-flips-the-output
+            short: "Reaching its limit leaves an output at the top stop, about 7.5 V. It doesn't flip."
+            feedback: |
+              **Not quite.** An output that can't reach +9 V stops at its top limit, about +7.5 V. It doesn't swap ends. The flip comes from **the + input being out of range**.
+          - id: c
+            text: "The output should be 1 V, the difference between the inputs."
+            misconception: output-equals-difference
+            short: "A comparator's output sits at one end or the other. And it is at the wrong end."
+            feedback: |
+              **Not quite.** A comparator multiplies the difference by a huge number, so its output goes to one end or the other, never 1 V. Here it went to the wrong end because **the + input is out of range**.
+        simpler: |
+          One input is past the range. Then the answer can't be trusted.
+        deeper: |
+          A light or temperature switch with a reference near the top of the supply can fall into this trap. Keep both the reference and the sensor's voltage inside the input range.
+
+  - type: question
+    id: largest-input
+    question:
+      kind: numeric
+      figure:
+        scene: opamp
+        config:
+          mode: noninverting
+          limits: true
+          inputs: [1.5, 2]
+          rf: 40000
+          rg: 10000
+          hide: true
+          expect:
+            - { input: 1.5, out: 7.5, gain: 5, clipped: false }
+            - { input: 2, out: 7.5, clipped: true }
+        caption: "A non-inverting amplifier: Rf 40 kΩ, Rg 10 kΩ, on +9 V and −9 V."
+      prompt: |
+        A non-inverting amplifier has **Rf = 40 kΩ** and **Rg = 10 kΩ**. It runs from **+9 V and −9 V**, and its output stops **1.5 V** short of each rail.
+
+        **What is the biggest input peak it can take before the output clips?**
+      template: "Largest input peak = {v}"
+      blanks:
+        - { id: v, answer: 1.5, tolerance: 0.01, unit: V }
+      hints:
+        - "First the gain: 1 + Rf ÷ Rg."
+        - "The output can reach 9 − 1.5 = 7.5 V. What input, times the gain, gives 7.5 V?"
+      correct: |
+        **Right: 1.5 V.**
+
+        The gain is 1 + 40 ÷ 10 = 5. The output can reach 9 V − 1.5 V = 7.5 V. 7.5 V ÷ 5 = 1.5 V. Anything bigger asks for more than 7.5 V, and the output clips.
+      recognized:
+        - when: { v: 1.8 }
+          misconception: output-reaches-the-rail
+          feedback: |
+            **Not quite.** 1.8 V is 9 V ÷ 5, as if the output could reach the rail. This one stops 1.5 V short, at 7.5 V.
+
+            7.5 V ÷ 5 = **1.5 V**.
+        - when: { v: 1.875 }
+          misconception: forgets-the-one-plus
+          feedback: |
+            **Not quite.** That uses a gain of 40 ÷ 10 = 4. The non-inverting gain is 1 + Rf ÷ Rg = **5**.
+
+            7.5 V ÷ 5 = **1.5 V**.
+        - when: { v: 37.5 }
+          misconception: multiplies-instead-of-divides
+          feedback: |
+            **Not quite.** 37.5 is 7.5 × 5. The input is multiplied by the gain on its way out, so to go back from the output, divide.
+
+            7.5 V ÷ 5 = **1.5 V**.
+      fallback: |
+        **Not quite.** Gain = 1 + 40 kΩ ÷ 10 kΩ = 5. The highest output is 9 V − 1.5 V = 7.5 V.
+
+        Largest input = 7.5 V ÷ 5 = **1.5 V**.
+      simpler: |
+        Output limit ÷ gain: 7.5 ÷ 5 = 1.5 V.
+      deeper: |
+        Designers leave a margin too. If the input might reach 1.5 V, they would choose a slightly smaller gain, so that a little extra signal or an op-amp that stops a bit earlier doesn't clip.
+    variants:
+      - kind: numeric
+        figure:
+          scene: opamp
+          config:
+            mode: inverting
+            limits: true
+            inputs: 1.875
+            rin: 5000
+            rf: 20000
+            hide: true
+            expect: { out: -7.5, gain: -4, clipped: false }
+          caption: "An inverting amplifier: Rin 5 kΩ, Rf 20 kΩ, on +9 V and −9 V."
+        prompt: |
+          An inverting amplifier has **Rin = 5 kΩ** and **Rf = 20 kΩ**. It runs from **+9 V and −9 V**, and its output stops **1.5 V** short of each rail.
+
+          **How big can the input's peak be before the output clips?**
+        template: "Largest input peak = {v}"
+        blanks:
+          - { id: v, answer: 1.875, tolerance: 0.01, unit: V }
+        hints:
+          - "The gain's size is Rf ÷ Rin."
+          - "The output can swing down to −7.5 V and up to +7.5 V."
+        correct: |
+          **Right: 1.875 V.**
+
+          The gain is −20 ÷ 5 = −4. The output can swing to 7.5 V either way. 7.5 V ÷ 4 = 1.875 V.
+        recognized:
+          - when: { v: 2.25 }
+            misconception: output-reaches-the-rail
+            feedback: |
+              **Not quite.** 2.25 V is 9 V ÷ 4, as if the output reached the rail. It stops 1.5 V short, at 7.5 V.
+
+              7.5 V ÷ 4 = **1.875 V**.
+          - when: { v: 1.5 }
+            misconception: uses-non-inverting-formula
+            feedback: |
+              **Not quite.** That uses a gain of 1 + 20 ÷ 5 = 5, the non-inverting formula. The inverting gain is −Rf ÷ Rin = **−4**.
+
+              7.5 V ÷ 4 = **1.875 V**.
+          - when: { v: 30 }
+            misconception: multiplies-instead-of-divides
+            feedback: |
+              **Not quite.** 30 is 7.5 × 4. To go back from the output to the input, divide by the gain's size.
+
+              7.5 V ÷ 4 = **1.875 V**.
+        fallback: |
+          **Not quite.** The gain is −Rf ÷ Rin = −20 ÷ 5 = −4. The output can reach 7.5 V either way.
+
+          Largest input = 7.5 V ÷ 4 = **1.875 V**.
+        simpler: |
+          7.5 V ÷ 4 = 1.875 V.
+        deeper: |
+          The minus sign doesn't change the answer here. A positive input peak drives the output toward −7.5 V, and a negative one toward +7.5 V. The supply is the same distance away both ways.
+
+  - type: question
+    id: rail-to-rail-pick
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A circuit runs from a **single 5 V supply**. Its op-amp's output must swing from **0.2 V up to 4.8 V**.
+
+        **Which op-amp will do it?**
+      hints:
+        - "With a 1.5 V gap at each end, where can an older op-amp's output reach on 5 V?"
+      options:
+        - id: a
+          text: "A rail-to-rail op-amp, whose output gets within a few hundredths of a volt of each rail."
+          correct: true
+          short: "0.2 V and 4.8 V are 0.2 V from the rails. Only a rail-to-rail part gets that close."
+          feedback: |
+            **Right.** The output must come within 0.2 V of each rail. A rail-to-rail op-amp gets within a few hundredths of a volt, so it can.
+        - id: b
+          text: "An older op-amp whose output stops 1.5 V short of each rail."
+          misconception: ignores-output-range
+          short: "On 5 V it reaches only 1.5 V to 3.5 V."
+          feedback: |
+            **Not quite.** On 5 V, that output can only reach 0 + 1.5 = 1.5 V up to 5 − 1.5 = 3.5 V. It can't get near 0.2 V or 4.8 V. You need **a rail-to-rail op-amp**.
+        - id: c
+          text: "Either. The golden rules make the output whatever the circuit needs."
+          misconception: golden-rules-always-hold
+          short: "The rules only work inside the output range."
+          feedback: |
+            **Not quite.** The rules can only ask; the output must be able to get there. An older op-amp stops at 1.5 V and 3.5 V on this supply. You need **a rail-to-rail op-amp**.
+      simpler: |
+        Close to the rails needs a rail-to-rail op-amp.
+      deeper: |
+        Even a rail-to-rail output loses some ground when it gives a lot of current. Datasheets say how close it gets at a given load current.
+    variants:
+      - kind: choice
+        prompt: |
+          An older op-amp, whose output stops **1.5 V** short of each rail, is run from a single **3 V** coin cell.
+
+          **What range can its output cover?**
+        hints:
+          - "Bottom: 0 V + 1.5 V. Top: 3 V − 1.5 V."
+        options:
+          - id: a
+            text: "Almost none. Both ends come out at 1.5 V."
+            correct: true
+            short: "0 + 1.5 = 1.5 V and 3 − 1.5 = 1.5 V: no room at all."
+            feedback: |
+              **Right.** The lowest it reaches is 0 + 1.5 = 1.5 V. The highest is 3 − 1.5 = 1.5 V. There is no room left to swing. Low-voltage circuits need rail-to-rail op-amps.
+          - id: b
+            text: "0 V to 3 V, the whole supply."
+            misconception: output-reaches-the-rail
+            short: "That is what a perfect op-amp would do. This one loses 1.5 V at each end."
+            feedback: |
+              **Not quite.** A perfect op-amp could. This one stops 1.5 V short of each rail, which leaves **almost none**: 1.5 V to 1.5 V.
+          - id: c
+            text: "1.5 V to 4.5 V."
+            misconception: adds-margin-to-the-top
+            short: "The top stop is 1.5 V below the top rail, not above it."
+            feedback: |
+              **Not quite.** The output can't go above the supply. The top stop is 3 − 1.5 = 1.5 V. So the range is **almost none**.
+        simpler: |
+          1.5 V lost at each end of a 3 V supply leaves nothing.
+        deeper: |
+          This is why battery gadgets running from 3 V or 3.3 V use rail-to-rail op-amps almost without exception.
+
+  - type: question
+    id: sloping-output
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: scope
+        config:
+          signal: { shape: square, peak: 1, frequency: 2000, label: input }
+          ch2: { shape: triangle, peak: 0.4, frequency: 2000, label: output }
+          vdiv: 0.5
+          vdiv2: 0.5
+          tdiv: 0.1
+          fixed: true
+          hide: true
+          expect: { peak: 1, frequency: 2000 }
+        caption: "Both traces at 0.5 V per division. Green: input. Yellow: output."
+      prompt: |
+        A follower is fed a fast square wave (green). Its output (yellow) should be a copy.
+
+        Instead, the output is a smaller, sloping wave that never reaches the input's level.
+
+        **What is the problem?**
+      hints:
+        - "Clipping makes flat tops. What makes sloping sides?"
+      options:
+        - id: a
+          text: "The op-amp is too slow. Its output can't change as fast as the input jumps."
+          correct: true
+          short: "Sloping edges where the input's are sharp: the slew rate is too low."
+          feedback: |
+            **Right.** The output ramps toward each new level at its top speed, its slew rate, and the input jumps back before it arrives. A faster op-amp would fix it.
+        - id: b
+          text: "The output is clipping."
+          misconception: blames-clipping
+          short: "Clipping gives flat tops at a fixed level. This output never gets near a rail."
+          feedback: |
+            **Not quite.** Clipping slices the tops off flat, near a rail. This output is small and slopes all the way. **The op-amp is too slow.**
+        - id: c
+          text: "The input is outside the input range."
+          misconception: blames-input-range
+          short: "A 1 V input is well inside. An input out of range sends the output somewhere wrong, not into a ramp."
+          feedback: |
+            **Not quite.** A 1 V input is well inside any normal range, and an out-of-range input throws the output to a wrong level. A ramp that can't keep up means **the op-amp is too slow**.
+      simpler: |
+        Slopes where there should be jumps: too slow.
+      deeper: |
+        This picture is slowed down for clarity. Real general-purpose op-amps keep up with a 2,000 Hz square wave of this size easily. The same shape appears for real at much higher frequencies.
+    variants:
+      - kind: choice
+        prompt: |
+          A follower copies a slow signal perfectly. Fed a very fast one, its output comes out as small sloping triangles.
+
+          **Which change would fix it?**
+        hints:
+          - "The problem is speed, not reach."
+        options:
+          - id: a
+            text: "Use an op-amp with a higher slew rate."
+            correct: true
+            short: "A faster output can keep up with the fast signal."
+            feedback: |
+              **Right.** The slew rate is the output's top speed. A faster op-amp can follow the jumps.
+          - id: b
+            text: "Use a bigger supply voltage."
+            misconception: supply-fixes-speed
+            short: "A bigger supply gives more reach, not more speed."
+            feedback: |
+              **Not quite.** A bigger supply lets the output reach further, but it doesn't make it move faster. **A higher slew rate** does.
+          - id: c
+            text: "Use a rail-to-rail op-amp."
+            misconception: rail-to-rail-fixes-speed
+            short: "Rail-to-rail is about reach. Speed is a separate figure."
+            feedback: |
+              **Not quite.** Rail-to-rail means the output gets close to the rails. It says nothing about speed. Look for **a higher slew rate**.
+        simpler: |
+          Too slow? Choose a faster op-amp.
+        deeper: |
+          Faster op-amps usually draw more current from their supply, so designers don't pick the fastest one by habit. They pick one fast enough for the signal.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **The golden rules only hold while the op-amp stays inside its limits: its output range, its input range and its speed.**
+    points:
+      - "**Output range:** the output stops short of the rails, often about 1.5 V on older parts. Rail-to-rail parts get very close. Past the limit, it clips."
+      - "**Single supply:** the bottom rail is 0 V, so the output can never go negative."
+      - "**Input range:** outside it, the output can't be trusted, and may even jump to the wrong end."
+      - "**Speed:** the slew rate limits how fast the output can change. Too slow, and sharp edges become slopes."
+    bench:
+      text: |
+        **Find your op-amp's reach.** In the app or with real parts. You need a 9 V battery with a clip, a general-purpose op-amp chip, a 10 kΩ potentiometer, a multimeter and a breadboard. Check your op-amp's datasheet for which pin is which.
+
+        1. Wire the op-amp's supply pins to the battery: + to +, − to −. Battery − is your 0 V.
+        2. Wire the potentiometer's outer legs to battery + and battery −. Wire its middle leg to the op-amp's + input.
+        3. Wire the output straight to the − input. That makes a follower.
+
+        Turn the knob slowly from one end to the other, measuring the + input and the output each time. In the middle they should match. Near the ends, see where the output stops following. Compare what you find with the datasheet.

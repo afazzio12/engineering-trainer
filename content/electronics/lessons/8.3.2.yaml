@@ -1,0 +1,562 @@
+id: "8.3.2"
+title: "The half-wave rectifier"
+minutes: 6
+goal: Predict the output when AC passes through one diode.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: rectifier
+      config:
+        type: half
+        peak: 12
+        output: false
+        hide: true
+        still: true
+        expect: { outPeak: 11.3 }
+      caption: "AC from the virtual bench, one diode, and a load. Only the input wave is drawn."
+    prompt: |
+      The virtual bench gives AC that swings up to **+12 V**, back down through 0 V to **−12 V**, and up again, 60 times a second.
+
+      It feeds a load through **one diode**. Lesson 6.1.1 showed that a diode lets current through one way only.
+
+      **What does the load get?**
+    options:
+      - { id: a, text: "The same AC wave, a little smaller. The diode only takes its 0.7 V." }
+      - { id: b, text: "Only the upper humps, with flat gaps at 0 V in between." }
+      - { id: c, text: "A hump on every half: the diode flips the lower halves the right way up." }
+      - { id: d, text: "A steady 12 V, like a battery." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: rectifier
+      config:
+        type: half
+        peak: 12
+        steps: true
+        expect: { outPeak: 11.3, ripple: 11.3, average: 3.6 }
+    intro: |
+      **Here is the circuit with the output drawn in.** The faint line is the AC going in. The bold line is what the load gets.
+
+      The two buttons pick one half of the AC cycle. Each one highlights the path the current takes in that half, if it has one, and shades that half on the graph.
+
+      Try both halves.
+    tasks:
+      - id: first
+        text: Show the first half of the cycle
+        event: conduct-d1
+        caption: "First half: the top of the source is +, D1 points the right way and conducts. The load gets a hump that peaks at about 11.3 V."
+      - id: second
+        text: Show the second half of the cycle
+        event: conduct-none
+        caption: "Second half: the push is the other way. D1 blocks, nothing flows, and the load gets 0 V."
+    responses:
+      b: |
+        **Your guess: only the upper humps, with gaps. Correct.**
+
+        In the first half of each cycle the diode conducted, and the load got a hump peaking at about 11.3 V. In the second half the diode blocked, and the load got nothing.
+
+        **One diode passes one half of each cycle and throws the other half away.**
+      a: |
+        **Your guess: the same AC wave, a little smaller.**
+
+        The upper humps did lose about 0.7 V. But the lower halves never arrived: the diode blocked them, and the load sat at 0 V.
+
+        **One diode passes one half of each cycle and throws the other half away.**
+      c: |
+        **Your guess: the diode flips the lower halves up.**
+
+        It is a natural hope, but a diode can only let current through or stop it. It can't turn anything round. In the second half it blocked, and the load got 0 V.
+
+        **One diode passes one half of each cycle and throws the other half away.**
+      d: |
+        **Your guess: a steady 12 V.**
+
+        The output was far from steady. It rose to about 11.3 V and fell back to 0 V in each first half, then stayed at 0 V for the whole second half.
+
+        **One diode passes one half of each cycle and throws the other half away.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "A turnstile for current"
+    figure:
+      scene: rectifier
+      config:
+        type: half
+        peak: 12
+        still: true
+        hide: [ripple]
+        expect: { outPeak: 11.3, average: 3.6 }
+      caption: "Humps on the first half of each cycle, flat gaps on the second."
+    body: |
+      **Picture a turnstile at a stadium gate, with a crowd that surges forward and back.** When the crowd surges forward, people push through. When it surges back, the turnstile locks, and nobody comes the wrong way.
+
+      The diode is the turnstile, and AC is the surging crowd.
+
+      - **First half of each cycle:** the push is the diode's way. It conducts, and the load gets the hump.
+      - **Second half:** the push is the wrong way. The diode blocks, and the load gets **0 V**.
+
+      **The output is a row of humps with gaps between them.** It never goes below 0 V, so current only ever flows one way through the load. That makes it DC, but a very bumpy DC.
+
+      Turning AC into one-way current is called **rectifying**. This circuit uses only half of each cycle, so it is a **half-wave rectifier**.
+
+      **The humps are a little lower than the input.** Lesson 6.1.3 showed that a conducting diode keeps about 0.7 V for itself:
+
+      12 V − 0.7 V = **about 11.3 V** at the top of each hump.
+    breaks: |
+      A turnstile lets each person through at their own pace. A diode needs about 0.7 V of push before it lets anything through. So in the real output, each hump starts a moment late and ends a moment early, when the input is below 0.7 V. The graph shows that, though it is easy to miss at 12 V.
+    simpler: |
+      Forward half: passed. Backward half: blocked. Humps with gaps.
+    deeper: |
+      The graph's input wave repeats 60 times a second, so the output has 60 humps a second. Where the wall supply runs at 50 hertz, it would have 50.
+
+      The bumpy output is fine for some jobs, such as charging a battery or lighting a lamp. Most circuits need steady DC, and lesson 8.3.4 smooths the humps out.
+
+  - type: teach
+    title: "Nothing is flipped"
+    figure:
+      scene: rectifier
+      config:
+        type: half
+        peak: 12
+        steps: true
+        hide: [ripple]
+        expect: { outPeak: 11.3, average: 3.6 }
+      caption: "Press \"Second half\": the diode is marked blocked, and there is no path for the current."
+    body: |
+      **A diode can't turn a backward push into a forward one.** It can only let current through or stop it. So the lower half of each cycle is not flipped. It is simply **thrown away**.
+
+      For half of all the time, the load gets nothing.
+
+      That makes a half-wave rectifier wasteful. The picture gives the **average** output, the steady voltage it is roughly worth: **about 3.6 V**. That is less than a third of the 11.3 V peak. Half the time there is nothing, and even the humps spend most of their time below the top.
+
+      **Meanwhile, the diode is working hard in the blocked half.** It has the whole backward swing pushing against it: about 12 V. Lesson 6.1.5 showed that a blocking diode must be rated for the full voltage pushing backward across it.
+    simpler: |
+      The lower halves are thrown away, not turned over.
+    deeper: |
+      The rough average of a row of half-wave humps with no smoothing is the peak divided by π (about 3.14): 11.3 ÷ 3.14 ≈ 3.6 V.
+
+      Lesson 8.3.3 puts four diodes together so that both halves of each cycle reach the load, the same way round.
+    another: |
+      Think of a water wheel in a tidal stream, with a flap that lets the water past in one direction only. When the tide comes in, it turns the wheel. When the tide goes out, the flap shuts, and the wheel stops until the tide turns again. It never runs backward, and it never runs on the outgoing tide.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: predict-the-output-wave
+    question:
+      kind: choice
+      figure:
+        scene: rectifier
+        config:
+          type: half
+          peak: 9
+          freq: 50
+          output: false
+          hide: true
+          still: true
+          expect: { outPeak: 8.3 }
+        caption: "The input wave only."
+      prompt: |
+        This AC swings between **+9 V** and **−9 V**, 50 times a second. It feeds a load through one diode.
+
+        **Which describes the voltage across the load?**
+      hints:
+        - "What does the diode do in the half where the push is backward?"
+      options:
+        - id: a
+          text: "Humps up to about 8.3 V, each followed by a flat gap at 0 V."
+          correct: true
+          short: "One half passed, less about 0.7 V. The other half blocked."
+          feedback: |
+            **Right.** In one half of each cycle the diode conducts, and the load gets a hump up to 9 − 0.7 = 8.3 V. In the other half the diode blocks, and the load gets 0 V.
+        - id: b
+          text: "Humps up to about 8.3 V on every half, with no gaps."
+          misconception: diode-flips-negative-half
+          short: "A diode can't flip a half. The backward half is blocked."
+          feedback: |
+            **Not quite.** That would need the backward halves turned the right way up, and a diode can only pass or block.
+
+            The answer: **humps up to about 8.3 V, each followed by a flat gap at 0 V.**
+        - id: c
+          text: "The same wave, swinging between about +8.3 V and −8.3 V."
+          misconception: diode-only-drops-voltage
+          short: "The diode does more than take 0.7 V. It blocks the backward half."
+          feedback: |
+            **Not quite.** The diode does take about 0.7 V from the half it passes. But it blocks the other half completely, so the load never goes below 0 V.
+
+            The answer: **humps up to about 8.3 V, each followed by a flat gap at 0 V.**
+        - id: d
+          text: "A steady 8.3 V."
+          misconception: rectified-is-smooth
+          short: "The output rises and falls with each hump. Smoothing comes later."
+          feedback: |
+            **Not quite.** The diode only chooses which way current may flow. It does nothing to fill in the gaps, so the output rises and falls with every hump.
+
+            The answer: **humps up to about 8.3 V, each followed by a flat gap at 0 V.**
+      simpler: |
+        Half passed, half blocked: humps with gaps.
+      deeper: |
+        At 50 cycles a second there are 50 humps a second, each lasting a hundredth of a second, with a gap of the same length after it.
+    variants:
+      - kind: choice
+        figure:
+          scene: rectifier
+          config:
+            type: half
+            peak: 12
+            output: false
+            hide: true
+            still: true
+          caption: "The input wave only."
+        prompt: |
+          AC from the bench passes through one diode to a load.
+
+          **For how much of each AC cycle does current flow through the load?**
+        hints:
+          - "The diode passes the push in one direction only."
+        options:
+          - id: a
+            text: "About half of it."
+            correct: true
+            short: "Only the forward half gets through."
+            feedback: |
+              **Right.** Current flows during the half of each cycle that pushes the diode's way, and stops for the other half. **About half** of the time.
+          - id: b
+            text: "All of it, but in the second half the current is turned round."
+            misconception: diode-flips-negative-half
+            short: "A diode can't turn current round. It blocks the second half."
+            feedback: |
+              **Not quite.** A diode can only pass or block. In the second half it blocks, and no current flows. **About half** of each cycle.
+          - id: c
+            text: "All of it, in both directions."
+            misconception: diode-only-drops-voltage
+            short: "The diode stops the backward half completely."
+            feedback: |
+              **Not quite.** The diode stops the backward half completely. Current flows for **about half** of each cycle.
+        simpler: |
+          Forward half only.
+        deeper: |
+          "About", because each hump starts a little late and ends a little early, while the input is below the diode's 0.7 V.
+
+  - type: question
+    id: half-wave-peak
+    question:
+      kind: numeric
+      figure:
+        scene: rectifier
+        config:
+          type: half
+          peak: 15
+          output: false
+          hide: true
+          still: true
+          expect: { outPeak: 14.3 }
+      prompt: |
+        AC with a peak of **15 V** feeds a load through one silicon diode.
+
+        **About how high do the output humps reach?**
+      template: "Peak of each hump ≈ {v}"
+      blanks:
+        - { id: v, answer: 14.3, tolerance: 0.05, unit: V }
+      hints:
+        - "Lesson 6.1.3: a conducting silicon diode keeps about 0.7 V."
+      correct: |
+        **Right: about 14.3 V.**
+
+        15 V − 0.7 V = 14.3 V. The conducting diode keeps its usual 0.7 V, and the load gets the rest.
+      recognized:
+        - when: { v: 15 }
+          misconception: forgets-diode-drop
+          feedback: |
+            **Not quite.** The conducting diode keeps about 0.7 V for itself, even at the top of the hump.
+
+            15 V − 0.7 V = **14.3 V**.
+        - when: { v: 15.7 }
+          misconception: adds-diode-drop
+          feedback: |
+            **Not quite.** The diode **takes** about 0.7 V. It can't add any.
+
+            15 V − 0.7 V = **14.3 V**.
+        - when: { v: 7.5 }
+          misconception: half-wave-halves-the-peak
+          feedback: |
+            **Not quite.** "Half-wave" means half of each cycle is thrown away, not that the humps are half as tall. The half that passes keeps its full height, less the diode's 0.7 V.
+
+            15 V − 0.7 V = **14.3 V**.
+      fallback: |
+        **Not quite.** Take the diode's 0.7 V off the input's peak.
+
+        15 V − 0.7 V = **14.3 V**.
+      simpler: |
+        Input peak minus 0.7 V.
+      deeper: |
+        For mains-sized voltages the 0.7 V hardly matters. For a low voltage, such as a 3 V peak, losing 0.7 V is nearly a quarter of it.
+    variants:
+      - kind: numeric
+        figure:
+          scene: rectifier
+          config:
+            type: half
+            peak: 5
+            output: false
+            hide: true
+            still: true
+            expect: { outPeak: 4.3 }
+        prompt: |
+          A **5 V** peak AC supply feeds a lamp through one diode.
+
+          **What is the highest voltage the lamp gets, roughly?**
+        template: "Highest voltage ≈ {v}"
+        blanks:
+          - { id: v, answer: 4.3, tolerance: 0.05, unit: V }
+        hints:
+          - "How much does a conducting diode keep for itself?"
+        correct: |
+          **Right: about 4.3 V.**
+
+          5 V − 0.7 V = 4.3 V.
+        recognized:
+          - when: { v: 5 }
+            misconception: forgets-diode-drop
+            feedback: |
+              **Not quite.** The diode keeps about 0.7 V while it conducts.
+
+              5 V − 0.7 V = **4.3 V**.
+          - when: { v: 5.7 }
+            misconception: adds-diode-drop
+            feedback: |
+              **Not quite.** The diode takes voltage away; it can't add any.
+
+              5 V − 0.7 V = **4.3 V**.
+          - when: { v: 2.5 }
+            misconception: half-wave-halves-the-peak
+            feedback: |
+              **Not quite.** The humps that pass keep their full height, less the diode's 0.7 V. It is the time that is halved, not the height.
+
+              5 V − 0.7 V = **4.3 V**.
+        fallback: |
+          **Not quite.** Take about 0.7 V off the peak.
+
+          5 V − 0.7 V = **4.3 V**.
+        simpler: |
+          5 minus 0.7.
+        deeper: |
+          Here the diode costs 14% of the peak. Low-voltage supplies sometimes use special diodes that keep only about 0.3 V.
+
+  - type: question
+    id: is-the-lower-half-flipped
+    question:
+      kind: choice
+      prompt: |
+        A friend says: "A half-wave rectifier's diode turns the negative half of the AC the right way up, so none of it is wasted."
+
+        **Are they right?**
+      hints:
+        - "What are the only two things a diode can do?"
+      options:
+        - id: a
+          text: "No. The diode blocks the negative half, and the load gets nothing for that half."
+          correct: true
+          short: "A diode passes or blocks. It can't flip anything."
+          feedback: |
+            **Right.** A diode is a one-way door. In the negative half it is shut, so no current flows and the load gets 0 V. That half is wasted.
+        - id: b
+          text: "Yes. That is why the output is never negative."
+          misconception: diode-flips-negative-half
+          short: "The output is never negative because that half is blocked, not flipped."
+          feedback: |
+            **Not quite.** The output is never negative, but that is because the negative half is **blocked**. The load gets 0 V for that half.
+        - id: c
+          text: "Partly. The diode flips it, but loses 0.7 V doing so."
+          misconception: diode-flips-negative-half
+          short: "The 0.7 V is lost from the half that passes. The other half is blocked."
+          feedback: |
+            **Not quite.** The 0.7 V is taken from the half the diode **passes**. The negative half is **blocked**, and the load gets nothing.
+      simpler: |
+        Blocked, not flipped.
+      deeper: |
+        Flipping the negative half is possible, but it takes more diodes, arranged so that whichever way the push comes, the current reaches the load the same way round. That is lesson 8.3.3.
+    variants:
+      - kind: choice
+        figure:
+          scene: rectifier
+          config:
+            type: half
+            peak: 12
+            output: false
+            hide: true
+            still: true
+          caption: "The input wave only."
+        prompt: |
+          This AC is fed through one diode to a load. You watch the load's voltage on a scope.
+
+          **What does the scope show while the input is in its negative half?**
+        hints:
+          - "Is the diode conducting then?"
+        options:
+          - id: a
+            text: "A flat line at 0 V."
+            correct: true
+            short: "The diode blocks, so no current and no voltage across the load."
+            feedback: |
+              **Right.** In the negative half the diode blocks. No current flows through the load, so there is no voltage across it: **a flat line at 0 V**.
+          - id: b
+            text: "An upward hump, the negative half turned over."
+            misconception: diode-flips-negative-half
+            short: "A diode can't turn a half over. It blocks it."
+            feedback: |
+              **Not quite.** A diode can only pass or block. In the negative half it blocks, so the scope shows **a flat line at 0 V**.
+          - id: c
+            text: "A downward dip, slightly smaller than the input's."
+            misconception: diode-only-drops-voltage
+            short: "The diode stops this half altogether."
+            feedback: |
+              **Not quite.** That would mean the diode lets the negative half through. It doesn't: it blocks it, so the scope shows **a flat line at 0 V**.
+        simpler: |
+          Diode blocking: 0 V.
+        deeper: |
+          A second scope probe across the diode itself would show the opposite: about 0 V in the first half, and the whole negative swing in the second.
+
+  - type: question
+    id: humps-per-second
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A half-wave rectifier is fed AC at **60 hertz**: 60 cycles each second.
+
+        **How many humps per second does the load get?**
+      hints:
+        - "Each cycle has one forward half and one backward half."
+      options:
+        - id: a
+          text: "60"
+          correct: true
+          short: "One hump from each cycle."
+          feedback: |
+            **Right.** Each cycle has one forward half, which gives one hump. 60 cycles a second: **60 humps**.
+        - id: b
+          text: "120"
+          misconception: diode-flips-negative-half
+          short: "That would need both halves of each cycle. One is blocked."
+          feedback: |
+            **Not quite.** 120 would need a hump from both halves of each cycle. A single diode blocks one half, so there are **60 humps** a second.
+        - id: c
+          text: "30"
+          misconception: halves-the-frequency
+          short: "Every cycle still gives a hump. Only half of each is lost."
+          feedback: |
+            **Not quite.** Every single cycle gives one hump. What is lost is the other half of each cycle. **60 humps** a second.
+      simpler: |
+        One hump per cycle.
+      deeper: |
+        Lesson 8.3.4 shows why the gap length matters: the longer the gaps, the bigger the smoothing capacitor needed to fill them.
+    variants:
+      - kind: choice
+        prompt: |
+          A half-wave rectifier runs from AC at **50 hertz**.
+
+          **How many times each second does current flow through its load?**
+        hints:
+          - "One forward half per cycle."
+        options:
+          - id: a
+            text: "50"
+            correct: true
+            short: "One burst per cycle."
+            feedback: |
+              **Right.** One forward half per cycle, so **50** bursts of current each second.
+          - id: b
+            text: "100"
+            misconception: diode-flips-negative-half
+            short: "Only one half of each cycle gets through."
+            feedback: |
+              **Not quite.** 100 would need both halves. The diode blocks one, so it is **50**.
+          - id: c
+            text: "25"
+            misconception: halves-the-frequency
+            short: "Each cycle gives one burst."
+            feedback: |
+              **Not quite.** Each cycle still gives one burst. It is **50**.
+        simpler: |
+          50 cycles, 50 bursts.
+        deeper: |
+          Each burst lasts a hundredth of a second, then there is a hundredth of a second with nothing.
+
+  - type: question
+    id: blocking-diode-voltage
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A half-wave rectifier is fed AC with a **24 V** peak.
+
+        **During the blocked half, about how much voltage pushes backward across the diode at worst?**
+      hints:
+        - "Lesson 6.1.5: when a diode blocks, how much of the voltage does it have to hold back?"
+      options:
+        - id: a
+          text: "About 24 V."
+          correct: true
+          short: "With no current, the load drops nothing, so the diode holds back the whole swing."
+          feedback: |
+            **Right.** While the diode blocks, no current flows, so the load has no voltage across it. The diode holds back the whole backward swing: **about 24 V** at its peak. Its reverse voltage rating must be above that.
+        - id: b
+          text: "About 0.7 V."
+          misconception: forward-drop-applies-in-reverse
+          short: "0.7 V is the forward toll. Blocking, it holds back the full swing."
+          feedback: |
+            **Not quite.** 0.7 V is what a diode keeps while it **conducts**. Blocking, it holds back the full backward swing: **about 24 V**.
+        - id: c
+          text: "About 12 V, half the peak."
+          misconception: half-wave-halves-the-peak
+          short: "The backward swing reaches the full peak, and the diode takes all of it."
+          feedback: |
+            **Not quite.** The backward swing goes all the way to 24 V, and with no current, the load takes none of it. The diode holds back **about 24 V**.
+      simpler: |
+        Blocking diode: it takes the whole backward peak.
+      deeper: |
+        Designers pick a diode rated well above this, often two times or more, because supplies can carry brief spikes above their normal peak.
+    variants:
+      - kind: choice
+        prompt: |
+          A diode in a half-wave rectifier sees AC with a **30 V** peak.
+
+          **Which reverse voltage rating is the sensible minimum?**
+        hints:
+          - "How much backward voltage does it hold back at worst?"
+        options:
+          - id: a
+            text: "Comfortably more than 30 V, such as 60 V."
+            correct: true
+            short: "It holds back the full 30 V peak. Leave a margin."
+            feedback: |
+              **Right.** At the bottom of each cycle the diode holds back the whole 30 V. A rating **well above 30 V** leaves a margin.
+          - id: b
+            text: "1 V. It only ever has 0.7 V across it."
+            misconception: forward-drop-applies-in-reverse
+            short: "0.7 V is only while it conducts."
+            feedback: |
+              **Not quite.** It has about 0.7 V across it only while conducting. Blocking, it holds back the full 30 V, so the rating must be **well above 30 V**.
+          - id: c
+            text: "15 V, because it only blocks half the time."
+            misconception: half-wave-halves-the-peak
+            short: "Half the time, but the full voltage."
+            feedback: |
+              **Not quite.** It blocks for half the time, but at the full 30 V. The rating must be **well above 30 V**.
+        simpler: |
+          Rated above the full peak, with room to spare.
+        deeper: |
+          Common rectifier diodes come rated at 50 V, 100 V, 400 V and 1000 V, and they cost almost the same. Picking a higher rating is cheap insurance.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **One diode passes one half of each AC cycle and blocks the other. The load gets humps with gaps between them: one-way current, but far from steady.**
+    points:
+      - "The humps peak about 0.7 V below the input's peak."
+      - "The other half is thrown away, not flipped. For that half the load gets 0 V."
+      - "One hump per cycle: 60 a second from 60 hertz AC."
+      - "While blocking, the diode holds back the whole backward swing, so its reverse rating must be above the peak."

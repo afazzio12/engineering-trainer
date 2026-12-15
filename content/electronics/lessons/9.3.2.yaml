@@ -1,0 +1,628 @@
+id: "9.3.2"
+title: "Build: a light-activated switch"
+minutes: 7
+goal: Combine a sensor divider, a comparator and a transistor so that an LED switches on in the dark.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: sensor
+      config:
+        stage: switch
+        sensor: ldr
+        start: room
+        hide: true
+        still: true
+      caption: "A light-activated switch on a 9 V battery. Left to right: a sensor divider, a comparator, and a transistor with an LED."
+    prompt: |
+      This circuit joins three things you have met:
+
+      - an **LDR underneath a 10 kΩ resistor**, so its voltage rises as it gets dark (lesson 9.3.1);
+      - a **comparator**, which checks that voltage against a fixed **4.5 V** (lesson 9.2.2);
+      - a **transistor switch** with an LED (lesson 7.1.4).
+
+      The light starts in an ordinary room and fades slowly toward dark.
+
+      **What does the LED do?**
+    options:
+      - { id: a, text: "It stays dark, then comes fully on at one point and stays on." }
+      - { id: b, text: "It fades in slowly, getting a little brighter as the room gets darker." }
+      - { id: c, text: "It lights in bright light and goes out in the dark." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: sensor
+      config:
+        stage: switch
+        sensor: ldr
+        start: room
+        expect:
+          - { level: dark, volts: 8.18, led: true }
+          - { level: dim, volts: 6, led: true }
+          - { level: room, volts: 3, led: false }
+          - { level: bright, volts: 0.82, led: false }
+          - { level: sun, volts: 0.18, led: false }
+      caption: "The divider's voltage is printed by its middle point, and the comparator's output by its output pin."
+    intro: |
+      **Here is the whole light-activated switch, starting in room light.** The slider sets the light.
+
+      Under the drawing are three labels: **sense**, **decide** and **drive**. Tap each one to see which parts belong to it and what that stage does.
+    tasks:
+      - id: led-lit
+        text: Make the LED light
+        event: led-on
+        caption: "The LED is fully on whenever the divider is above 4.5 V: about 6 V in dim light, about 8.18 V in the dark."
+      - id: led-dark
+        text: Make the LED go dark
+        event: led-off
+        caption: "The LED is off whenever the divider is below 4.5 V: about 3 V in room light, and less in brighter light."
+      - id: sense
+        text: Tap "sense"
+        event: stage-sense
+        caption: "Sense: the LDR and the 10 kΩ resistor turn the light into a voltage."
+      - id: decide
+        text: Tap "decide"
+        event: stage-decide
+        caption: "Decide: the comparator answers one question. Is the sensor's voltage above the threshold, yes or no?"
+      - id: drive
+        text: Tap "drive"
+        event: stage-drive
+        caption: "Drive: the transistor does the heavy lifting, switching the LED's current from the battery."
+    responses:
+      a: |
+        **Your guess: it stays dark, then comes fully on at one point. Correct.**
+
+        In room light the divider gave about 3 V, below the 4.5 V threshold, and the LED was off. In dim light it gave about 6 V, above it, and the LED was fully on. There was no half-way.
+
+        **The comparator turns a slowly changing voltage into a plain yes or no.**
+      b: |
+        **Your guess: it fades in slowly.**
+
+        The divider's voltage does change gradually. But the LED didn't follow it. Below 4.5 V it was off; above, it was fully on, with nothing between.
+
+        That is the comparator's doing. **It turns a slowly changing voltage into a plain yes or no.**
+      c: |
+        **Your guess: it lights in bright light.**
+
+        It was the other way round. With the LDR underneath, the divider's voltage rises in the dark: about 6 V in dim light and about 8.18 V in the dark. Above 4.5 V the LED came on. In bright light the voltage was low and the LED stayed off.
+
+        **The comparator turns a slowly changing voltage into a plain yes or no.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Sense, decide, drive"
+    figure:
+      scene: sensor
+      config:
+        stage: switch
+        sensor: ldr
+        start: dark
+        still: true
+        expect:
+          - { level: dark, volts: 8.18, led: true }
+      caption: "In the dark: 8.18 V from the divider, above the threshold, so the LED is on."
+    body: |
+      **Think of a relay race.** Each runner does one job, then hands the baton on. Nobody runs the whole race.
+
+      This circuit has three runners.
+
+      **1. Sense.** The LDR sits under a 10 kΩ resistor. As the light fades, its resistance grows, and the voltage at the middle point rises: about 3 V in room light, about 8.18 V in the dark. It hands on **a voltage that follows the light**.
+
+      **2. Decide.** The comparator compares that voltage, on its + input, with a fixed **threshold** on its − input. Two equal resistors across the 9 V battery make the threshold: half of 9 V, **4.5 V**, by lesson 3.1.5's rule. The comparator's output slams to one rail or the other: 9 V when the sensor is above 4.5 V, 0 V when it is below. It hands on **a plain yes or no**.
+
+      **3. Drive.** The yes goes through a **10 kΩ base resistor** to an NPN transistor. The transistor switches the LED and its 470 Ω resistor, straight from the battery. This is the same switch as the bench task in lesson 7.1.4. It hands on **light**.
+
+      Each stage is simple. The trick is in the handovers.
+
+      **Sense turns light into a voltage. Decide turns that voltage into yes or no. Drive turns yes into current.**
+    breaks: |
+      In a relay race, only one runner moves at a time. In the circuit all three stages work at once and all the time. The "handover" is just a wire carrying a voltage from one stage to the next, and it happens in far less than a thousandth of a second.
+    simpler: |
+      The sensor makes a voltage. The comparator says yes or no. The transistor switches the light.
+    deeper: |
+      This picture's comparator is ideal: its output reaches the full 9 V. A real LM358 from the starter kit stops about 1.5 V short of its top supply, so its "yes" is about 7.5 V. That is still far more than the transistor's base needs.
+
+      Because each stage hands on a voltage, you can test a finished circuit one stage at a time with a meter: the divider's middle point, then the comparator's output, then the transistor. Lesson 10.1.3 makes that a method.
+
+      The same three stages run a thermostat, a smoke alarm or a car's automatic headlights. Only the sensor and the load change.
+    another: |
+      Think of a shop at closing time. A clerk glances out of the window (sense). The manager decides: "Dark enough? Then lights on." (decide). The manager doesn't climb the ladder. The caretaker throws the big switch (drive).
+
+  - type: teach
+    title: "Why the comparator can't do it alone"
+    figure:
+      scene: sensor
+      config:
+        stage: switch
+        sensor: ldr
+        start: dark
+        direct: true
+        still: true
+        expect:
+          - { level: dark, volts: 8.18, led: true }
+      caption: "The transistor left out: the comparator's output wired straight to a 9 V lamp. In the dark, its output is high."
+    body: |
+      **Why not leave out the transistor and run the light straight from the comparator?** Its output is already 9 V when it is dark.
+
+      Here that has been tried, with a small 9 V lamp that needs about **300 mA**.
+
+      It is dark, so the comparator's output is high. **The lamp barely glows.**
+
+      A comparator's output is built to **signal**, not to **power** things. It can give only about **20 mA**. Ask for more and its output voltage collapses.
+
+      You have met this twice before. Lesson 3.3.4 found that **a divider sets a voltage but doesn't supply power**. Lesson 7.1.1 showed **a weak circuit using a transistor to switch a strong one**. The comparator is a weak circuit. The transistor is the strong arm.
+
+      Even with an LED, which needs only about 15 mA, the transistor is worth having. It keeps the comparator's output lightly loaded, so its yes stays a clean 9 V, and it lets you swap the LED for a buzzer, a relay or a lamp later.
+
+      **A comparator's output can only signal. To drive a real load, hand the signal to a transistor.**
+    simpler: |
+      The comparator gives about 20 mA at most. A lamp wants about 300 mA. The transistor supplies the difference from the battery.
+    deeper: |
+      Pushing a comparator's output past its limit does more than dim the lamp. The chip heats up, and the supply voltage can dip, which can upset the sensor and the threshold too. Some op-amps shut themselves down to protect against this; others are simply damaged.
+
+      For loads bigger than a small transistor can handle, the same idea goes one step further: the transistor drives a relay (lesson 7.3.3), and the relay switches the big load.
+    another: |
+      A referee can blow a whistle to stop a game, but can't carry an injured player off the field. That takes the stretcher team. The comparator is the referee.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: stage-order
+    question:
+      kind: order
+      prompt: |
+        **Put the light-activated switch's stages in order, from the light falling on the sensor to the LED shining.**
+      hints:
+        - "Which stage needs the light, and which needs the yes or no?"
+      items:
+        - { id: drive, text: "A transistor switches the LED's current from the battery." }
+        - { id: sense, text: "The LDR and a fixed resistor turn the light level into a voltage." }
+        - { id: led, text: "The LED lights." }
+        - { id: decide, text: "The comparator checks that voltage against the threshold." }
+      answer: [sense, decide, drive, led]
+      topLabel: "First"
+      bottomLabel: "Last"
+      correct: |
+        **Right.** Sense, then decide, then drive, then light. Each stage hands its result to the next: a voltage, then a yes or no, then a current.
+      recognized:
+        - order: [decide, sense, drive, led]
+          misconception: decides-before-sensing
+          feedback: |
+            **Not quite.** The comparator needs something to compare. The sensor's voltage has to exist first.
+
+            **Sense, decide, drive, then the LED lights.**
+        - order: [sense, drive, decide, led]
+          misconception: comparator-after-transistor
+          feedback: |
+            **Not quite.** The transistor needs a clear yes or no to switch on. That comes from the comparator, so the comparator goes before it.
+
+            **Sense, decide, drive, then the LED lights.**
+      fallback: |
+        **Not quite.** Follow the baton. The light reaches the sensor first, which makes a voltage. The comparator turns that into yes or no. The transistor turns yes into current, and the LED lights.
+
+        **Sense, decide, drive, LED.**
+      simpler: |
+        Sense, decide, drive.
+      deeper: |
+        Engineers often draw a project as boxes like these before drawing a single part. Lesson 10.1.2 reads real schematics this way.
+    variants:
+      - kind: order
+        prompt: |
+          A fan switches itself on when a room gets hot. It uses a thermistor, a comparator and a transistor.
+
+          **Order what happens, starting from the room warming up.**
+        hints:
+          - "It is the same relay race, with a different sensor and load."
+        items:
+          - { id: fan, text: "The fan spins." }
+          - { id: decide, text: "The comparator finds the voltage is above its threshold, and its output goes high." }
+          - { id: sense, text: "The thermistor's resistance falls, and the divider's voltage changes." }
+          - { id: drive, text: "The transistor turns on and passes the fan's current." }
+        answer: [sense, decide, drive, fan]
+        topLabel: "First"
+        bottomLabel: "Last"
+        correct: |
+          **Right.** The thermistor senses, the comparator decides, the transistor drives, and the fan spins. The same three stages as the light switch.
+        recognized:
+          - order: [sense, drive, decide, fan]
+            misconception: comparator-after-transistor
+            feedback: |
+              **Not quite.** The transistor only switches when it is told to. The comparator's yes must come first.
+
+              **Sense, decide, drive, then the fan spins.**
+        fallback: |
+          **Not quite.** Sensor first, then the decision, then the switch, then the load.
+
+          **Thermistor, comparator, transistor, fan.**
+        simpler: |
+          Sense, decide, drive, spin.
+        deeper: |
+          A fan is a motor, which is a coil. Lesson 7.3.2 showed it needs a flyback diode across it, in the drive stage.
+
+  - type: question
+    id: drive-it-direct
+    question:
+      kind: choice
+      figure:
+        scene: sensor
+        config:
+          stage: switch
+          sensor: ldr
+          start: dark
+          direct: true
+          hide: true
+          still: true
+      prompt: |
+        A builder leaves out the transistor and connects a small **9 V lamp** straight to the comparator's output. The lamp needs about **300 mA**.
+
+        It is dark, and the comparator's output is high.
+
+        **What happens?**
+      hints:
+        - "How much current can a comparator's output give?"
+      options:
+        - id: a
+          text: "The lamp barely glows. The comparator can give only about 20 mA."
+          correct: true
+          short: "A comparator signals. It can't supply 300 mA."
+          feedback: |
+            **Right.** The comparator's output can give only about 20 mA. The lamp wants about 300 mA, so the output voltage collapses and the lamp barely glows. A transistor between them would let the battery supply the lamp.
+        - id: b
+          text: "The lamp lights fully. The output is 9 V, and the lamp is a 9 V lamp."
+          misconception: comparator-drives-any-load
+          short: "The voltage matches, but the output can't give the current."
+          feedback: |
+            **Not quite.** The right voltage is only half of it. The output can give only about 20 mA, and the lamp needs about 300 mA.
+
+            **The lamp barely glows.**
+        - id: c
+          text: "Nothing at all. A comparator's output carries no current."
+          misconception: comparator-output-gives-no-current
+          short: "It gives a little current, about 20 mA. Too little for a lamp."
+          feedback: |
+            **Not quite.** A comparator's output can give a little current, about 20 mA. That is enough for a transistor's base, but far too little for a 300 mA lamp.
+
+            **The lamp barely glows.**
+        - id: d
+          text: "The lamp lights in daylight instead of the dark."
+          misconception: transistor-flips-the-logic
+          short: "Removing the transistor doesn't swap day and night."
+          feedback: |
+            **Not quite.** The comparator still says yes in the dark. Taking out the transistor doesn't change when it says yes, only how much current is behind it.
+
+            **The lamp barely glows.**
+      simpler: |
+        The comparator can say "on", but it can't power the lamp.
+      deeper: |
+        The current the lamp needs comes from the battery either way. With a transistor, it flows through the transistor. Without one, it would have to flow through the comparator's output, which is a small part inside a chip.
+    variants:
+      - kind: choice
+        prompt: |
+          A light-activated alarm uses a buzzer that needs **100 mA**. To save a part, the buzzer is wired straight to the comparator's output, with no transistor.
+
+          **Will this work well?**
+        hints:
+          - "Compare the buzzer's current with what a comparator's output can give."
+        options:
+          - id: a
+            text: "Yes. A comparator's output can drive anything that runs on its supply voltage."
+            misconception: comparator-drives-any-load
+            short: "Its output gives only about 20 mA. The buzzer needs 100 mA."
+            feedback: |
+              **Not quite.** Matching the voltage isn't enough. A comparator's output can give only about 20 mA, and the buzzer needs 100 mA.
+
+              **No: a transistor is needed to drive the buzzer.**
+          - id: b
+            text: "No. Its output can give only about 20 mA. A transistor should switch the buzzer."
+            correct: true
+            short: "Comparator to signal, transistor to drive."
+            feedback: |
+              **Right.** A comparator's output is for signaling, and it can give only about 20 mA. The buzzer needs five times that. A transistor switches the buzzer's current from the battery.
+          - id: c
+            text: "Yes, as long as the buzzer is at least 10 kΩ."
+            misconception: confuses-loading-rule
+            short: "A buzzer drawing 100 mA from 9 V is about 90 Ω, nowhere near 10 kΩ."
+            feedback: |
+              **Not quite.** A light load would be fine, but this isn't one. A buzzer that draws 100 mA from 9 V behaves like about 90 Ω.
+
+              **No: a transistor is needed to drive the buzzer.**
+        simpler: |
+          100 mA is far more than about 20 mA. Use a transistor.
+        deeper: |
+          An LED drawing about 15 mA is near the comparator's limit. It might just work driven directly, dimly and with the chip warm. The transistor makes it reliable.
+
+  - type: question
+    id: switch-later
+    stretch: true
+    question:
+      kind: choice
+      figure:
+        scene: sensor
+        config:
+          stage: switch
+          sensor: ldr
+          levels: [dark, dim, room]
+          start: dim
+          hide: true
+          still: true
+          expect:
+            - { level: dim, volts: 6 }
+            - { level: dark, volts: 8.18 }
+            - { level: room, volts: 3 }
+      prompt: |
+        The night-light comes on too early, while it is still only **dim**. It should wait until it is properly **dark**.
+
+        The divider gives about **3 V** in room light, about **6 V** when dim, and about **8.18 V** in the dark. The threshold is **4.5 V**.
+
+        **Which change makes the LED wait until it is dark?**
+      hints:
+        - "The LED comes on when the divider is above the threshold."
+        - "Where should the threshold sit so that 6 V is below it but 8.18 V is above it?"
+      options:
+        - id: a
+          text: "Raise the threshold to about 7 V."
+          correct: true
+          short: "6 V is below 7 V, so dim stays off. 8.18 V is above it, so dark turns on."
+          feedback: |
+            **Right.** With the threshold at about 7 V, dim light's 6 V is below it and the LED stays off. Only the dark's 8.18 V gets above it. Change the two reference resistors, or use a potentiometer for the threshold, as in lesson 3.1.6.
+        - id: b
+          text: "Lower the threshold to about 2 V."
+          misconception: threshold-direction-confused
+          short: "Then even room light's 3 V would be above it. It would come on earlier still."
+          feedback: |
+            **Not quite.** A lower threshold is easier to get above. At 2 V, even room light's 3 V would switch the LED on.
+
+            **Raise it to about 7 V**, so only the dark gets above it.
+        - id: c
+          text: "Use a bigger resistor in series with the LED."
+          misconception: drive-stage-changes-timing
+          short: "That dims the LED. It doesn't change when it comes on."
+          feedback: |
+            **Not quite.** The LED's resistor sets how bright it is. When it comes on is decided earlier, in the decide stage.
+
+            **Raise the threshold to about 7 V.**
+        - id: d
+          text: "Swap the LDR and the 10 kΩ resistor."
+          misconception: sensor-position-ignored
+          short: "That flips the direction: the LED would light in bright light."
+          feedback: |
+            **Not quite.** Swapping them flips the direction. The voltage would then rise with light, and the LED would come on in the day.
+
+            **Raise the threshold to about 7 V.**
+      simpler: |
+        Move the threshold up, between 6 V and 8.18 V.
+      deeper: |
+        In a real build, the threshold usually comes from a potentiometer, so it can be set by eye: turn the knob until the LED just goes off at the light level you choose. Real LDRs differ so much that this is easier than working it out.
+    variants:
+      - kind: choice
+        figure:
+          scene: sensor
+          config:
+            stage: switch
+            sensor: ntc
+            position: top
+            levels: [25, 40, 60]
+            start: 40
+            hide: true
+            still: true
+            expect:
+              - { level: 25, volts: 4.5 }
+              - { level: 40, volts: 6 }
+              - { level: 60, volts: 7.2 }
+        prompt: |
+          A fan switch uses a thermistor **on top** of a 10 kΩ resistor, on 9 V, so the voltage rises as it warms. The divider gives:
+
+          - **25 °C:** 4.5 V
+          - **40 °C:** about 6 V
+          - **60 °C:** about 7.2 V
+
+          The fan should stay off at 40 °C and come on by 60 °C.
+
+          **Where should the comparator's threshold be?**
+        hints:
+          - "The fan runs when the divider is above the threshold."
+        options:
+          - id: a
+            text: "About 4 V."
+            misconception: threshold-direction-confused
+            short: "That is below even 25 °C's 4.5 V. The fan would run all the time."
+            feedback: |
+              **Not quite.** At about 4 V, even an ordinary 25 °C room gives more than the threshold, and the fan would never stop.
+
+              **About 6.6 V**, between 40 °C's 6 V and 60 °C's 7.2 V.
+          - id: b
+            text: "About 6.6 V."
+            correct: true
+            short: "Between 6 V and 7.2 V: off at 40 °C, on by 60 °C."
+            feedback: |
+              **Right.** At 40 °C the divider's 6 V is below 6.6 V, so the fan stays off. By 60 °C it gives 7.2 V, above the threshold, and the fan comes on.
+          - id: c
+            text: "About 8.5 V."
+            misconception: threshold-too-far
+            short: "Above 60 °C's 7.2 V. The fan wouldn't come on until much hotter."
+            feedback: |
+              **Not quite.** 8.5 V is above what the divider gives at 60 °C, so the fan would wait until it is much hotter than that.
+
+              **About 6.6 V**, between 6 V and 7.2 V.
+        simpler: |
+          Pick a threshold between 6 V and 7.2 V.
+        deeper: |
+          Here the thermistor goes on top, because a fan should start when it is hot. A heater control would put it underneath, so the voltage rises in the cold.
+
+  - type: question
+    id: skip-the-comparator
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Someone wants to save a part. They connect the LDR divider's middle point straight to the transistor's base resistor, with no comparator.
+
+        **What goes wrong as evening slowly falls?**
+      hints:
+        - "Does the divider's voltage jump, or change gradually?"
+        - "Lesson 7.1.5: what happens to a transistor that is partly on?"
+      options:
+        - id: a
+          text: "The LED fades in slowly, and for a long while the transistor sits partly on."
+          correct: true
+          short: "A slowly changing voltage gives a slowly changing transistor. Nothing decides."
+          feedback: |
+            **Right.** The divider's voltage changes gradually, so the transistor turns on gradually. For a long time it is partly on, and the LED is half lit. The base current also loads the divider, as lesson 3.3.4 showed, which pulls its voltage down. The comparator is what turns "getting darker" into a clean "on".
+        - id: b
+          text: "Nothing. The comparator only repeated the divider's voltage."
+          misconception: comparator-is-optional
+          short: "It didn't repeat it. It turned it into yes or no."
+          feedback: |
+            **Not quite.** The comparator's output was never a copy of the divider's voltage. It was 0 V or 9 V, nothing between.
+
+            Without it, **the LED fades in slowly, with the transistor partly on for a long while.**
+        - id: c
+          text: "The LED comes on in daylight instead."
+          misconception: transistor-flips-the-logic
+          short: "The direction stays the same. It's the sharpness that is lost."
+          feedback: |
+            **Not quite.** The divider's voltage still rises in the dark, so the LED still comes on in the dark. What is lost is the clean switch.
+
+            **The LED fades in slowly, with the transistor partly on for a long while.**
+      simpler: |
+        No comparator, no decision. The LED fades in, and the transistor spends ages half on.
+      deeper: |
+        Half on doesn't harm a small LED circuit much. With a lamp or a motor, a transistor that lingers partly on runs hot, as lesson 7.1.5 found. The decide stage keeps the drive stage in its two cool states: off and fully on.
+    variants:
+      - kind: choice
+        prompt: |
+          **What job does the comparator do that the sensor divider can't do on its own?**
+        hints:
+          - "What kind of voltage does each one hand on?"
+        options:
+          - id: a
+            text: "It makes the voltage bigger, so the transistor can use it."
+            misconception: comparator-is-just-an-amplifier
+            short: "The divider already reaches 8 V in the dark. Size is not the point."
+            feedback: |
+              **Not quite.** The divider already gives about 8.18 V in the dark. The comparator's job isn't size.
+
+              **It turns a gradually changing voltage into a clean yes or no.**
+          - id: b
+            text: "It turns a gradually changing voltage into a clean yes or no."
+            correct: true
+            short: "The divider changes smoothly. The comparator snaps."
+            feedback: |
+              **Right.** The divider's voltage slides smoothly with the light. The comparator snaps to fully high or fully low, so the transistor is either off or fully on.
+          - id: c
+            text: "It supplies the current the LED needs."
+            misconception: comparator-drives-any-load
+            short: "That is the transistor's job, with the battery's current."
+            feedback: |
+              **Not quite.** The comparator can give only a small current. The battery supplies the LED through the transistor.
+
+              **The comparator turns a gradually changing voltage into a clean yes or no.**
+        simpler: |
+          The divider slides. The comparator snaps.
+        deeper: |
+          In the words of lesson 9.1.1, the divider hands on an analog signal, which can take any value, and the comparator hands on a digital one, which has only two.
+
+  - type: question
+    id: which-stage-failed
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A light-activated switch never lights. With the LDR covered, a meter shows:
+
+        - the divider's middle point: **8.2 V**
+        - the comparator's output: **9 V**
+        - the LED: **dark**
+
+        **Which stage has the fault?**
+      hints:
+        - "Which runner received the baton but didn't pass it on?"
+      options:
+        - id: a
+          text: "Sense."
+          misconception: blames-first-stage
+          short: "8.2 V in the dark is just what sense should hand on."
+          feedback: |
+            **Not quite.** The divider rises to 8.2 V when covered. Sense is doing its job.
+
+            **The fault is in drive**: the comparator says yes, but the LED stays dark.
+        - id: b
+          text: "Decide."
+          misconception: blames-middle-stage
+          short: "Its output is 9 V, a clear yes. It has done its job."
+          feedback: |
+            **Not quite.** The comparator gets 8.2 V, above the threshold, and its output is 9 V: a clear yes.
+
+            **The fault is in drive.**
+        - id: c
+          text: "Drive."
+          correct: true
+          short: "Sense and decide both pass the baton. The yes never becomes light."
+          feedback: |
+            **Right.** The divider is high and the comparator says yes. The baton was dropped in the last stage: check the base resistor, the transistor's legs, and which way round the LED is.
+      simpler: |
+        The first two stages work. The fault is in the last one.
+      deeper: |
+        Measuring between stages halves the search each time. Lesson 10.1.3 turns this into a method for any circuit.
+    variants:
+      - kind: choice
+        prompt: |
+          A light-activated switch stays dark at night. With the LDR covered:
+
+          - the divider's middle point reads **8.2 V**
+          - the comparator's output reads **0 V**
+
+          **Where should you look for the fault?**
+        hints:
+          - "The sensor's voltage is above 4.5 V. What should the comparator say?"
+        options:
+          - id: a
+            text: "The decide stage: the comparator or its threshold."
+            correct: true
+            short: "It gets a clear 'dark' but says no."
+            feedback: |
+              **Right.** The sensor hands on 8.2 V, well above the 4.5 V threshold, yet the comparator says no. Check its power pins, which input each wire goes to, and the threshold divider.
+          - id: b
+            text: "The drive stage: the transistor or the LED."
+            misconception: blames-last-stage
+            short: "The transistor never got a yes. Its stage isn't to blame yet."
+            feedback: |
+              **Not quite.** The transistor needs a yes from the comparator, and it isn't getting one. Drive might be fine.
+
+              **Look at the decide stage.**
+          - id: c
+            text: "The sense stage: the LDR."
+            misconception: blames-first-stage
+            short: "8.2 V in the dark is what a good sense stage gives."
+            feedback: |
+              **Not quite.** The divider reads 8.2 V with the LDR covered. Sense is fine.
+
+              **Look at the decide stage.**
+        simpler: |
+          Good voltage in, wrong answer out: the comparator's stage.
+        deeper: |
+          A common slip is swapping the + and − inputs. Then the comparator says yes in the light and no in the dark, the exact opposite of what you want.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A light-activated switch is three stages in a row: sense turns light into a voltage, decide turns that into yes or no, and drive turns yes into current.**
+    points:
+      - "Sense: an LDR underneath a fixed resistor, so the voltage rises in the dark."
+      - "Decide: a comparator checks that voltage against a threshold from a second divider. Its output is high or low, nothing between."
+      - "Drive: a comparator can give only about 20 mA, so a transistor switches the load from the battery."
+      - "To change when it switches, move the threshold."
+    bench:
+      text: |
+        **Build the light-activated switch.** You need an LM358, an LDR, an NPN transistor, a red LED, a 10 kΩ potentiometer, a 47 kΩ resistor, two 10 kΩ resistors, a 470 Ω resistor, a 9 V battery with a clip and a breadboard.
+
+        Seat the LM358 across the breadboard's middle gap. Its pins, counting from the notch: **pin 8** to battery +, **pin 4** to battery −. Pin 3 is the + input, pin 2 the − input, and pin 1 the output. Check them against its datasheet.
+
+        **Sense:** the 47 kΩ resistor from battery + down to the LDR, and the LDR's other leg to battery −. Join the point between them to pin 3. (The picture used 10 kΩ. On a real LM358 the bigger resistor keeps this voltage below about 7.5 V even in deep dark, inside the range its inputs handle: lesson 9.2.8.)
+
+        **Decide:** one 10 kΩ resistor from battery + to one outer leg of the potentiometer, and the other outer leg to battery −. The middle leg goes to pin 2. That is your adjustable threshold, from 0 V up to about 4.5 V.
+
+        **Drive:** the other 10 kΩ resistor from pin 1 to the transistor's base. The emitter goes to battery −. From battery +, the 470 Ω resistor and the LED in series down to the collector, with the LED's flat side toward the collector. This is lesson 7.1.4's switch.
+
+        In room light, turn the knob until the LED just goes out. Cover the LDR with your hand, and it should come on. If it flickers on the way, lesson 9.3.3 explains why.

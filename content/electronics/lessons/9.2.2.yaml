@@ -1,0 +1,648 @@
+id: "9.2.2"
+title: "The comparator"
+minutes: 6
+goal: Use an op-amp to report which of two voltages is higher.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: opamp
+      config:
+        mode: open
+        rails: [0, 9]
+        plus: 3.5
+        minus: 3
+        hide: true
+        still: true
+        expect: { out: 9, clipped: true }
+      caption: "An op-amp powered from 9 V and 0 V, with nothing joined to its output."
+    prompt: |
+      This op-amp is powered from **9 V** and **0 V** (ground). Its gain is 100,000, as in lesson 9.2.1.
+
+      - + input: **3.5 V**
+      - − input: **3 V**
+
+      **What is the output?**
+    options:
+      - { id: a, text: "0.5 V, the difference between the inputs." }
+      - { id: b, text: "About 9 V, the top of its supply." }
+      - { id: c, text: "50,000 V: the difference times 100,000." }
+      - { id: d, text: "3.5 V, the higher of the two inputs." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: opamp
+      config:
+        mode: open
+        rails: [0, 9]
+        plus: [1, 2, 2.9, 3.1, 4, 5]
+        minus: 3
+        led: true
+        expect:
+          - { plus: 1, out: 0, clipped: true }
+          - { plus: 2.9, out: 0, clipped: true }
+          - { plus: 3.1, out: 9, clipped: true }
+          - { plus: 5, out: 9, clipped: true }
+      caption: "A threshold detector. The − input holds a fixed 3 V reference. An LED and its resistor hang from the output."
+    intro: |
+      **Here is that op-amp put to work as a threshold detector.** It should light the LED whenever the input goes above **3 V**.
+
+      - The **− input** is held at a fixed **3 V**. This is the **reference**: the line the input is compared with.
+      - The **+ input** is the voltage being watched. A slider sets it.
+      - The output feeds an LED through a 1 kΩ resistor, down to 0 V.
+
+      Slide the input up and down past 3 V. Watch the output, and the line that works it out.
+    tasks:
+      - id: just-under
+        text: Set the input to 2.9 V, just under the reference
+        event: plus-2.9
+        caption: "0 V out, and the LED is dark. Only 0.1 V under the reference, yet the output is right at the bottom."
+      - id: just-over
+        text: Set the input to 3.1 V, just over the reference
+        event: plus-3.1
+        caption: "9 V out, and the LED is lit. Only 0.1 V over, yet the output is right at the top."
+      - id: well-over
+        text: Set the input to 5 V
+        event: plus-5
+        caption: "Still 9 V. A bigger difference doesn't give a bigger output. It was already at the top."
+    responses:
+      b: |
+        **Your guess: about 9 V, the top of its supply. Correct.**
+
+        Just 0.1 V over the reference sent the output to 9 V. Going well over, to 5 V, left it at 9 V. Just under the reference sent it to 0 V.
+
+        The output never sat at the difference, or anywhere near it. It was always at one end of its supply.
+
+        **With no feedback, an op-amp's output sits at one supply rail or the other. It reports which input is higher.**
+      a: |
+        **Your guess: 0.5 V, the difference.**
+
+        The difference did matter, but it was multiplied by 100,000. Just 0.1 V over the reference sent the output to 9 V. Going well over, to 5 V, left it at 9 V. Just under the reference sent it to 0 V.
+
+        The output never sat at the difference. It was always at one end of its supply.
+
+        **With no feedback, an op-amp's output sits at one supply rail or the other. It reports which input is higher.**
+      c: |
+        **Your guess: 50,000 V.**
+
+        You multiplied the right way. But the output can't go beyond its supply. Lesson 9.1.4 is about this: clipping at the rails. 0.1 V over the reference sent the output to 9 V and no further. Going well over, to 5 V, left it at 9 V. Just under the reference sent it to 0 V.
+
+        **With no feedback, an op-amp's output sits at one supply rail or the other. It reports which input is higher.**
+      d: |
+        **Your guess: 3.5 V, the higher input.**
+
+        The output doesn't copy either input. Just 0.1 V over the reference sent it to 9 V. Going well over, to 5 V, left it at 9 V. Just under the reference sent it to 0 V.
+
+        The output was always at one end of its supply.
+
+        **With no feedback, an op-amp's output sits at one supply rail or the other. It reports which input is higher.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "It only says which is higher"
+    figure:
+      scene: opamp
+      config:
+        mode: open
+        rails: [0, 9]
+        plus: [1, 2, 3, 4, 5]
+        minus: [1, 2, 3, 4, 5]
+        start: { plus: 2, minus: 4 }
+        led: true
+        expect:
+          - { plus: 2, minus: 4, out: 0, diff: -2 }
+          - { plus: 5, minus: 4, out: 9, diff: 1 }
+          - { plus: 5, minus: 1, out: 9, diff: 4 }
+      caption: "Both inputs on sliders. Try any pair."
+    body: |
+      **Go back to the balance from lesson 9.2.1.** Put one voltage in each pan. The balance doesn't settle at a slight tilt. It **thumps down on whichever side is heavier**, all the way.
+
+      An op-amp used with nothing fed back from its output does the same. It is called a **comparator**.
+
+      - **+ input higher**: the output goes to the **top** of its supply. Here, 9 V.
+      - **− input higher**: the output goes to the **bottom**. Here, 0 V.
+
+      **The output is not the difference between the inputs.** Try it with the sliders:
+
+      - + at 5 V, − at 4 V: the difference is 1 V. The output is **9 V**.
+      - + at 5 V, − at 1 V: the difference is 4 V. The output is still **9 V**.
+
+      Why? Even 0.001 V of difference, times 100,000, asks for 100 V. Every difference you can set here asks for far more than the supply can give, so the output always ends up at one rail.
+
+      So a comparator's output has only two levels, high or low. It answers one question: **which input is higher?**
+    breaks: |
+      A balance with equal weights hangs level. A comparator with exactly equal inputs has nothing to amplify, so this picture shows 0 V. A real one is never perfectly balanced inside, and with equal inputs it could end up at either rail. Real circuits never rely on the inputs being exactly equal.
+    simpler: |
+      + higher: output at the top. − higher: output at the bottom. Nothing in between.
+    deeper: |
+      Two levels and nothing between is what lesson 9.1.1 called a digital signal. A comparator turns an analog question, "how high is this voltage?", into a digital answer: "above the line" or "below it".
+
+      There are chips made only for this job, sold as **comparators**. They switch faster than an op-amp, and their outputs are built to feed digital chips. For slow jobs, like a light or temperature alarm, an ordinary op-amp works well.
+    another: |
+      Think of a referee calling a race at the finish line. The referee doesn't announce "by 3 centimeters". There are only two possible calls: this runner won, or that one did.
+
+  - type: teach
+    title: "Building a threshold detector"
+    figure:
+      scene: opamp
+      config:
+        mode: open
+        rails: [0, 9]
+        plus: 3
+        minus: [1, 2, 2.9, 3.1, 4, 5]
+        start: { minus: 2 }
+        led: true
+        expect:
+          - { minus: 2, out: 9, clipped: true }
+          - { minus: 4, out: 0, clipped: true }
+      caption: "The inputs swapped: now the reference is on +, and the watched voltage on −."
+    body: |
+      A **threshold detector** needs two things:
+
+      - **the voltage to watch**, such as a battery's voltage, or the voltage from a light sensor;
+      - **a reference**: a steady voltage at the line you care about.
+
+      The reference usually comes from a **voltage divider**. Lesson 3.1.5 gave its rule: V out = V in × R2 ÷ (R1 + R2). From a 9 V supply, 20 kΩ on top and 10 kΩ below gives 9 × 10 ÷ 30 = **3 V**.
+
+      **Which input gets which decides what the LED means.**
+
+      - Watched voltage on **+**, reference on **−**: the output goes high when the voltage rises **above** the line. That was the experiment.
+      - Watched voltage on **−**, reference on **+**: the output goes high when the voltage falls **below** the line. That is this picture. Slide the input and see.
+
+      The second way suits a **low-battery warning**: the LED comes on when the battery sinks below its reference.
+
+      **A comparator plus a reference turns "is it above the line?" into an LED that is on or off.**
+    simpler: |
+      Watched voltage on +: LED on above the line. Watched voltage on −: LED on below it.
+    deeper: |
+      Lesson 9.3.2 builds a complete light-activated switch this way, with a light sensor making the watched voltage.
+
+      A watched voltage that wobbles right at the line causes a problem: the output flickers on and off with each wobble. Lesson 9.3.3 cures it with hysteresis.
+
+      The LED here takes only a few milliamps, which an op-amp's output can supply. A lamp or motor needs a transistor to do the heavy lifting.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: output-is-not-the-difference
+    question:
+      kind: choice
+      figure:
+        scene: opamp
+        config:
+          mode: open
+          rails: [0, 9]
+          plus: 4.2
+          minus: 4
+          hide: true
+          still: true
+          expect: { out: 9, diff: 0.2, clipped: true }
+      prompt: |
+        A comparator is powered from **9 V** and **0 V**.
+
+        Its + input is at **4.2 V** and its − input at **4 V**.
+
+        **What is its output?**
+      hints:
+        - "Which input is higher?"
+      options:
+        - id: a
+          text: "About 9 V"
+          correct: true
+          short: "+ is higher, so the output goes to the top rail."
+          feedback: |
+            **Right.** The + input is higher, so the output goes all the way to the top of its supply. 100,000 × 0.2 V would be 20,000 V, far more than 9 V can give.
+        - id: b
+          text: "0.2 V, the difference"
+          misconception: output-equals-difference
+          short: "The difference is multiplied by 100,000, so the output hits the rail."
+          feedback: |
+            **Not quite.** The difference is 0.2 V, but the op-amp multiplies it by 100,000. That asks for far more than the supply can give.
+
+            **+ is higher, so the output is at the top: about 9 V.**
+        - id: c
+          text: "20,000 V"
+          misconception: ignores-the-rails
+          short: "The output can't go beyond its 9 V supply."
+          feedback: |
+            **Not quite.** That is what the sum asks for. But an output can't go beyond its supply.
+
+            **It stops at the top: about 9 V.**
+        - id: d
+          text: "4.2 V, the higher input"
+          misconception: output-copies-input
+          short: "The output doesn't copy an input. It goes to a rail."
+          feedback: |
+            **Not quite.** A comparator doesn't pass either input through. It reports which is higher by going to one end of its supply.
+
+            **+ is higher, so the output is about 9 V.**
+      simpler: |
+        + is higher. The output goes to the top: 9 V.
+      deeper: |
+        The same 9 V would come out for + at 4.0001 V or + at 8 V. The size of the difference doesn't show up in the output at all.
+    variants:
+      - kind: choice
+        prompt: |
+          Two comparators run from the same **9 V** and **0 V** supply.
+
+          - The first has **6 V** on + and **2 V** on −.
+          - The second has **2.5 V** on + and **2 V** on −.
+
+          **How do their outputs compare?**
+        hints:
+          - "In each one, which input is higher?"
+        options:
+          - id: a
+            text: "The first is about eight times higher, because its difference is eight times bigger."
+            misconception: output-equals-difference
+            short: "Both differences ask for far more than 9 V, so both outputs sit at 9 V."
+            feedback: |
+              **Not quite.** The differences are 4 V and 0.5 V. Times 100,000, both ask for far more than the supply can give.
+
+              **Both outputs are the same: about 9 V.**
+          - id: b
+            text: "They are the same, about 9 V each."
+            correct: true
+            short: "In both, + is higher. That is all a comparator reports."
+            feedback: |
+              **Right.** In both comparators the + input is higher, so both outputs go to the top rail. A comparator tells you which input is higher, not by how much.
+          - id: c
+            text: "The first is 4 V and the second 0.5 V."
+            misconception: output-equals-difference
+            short: "Those are the differences. The outputs go to a rail."
+            feedback: |
+              **Not quite.** Those are the differences between the inputs. The op-amp multiplies them by 100,000, and the supply stops both outputs at the top.
+
+              **Both outputs are the same: about 9 V.**
+        simpler: |
+          + is higher in both, so both are at 9 V.
+        deeper: |
+          This is the strength of a comparator. A sensor voltage can wander a long way above the line, and the answer stays the same clean "yes".
+
+  - type: question
+    id: which-input-gets-the-sensor
+    question:
+      kind: choice
+      prompt: |
+        A light sensor's voltage **rises** as the room gets darker. You want an LED to come on when that voltage goes **above** a 2.5 V reference.
+
+        The LED hangs from the comparator's output.
+
+        **How should the two voltages be connected?**
+      hints:
+        - "The output goes high when the + input is the higher one."
+      options:
+        - id: a
+          text: "The sensor voltage to the + input, the reference to the − input."
+          correct: true
+          short: "The output goes high when + is higher, so when the sensor passes 2.5 V."
+          feedback: |
+            **Right.** The output goes high whenever + is higher than −. With the sensor on + and 2.5 V on −, that happens as soon as the sensor voltage passes 2.5 V.
+        - id: b
+          text: "The sensor voltage to the − input, the reference to the + input."
+          misconception: inputs-swapped
+          short: "That lights the LED when the sensor is below 2.5 V: in the light."
+          feedback: |
+            **Not quite.** With the sensor on −, the output goes high when the sensor is **below** the reference. The LED would come on in the light and go off in the dark.
+
+            **Sensor to +, reference to −.**
+        - id: c
+          text: "The sensor voltage to the + input, the reference to the top supply pin."
+          misconception: inputs-are-power-pins
+          short: "The supply pin powers the chip. The reference needs the − input."
+          feedback: |
+            **Not quite.** The supply pins power the chip. The comparator can only compare the two voltages on its two inputs.
+
+            **Sensor to +, reference to −.**
+        - id: d
+          text: "Either way round. The comparator only cares how big the difference is."
+          misconception: direction-does-not-matter
+          short: "It cares which input is higher. Swapping them reverses the answer."
+          feedback: |
+            **Not quite.** A comparator reports **which** input is higher. Swap them and the LED does the opposite.
+
+            **Sensor to +, reference to −.**
+      simpler: |
+        LED on when the sensor is above the line: sensor on +.
+      deeper: |
+        Lesson 9.3.2 builds this circuit with a real light sensor and a transistor to drive the LED.
+    variants:
+      - kind: choice
+        prompt: |
+          A **low-battery warning** watches a battery's voltage. An LED on the comparator's output should light when the battery falls **below** a 6 V reference.
+
+          **Which input does the battery's voltage go to?**
+        hints:
+          - "The output goes high when the + input is higher than the − input."
+        options:
+          - id: a
+            text: "The + input, with the 6 V reference on −."
+            misconception: inputs-swapped
+            short: "That lights the LED while the battery is above 6 V: the healthy case."
+            feedback: |
+              **Not quite.** With the battery on +, the output is high while the battery is **above** 6 V. The LED would be lit while the battery is fine, and go out when it runs low.
+
+              **The battery goes to the − input, with the reference on +.**
+          - id: b
+            text: "The − input, with the 6 V reference on +."
+            correct: true
+            short: "Then the output goes high when the battery drops below 6 V."
+            feedback: |
+              **Right.** With the reference on + and the battery on −, the output is high only when 6 V is higher than the battery. That is when the battery has sunk below 6 V.
+          - id: c
+            text: "Either input. A comparator lights the LED whenever the two differ."
+            misconception: direction-does-not-matter
+            short: "It reports which is higher, so the order matters."
+            feedback: |
+              **Not quite.** A comparator's output depends on **which** input is higher, not just whether they differ. The two ways round give opposite answers.
+
+              **The battery goes to the − input, with the reference on +.**
+        simpler: |
+          LED on below the line: the watched voltage goes on −.
+        deeper: |
+          A battery's voltage is usually too high to feed in directly, so it goes through a divider first. Then the reference is set to match the divided-down level.
+
+  - type: question
+    id: set-the-reference
+    stretch: true
+    question:
+      kind: numeric
+      prompt: |
+        A comparator's reference comes from a divider across a **9 V** supply.
+
+        - Top resistor (R1): **20 kΩ**
+        - Bottom resistor (R2): **10 kΩ**
+
+        The reference is taken from the point between them.
+
+        **What is the reference voltage?**
+      template: "Reference = {v}"
+      blanks:
+        - { id: v, answer: 3, tolerance: 0.05, unit: V }
+      hints:
+        - "Lesson 3.1.5: V out = V in × R2 ÷ (R1 + R2)."
+        - "R1 + R2 = 30 kΩ. The bottom resistor has 10 of the 30."
+      correct: |
+        **Right: 3 V.**
+
+        V out = 9 V × 10 kΩ ÷ (20 kΩ + 10 kΩ) = 9 × 10 ÷ 30 = 3 V.
+      recognized:
+        - when: { v: 6 }
+          misconception: uses-top-resistor
+          feedback: |
+            **Not quite.** 6 V is the share across the **top** resistor. The reference is taken across the bottom one, R2.
+
+            9 × 10 ÷ 30 = **3 V**.
+        - when: { v: 4.5 }
+          misconception: divider-always-halves
+          feedback: |
+            **Not quite.** A divider only halves the supply when its two resistors are equal. Here the bottom one has 10 kΩ of the 30 kΩ total.
+
+            9 × 10 ÷ 30 = **3 V**.
+        - when: { v: 0.5 }
+          misconception: ratio-without-supply
+          feedback: |
+            **Not quite.** 0.5 is R2 ÷ R1. The rule uses the total, and then multiplies by the supply.
+
+            9 × 10 ÷ (20 + 10) = **3 V**.
+      fallback: |
+        **Not quite.** Lesson 3.1.5's rule: V out = V in × R2 ÷ (R1 + R2).
+
+        9 V × 10 kΩ ÷ 30 kΩ = **3 V**.
+      simpler: |
+        The bottom resistor's share of the total, times the supply: 10 of 30 is a third, and a third of 9 V is 3 V.
+      deeper: |
+        The comparator's input takes almost no current, so it doesn't load the divider. Lesson 3.3.4's sagging doesn't happen here, and the reference stays at 3 V.
+    variants:
+      - kind: numeric
+        prompt: |
+          A threshold detector runs from **5 V**. Its reference divider has **10 kΩ** on top and **15 kΩ** on the bottom.
+
+          **What voltage does the reference sit at?**
+        template: "Reference = {v}"
+        blanks:
+          - { id: v, answer: 3, tolerance: 0.05, unit: V }
+        hints:
+          - "V out = V in × R2 ÷ (R1 + R2), with R2 the bottom resistor."
+        correct: |
+          **Right: 3 V.**
+
+          5 V × 15 kΩ ÷ (10 kΩ + 15 kΩ) = 5 × 15 ÷ 25 = 3 V.
+        recognized:
+          - when: { v: 2 }
+            misconception: uses-top-resistor
+            feedback: |
+              **Not quite.** 2 V is the share across the **top** resistor. The reference is across the bottom one.
+
+              5 × 15 ÷ 25 = **3 V**.
+          - when: { v: 2.5 }
+            misconception: divider-always-halves
+            feedback: |
+              **Not quite.** The resistors are not equal, so the supply is not split in half.
+
+              5 × 15 ÷ 25 = **3 V**.
+          - when: { v: 7.5 }
+            misconception: divides-by-one-resistor
+            feedback: |
+              **Not quite.** 7.5 is 5 × 15 ÷ 10. Divide by the **total**, 25 kΩ, not by the top resistor alone. A divider can never give more than its supply.
+
+              5 × 15 ÷ 25 = **3 V**.
+        fallback: |
+          **Not quite.** Use V out = V in × R2 ÷ (R1 + R2).
+
+          5 V × 15 kΩ ÷ 25 kΩ = **3 V**.
+        simpler: |
+          15 of 25 is three fifths. Three fifths of 5 V is 3 V.
+        deeper: |
+          Swap in a potentiometer, as in lesson 3.1.6, and the reference becomes adjustable. Many real alarms have a small trimmer pot for setting the threshold.
+
+  - type: question
+    id: just-below-the-reference
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: opamp
+        config:
+          mode: open
+          rails: [0, 9]
+          plus: 2.99
+          minus: 3
+          led: true
+          hide: true
+          still: true
+          expect: { out: 0, clipped: true }
+      prompt: |
+        A threshold detector has a **3 V** reference on its − input. The watched voltage on + is **2.99 V**.
+
+        **What is the LED doing?**
+      hints:
+        - "Which input is higher, even by a little?"
+      options:
+        - id: a
+          text: "It is off. The output is at 0 V."
+          correct: true
+          short: "− is higher, so the output is at the bottom rail."
+          feedback: |
+            **Right.** The − input is higher, even if only by 0.01 V. So the output goes to the bottom of its supply, 0 V, and the LED is dark.
+        - id: b
+          text: "It glows dimly, because the input is almost at the reference."
+          misconception: output-follows-input-gradually
+          short: "A comparator has no in-between. Almost there still counts as below."
+          feedback: |
+            **Not quite.** A comparator doesn't fade in. 0.01 V below the reference, times 100,000, sends the output all the way down.
+
+            **The LED is off, and the output is at 0 V.**
+        - id: c
+          text: "It is fully lit, because the two inputs are close enough."
+          misconception: close-counts-as-equal
+          short: "There is no 'close enough'. − is higher, so the output is low."
+          feedback: |
+            **Not quite.** The comparator sees the 0.01 V gap clearly. − is higher, so the output is low.
+
+            **The LED is off, and the output is at 0 V.**
+      simpler: |
+        Below the line, even just: output low, LED off.
+      deeper: |
+        At 3.01 V the LED would be fully lit. A change of 0.02 V flips it completely. That sharpness is what makes a comparator useful, and it is also why noise near the line causes flicker.
+    variants:
+      - kind: choice
+        prompt: |
+          A threshold detector's reference is **3 V**. Its watched voltage creeps slowly up from **1 V** to **5 V**.
+
+          **What does the LED do along the way?**
+        hints:
+          - "Is there anything between the output's two levels?"
+        options:
+          - id: a
+            text: "It slowly gets brighter all the way from 1 V to 5 V."
+            misconception: output-follows-input-gradually
+            short: "A comparator's output has only two levels."
+            feedback: |
+              **Not quite.** A comparator's output has no in-between. It sits at 0 V until the input passes 3 V, then jumps to the top.
+
+              **The LED stays dark until just past 3 V, then comes fully on.**
+          - id: b
+            text: "It stays dark until the input passes 3 V, then comes fully on at once."
+            correct: true
+            short: "Below the line: off. Past it: fully on."
+            feedback: |
+              **Right.** Below 3 V the − input is higher and the output sits at 0 V. The moment the input passes 3 V, the output jumps to the top and stays there all the way to 5 V.
+          - id: c
+            text: "It flashes on at exactly 3 V, then goes off again."
+            misconception: lit-only-when-equal
+            short: "It stays on for every input above the reference."
+            feedback: |
+              **Not quite.** The output stays high for **every** input above the reference, not only at the crossing.
+
+              **The LED stays dark until just past 3 V, then comes fully on.**
+        simpler: |
+          Off, off, off, then on, on, on. The switch happens at 3 V.
+        deeper: |
+          Plot output against input and you get a step: flat at 0 V, a straight jump at 3 V, flat at 9 V. An amplifier with feedback, from lesson 9.2.3 on, gives a sloping straight line instead.
+
+  - type: question
+    id: smallest-difference-to-switch
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A comparator has a gain of **100,000**. It runs from **9 V** and **0 V**, and its output starts at 0 V.
+
+        **How big a difference between the inputs is just enough to send the output all the way up to 9 V?**
+      template: "Difference = {d}"
+      blanks:
+        - { id: d, answer: 90, tolerance: 1, unit: µV }
+      hints:
+        - "Gain × difference = output. Here the output is 9 V."
+        - "So the difference is 9 V ÷ 100,000. Then turn volts into microvolts: × 1,000,000."
+      correct: |
+        **Right: 90 µV.**
+
+        9 V ÷ 100,000 = 0.00009 V, which is 90 µV: 90 millionths of a volt. Any difference bigger than that puts the output at the rail.
+      recognized:
+        - when: { d: 0.00009 }
+          misconception: forgets-unit-change
+          feedback: |
+            **Nearly.** 0.00009 is right in **volts**. The answer box asks for microvolts. 1 V is 1,000,000 µV.
+
+            0.00009 V = **90 µV**.
+        - when: { d: 900000 }
+          misconception: multiplies-instead-of-divides
+          feedback: |
+            **Not quite.** 900,000 is 9 × 100,000. Here you know the output and want the difference, so divide: 9 V ÷ 100,000.
+
+            That is 0.00009 V, or **90 µV**.
+        - when: { d: 9 }
+          misconception: output-equals-difference
+          feedback: |
+            **Not quite.** The difference is multiplied by 100,000, so it only needs to be a tiny fraction of 9 V.
+
+            9 V ÷ 100,000 = 0.00009 V = **90 µV**.
+      fallback: |
+        **Not quite.** The output is gain × difference, so the difference is output ÷ gain.
+
+        9 V ÷ 100,000 = 0.00009 V. In microvolts, that is **90 µV**.
+      simpler: |
+        9 ÷ 100,000 = 0.00009 V = 90 µV.
+      deeper: |
+        Real comparators have tiny inside imbalances, often bigger than 90 µV, and real input voltages carry noise of that size too. So in practice the output is never seen sitting in between. It is at one rail or the other.
+    variants:
+      - kind: numeric
+        prompt: |
+          An op-amp with a gain of **200,000** is used as a comparator, running from **5 V** and **0 V**.
+
+          **What is the smallest input difference that takes its output from 0 V to the full 5 V?**
+        template: "Difference = {d}"
+        blanks:
+          - { id: d, answer: 25, tolerance: 0.5, unit: µV }
+        hints:
+          - "Difference = output ÷ gain."
+          - "5 ÷ 200,000 in volts, then × 1,000,000 for microvolts."
+        correct: |
+          **Right: 25 µV.**
+
+          5 V ÷ 200,000 = 0.000025 V, which is 25 µV.
+        recognized:
+          - when: { d: 0.000025 }
+            misconception: forgets-unit-change
+            feedback: |
+              **Nearly.** That is right in volts. The box wants microvolts.
+
+              0.000025 V = **25 µV**.
+          - when: { d: 1000000 }
+            misconception: multiplies-instead-of-divides
+            feedback: |
+              **Not quite.** That is 5 × 200,000. You know the output and want the difference, so divide.
+
+              5 V ÷ 200,000 = 0.000025 V = **25 µV**.
+        fallback: |
+          **Not quite.** Difference = output ÷ gain.
+
+          5 V ÷ 200,000 = 0.000025 V = **25 µV**.
+        simpler: |
+          5 ÷ 200,000 = 0.000025 V = 25 µV.
+        deeper: |
+          The bigger the gain, the smaller the difference that tips the output over. A more sensitive balance tips at a lighter touch.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **An op-amp with no feedback is a comparator. Its output sits at one supply rail or the other, telling you which input is higher.**
+    points:
+      - "+ higher: output at the top. − higher: output at the bottom. The output is never the difference."
+      - "A threshold detector compares a watched voltage with a steady reference, often made by a divider."
+      - "Watched voltage on +: high when it is above the line. On −: high when it is below."
+    bench:
+      text: |
+        **Build a threshold detector on a 9 V battery.** You need an LM358 op-amp chip, four 10 kΩ resistors, a 10 kΩ potentiometer, a 1 kΩ resistor, an LED and a breadboard.
+
+        The LM358 holds two op-amps. Check its datasheet's pin drawing. On most, pin 8 is the + supply, pin 4 is 0 V, and the first op-amp uses pins 1 (output), 2 (− input) and 3 (+ input).
+
+        - **Power:** pin 8 to battery +, pin 4 to battery −.
+        - **Reference:** three 10 kΩ resistors in series across the battery. The point with one resistor below it is at about 3 V. Join it to pin 2.
+        - **Watched voltage:** the fourth 10 kΩ resistor from battery + to one end of the pot, and the pot's other end to battery −. Join the wiper to pin 3. It can now go from 0 V to about 4.5 V.
+        - **Output:** pin 1 to the 1 kΩ resistor, then the LED's long leg, and its short leg to battery −.
+
+        Turn the pot slowly. The LED stays dark, then snaps on as the wiper passes about 3 V. Measure the wiper voltage with your meter at the moment it switches.

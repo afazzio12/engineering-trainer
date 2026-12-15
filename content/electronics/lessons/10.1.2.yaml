@@ -1,0 +1,583 @@
+id: "10.1.2"
+title: "Reading a real schematic in blocks"
+minutes: 6
+goal: Break an unfamiliar schematic into power, input, decision and output sections.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: blocks
+      config:
+        layout: nightlight
+      caption: "A complete circuit with about a dozen parts."
+    prompt: |
+      Here is a whole circuit, drawn the way you would find it in a project book. It has a battery, a regulator, a light sensor, a comparator, a transistor, an LED and several resistors.
+
+      You have met most of these parts one at a time. You have never seen them all together.
+
+      **Can you say what this circuit does before you work out every voltage and current in it?**
+    options:
+      - { id: a, text: "No. You have to work through every part first, starting at the battery." }
+      - { id: b, text: "Yes, roughly. It splits into a few sections, each with one job, and those give it away." }
+      - { id: c, text: "Only if you have seen this exact circuit before." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: blocks
+      config:
+        layout: nightlight
+        outline: true
+    intro: |
+      **Tap each part of the drawing.** The picture outlines the section you tapped and says what its job is.
+
+      There are four sections. Find them all.
+    tasks:
+      - id: power
+        text: Find the power section
+        event: block-power
+        caption: "Power: the battery and a regulator, the part lesson 8.3.5 covers. It feeds every other section a steady 5 V."
+      - id: input
+        text: Find the input section
+        event: block-input
+        caption: "Input: a light sensor in a divider, as in lessons 3.1.5 and 9.3.1. It turns the light level into a voltage."
+      - id: decide
+        text: Find the decision section
+        event: block-decide
+        caption: "Decision: the comparator from lesson 9.2.2. It asks one yes-or-no question: is it dark enough?"
+      - id: output
+        text: Find the output section
+        event: block-output
+        caption: "Output: a transistor switch, as in Chapter 7, and the LED it lights."
+    responses:
+      b: |
+        **Your guess: yes, roughly, because it splits into sections. Correct.**
+
+        Four taps were enough. Power feeds everything. The input turns light into a voltage. The decision asks "is it dark?". The output lights the LED.
+
+        So it is a **night-light**, and you knew that without working out a single current.
+
+        **Read a schematic by its blocks first. Each block does one job, and the jobs tell the story.**
+      a: |
+        **Your guess: no, you have to work through every part first.**
+
+        Four taps were enough. Power feeds everything. The input turns light into a voltage. The decision asks "is it dark?". The output lights the LED.
+
+        So it is a **night-light**, and you knew that without working out a single current. Those sums still matter, but later, and only for the block you are working on.
+
+        **Read a schematic by its blocks first. Each block does one job, and the jobs tell the story.**
+      c: |
+        **Your guess: only if you have seen this exact circuit.**
+
+        You hadn't, and four taps were still enough. Power feeds everything. The input turns light into a voltage. The decision asks "is it dark?". The output lights the LED.
+
+        Each block is something you have met before. Only the combination was new.
+
+        **Read a schematic by its blocks first. Each block does one job, and the jobs tell the story.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Read the stages before the steps"
+    figure:
+      scene: blocks
+      config:
+        layout: nightlight
+        labels: true
+      caption: "The night-light with all four blocks named."
+    body: |
+      **Think of a recipe for lasagna.** Before reading every step, you skim the stages: make the sauce, cook the pasta, layer it up, bake it. Then you know what each step is *for*.
+
+      A schematic reads the same way. Most small circuits have the same four stages.
+
+      - **Power:** batteries, switches, regulators. It feeds everything else.
+      - **Input:** what senses the world. Sensors, buttons, microphones.
+      - **Decision:** what makes up the circuit's mind. "Is it dark enough?", "Was the button pressed?"
+      - **Output:** what acts on the world. LEDs, motors, buzzers, speakers, and the transistor that switches them.
+
+      **How to find them:**
+
+      1. Find the power first. Look for the battery and follow its two wires out. They usually run along the top and bottom of the drawing.
+      2. Find the parts that touch the outside world. The ones that sense are input. The ones that act are output.
+      3. Whatever sits between them is the decision.
+
+      Signals usually flow from left to right: input, then decision, then output.
+
+      **You don't need to understand every part before you understand the circuit.** Each block can be a closed box at first: you know what goes in and what comes out. You open a box only when you need to: to change it, or to find a fault in it.
+    breaks: |
+      Recipes always have their stages in a fixed order. Circuits don't always split so neatly. A big one may have several inputs, a decision block made of many parts, or two outputs. And in some circuits one part does two jobs. The four names are a starting point, not a law.
+    simpler: |
+      Find the power, the input, the output, and the decision between them. Then you know what the circuit is for.
+    deeper: |
+      Engineers call this a **block diagram**: boxes with one job each, joined by arrows showing which way the signal goes. Big designs are drawn as block diagrams first, and each box gets its own schematic later.
+
+      The four names here are the simplest version. Larger systems often split "decision" further, into blocks that amplify, filter or count.
+
+  - type: teach
+    title: "Blocks are named by their job"
+    figure:
+      scene: sort
+      config:
+        buckets:
+          - { id: power, label: Power, tone: clay }
+          - { id: input, label: Input, tone: glow }
+          - { id: decide, label: Decision, tone: leaf }
+          - { id: output, label: Output, tone: glow }
+        items:
+          - id: regulator
+            text: "A 5 V regulator"
+            bucket: power
+            why: "It takes the battery's voltage and hands the rest of the circuit a steady 5 V."
+          - id: mic
+            text: "A microphone"
+            bucket: input
+            why: "It turns sound from the outside world into a small voltage."
+          - id: compare
+            text: "A comparator checking whether a sensor's voltage is above a set point"
+            bucket: decide
+            why: "It answers a yes-or-no question about the input."
+          - id: fan
+            text: "A motor that spins a fan"
+            bucket: output
+            why: "It acts on the outside world."
+          - id: button
+            text: "A push button with a pull-down resistor"
+            bucket: input
+            why: "It gives a clear high or low, as lesson 7.3.4 showed, so the circuit knows when a person presses it."
+          - id: battery
+            text: "Four AA cells and an on-off switch"
+            bucket: power
+            why: "They feed every other block."
+          - id: speaker
+            text: "A speaker"
+            bucket: output
+            why: "It turns a signal into sound in the outside world."
+      caption: "Sort each card into the block it belongs to."
+    body: |
+      **Sort the cards above.** Each is a part, or a small group of parts, from some gadget.
+
+      Now compare the night-light with a different circuit: a **door alarm**.
+
+      - **Power:** a 9 V battery.
+      - **Input:** a button with a pull-down resistor, from lesson 7.3.4.
+      - **Decision:** a transistor. Its base takes the button's tiny current, and it decides whether the big current flows.
+      - **Output:** a buzzer.
+
+      In the night-light, the transistor belongs to the **output** block: the comparator has already decided, and the transistor just does the heavy lifting. In the alarm there is no comparator, so the transistor is where the decision is made.
+
+      **A block is named by the job it does, not by the parts in it.** So ask "what is this group of parts for?", not "what is this part?".
+    simpler: |
+      Senses the world: input. Acts on the world: output. Feeds everything: power. Makes up its mind: decision.
+    deeper: |
+      The same idea runs all the way up. A phone has power blocks (battery, charger), input blocks (touchscreen, microphone, camera), a decision block (the processor) and output blocks (screen, speaker, radio). Each of those is itself built from smaller blocks.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: which-block-is-the-button
+    question:
+      kind: choice
+      figure:
+        scene: blocks
+        config:
+          layout: alarm
+        caption: "A door alarm."
+      prompt: |
+        This door alarm has a battery, a button with a 10 kΩ resistor to ground, a transistor with a 1 kΩ base resistor, and a buzzer.
+
+        **Which block do the button and its 10 kΩ resistor belong to?**
+      hints:
+        - "Does the button sense the world or act on it?"
+      options:
+        - id: a
+          text: "Input"
+          correct: true
+          short: "The button senses a person. The resistor gives it a clear high or low."
+          feedback: |
+            **Right.** The button is how the outside world, a person or a door, gets into the circuit. The pull-down resistor makes sure the input is a clear low when nobody is pressing, as lesson 7.3.4 showed.
+        - id: b
+          text: "Power. The resistor connects to the battery's − wire."
+          misconception: joined-to-a-rail-means-power
+          short: "Almost every part joins a rail. That doesn't make it power."
+          feedback: |
+            **Not quite.** Nearly every part touches the + or − wire somewhere. That doesn't make it part of the power block. The question is the job.
+
+            The button senses a person, so it is **input**.
+        - id: c
+          text: "Output. Pressing it is what makes the noise."
+          misconception: block-by-effect-not-job
+          short: "It starts the chain, but the buzzer makes the noise."
+          feedback: |
+            **Not quite.** Pressing it starts the chain of events, but the part that acts on the world is the buzzer.
+
+            The button senses a person, so it is **input**.
+        - id: d
+          text: "Decision. It decides whether the alarm goes off."
+          misconception: block-by-effect-not-job
+          short: "The person decides. The button only reports it."
+          feedback: |
+            **Not quite.** The button only reports what a person did. In this circuit the transistor takes that report and decides whether the big current flows.
+
+            The button is **input**.
+      simpler: |
+        It senses something from the world. That makes it input.
+      deeper: |
+        A real door alarm usually uses a magnetic switch on the door frame instead of a push button. It is still input: a different sensor doing the same job.
+    variants:
+      - kind: choice
+        figure:
+          scene: blocks
+          config:
+            layout: nightlight
+          caption: "The night-light."
+        prompt: |
+          In the night-light, a 10 kΩ resistor and a light sensor sit one above the other between the + and − wires. The point between them goes to the comparator.
+
+          **Which block are they?**
+        hints:
+          - "What do they turn into a voltage?"
+        options:
+          - id: a
+            text: "Input"
+            correct: true
+            short: "They turn the light level into a voltage."
+            feedback: |
+              **Right.** Together they are a divider whose voltage changes with the light. They sense the world, so they are input.
+          - id: b
+            text: "Power. They are joined across the battery."
+            misconception: joined-to-a-rail-means-power
+            short: "Being across the battery doesn't make them power."
+            feedback: |
+              **Not quite.** They are joined across the supply, but so is nearly everything. Their job is to sense light.
+
+              They are **input**.
+          - id: c
+            text: "Decision. They decide when it is dark."
+            misconception: block-by-effect-not-job
+            short: "They report the light. The comparator decides."
+            feedback: |
+              **Not quite.** They only report the light level, as a voltage. The comparator compares that with the threshold and decides.
+
+              They are **input**.
+        simpler: |
+          Sensor plus resistor: input.
+        deeper: |
+          The divider's fixed resistor is as much a part of the input block as the sensor. On its own, a changing resistance isn't a voltage. The pair makes it one, as lesson 3.1.5 showed.
+
+  - type: question
+    id: understand-without-every-part
+    question:
+      kind: choice
+      prompt: |
+        A schematic shows a battery and regulator, a **microphone** on the left, a **speaker** on the right, and between them a chip you have never heard of, with a few resistors and capacitors around it.
+
+        **What can you say about the circuit?**
+      hints:
+        - "Which blocks can you name without knowing the chip?"
+      options:
+        - id: a
+          text: "Roughly what it does: sound comes in, something happens to it, and sound comes out. Probably it makes it louder."
+          correct: true
+          short: "Input, output and power tell the story. The chip is the decision box."
+          feedback: |
+            **Right.** You can name three blocks at a glance. Sound in, sound out: the chip in the middle does something to the sound, and the likeliest thing is making it louder. You would open that box only if you needed to.
+        - id: b
+          text: "Nothing yet. You need to look up the chip and work through every part first."
+          misconception: must-understand-every-part
+          short: "The blocks tell you the outline without the details."
+          feedback: |
+            **Not quite.** That is the habit this lesson is breaking. The microphone, speaker and battery already tell the story: sound in, sound out, powered.
+
+            You know **roughly what it does** before you look anything up.
+        - id: c
+          text: "It is certainly a radio, because it has a chip and a speaker."
+          misconception: guesses-without-the-input
+          short: "A microphone is the input, so the sound comes from the room, not the air waves."
+          feedback: |
+            **Not quite.** Look at the input. A microphone picks up sound in the room. A radio would need an aerial.
+
+            Sound in, sound out: it most likely **makes sound louder**.
+      simpler: |
+        Microphone in, speaker out: it does something to sound.
+      deeper: |
+        Reading by blocks also tells you where to look up. The chip's datasheet, read the way lesson 10.1.1 did, would confirm whether it is an amplifier. You only need that page if the outline isn't enough.
+    variants:
+      - kind: choice
+        prompt: |
+          A schematic has a battery, a **temperature sensor** in a divider, a part you don't recognize in the middle, and a **fan motor** switched by a transistor.
+
+          **What is the most sensible first guess about what it does?**
+        hints:
+          - "Name the input and the output."
+        options:
+          - id: a
+            text: "It switches the fan on when the temperature passes some setting."
+            correct: true
+            short: "Temperature in, fan out, a decision between."
+            feedback: |
+              **Right.** Input: temperature. Output: a fan. The unknown part in the middle decides when, and "when it gets hot" is the obvious story.
+          - id: b
+            text: "There is no way to guess until you know the part in the middle."
+            misconception: must-understand-every-part
+            short: "The input and output give the outline."
+            feedback: |
+              **Not quite.** The blocks you do know give you the outline. Temperature goes in, a fan comes out.
+
+              It most likely **switches the fan on when it gets hot**.
+          - id: c
+            text: "It measures the fan's speed."
+            misconception: reverses-input-and-output
+            short: "The sensor measures temperature, and the fan is driven, not measured."
+            feedback: |
+              **Not quite.** The sensor measures temperature, not speed, and the transistor drives the fan rather than reading it.
+
+              It most likely **switches the fan on when it gets hot**.
+        simpler: |
+          Temperature in, fan out. It cools something when it's hot.
+        deeper: |
+          This is the same shape as the night-light, with a different sensor and a different load. Lesson 9.3.1 is about sensors like these, used in a divider.
+
+  - type: question
+    id: follow-the-signal
+    question:
+      kind: order
+      prompt: |
+        The room gets dark and the night-light comes on.
+
+        **Put the steps in the order they happen.**
+      hints:
+        - "Start with what the world does to the input block."
+        - "Input, then decision, then output."
+      items:
+        - { id: led, text: "The LED lights." }
+        - { id: compare, text: "The comparator sees its input pass the threshold, and its output goes high." }
+        - { id: sensor, text: "The light sensor's resistance rises." }
+        - { id: transistor, text: "The transistor switches on." }
+        - { id: divider, text: "The divider's voltage rises." }
+      answer: [sensor, divider, compare, transistor, led]
+      topLabel: First
+      bottomLabel: Last
+      correct: |
+        **Right.** The input block turns darkness into a rising voltage. The decision block notices it pass the threshold. The output block's transistor switches on and lights the LED.
+
+        Input, decision, output: the signal passes through the blocks in order.
+      recognized:
+        - order: [divider, sensor, compare, transistor, led]
+          misconception: voltage-before-resistance
+          feedback: |
+            **Nearly.** The decision and output steps are right. The first two are swapped: the darkness changes the sensor's resistance, and that is what moves the divider's voltage.
+
+            **Sensor, divider, comparator, transistor, LED.**
+        - order: [sensor, divider, transistor, compare, led]
+          misconception: transistor-before-comparator
+          feedback: |
+            **Nearly.** The transistor is switched by the comparator's output, so the comparator must act first.
+
+            **Sensor, divider, comparator, transistor, LED.**
+      fallback: |
+        **Not quite.** Follow the blocks in order: input, decision, output.
+
+        1. Input: the sensor's resistance rises in the dark, so the divider's voltage rises.
+        2. Decision: the comparator sees it pass the threshold, and its output goes high.
+        3. Output: the transistor switches on, and the LED lights.
+
+        **Sensor, divider, comparator, transistor, LED.**
+      simpler: |
+        Sensor, then divider, then comparator, then transistor, then LED.
+      deeper: |
+        Following the signal in this order is also how faults are found. Lesson 10.1.3 checks each step in turn, and the first step that doesn't happen points at the fault.
+    variants:
+      - kind: order
+        prompt: |
+          Someone presses the door alarm's button and the buzzer sounds.
+
+          **Put the steps in the order they happen.**
+        hints:
+          - "Input, decision, output."
+        items:
+          - { id: buzzer, text: "The buzzer sounds." }
+          - { id: press, text: "The button closes." }
+          - { id: base, text: "A small current flows into the transistor's base." }
+          - { id: high, text: "The input goes from low to high." }
+        answer: [press, high, base, buzzer]
+        topLabel: First
+        bottomLabel: Last
+        correct: |
+          **Right.** The button closes and pulls the input high against its pull-down resistor. A small current flows into the base, and the transistor lets the buzzer's bigger current through.
+        recognized:
+          - order: [high, press, base, buzzer]
+            misconception: effect-before-cause
+            feedback: |
+              **Nearly.** The input can only go high once the button has closed. Until then the pull-down holds it low.
+
+              **Button, input high, base current, buzzer.**
+        fallback: |
+          **Not quite.** Follow the blocks: the input changes first, then the decision, then the output.
+
+          **Button closes, input goes high, base current flows, buzzer sounds.**
+        simpler: |
+          Press, high, base current, buzz.
+        deeper: |
+          Without the pull-down resistor, the second step would be unreliable: the input could drift high on its own, as lesson 7.3.4 showed, and the alarm would go off at random.
+
+  - type: question
+    id: same-part-different-block
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        In the night-light, the transistor is part of the **output** block. In the door alarm, the transistor is the **decision** block.
+
+        **How can the same kind of part be in different blocks?**
+      hints:
+        - "What are blocks named by?"
+      options:
+        - id: a
+          text: "Blocks are named by the job they do in that circuit, not by the parts in them."
+          correct: true
+          short: "Same part, different job, different block."
+          feedback: |
+            **Right.** In the night-light the comparator has already decided, so the transistor just switches the LED. In the alarm there is nothing else to decide, so the transistor does it.
+        - id: b
+          text: "One of the two descriptions must be wrong. A transistor always goes in the same block."
+          misconception: part-fixes-the-block
+          short: "Parts don't belong to blocks. Jobs do."
+          feedback: |
+            **Not quite.** Parts don't come with a fixed block. A transistor can switch a load, make a decision, or amplify a signal.
+
+            **Blocks are named by the job** each part does in that circuit.
+        - id: c
+          text: "Transistors are always output, and the alarm's drawing is labeled badly."
+          misconception: part-fixes-the-block
+          short: "In the alarm, the transistor is where the yes-or-no is made."
+          feedback: |
+            **Not quite.** In the alarm, the transistor is the only part that turns "button pressed" into "buzzer on". That is a decision.
+
+            **Blocks are named by the job** each part does in that circuit.
+      simpler: |
+        Same part, different job.
+      deeper: |
+        Lesson 9.1.3 is about a third use, the transistor as an amplifier: a small changing signal in, a bigger copy out. That would put it in yet another kind of block.
+    variants:
+      - kind: choice
+        prompt: |
+          A 10 kΩ resistor appears in the night-light's input block, as the top half of the light-sensing divider. Another 10 kΩ resistor appears in the alarm's input block, as the button's pull-down.
+
+          **Which statement is true?**
+        hints:
+          - "What is each resistor for?"
+        options:
+          - id: a
+            text: "They do different jobs, and both happen to be input."
+            correct: true
+            short: "One turns resistance into voltage; the other gives a resting low."
+            feedback: |
+              **Right.** In the night-light the resistor and sensor make a divider. In the alarm the resistor holds the input low until the button is pressed. Different jobs, both part of sensing the world.
+          - id: b
+            text: "They must do the same job, because they have the same value."
+            misconception: same-value-same-job
+            short: "10 kΩ is common. The value doesn't tell you the job."
+            feedback: |
+              **Not quite.** 10 kΩ is one of the most common values there is. It tells you nothing about the job.
+
+              They **do different jobs**, and both happen to be input.
+          - id: c
+            text: "Resistors are always in the power block."
+            misconception: part-fixes-the-block
+            short: "Resistors turn up in every block."
+            feedback: |
+              **Not quite.** Resistors turn up everywhere: in dividers, as pull-downs, as base resistors, as LED resistors.
+
+              These two **do different jobs**, and both happen to be input.
+        simpler: |
+          Same value, different jobs. Both sense the world.
+        deeper: |
+          Resistors are the most common part in almost any schematic, and they rarely form a block of their own. Each one is usually helping the part next to it do its job.
+
+  - type: question
+    id: closed-box
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        The decision block of a circuit is a chip you don't know. Its input is the voltage from a sensor divider. Its output goes to a transistor's base resistor.
+
+        **To follow what the whole circuit does, what do you need to know about the chip?**
+      hints:
+        - "Treat it as a closed box. What goes in, what comes out?"
+      options:
+        - id: a
+          text: "What its output does as its input changes: for example, high when the input passes some voltage."
+          correct: true
+          short: "In and out is enough to follow the circuit."
+          feedback: |
+            **Right.** If you know how the output follows the input, you can follow the circuit. What happens inside the box only matters if you need to change it or repair it.
+        - id: b
+          text: "Every transistor and resistor inside it."
+          misconception: must-understand-every-part
+          short: "A closed box only needs its in and out."
+          feedback: |
+            **Not quite.** Some chips hold thousands of transistors. Nobody reads a circuit that way.
+
+            You need **what its output does as its input changes**.
+        - id: c
+          text: "Nothing at all. It can be ignored."
+          misconception: ignores-the-decision
+          short: "Without its in-and-out behavior you can't tell when the output switches."
+          feedback: |
+            **Not quite.** The box is closed, not empty. Without knowing how its output follows its input, you can't say when the transistor switches.
+
+            You need **what its output does as its input changes**.
+      simpler: |
+        Know what comes out for what goes in. That's enough.
+      deeper: |
+        This is exactly how a datasheet's front page is written. It tells you what the part does from the outside, as lesson 10.1.1 showed, long before any drawing of what is inside.
+    variants:
+      - kind: choice
+        prompt: |
+          You are reading the night-light and you haven't met comparators yet.
+
+          **What is the most useful thing to know about the comparator, to follow the circuit?**
+        hints:
+          - "What goes in and what comes out?"
+        options:
+          - id: a
+            text: "Its output goes high when its + input is above its − input, and low otherwise."
+            correct: true
+            short: "That one rule lets you follow the whole circuit."
+            feedback: |
+              **Right.** With that one rule you can follow the night-light from sensor to LED without knowing anything about what is inside the comparator.
+          - id: b
+            text: "How many transistors are inside it."
+            misconception: must-understand-every-part
+            short: "Inside detail doesn't tell you when it switches."
+            feedback: |
+              **Not quite.** That is inside the box. What you need is the rule from outside: **output high when + is above −**.
+          - id: c
+            text: "Its absolute maximum ratings."
+            misconception: limits-before-function
+            short: "Those keep it safe. They don't say what it does."
+            feedback: |
+              **Not quite.** The limits matter when you build it, but they don't tell you what it does.
+
+              What you need is **output high when + is above −**.
+        simpler: |
+          Output high when + is above −. That is the whole story from outside.
+        deeper: |
+          Lesson 9.2.2 is about the comparator, and what happens inside the box.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Read a schematic in blocks first: power, input, decision, output. Learn what each block is for, then open only the boxes you need.**
+    points:
+      - "Find the power first. Then find what senses the world (input) and what acts on it (output). The decision sits between them."
+      - "Signals usually flow left to right: input, then decision, then output."
+      - "A block is named by its job. The same part can be in different blocks in different circuits."
+      - "You can understand what a circuit does long before you understand every part in it."
+    bench:
+      text: |
+        **Draw the blocks on a circuit you built.** Take the button-and-transistor LED circuit from lesson 7.3.4, or any circuit you have built so far.
+
+        Draw its schematic on paper. Then draw a box around each block in a different color, and write its job beside it in a few words.
+
+        Which block does each resistor belong to? Check that every part ends up in exactly one box.

@@ -1,0 +1,535 @@
+id: "8.2.5"
+title: "The high-pass filter"
+minutes: 6
+goal: Rearrange a resistor and a capacitor so that they turn down low frequencies and let high ones through.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: filter
+      config:
+        type: low
+        ohms: 1000
+        microfarads: 1
+        freqs: [100]
+        still: true
+        hide: true
+      caption: "The low-pass filter from lesson 8.2.4: resistor along the top, capacitor across the output."
+    prompt: |
+      Here is the low-pass filter from lesson 8.2.4.
+
+      Now **swap the two parts**. The capacitor goes along the top, in the path of the signal. The resistor goes across the output.
+
+      Same two parts, same values, same source.
+
+      **What does the new circuit do?**
+    options:
+      - { id: a, text: "Exactly what it did before. The parts haven't changed." }
+      - { id: b, text: "Now low frequencies are turned down and high ones come out nearly whole." }
+      - { id: c, text: "It makes the output voltage bigger than the input." }
+      - { id: d, text: "It blocks every frequency." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: filter
+      config:
+        type: low
+        swap: true
+        ohms: 1000
+        microfarads: 1
+        freqs: [10, 50, 100, 500, 1000, 5000, 10000]
+        showGraph: true
+        hide: [cutoff]
+        expect:
+          points:
+            - { at: 10, percent: 100 }
+            - { at: 10000, percent: 2 }
+    intro: |
+      **This is the low-pass filter again, with a button that swaps the resistor and the capacitor.**
+
+      The line above the drawing says which part the output is taken across. The graph shows the output, as a percentage of the input, at every frequency.
+
+      Try both arrangements, at both ends of the frequency range.
+    tasks:
+      - id: swap
+        text: Swap the resistor and capacitor
+        event: high-pass
+        caption: "Capacitor along the top, resistor across the output. The graph now climbs from left to right instead of falling. This is a **high-pass filter**."
+      - id: slow
+        text: Set the frequency to 10 Hz, and swap back and forth
+        event: freq-10
+        caption: "At 10 Hz the low-pass filter lets out 100% of the wave, and the high-pass filter only about 6%."
+      - id: fast
+        text: Set the frequency to 10 kHz, and swap back and forth
+        event: freq-10000
+        caption: "At 10 kHz it is the other way round. The low-pass filter lets out about 2%, and the high-pass filter about 100%."
+    responses:
+      b: |
+        **Your guess: low frequencies are now turned down and high ones come out nearly whole. Correct.**
+
+        With the parts swapped, only about 6% of the 10 Hz wave came out, but about 100% of the 10 kHz wave did. The graph turned around.
+
+        **The same two parts, swapped, make a high-pass filter. It turns down low frequencies and lets high ones through.**
+      a: |
+        **Your guess: it does exactly what it did before.**
+
+        The parts were the same, but where they sit matters. With them swapped, only about 6% of the 10 Hz wave came out, where the low-pass filter let out all of it. At 10 kHz, about 100% came out instead of about 2%.
+
+        **The same two parts, swapped, make a high-pass filter. It turns down low frequencies and lets high ones through.**
+      c: |
+        **Your guess: the output becomes bigger than the input.**
+
+        It never did. At 10 kHz the output was about 100% of the input, the same size, and no more. At 10 Hz it was only about 6%.
+
+        **The same two parts, swapped, make a high-pass filter. It turns down low frequencies and lets high ones through.** "High" is about frequency, not voltage.
+      d: |
+        **Your guess: it blocks every frequency.**
+
+        Only the slow waves were held back. At 10 Hz about 6% came out, but at 10 kHz about 100% did.
+
+        **The same two parts, swapped, make a high-pass filter. It turns down low frequencies and lets high ones through.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The same divider, the other way up
+    figure:
+      scene: filter
+      config:
+        type: high
+        ohms: 1000
+        microfarads: 1
+        freqs: [10, 50, 100, 500, 1000, 5000, 10000]
+        showGraph: true
+        hide: [cutoff]
+        expect:
+          points:
+            - { at: 10, percent: 6 }
+            - { at: 100, percent: 53 }
+            - { at: 500, percent: 95 }
+            - { at: 10000, percent: 100 }
+      caption: "The high-pass filter: capacitor along the top, output across the resistor."
+    body: |
+      **It is still a voltage divider.** The output is now the voltage across the **resistor** at the bottom.
+
+      The resistor's opposition never changes. The capacitor's falls as the frequency rises, as lesson 8.2.1 showed.
+
+      - **At low frequencies** the capacitor's opposition is large. It takes nearly all the voltage, and the resistor is left with little. At 10 Hz, about 6% comes out.
+      - **At high frequencies** the capacitor's opposition is small. Now the resistor takes nearly all the voltage. At 10 kHz, about 100% comes out.
+
+      **A high-pass filter turns down low frequencies and lets high ones through. You make one by swapping a low-pass filter's resistor and capacitor.**
+
+      **Go back to the tank with the rubber sheet from lesson 5.1.1**, and picture it set into a pipe. Push steadily, and the sheet stretches, pushes back, and the flow stops. A steady push never gets through.
+
+      Wiggle the water back and forth instead. A quick wiggle moves only a little water each way before it turns around, so the sheet hardly stretches and hardly pushes back. The wiggle passes straight on. **The faster the wiggle, the more of it gets through.**
+    breaks: |
+      The tank shows how the capacitor passes changes. It doesn't show the resistor's job. In the circuit, the moving charge has to flow through the resistor, and that current is what puts a voltage across it. No current through the resistor, no output.
+    simpler: |
+      Capacitor in the signal's path: slow waves are held back, fast ones get through. Swap the parts and the filter flips.
+    deeper: |
+      At the very lowest frequency, a steady voltage, the high-pass filter is the circuit from lesson 5.1.6. Once the capacitor has filled, no current flows, so the resistor has 0 V across it. **A steady voltage is blocked completely.**
+
+      This is used to join one part of a circuit to the next. A capacitor in the path lets a sound signal through and keeps back any steady voltage underneath it, as lesson 5.1.6 mentioned. Used this way it is called a **coupling capacitor**.
+
+  - type: teach
+    title: "\"High\" means frequency, not voltage"
+    body: |
+      **The "high" and "low" in the names are about frequency.** A high-pass filter passes high frequencies. It doesn't push any voltage up.
+
+      Lesson 3.1.5 showed that a divider can only give a fraction of its input. Both filters are dividers, so **the output is never bigger than the input.** At best, as at 10 kHz in the experiment, it is about the same size.
+
+      **The two filters mirror each other.** At the ends of the range, where one passes nearly everything, the other passes nearly nothing. In the middle, both let part of the wave through. Lesson 8.2.6 finds the frequency where the two let through the same amount.
+
+      **To tell them apart, look at what is across the output:**
+
+      - Capacitor across the output: **low-pass**.
+      - Resistor across the output, capacitor in the path: **high-pass**.
+
+      **What is it for?** A recording with a deep rumble from traffic or a fan can be cleaned up with a high-pass filter. The rumble is turned down and the voices, at higher frequencies, mostly get through. And any steady voltage riding under a signal is removed completely.
+    simpler: |
+      High-pass passes high frequencies. The output is never bigger than the input.
+    deeper: |
+      Some circuits do make a signal bigger. They are amplifiers, in Chapter 9, and they need a supply of energy to do it. A filter made of only a resistor and a capacitor has no supply of its own, so it can only take away.
+    another: |
+      Think of a kitchen sieve. A sieve with fine holes keeps the big lumps and lets the flour through. It doesn't make more flour. A filter is a sieve for frequencies: it decides what gets through, and never adds anything.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: which-arrangement-is-high-pass
+    question:
+      kind: choice
+      prompt: |
+        Two filters are each made from one resistor and one capacitor.
+
+        - In the **first**, the resistor is along the top, and the output is taken across the capacitor.
+        - In the **second**, the capacitor is along the top, and the output is taken across the resistor.
+
+        **Which one is a high-pass filter?**
+      hints:
+        - "Which part is across the output in a high-pass filter?"
+      options:
+        - id: a
+          text: "The second one."
+          correct: true
+          short: "Capacitor in the path, resistor across the output: high-pass."
+          feedback: |
+            **Right.** With the capacitor in the path, slow waves are held back by its large opposition and fast ones get through to the resistor. The output across the resistor is large only at high frequencies.
+        - id: b
+          text: "The first one."
+          misconception: high-and-low-pass-arrangements-swapped
+          short: "Capacitor across the output makes a low-pass filter."
+          feedback: |
+            **Not quite.** That is the low-pass filter from lesson 8.2.4. The capacitor across the output takes little voltage at high frequencies.
+
+            **The second one**, with the resistor across the output, is the high-pass filter.
+        - id: c
+          text: "It depends on the values of the parts, not on where they go."
+          misconception: values-decide-filter-type
+          short: "The arrangement decides the type. The values only decide where the fade happens."
+          feedback: |
+            **Not quite.** Which part is across the output decides whether low or high frequencies pass. The values only move the frequencies where it happens.
+
+            **The second one** is the high-pass filter.
+      simpler: |
+        Resistor across the output: high-pass.
+      deeper: |
+        Lesson 8.2.6 shows how the values decide the frequency where the fade happens. The same values give the same frequency in either arrangement.
+    variants:
+      - kind: choice
+        prompt: |
+          You want a filter that turns down low frequencies, using one resistor and one capacitor.
+
+          **Which part goes across the output?**
+        hints:
+          - "Which part takes nearly all the voltage at low frequencies?"
+        options:
+          - id: a
+            text: "The resistor, with the capacitor in the path."
+            correct: true
+            short: "At low frequencies the capacitor takes the voltage, leaving the resistor with little."
+            feedback: |
+              **Right.** At low frequencies the capacitor in the path takes nearly all the voltage, so the resistor across the output gets little. Low frequencies are turned down.
+          - id: b
+            text: "The capacitor, with the resistor in the path."
+            misconception: high-and-low-pass-arrangements-swapped
+            short: "That arrangement turns down high frequencies."
+            feedback: |
+              **Not quite.** That is a low-pass filter. It turns down **high** frequencies.
+
+              **The resistor** goes across the output.
+          - id: c
+            text: "It makes no difference."
+            misconception: values-decide-filter-type
+            short: "Swapping the parts flips which frequencies pass."
+            feedback: |
+              **Not quite.** Swapping the two parts flips the filter from low-pass to high-pass.
+
+              **The resistor** goes across the output.
+        simpler: |
+          Turn down low frequencies: resistor across the output.
+        deeper: |
+          A capacitor in the path also blocks any steady voltage, the lowest frequency of all.
+
+  - type: question
+    id: high-pass-output-size
+    question:
+      kind: choice
+      prompt: |
+        A **2 V** wave goes into a high-pass filter. Its frequency is far above the range the filter turns down.
+
+        **How big is the wave that comes out?**
+      hints:
+        - "Is a filter a divider?"
+        - "Can a divider give more than its input?"
+      options:
+        - id: a
+          text: "Nearly 2 V, and no more."
+          correct: true
+          short: "A high frequency gets through nearly whole. A filter never adds voltage."
+          feedback: |
+            **Right.** At a high frequency, the capacitor takes almost none of the voltage, so the resistor gets nearly all 2 V. A divider can never give more than it is given.
+        - id: b
+          text: "More than 2 V. A high-pass filter raises the voltage."
+          misconception: high-pass-means-higher-voltage
+          short: "High-pass is about frequency. The output is never bigger than the input."
+          feedback: |
+            **Not quite.** "High" in the name means high **frequency**. The filter is a divider, and a divider only ever gives a part of its input.
+
+            It comes out **nearly 2 V, and no more**.
+        - id: c
+          text: "Close to 0 V."
+          misconception: high-pass-blocks-high
+          short: "A high-pass filter lets high frequencies through."
+          feedback: |
+            **Not quite.** A high-pass filter **passes** high frequencies. It is the low ones it turns down.
+
+            It comes out **nearly 2 V, and no more**.
+      simpler: |
+        High frequency through a high-pass filter: nearly all of it, never more.
+      deeper: |
+        For the 1 kΩ and 1 µF high-pass filter in this lesson, the output at 10 kHz is 99.99% of the input. The picture rounds that to 100%.
+    variants:
+      - kind: choice
+        prompt: |
+          **Which of these is true of a high-pass filter?**
+        hints:
+          - "What does the word 'high' describe?"
+        options:
+          - id: a
+            text: "It lets high frequencies through and turns low ones down."
+            correct: true
+            short: "High-pass: high frequencies pass."
+            feedback: |
+              **Right.** The name says which frequencies pass. The output is never bigger than the input.
+          - id: b
+            text: "It makes its output voltage higher than its input."
+            misconception: high-pass-means-higher-voltage
+            short: "It only takes away. The name is about frequency."
+            feedback: |
+              **Not quite.** A filter made of a resistor and a capacitor can only take away, never add.
+
+              **It lets high frequencies through and turns low ones down.**
+          - id: c
+            text: "It is a filter for high-voltage circuits."
+            misconception: filter-name-refers-to-voltage
+            short: "The name is about frequency, not the size of the voltage."
+            feedback: |
+              **Not quite.** Filters work at any voltage. "High" is about frequency.
+
+              **It lets high frequencies through and turns low ones down.**
+        simpler: |
+          High-pass: high frequencies get through.
+        deeper: |
+          There are also band-pass filters, which let through a band in the middle and turn down both ends. Joining a low-pass and a high-pass filter one after the other makes a simple one.
+
+  - type: question
+    id: steady-voltage-high-pass
+    question:
+      kind: choice
+      prompt: |
+        A steady **5 V** from a battery is connected to a high-pass filter's input.
+
+        **Once it has settled, what does the output, across the resistor, read?**
+      hints:
+        - "Lesson 5.1.6: once settled, how much current flows through a capacitor?"
+        - "No current through the resistor means how much voltage across it?"
+      options:
+        - id: a
+          text: "0 V."
+          correct: true
+          short: "Once the capacitor has filled, no current flows, so the resistor has no voltage."
+          feedback: |
+            **Right.** The capacitor in the path fills up to 5 V and then lets no more current through. With no current, the resistor has 0 V across it. A high-pass filter blocks a steady voltage completely.
+        - id: b
+          text: "5 V. A steady voltage goes straight through."
+          misconception: dc-passes-high-pass
+          short: "That is the low-pass filter. Here the capacitor in the path blocks it."
+          feedback: |
+            **Not quite.** That is what a low-pass filter does. Here the capacitor is in the path, and once it has filled, no current flows. The resistor gets nothing.
+
+            The output reads **0 V**.
+        - id: c
+          text: "2.5 V. Each part takes half."
+          misconception: divider-always-halves
+          short: "With no current, the resistor takes nothing at all."
+          feedback: |
+            **Not quite.** Once settled, no current flows, so the resistor takes no share. The capacitor has all 5 V.
+
+            The output reads **0 V**.
+      simpler: |
+        Steady voltage, capacitor in the path: once it fills, nothing comes out.
+      deeper: |
+        At the moment the battery is connected, the empty capacitor acts like a wire (lesson 5.1.6's rule 1). So the output jumps to 5 V first, then falls away to 0 V as the capacitor fills.
+    variants:
+      - kind: choice
+        prompt: |
+          A music signal wobbles up and down around a steady **4 V**. It goes into a high-pass filter. The music's frequencies are all well inside the range the filter lets through.
+
+          **What comes out?**
+        hints:
+          - "A steady voltage is the lowest frequency there is."
+        options:
+          - id: a
+            text: "The music's wobble, now wobbling around 0 V."
+            correct: true
+            short: "The steady 4 V is blocked. The fast wobble passes."
+            feedback: |
+              **Right.** The steady 4 V is blocked completely, and the music's fast wobble gets through. What comes out wobbles around 0 V.
+          - id: b
+            text: "The steady 4 V, with the music removed."
+            misconception: high-and-low-pass-arrangements-swapped
+            short: "That is what a low-pass filter would keep."
+            feedback: |
+              **Not quite.** A low-pass filter would keep the steady part and smooth away the wobble. A high-pass filter does the reverse.
+
+              **The music's wobble, now around 0 V**, comes out.
+          - id: c
+            text: "Both, unchanged."
+            misconception: dc-passes-high-pass
+            short: "The capacitor in the path blocks the steady part."
+            feedback: |
+              **Not quite.** Once the capacitor has filled, the steady 4 V can't drive any current through it.
+
+              **The music's wobble, now around 0 V**, comes out.
+        simpler: |
+          High-pass: steady part removed, wobble kept.
+        deeper: |
+          This is the coupling capacitor at work. One stage of a circuit may sit at 4 V, and the next at some other voltage. The capacitor carries the music across and keeps the two steady voltages apart.
+
+  - type: question
+    id: remove-the-rumble
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A recording has a deep **60 Hz** hum underneath a voice. Most of the voice is between **300 Hz and 3 kHz**.
+
+        **Which filter would turn the hum down more than the voice?**
+      hints:
+        - "Which is lower in frequency: the hum or the voice?"
+      options:
+        - id: a
+          text: "A high-pass filter."
+          correct: true
+          short: "The hum is the low frequency. A high-pass filter turns low frequencies down."
+          feedback: |
+            **Right.** The hum is lower in frequency than the voice. A high-pass filter turns low frequencies down more, so the hum drops more than the voice does.
+        - id: b
+          text: "A low-pass filter. It removes the low sounds."
+          misconception: low-pass-removes-low
+          short: "Low-pass lets low frequencies through. It would keep the hum."
+          feedback: |
+            **Not quite.** The name says what **passes**. A low-pass filter lets low frequencies through, so it would keep the hum and dull the voice.
+
+            **A high-pass filter** turns the hum down.
+        - id: c
+          text: "Neither. A filter can't tell them apart."
+          misconception: filters-cannot-separate-frequencies
+          short: "A filter treats different frequencies differently. That is its whole job."
+          feedback: |
+            **Not quite.** That is exactly what a filter does: it treats different frequencies differently.
+
+            **A high-pass filter** turns the hum down more than the voice.
+      simpler: |
+        Remove a low sound: high-pass.
+      deeper: |
+        A simple RC filter fades gradually, so the lowest parts of the voice would be turned down a little too. Lesson 8.2.6 shows how to choose the parts so the fade happens in the right place.
+    variants:
+      - kind: choice
+        prompt: |
+          You want to keep the high notes of a song and turn the bass down.
+
+          **Which filter do you use?**
+        hints:
+          - "The name says what gets through."
+        options:
+          - id: a
+            text: "A high-pass filter."
+            correct: true
+            short: "It passes the high notes and turns down the bass."
+            feedback: |
+              **Right.** A high-pass filter lets the high notes through and turns the low bass down.
+          - id: b
+            text: "A low-pass filter."
+            misconception: low-pass-removes-low
+            short: "A low-pass filter keeps the bass."
+            feedback: |
+              **Not quite.** A low-pass filter lets the **low** frequencies pass, so it keeps the bass.
+
+              Use **a high-pass filter**.
+          - id: c
+            text: "Either one. Both remove bass."
+            misconception: high-and-low-pass-arrangements-swapped
+            short: "They do opposite jobs."
+            feedback: |
+              **Not quite.** The two filters do opposite jobs. Only one turns the bass down.
+
+              Use **a high-pass filter**.
+        simpler: |
+          Keep the highs: high-pass.
+        deeper: |
+          A tweeter, the small speaker that plays the high notes in a speaker box, usually has a capacitor in series with it for this reason. It keeps the deep bass, which a tweeter can't play, away from it.
+
+  - type: question
+    id: low-pass-to-high-pass
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        You have built a low-pass filter, but you need a high-pass one. You have no other parts.
+
+        **What do you change?**
+      hints:
+        - "Which part needs to be across the output?"
+      options:
+        - id: a
+          text: "Swap the positions of the resistor and the capacitor."
+          correct: true
+          short: "Resistor across the output makes it high-pass."
+          feedback: |
+            **Right.** With the capacitor in the path and the resistor across the output, the same two parts make a high-pass filter.
+        - id: b
+          text: "Fit a bigger capacitor in the same place."
+          misconception: values-decide-filter-type
+          short: "That keeps it low-pass. It only moves where the fade happens."
+          feedback: |
+            **Not quite.** A different capacitor in the same place still makes a low-pass filter. It only changes the frequencies where the fade happens.
+
+            **Swap the resistor and the capacitor.**
+        - id: c
+          text: "Turn the capacitor around."
+          misconception: polarity-sets-filter-type
+          short: "Which way round the capacitor sits doesn't decide the type."
+          feedback: |
+            **Not quite.** Turning a capacitor around doesn't change which frequencies pass. And a can-shaped one must go the right way round anyway, as lesson 5.2.4 said.
+
+            **Swap the resistor and the capacitor.**
+      simpler: |
+        Swap the two parts.
+      deeper: |
+        The values stay the same, so the frequency where the fade happens stays the same too. Lesson 8.2.6 explains why.
+    variants:
+      - kind: choice
+        prompt: |
+          Someone takes a high-pass filter and swaps its resistor and capacitor.
+
+          **What do they now have?**
+        hints:
+          - "What is across the output now?"
+        options:
+          - id: a
+            text: "A low-pass filter."
+            correct: true
+            short: "Capacitor across the output: low-pass."
+            feedback: |
+              **Right.** Now the capacitor is across the output, so it is a low-pass filter. Swapping works in both directions.
+          - id: b
+            text: "A high-pass filter with a bigger output."
+            misconception: high-pass-means-higher-voltage
+            short: "Swapping flips the type. No filter gives more than its input."
+            feedback: |
+              **Not quite.** Swapping flips which frequencies pass. And no filter of this kind gives more than its input.
+
+              They have **a low-pass filter**.
+          - id: c
+            text: "No filter at all. Every frequency now comes out the same."
+            misconception: filter-output-fixed
+            short: "The capacitor still changes with frequency, so it is still a filter."
+            feedback: |
+              **Not quite.** The capacitor's opposition still changes with frequency, so it is still a filter.
+
+              They have **a low-pass filter**.
+        simpler: |
+          Swap again, and it is low-pass again.
+        deeper: |
+          The values haven't changed, so the frequency where the fade happens hasn't either. Only the direction of the fade has flipped.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Swap a low-pass filter's resistor and capacitor and you get a high-pass filter. It turns down low frequencies, blocks a steady voltage completely, and lets high frequencies through.**
+    points:
+      - "The output is across the resistor. At low frequencies the capacitor in the path takes nearly all the voltage. At high frequencies it takes almost none."
+      - "\"High\" and \"low\" are about frequency. A filter's output is never bigger than its input."
+      - "To tell them apart, look across the output. Capacitor there: low-pass. Resistor there: high-pass."

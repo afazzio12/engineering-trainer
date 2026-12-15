@@ -89,4 +89,33 @@ chapters:
       - id: "7.3"
         title: Switching real loads
         lessons: ["7.3.1", "7.3.2", "7.3.3", "7.3.4"]
-comingNext: Chapter 8 (AC and Signals) is next, followed by the rest of the course.
+  - id: 8
+    title: AC and Signals
+    sections:
+      - id: "8.1"
+        title: Voltages that change
+        lessons: ["8.1.1", "8.1.2", "8.1.3", "8.1.4"]
+      - id: "8.2"
+        title: Capacitors, inductors and filters
+        lessons: ["8.2.1", "8.2.2", "8.2.3", "8.2.4", "8.2.5", "8.2.6"]
+      - id: "8.3"
+        title: From AC to DC
+        lessons: ["8.3.1", "8.3.2", "8.3.3", "8.3.4", "8.3.5", "8.3.6"]
+  - id: 9
+    title: Amplifiers and Sensors
+    sections:
+      - id: "9.1"
+        title: Signals and gain
+        lessons: ["9.1.1", "9.1.2", "9.1.3", "9.1.4"]
+      - id: "9.2"
+        title: Op-amps
+        lessons: ["9.2.1", "9.2.2", "9.2.3", "9.2.4", "9.2.5", "9.2.6", "9.2.7", "9.2.8"]
+      - id: "9.3"
+        title: Sensors and a complete circuit
+        lessons: ["9.3.1", "9.3.2", "9.3.3"]
+  - id: 10
+    title: Putting It Together
+    sections:
+      - id: "10.1"
+        title: From parts to projects
+        lessons: ["10.1.1", "10.1.2", "10.1.3", "10.1.4", "10.1.5"]

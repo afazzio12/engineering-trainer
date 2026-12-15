@@ -1,0 +1,616 @@
+id: "8.3.4"
+title: "Smoothing and ripple"
+minutes: 6
+goal: Explain how a capacitor turns the bumps from a rectifier into nearly steady DC, and what decides how much wobble is left.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: rectifier
+      config:
+        type: bridge
+        peak: 13.4
+        freq: 60
+        output: false
+        still: true
+        hide: true
+        expect: { outPeak: 12 }
+      caption: "A bridge rectifier fed with AC that peaks at 13.4 V. Only the input wave is drawn."
+    prompt: |
+      Lesson 8.3.3 built a **bridge rectifier**: four diodes that make the current flow the same way through the load on both halves of the AC cycle.
+
+      This one is fed from AC that peaks at 13.4 V. Two diodes take about 1.4 V, so its output peaks at **about 12 V**.
+
+      A radio that needs a steady 12 V is connected straight to the output, with nothing else added.
+
+      **What does the radio get?**
+    options:
+      - { id: a, text: "A steady 12 V. The rectifier has already turned the AC into DC." }
+      - { id: b, text: "Humps that climb to about 12 V and fall back to 0 V, 120 times a second." }
+      - { id: c, text: "A steady voltage about halfway up, because the rectifier evens the AC out." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: rectifier
+      config:
+        type: bridge
+        peak: 13.4
+        freq: 60
+        caps: [0, 220, 1000, 4700]
+        loads: [50, 100, 200]
+        startCap: 0
+        startLoad: 100
+        expect: { outPeak: 12, ripple: 12 }
+    intro: |
+      **Here is that rectifier, feeding a load.** The faint line is the AC going in. The bold line is what the load gets.
+
+      It starts with **no capacitor**. Look at the bold line before you touch anything.
+
+      Then use the sliders. One fits a capacitor across the load. The other changes the load: a smaller resistance draws more current. Under the graph you can read the **ripple**, the wobble that is left.
+    tasks:
+      - id: fit-cap
+        text: With the load at 100 Ω, fit the 1,000 µF capacitor
+        event: ripple-1
+        caption: "The humps have become a gentle wobble near the top. With 1,000 µF and 100 Ω, the ripple is about 1 V."
+      - id: more-current
+        text: Keep 1,000 µF, and slide the load to 50 Ω, which draws twice the current
+        event: ripple-2
+        caption: "Twice the current, twice the ripple: about 2 V now. A hungrier load drains the capacitor faster between top-ups."
+      - id: big-cap
+        text: With the load at 100 Ω, fit the biggest capacitor, 4,700 µF
+        event: ripple-0.21
+        caption: "About 0.2 V of ripple: nearly steady DC, just under 12 V. It still never climbs above the 12 V peak."
+    responses:
+      b: |
+        **Your guess: humps that climb to about 12 V and fall back to 0 V. Correct.**
+
+        With no capacitor, the bold line was a row of humps. Every hump started and ended at 0 V. The current only ever flows one way, so it counts as DC, but it is nothing like a battery's steady DC.
+
+        Adding a capacitor changed that. With 1,000 µF the ripple fell to about 1 V, and with 4,700 µF to about 0.2 V. A load that drew twice the current doubled the ripple.
+
+        **A rectifier on its own gives bumpy DC. A capacitor is what makes it nearly steady.**
+      a: |
+        **Your guess: a steady 12 V.**
+
+        That is the common belief, and the bold line shows why it is wrong. With no capacitor, the output was a row of humps, each falling all the way to 0 V. The current only flows one way, so it is DC, but it is not steady.
+
+        Adding a capacitor changed that. With 1,000 µF the ripple fell to about 1 V, and with 4,700 µF to about 0.2 V. A load that drew twice the current doubled the ripple.
+
+        **A rectifier on its own gives bumpy DC. A capacitor is what makes it nearly steady.**
+      c: |
+        **Your guess: a steady voltage about halfway up.**
+
+        The *average* of the humps is somewhere in the middle. But the radio doesn't get the average. It gets every hump as it comes, climbing to about 12 V and falling to 0 V, 120 times a second.
+
+        Adding a capacitor changed that. With 1,000 µF the ripple fell to about 1 V, and with 4,700 µF to about 0.2 V. A load that drew twice the current doubled the ripple.
+
+        **A rectifier on its own gives bumpy DC. A capacitor is what makes it nearly steady.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: The reservoir capacitor
+    figure:
+      scene: rectifier
+      config:
+        type: bridge
+        peak: 13.4
+        freq: 60
+        caps: [1000]
+        loads: [100]
+        still: true
+        expect: { outPeak: 12, ripple: 1, average: 11.5 }
+      caption: "The bridge rectifier with a 1,000 µF capacitor across a 100 Ω load."
+    body: |
+      **Picture a bucket with a hole in the bottom.** Water leaks out of the hole all the time. Someone tops the bucket up with a quick splash, over and over, 120 times a second. The level hardly has time to fall before the next splash arrives, so it only wobbles a little.
+
+      - **The splashes** are the humps from the rectifier.
+      - **The bucket** is the capacitor across the output.
+      - **The leak** is the load, drawing current all the time.
+
+      Lesson 5.2.2 showed a capacitor smoothing a bumpy supply in just this way. Now you know where the bumps come from: the rectifier. A capacitor used for this job is called a **reservoir capacitor**.
+
+      Here the humps come **120 times a second**. The wall supply in North America swings back and forth 60 times a second, and a bridge rectifier makes a hump from each half. Where the wall supply runs at 50 times a second, as in Europe, a bridge gives 100 humps a second.
+
+      In the picture, the output peaks at about 12 V and droops by about **1 V** before the next hump tops it up. On average it sits at about 11.5 V.
+
+      **A rectifier gives DC that only flows one way. It takes a reservoir capacitor to make it nearly steady.**
+    breaks: |
+      A real splash adds water whenever it comes. A capacitor is topped up only while the rectifier's output is higher than the capacitor's own voltage. That is a short moment near the top of each hump, so the charge goes in as a quick, strong gulp.
+    simpler: |
+      The rectifier gives humps. The capacitor fills up at the top of each hump and feeds the load until the next one.
+    deeper: |
+      Those quick gulps matter when choosing parts. The diodes and the transformer carry the load's whole current, squeezed into a short moment near each peak. The current in that moment can be several times the load's steady current.
+
+      Reservoir capacitors are usually large electrolytic capacitors, the polarized kind from lesson 5.2.4. In a power adapter they are often the biggest part on the board.
+    another: |
+      A town's water tower, from lesson 5.2.2, does the same job. Pumps fill it in bursts, and the pressure at every tap stays steady because the tower covers the gaps.
+
+  - type: teach
+    title: What decides the ripple
+    figure:
+      scene: rectifier
+      config:
+        type: half
+        peak: 12.7
+        freq: 60
+        caps: [1000]
+        loads: [100]
+        still: true
+        expect: { outPeak: 12, ripple: 2 }
+      caption: "A half-wave rectifier with the same 1,000 µF capacitor and the same 100 Ω load."
+    body: |
+      The wobble left over is the **ripple**, as in lesson 5.2.2: the peak voltage minus the lowest voltage.
+
+      You saw three things change it.
+
+      **1. The current the load draws.** The leak in the bucket. A load that draws more current drains the capacitor faster. In the experiment, 50 Ω drew twice the current of 100 Ω, and the ripple doubled from about 1 V to about 2 V.
+
+      **2. The size of the capacitor.** A bigger bucket. The same leak lowers a bigger bucket's level by less. Going from 1,000 µF to 4,700 µF cut the ripple from about 1 V to about 0.2 V.
+
+      **3. How often it is topped up.** This picture is a **half-wave** rectifier, from lesson 8.3.2. It makes a hump on only one half of each cycle: 60 a second, not 120. With the same capacitor and load, the capacitor has twice as long to droop, so the ripple is about **2 V**, twice the bridge's.
+
+      All three fit into one rule of thumb:
+
+      **Ripple ≈ current ÷ (humps per second × capacitance)**
+
+      The capacitance is in farads. Lesson 5.2.5 showed the change: divide microfarads by 1,000,000.
+
+      For the bridge in the experiment: the current is 12 V ÷ 100 Ω = 0.12 A. There are 120 humps a second, and 1,000 µF is 0.001 F.
+
+      0.12 ÷ (120 × 0.001) = 0.12 ÷ 0.12 = **1 V**
+
+      **More current means more ripple. More capacitance, or more humps per second, means less.**
+    simpler: |
+      Ripple goes up with the load's current. It goes down with a bigger capacitor, or with more top-ups each second.
+    deeper: |
+      The rule of thumb pretends the capacitor droops for the whole gap between humps, at a steady rate. In reality it is topped up a little before each peak, so the true ripple is a bit smaller. For choosing a capacitor, a slightly pessimistic answer is the safe kind.
+
+      It also explains why supplies are bridge rectifiers far more often than half-wave ones. Twice the humps lets you use half the capacitor for the same ripple.
+
+      Designers rarely chase ripple all the way down with capacitors alone. A capacitor big enough to leave a few millivolts would be huge. Lesson 8.3.5 shows the part that cleans up what is left.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: rectifier-alone
+    question:
+      kind: choice
+      prompt: |
+        A bridge rectifier's output peaks at **12 V**. Someone connects a music player that needs a steady 12 V straight to it, with no capacitor. The player hums loudly and keeps restarting.
+
+        **What is the most likely reason?**
+      hints:
+        - "Picture the bold line in the experiment before any capacitor was fitted."
+      options:
+        - id: a
+          text: "The output is a row of humps that fall to 0 V between peaks. It needs a reservoir capacitor."
+          correct: true
+          short: "A rectifier alone gives bumpy DC, falling to 0 V each time."
+          feedback: |
+            **Right.** The rectifier makes the current flow one way, but the voltage still rises and falls with every half of the AC. At each dip the player gets nothing, so it restarts. The bumps also come through as a hum. A reservoir capacitor across the output fills in the dips.
+        - id: b
+          text: "The rectifier is faulty. A working one gives a steady 12 V."
+          misconception: rectifier-output-is-smooth
+          short: "A working rectifier gives humps. Steady DC needs a capacitor too."
+          feedback: |
+            **Not quite.** Even a perfect rectifier gives humps. It only stops the current flowing backward. It does nothing to fill the gaps between peaks.
+
+            **The output falls to 0 V between humps, so it needs a reservoir capacitor.**
+        - id: c
+          text: "The player needs AC, and the rectifier has taken it away."
+          misconception: device-needs-ac
+          short: "The player wants steady DC. The trouble is the dips, not the direction."
+          feedback: |
+            **Not quite.** A device that asks for a steady 12 V wants DC, like a battery gives. The rectifier did the right thing by making the current flow one way.
+
+            The trouble is that its output **falls to 0 V between humps**. A reservoir capacitor fills those dips.
+        - id: d
+          text: "The voltage is too high. The 12 V peak is more than the player can take."
+          misconception: peak-is-too-high
+          short: "12 V is what it needs. The problem is the drops to 0 V."
+          feedback: |
+            **Not quite.** The peak is the 12 V the player needs. The problem is the other end: between peaks the voltage **falls to 0 V**. A reservoir capacitor fills those dips.
+      simpler: |
+        Rectifier alone: humps down to 0 V. Add a capacitor to fill the dips.
+      deeper: |
+        The hum comes from the bumps themselves. At 120 humps a second they make a low buzz in anything that turns voltage into sound. Even after smoothing, a little ripple can still be heard as hum in a poor amplifier.
+    variants:
+      - kind: choice
+        prompt: |
+          A label on a circuit board says "DC out" beside the output of a bridge rectifier. There is no capacitor anywhere on the board.
+
+          **What does the output look like on a graph of voltage against time?**
+        hints:
+          - "Does a rectifier fill in the gaps between the humps?"
+        options:
+          - id: a
+            text: "A flat line at the peak voltage, like a battery."
+            misconception: rectifier-output-is-smooth
+            short: "Only after a capacitor. On its own a rectifier gives humps."
+            feedback: |
+              **Not quite.** "DC" only means the current flows one way. Without a capacitor, the voltage still rises and falls with the AC.
+
+              It is **a row of humps, every one starting and ending at 0 V**.
+          - id: b
+            text: "A row of humps, all on the same side of 0 V, each falling back to 0 V."
+            correct: true
+            short: "One-way current, but the voltage still rises and falls."
+            feedback: |
+              **Right.** It is DC in the sense that it never goes below 0 V. But with no capacitor, every hump falls back to 0 V before the next one comes.
+          - id: c
+            text: "A wave that swings above and below 0 V, the same as the AC going in."
+            misconception: rectifier-does-nothing
+            short: "The rectifier stops the swing below 0 V. Every hump is on the same side."
+            feedback: |
+              **Not quite.** That is the input. The bridge sends the current the same way through the load on both halves, so the output never goes below 0 V.
+
+              It is **a row of humps, each falling back to 0 V**.
+        simpler: |
+          DC means one way. It doesn't mean steady.
+        deeper: |
+          Engineers sometimes call this "pulsating DC" or "unsmoothed DC" to make the difference clear.
+
+  - type: question
+    id: flatten-the-line
+    question:
+      kind: choice
+      figure:
+        scene: rectifier
+        config:
+          type: bridge
+          peak: 13.4
+          freq: 60
+          caps: [220]
+          loads: [100]
+          still: true
+          hide: true
+          expect: { ripple: 4.55 }
+        caption: "A bridge rectifier with a small capacitor across a 100 Ω load."
+      prompt: |
+        The bold line droops a long way between humps: about 4.5 V.
+
+        **Which one change would make it flatter?**
+      hints:
+        - "Think of the leaking bucket. What would make its level fall less between splashes?"
+      options:
+        - id: a
+          text: "Fit a bigger capacitor."
+          correct: true
+          short: "A bigger bucket: the same current lowers it by less."
+          feedback: |
+            **Right.** A bigger capacitor holds more charge. The same load drains it by a smaller amount before the next hump tops it up, so the ripple shrinks.
+        - id: b
+          text: "Use a load that draws more current."
+          misconception: more-current-smooths
+          short: "More current drains the capacitor faster: more ripple."
+          feedback: |
+            **Not quite.** That is a bigger leak in the bucket. The capacitor would drain faster between humps and the line would droop **further**.
+
+            **A bigger capacitor** is the change that flattens it.
+        - id: c
+          text: "Take the capacitor out. It is making the line droop."
+          misconception: capacitor-causes-droop
+          short: "Without it, the line falls all the way to 0 V."
+          feedback: |
+            **Not quite.** The capacitor is what stops the line falling all the way to 0 V. Take it out and the droop gets as bad as it can be.
+
+            **A bigger capacitor** is the change that flattens it.
+        - id: d
+          text: "Nothing will. The droop is the 1.4 V the two diodes take."
+          misconception: ripple-is-diode-drop
+          short: "The diodes lower the peak. The droop comes from the load draining the capacitor."
+          feedback: |
+            **Not quite.** The diodes' 1.4 V lowers the peak, from 13.4 V to about 12 V. It doesn't make the line sag between humps. That sag is the load draining the capacitor.
+
+            **A bigger capacitor** is the change that flattens it.
+      simpler: |
+        Bigger capacitor, less droop.
+      deeper: |
+        With this 220 µF capacitor the rule of thumb gives 0.12 A ÷ (120 × 0.00022 F), about 4.5 V. Swapping in 1,000 µF brings it down to about 1 V.
+    variants:
+      - kind: choice
+        prompt: |
+          A smoothed supply runs a small radio with very little ripple. The radio is swapped for a big amplifier that draws much more current. Nothing else changes, and now there is a loud hum.
+
+          **Why?**
+        hints:
+          - "What happens to a leaking bucket when the hole gets bigger?"
+        options:
+          - id: a
+            text: "The capacitor is drained faster between humps, so the ripple is bigger."
+            correct: true
+            short: "More current, more droop between top-ups."
+            feedback: |
+              **Right.** The amplifier is a bigger leak. The same capacitor droops further before each top-up, and that larger ripple is heard as hum. A bigger capacitor would fix it.
+          - id: b
+            text: "The capacitor has worn out from the extra current."
+            misconception: blames-a-faulty-part
+            short: "Nothing has failed. Any capacitor droops more with more current."
+            feedback: |
+              **Not quite.** Nothing needs to have failed. The same capacitor, in perfect health, droops further when more current is drawn from it.
+
+              **The capacitor is drained faster between humps, so the ripple is bigger.**
+          - id: c
+            text: "The rectifier makes more humps per second when more current is drawn."
+            misconception: load-changes-hump-rate
+            short: "The humps come from the AC: 120 a second whatever the load."
+            feedback: |
+              **Not quite.** The humps follow the AC supply. A bridge on 60 Hz gives 120 a second whatever is connected. More humps would mean less ripple anyway.
+
+              **The capacitor is drained faster between humps, so the ripple is bigger.**
+        simpler: |
+          A hungrier load drains the capacitor more between top-ups.
+        deeper: |
+          This is why a supply is designed for the largest current it will ever have to deliver, not the usual one.
+
+  - type: question
+    id: ripple-with-more-current
+    question:
+      kind: numeric
+      prompt: |
+        A smoothed supply has **1 V** of ripple while its load draws **0.1 A**.
+
+        A different load is connected that draws **0.3 A**. The capacitor and the rectifier stay the same.
+
+        **About how much ripple is there now?**
+      template: "Ripple ≈ {ripple}"
+      blanks:
+        - { id: ripple, answer: 3, tolerance: 0.05, unit: V }
+      hints:
+        - "How many times more current is 0.3 A than 0.1 A?"
+        - "Ripple goes up in step with the current."
+      correct: |
+        **Right: about 3 V.**
+
+        0.3 A is three times 0.1 A. The capacitor drains three times as fast between humps, so the ripple is about three times as big: 3 × 1 V = 3 V.
+      recognized:
+        - when: { ripple: 0.33 }
+          misconception: more-current-smooths
+          feedback: |
+            **Not quite.** 0.33 is 1 ÷ 3. That would mean more current gives **less** ripple. It's the other way round: a bigger leak drains the bucket further.
+
+            Three times the current gives three times the ripple: **3 V**.
+        - when: { ripple: 1 }
+          misconception: ripple-fixed-by-capacitor
+          feedback: |
+            **Not quite.** The capacitor is the same, but the ripple depends on the current too. The new load drains it three times as fast.
+
+            3 × 1 V = **3 V**.
+        - when: { ripple: 9 }
+          misconception: squares-the-ratio
+          feedback: |
+            **Not quite.** 9 is 3 × 3. The ripple goes up in plain step with the current, not with its square.
+
+            3 × 1 V = **3 V**.
+      fallback: |
+        **Not quite.** Ripple goes up in step with the current. 0.3 A is three times 0.1 A, so the ripple is about 3 × 1 V = **3 V**.
+      simpler: |
+        Three times the current, three times the ripple.
+      deeper: |
+        To get back to 1 V of ripple with the new load, the rule of thumb says the capacitor must be three times as big.
+    variants:
+      - kind: numeric
+        prompt: |
+          A supply has **2 V** of ripple with a single 1,000 µF reservoir capacitor.
+
+          A second 1,000 µF capacitor is wired **in parallel** with the first. Nothing else changes.
+
+          **About how much ripple is there now?**
+        template: "Ripple ≈ {ripple}"
+        blanks:
+          - { id: ripple, answer: 1, tolerance: 0.05, unit: V }
+        hints:
+          - "Lesson 5.2.1: what is the total of two capacitors in parallel?"
+          - "Twice the capacitance, and the same current."
+        correct: |
+          **Right: about 1 V.**
+
+          Capacitors in parallel add, as lesson 5.2.1 showed: 1,000 µF + 1,000 µF = 2,000 µF. Twice the capacitance droops half as far: 2 V ÷ 2 = 1 V.
+        recognized:
+          - when: { ripple: 4 }
+            misconception: bigger-capacitor-more-ripple
+            feedback: |
+              **Not quite.** 4 is 2 × 2. A bigger capacitor gives **less** ripple, not more: it is a bigger bucket.
+
+              Parallel capacitors add to 2,000 µF, so the ripple halves: **1 V**.
+          - when: { ripple: 2 }
+            misconception: parallel-capacitors-do-not-add
+            feedback: |
+              **Not quite.** The second capacitor does help. Capacitors in parallel add, as lesson 5.2.1 showed, so there is now 2,000 µF.
+
+              Twice the capacitance halves the ripple: **1 V**.
+        fallback: |
+          **Not quite.** Two 1,000 µF capacitors in parallel make 2,000 µF. Twice the capacitance gives half the ripple: 2 V ÷ 2 = **1 V**.
+        simpler: |
+          Twice the capacitance, half the ripple.
+        deeper: |
+          Designers often do exactly this: several medium capacitors side by side in place of one huge one. They fit a flat board better, and they share the gulps of current between them.
+
+  - type: question
+    id: half-wave-or-bridge
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Two supplies use the **same** capacitor and feed the **same** load from the same 60 Hz AC. One uses a half-wave rectifier. The other uses a bridge.
+
+        **Which has less ripple, and why?**
+      hints:
+        - "How many humps a second does each one make?"
+      options:
+        - id: a
+          text: "The bridge. It tops the capacitor up 120 times a second, not 60, so there is less time to droop."
+          correct: true
+          short: "Twice the top-ups, about half the ripple."
+          feedback: |
+            **Right.** A half-wave rectifier uses only one half of each cycle, so the capacitor waits a whole cycle between top-ups. The bridge uses both halves. The gap is half as long, so the ripple is about half as big.
+        - id: b
+          text: "The half-wave. With only one diode, less voltage is lost."
+          misconception: confuses-diode-drop-with-ripple
+          short: "One diode does give a slightly higher peak, but the droop is twice as big."
+          feedback: |
+            **Not quite.** One diode does lose less than two: about 0.7 V against 1.4 V. But that only moves the peak. The ripple is about the droop between top-ups.
+
+            **The bridge tops up twice as often, so it has about half the ripple.**
+        - id: c
+          text: "Neither. The same capacitor and load always give the same ripple."
+          misconception: ripple-fixed-by-capacitor
+          short: "How often it is topped up matters as well."
+          feedback: |
+            **Not quite.** The capacitor and the current set how fast it droops. How long it droops for depends on the gap between humps.
+
+            **The bridge tops up 120 times a second, not 60, so it has about half the ripple.**
+      simpler: |
+        More humps per second, less time to droop.
+      deeper: |
+        In a 50 Hz country, the numbers are 50 humps a second for half-wave and 100 for a bridge. The bridge still halves the ripple.
+    variants:
+      - kind: choice
+        prompt: |
+          A supply in a country with 50 Hz wall power uses a half-wave rectifier. Its ripple is **3 V**. The designer swaps in a bridge rectifier and keeps the same capacitor and load.
+
+          **Roughly what ripple should they expect?**
+        hints:
+          - "How many humps a second did it have before, and how many after?"
+        options:
+          - id: a
+            text: "About 1.5 V"
+            correct: true
+            short: "50 humps a second becomes 100. Twice the top-ups, half the ripple."
+            feedback: |
+              **Right.** The half-wave rectifier gave 50 humps a second. The bridge gives 100. The capacitor droops for half as long each time, so the ripple is about 3 V ÷ 2 = 1.5 V.
+          - id: b
+            text: "About 6 V"
+            misconception: bridge-doubles-ripple
+            short: "More humps means less droop, not more."
+            feedback: |
+              **Not quite.** The bridge doubles the humps, and more top-ups mean **less** droop.
+
+              It is about 3 V ÷ 2 = **1.5 V**.
+          - id: c
+            text: "Still 3 V"
+            misconception: ripple-fixed-by-capacitor
+            short: "The gap between top-ups halves, so the ripple does too."
+            feedback: |
+              **Not quite.** With the same capacitor and load, the droop rate is the same. But the bridge tops up twice as often, so each droop lasts half as long.
+
+              It is about **1.5 V**.
+        simpler: |
+          Twice the humps, half the ripple.
+        deeper: |
+          The peak also drops a little, because a bridge has two diodes in the path. Lesson 8.3.3 covers that trade.
+
+  - type: question
+    id: work-out-the-ripple
+    held: true
+    question:
+      kind: numeric
+      figure:
+        scene: rectifier
+        config:
+          type: bridge
+          peak: 13.4
+          freq: 60
+          caps: [1000]
+          loads: [200]
+          still: true
+          hide: true
+          expect: { outPeak: 12, ripple: 0.5 }
+        caption: "A bridge rectifier on 60 Hz, with 1,000 µF across a 200 Ω load."
+      prompt: |
+        A bridge rectifier on **60 Hz** AC gives an output peak of about **12 V**. It feeds a **200 Ω** load, with a **1,000 µF** reservoir capacitor.
+
+        **Use the rule of thumb to estimate the ripple.**
+      template: "Ripple ≈ {ripple}"
+      blanks:
+        - { id: ripple, answer: 0.5, tolerance: 0.02, unit: V }
+      hints:
+        - "Current first: 12 V ÷ 200 Ω."
+        - "A bridge on 60 Hz gives 120 humps a second. 1,000 µF is 0.001 F."
+        - "Ripple ≈ current ÷ (humps per second × capacitance)."
+      correct: |
+        **Right: about 0.5 V.**
+
+        Current = 12 V ÷ 200 Ω = 0.06 A. Then 120 × 0.001 F = 0.12, and 0.06 ÷ 0.12 = 0.5 V.
+      recognized:
+        - when: { ripple: 1 }
+          misconception: uses-supply-frequency-for-bridge
+          feedback: |
+            **Not quite.** 1 V is what you get with 60 humps a second. A bridge makes a hump on both halves of each cycle: 120 a second.
+
+            0.06 A ÷ (120 × 0.001) = **0.5 V**.
+        - when: { ripple: 0.0005 }
+          misconception: forgets-microfarads
+          feedback: |
+            **Not quite.** It looks as if 1,000 µF went in as 1,000. The rule needs farads: 1,000 µF = 0.001 F.
+
+            0.06 A ÷ (120 × 0.001) = **0.5 V**.
+      fallback: |
+        **Not quite.** Work it in three steps.
+
+        1. Current = 12 V ÷ 200 Ω = 0.06 A.
+        2. Humps per second × capacitance = 120 × 0.001 F = 0.12.
+        3. Ripple ≈ 0.06 ÷ 0.12 = **0.5 V**.
+      simpler: |
+        Find the current, then divide it by (120 × 0.001).
+      deeper: |
+        The load here draws half the current of the experiment's 100 Ω load, so the ripple is half the experiment's 1 V. The rule and the slider agree.
+    variants:
+      - kind: numeric
+        figure:
+          scene: rectifier
+          config:
+            type: bridge
+            peak: 11.4
+            freq: 50
+            caps: [1000]
+            loads: [50]
+            still: true
+            hide: true
+            expect: { outPeak: 10, ripple: 2 }
+          caption: "A bridge rectifier on 50 Hz, with 1,000 µF across a 50 Ω load."
+        prompt: |
+          In a country with **50 Hz** wall power, a bridge rectifier gives an output peak of about **10 V**. It feeds a **50 Ω** load, with a **1,000 µF** reservoir capacitor.
+
+          **Estimate the ripple.**
+        template: "Ripple ≈ {ripple}"
+        blanks:
+          - { id: ripple, answer: 2, tolerance: 0.05, unit: V }
+        hints:
+          - "Current first: 10 V ÷ 50 Ω."
+          - "A bridge on 50 Hz gives 100 humps a second."
+        correct: |
+          **Right: about 2 V.**
+
+          Current = 10 V ÷ 50 Ω = 0.2 A. Then 100 × 0.001 F = 0.1, and 0.2 ÷ 0.1 = 2 V.
+        recognized:
+          - when: { ripple: 4 }
+            misconception: uses-supply-frequency-for-bridge
+            feedback: |
+              **Not quite.** 4 V is what you get with 50 humps a second. A bridge makes a hump on both halves of each cycle: 100 a second.
+
+              0.2 A ÷ (100 × 0.001) = **2 V**.
+        fallback: |
+          **Not quite.** Current = 10 V ÷ 50 Ω = 0.2 A. A bridge on 50 Hz gives 100 humps a second. 100 × 0.001 F = 0.1, and 0.2 ÷ 0.1 = **2 V**.
+        simpler: |
+          Current ÷ (100 × 0.001).
+        deeper: |
+          2 V out of 10 V is a lot of ripple. To bring it under 0.5 V, the rule says the capacitor would need to be about four times as big.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A rectifier on its own gives humps that fall to 0 V. A reservoir capacitor across the output fills the dips, leaving only a small ripple.**
+    points:
+      - "The capacitor is topped up at each hump and feeds the load in between, like a leaking bucket splashed full over and over."
+      - "More load current means more ripple. A bigger capacitor means less."
+      - "A bridge tops up twice as often as a half-wave rectifier, so it gives about half the ripple."
+      - "Rule of thumb: ripple ≈ current ÷ (humps per second × capacitance in farads)."
+    bench:
+      text: |
+        **App only.** Go back to the experiment's rectifier and set the load to 50 Ω, the hungriest one.
+
+        Find the smallest capacitor on the slider that keeps the ripple under 1 V. Then work out with the rule of thumb whether 2,200 µF would have been enough. (It would: 0.24 A ÷ (120 × 0.0022 F) is about 0.9 V.)
+
+        This one stays in the app: a real rectifier would have to be fed from a transformer on wall power.

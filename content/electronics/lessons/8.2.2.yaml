@@ -1,0 +1,573 @@
+id: "8.2.2"
+title: "Inductors: flywheels for current"
+minutes: 6
+goal: Describe an inductor as a coil that resists changes in current.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: coil
+      config:
+        volts: 9
+        ohms: 100
+        millihenries: 500
+        compare: true
+        still: true
+        hide: true
+      caption: "Two loops, each with a 9 V battery, a switch and a 100 Ω resistor. The lower one also has a coil of wire."
+    prompt: |
+      Both loops have a **9 V battery**, a switch and a **100 Ω resistor**. The lower loop also has a **coil**: a long wire wound round and round.
+
+      Without the coil, the current jumps straight to 9 V ÷ 100 Ω = **90 mA** the moment the switch closes.
+
+      **What does the current do in the loop with the coil?**
+    options:
+      - { id: a, text: "Exactly the same. A coil is only wire wound up, so it does nothing." }
+      - { id: b, text: "It climbs gradually, and levels off at the same 90 mA." }
+      - { id: c, text: "It jumps at once, but to less than 90 mA, because the coil adds resistance." }
+      - { id: d, text: "It shoots past 90 mA, then settles back down." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: coil
+      config:
+        volts: 9
+        ohms: 100
+        millihenries: 500
+        compare: true
+        wheel: true
+        switchOff: true
+        expect: { finalMilliamps: 90, timeConstantMs: 5 }
+    intro: |
+      **Here are both loops, switched together.** Each graph shows the current over the first few thousandths of a second. The app slows it down so you can watch.
+
+      Under the graphs is a picture we'll come back to: a heavy paddle wheel in a water pipe, turning as fast as the coil's current flows.
+
+      A diode sits across each resistor and coil. It does nothing while the switch is on. Lesson 7.3.2 explained why a coil needs one when it is switched off.
+    tasks:
+      - id: on
+        text: Press Switch on and watch both graphs until they finish
+        event: settled
+        caption: "Without the coil, the current jumped straight to 90 mA. With the coil, it climbed, and took a few thousandths of a second to get there. Both ended at 90 mA."
+      - id: off
+        text: Press Switch off and watch both graphs again
+        event: died-away
+        caption: "Without the coil, the current stopped dead. With it, the current kept going round through the diode and faded away, just as slowly as it had built up."
+    responses:
+      b: |
+        **Your guess: it climbs gradually and levels off at 90 mA. Correct.**
+
+        Without the coil, the current leaped to 90 mA at once. With the coil, it rose along a curve, and took a few thousandths of a second to get near 90 mA. Once there, it stayed at 90 mA, the same as the loop with no coil.
+
+        Switching off was the same story in reverse.
+
+        **A coil doesn't change where the current ends up. It slows down every change on the way there.**
+      a: |
+        **Your guess: exactly the same, because a coil is only wire.**
+
+        In the end, yes: both loops settled at 90 mA. But on the way, the coil made a big difference. The current rose along a curve and took a few thousandths of a second to arrive. Without the coil it leaped there at once.
+
+        Switching off was the same story in reverse.
+
+        **A coil doesn't change where the current ends up. It slows down every change on the way there.**
+      c: |
+        **Your guess: a jump to less than 90 mA, because the coil adds resistance.**
+
+        The coil's loop got all the way to 90 mA, the same as the other loop. What it did was take its time. The current rose along a curve over a few thousandths of a second, where the plain loop jumped at once.
+
+        **A coil doesn't change where the current ends up. It slows down every change on the way there.**
+      d: |
+        **Your guess: it overshoots, then settles.**
+
+        It never went past 90 mA. It rose smoothly along a curve, slowing as it got close, and took a few thousandths of a second to get there. The plain loop jumped at once.
+
+        **A coil doesn't change where the current ends up. It slows down every change on the way there.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "A heavy wheel in the pipe"
+    figure:
+      scene: coil
+      config:
+        volts: 9
+        ohms: 100
+        millihenries: 500
+        wheel: true
+        switchOff: true
+        expect: { finalMilliamps: 90, timeConstantMs: 5 }
+      caption: "The coil loop on its own, with the paddle wheel. Switch it on and off and watch the wheel."
+    body: |
+      **Picture a water pipe with a big, heavy paddle wheel inside it.** Water can only flow by turning the wheel.
+
+      - **Start the pump.** The wheel is heavy, so it is hard to get turning. The flow builds up slowly as the wheel gathers speed.
+      - **Once it is spinning steadily**, it costs nothing to keep it going. The water flows as if the wheel weren't there.
+      - **Stop the pump.** The wheel is just as hard to stop. It keeps turning for a while and keeps the water moving.
+
+      **A coil of wire does the same to current.** A part made for this is called an **inductor**.
+
+      Lesson 7.3.3 showed that current in a coil makes it a magnet. Building up that magnetism takes energy, and it can't be done in an instant. So the coil pushes back against the current while the current is rising. That is the slow climb you saw.
+
+      Once the current is steady, the magnetism is steady too, and the coil is **just wire**. That is why the current settled at 90 mA, the same as with no coil.
+
+      At switch-off the magnetism has to go somewhere. The coil gives its energy back by keeping the current flowing. Lesson 7.3.2 met this as the voltage spike from a motor coil: the current can't stop in an instant.
+
+      **An inductor resists changes in current. To a steady current, it is just a piece of wire.**
+    breaks: |
+      A real paddle wheel is slowed by friction, and the water drags on it. An ideal coil has nothing like that: once the current is steady, it takes no energy at all to keep it flowing. A real coil does have some resistance in its long wire, and that resistance behaves like an ordinary resistor in the loop.
+    simpler: |
+      A coil is like a heavy wheel in a water pipe. It is slow to get going and slow to stop. Once it is turning steadily, it gets out of the way.
+    deeper: |
+      The energy goes into the coil's **magnetic field**, the region of magnetism around and inside it. Lesson 7.3.2 said that this field stores energy while current flows and gives it back when the current stops.
+
+      A capacitor and an inductor are mirror images. A capacitor holds back changes in **voltage**, and stores energy between its plates. An inductor holds back changes in **current**, and stores energy in its magnetic field.
+
+      Winding the wire round an iron core makes the effect much stronger, which is why many inductors are coils on a dark metal or ceramic ring or rod.
+    another: |
+      Think of pushing a loaded shopping cart. It takes a hard shove to get it rolling. Once it is rolling on a smooth floor, it hardly needs a push at all. And if you let go, it keeps rolling. The cart's weight doesn't stop it moving. It only fights changes in how it moves.
+
+  - type: teach
+    title: "Henries and the time constant"
+    figure:
+      scene: coil
+      config:
+        volts: 9
+        ohms: 100
+        millihenries: 500
+        still: true
+        expect: { finalMilliamps: 90, timeConstantMs: 5 }
+      caption: "The finished climb. The dashed line marks one time constant, L ÷ R."
+    body: |
+      **How strongly a coil fights change is its inductance.** Its symbol is L, and it is measured in **henries** (H).
+
+      One henry is large. Most inductors are a few **millihenries** (mH), thousandths of a henry. The coil here is 500 mH, half a henry.
+
+      More turns of wire, or an iron core, give more inductance. In the water picture, that is a heavier wheel.
+
+      **How long the climb takes.** Lesson 5.1.4 gave a capacitor's time constant: R × C. A coil has one too:
+
+      **Time constant = L ÷ R**
+
+      There is a handy shortcut: millihenries ÷ ohms gives milliseconds.
+
+      500 mH ÷ 100 Ω = **5 ms**
+
+      The climb follows the same curve as a charging capacitor. After one time constant the current has covered **63%** of the way, about 57 mA here. After about five, it is all the way: 90 mA.
+
+      **A bigger inductance makes a slower climb. A bigger resistance makes a faster one.**
+    simpler: |
+      Inductance, in henries, says how heavy the wheel is. Divide it by the resistance to get the time the current takes to build up.
+    deeper: |
+      Why does more resistance make it faster? The final current is V ÷ R, so more resistance means less current to build up. The coil has less magnetism to make, and gets there sooner.
+
+      The energy stored in the field at full current is ½ × L × I². Here that is ½ × 0.5 × 0.09 × 0.09 = about 0.002 J, two thousandths of a joule. A big iron-cored coil carrying a few amps holds far more.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: what-an-inductor-resists
+    question:
+      kind: choice
+      prompt: |
+        **What does an inductor resist?**
+      hints:
+        - "Think of the heavy wheel in the pipe. What is hard about it?"
+      options:
+        - id: a
+          text: "Changes in the current through it."
+          correct: true
+          short: "It is slow to start the current and slow to stop it. A steady current passes freely."
+          feedback: |
+            **Right.** Like a heavy wheel, it is hard to get going and hard to stop. Once the current is steady, the inductor is just wire.
+        - id: b
+          text: "Any current at all, like a resistor."
+          misconception: inductor-is-a-resistor
+          short: "Once the current is steady, an ideal inductor doesn't hold it back at all."
+          feedback: |
+            **Not quite.** In the experiment, the coil loop reached the same 90 mA as the plain loop. A steady current passes through an inductor freely.
+
+            What it resists is **changes in the current**.
+        - id: c
+          text: "Nothing. It is just wire wound into a coil."
+          misconception: coil-does-nothing
+          short: "It does nothing to a steady current, but it fights every change."
+          feedback: |
+            **Not quite.** It is just wire to a steady current. But at switch-on, the coil made the current climb slowly, and at switch-off it kept it going.
+
+            It resists **changes in the current**.
+        - id: d
+          text: "Changes in the voltage across it."
+          misconception: inductor-is-a-capacitor
+          short: "That is a capacitor. An inductor is its mirror image: it fights changes in current."
+          feedback: |
+            **Not quite.** A capacitor is the part that holds back changes in voltage. An inductor is its mirror image.
+
+            It resists **changes in the current**.
+      simpler: |
+        Changes in current. A steady current goes straight through.
+      deeper: |
+        The faster the current tries to change, the harder the inductor pushes back. Lesson 8.2.3 uses this to see what an inductor does with AC, which never stops changing.
+    variants:
+      - kind: choice
+        prompt: |
+          A coil is wired in series with a lamp and a switch.
+
+          **Which moment does the coil affect?**
+        hints:
+          - "When is the current changing?"
+        options:
+          - id: a
+            text: "The moments the switch closes and opens. While the lamp stays on, the coil does nothing."
+            correct: true
+            short: "The coil only acts while the current is changing."
+            feedback: |
+              **Right.** The coil fights changes in current. At switch-on it slows the rise, and at switch-off it keeps the current going for a moment. In between, the current is steady and the coil is just wire.
+          - id: b
+            text: "The whole time the lamp is on. It keeps the lamp dimmer than it would be."
+            misconception: inductor-is-a-resistor
+            short: "A steady current passes through an ideal coil freely."
+            feedback: |
+              **Not quite.** Once the current is steady, an ideal coil doesn't hold it back at all, so the lamp is just as bright.
+
+              The coil acts **only at the moments the switch closes and opens**.
+          - id: c
+            text: "No moment at all. It is only a coiled-up piece of wire."
+            misconception: coil-does-nothing
+            short: "Coiling the wire is what makes it fight changes."
+            feedback: |
+              **Not quite.** Winding the wire into a coil is exactly what gives it its effect. It slows the current at switch-on and keeps it going at switch-off.
+
+              The coil acts **at the moments the switch closes and opens**.
+        simpler: |
+          Only while the current is changing: switching on and switching off.
+        deeper: |
+          With a small coil and a lamp, those moments last thousandths of a second or less, too quick to see. A big iron-cored coil can make them long enough to notice.
+
+  - type: question
+    id: coil-time-constant
+    question:
+      kind: numeric
+      prompt: |
+        A **200 mH** inductor is in series with a **50 Ω** resistor.
+
+        **What is the time constant of the current's climb?**
+      template: "Time constant = {t}"
+      blanks:
+        - { id: t, answer: 4, tolerance: 0.01, unit: ms }
+      hints:
+        - "Time constant = L ÷ R."
+        - "Millihenries ÷ ohms gives milliseconds."
+      correct: |
+        **Right: 4 ms.**
+
+        Time constant = L ÷ R = 200 mH ÷ 50 Ω = 4 ms. After 4 ms the current has covered 63% of the way to its final value.
+      recognized:
+        - when: { t: 10000 }
+          misconception: multiplies-l-and-r
+          feedback: |
+            **Not quite.** 10,000 is 200 × 50. That is how a capacitor's R × C works, but for a coil you divide: L ÷ R.
+
+            200 ÷ 50 = **4 ms**.
+        - when: { t: 0.25 }
+          misconception: divides-r-by-l
+          feedback: |
+            **Not quite.** 0.25 is 50 ÷ 200, the resistance divided by the inductance. It goes the other way round: L ÷ R.
+
+            200 mH ÷ 50 Ω = **4 ms**.
+        - when: { t: 0.004 }
+          misconception: seconds-not-milliseconds
+          feedback: |
+            **Not quite.** 0.004 is right in **seconds**, but the answer here is in milliseconds. 0.004 s is 4 ms.
+
+            Millihenries ÷ ohms gives milliseconds directly: 200 ÷ 50 = **4 ms**.
+      fallback: |
+        **Not quite.** A coil's time constant is L ÷ R. With millihenries and ohms, the answer comes out in milliseconds.
+
+        200 mH ÷ 50 Ω = **4 ms**.
+      simpler: |
+        Divide the inductance by the resistance.
+      deeper: |
+        After about five time constants, 20 ms here, the climb is all but finished.
+    variants:
+      - kind: numeric
+        prompt: |
+          A **1 H** coil is in series with a **200 Ω** resistor.
+
+          **How long is one time constant?**
+        template: "Time constant = {t}"
+        blanks:
+          - { id: t, answer: 5, tolerance: 0.01, unit: ms }
+        hints:
+          - "1 H is 1,000 mH."
+          - "Time constant = L ÷ R. Millihenries ÷ ohms gives milliseconds."
+        correct: |
+          **Right: 5 ms.**
+
+          1 H is 1,000 mH. 1,000 mH ÷ 200 Ω = 5 ms.
+        recognized:
+          - when: { t: 200000 }
+            misconception: multiplies-l-and-r
+            feedback: |
+              **Not quite.** That is 1,000 × 200. For a coil you divide: L ÷ R.
+
+              1,000 mH ÷ 200 Ω = **5 ms**.
+          - when: { t: 0.2 }
+            misconception: divides-r-by-l
+            feedback: |
+              **Not quite.** 0.2 is 200 ÷ 1,000, the resistance divided by the inductance. It goes the other way round: L ÷ R.
+
+              1,000 mH ÷ 200 Ω = **5 ms**.
+          - when: { t: 0.005 }
+            misconception: seconds-not-milliseconds
+            feedback: |
+              **Not quite.** 0.005 is right in seconds. The answer here is in milliseconds: **5 ms**.
+        fallback: |
+          **Not quite.** First turn 1 H into 1,000 mH. Then divide by the resistance.
+
+          1,000 mH ÷ 200 Ω = **5 ms**.
+        simpler: |
+          1,000 mH divided by 200 Ω.
+        deeper: |
+          In seconds, the same sum is 1 H ÷ 200 Ω = 0.005 s. Henries ÷ ohms gives seconds.
+
+  - type: question
+    id: coil-final-current
+    question:
+      kind: choice
+      figure:
+        scene: coil
+        config:
+          volts: 12
+          ohms: 60
+          millihenries: 300
+          still: true
+          hide: true
+          expect: { finalMilliamps: 200, timeConstantMs: 5 }
+        caption: "A 12 V battery, a switch, a 60 Ω resistor and a 300 mH coil."
+      prompt: |
+        A **12 V** battery, a switch, a **60 Ω** resistor and a **300 mH** coil are in a loop. Take the coil's own wire as having no resistance.
+
+        **What current flows long after the switch is closed?**
+      hints:
+        - "Once the current is steady, what is the coil?"
+        - "12 V ÷ 60 Ω."
+      options:
+        - id: a
+          text: "200 mA, the same as with no coil"
+          correct: true
+          short: "Once steady, the coil is just wire. 12 V ÷ 60 Ω = 0.2 A."
+          feedback: |
+            **Right.** Once the current is steady, the coil is just wire. Only the resistor limits it: 12 V ÷ 60 Ω = 0.2 A = 200 mA.
+        - id: b
+          text: "Less than 200 mA, because the coil holds it back"
+          misconception: inductor-is-a-resistor
+          short: "The coil only holds back changes. A steady current passes freely."
+          feedback: |
+            **Not quite.** The coil holds the current back only while it is changing. Once it is steady, the coil is just wire.
+
+            The current is 12 V ÷ 60 Ω = **200 mA**, the same as with no coil.
+        - id: c
+          text: "Zero, because the coil blocks steady current"
+          misconception: inductor-is-a-capacitor
+          short: "That is a capacitor. A coil passes steady current freely."
+          feedback: |
+            **Not quite.** That is what a capacitor does: it blocks a steady current. A coil is the opposite. To a steady current, it is just wire.
+
+            The current is 12 V ÷ 60 Ω = **200 mA**.
+      simpler: |
+        Long after switching on, ignore the coil. 12 V ÷ 60 Ω = 200 mA.
+      deeper: |
+        The time constant is 300 mH ÷ 60 Ω = 5 ms. So "long after" here means anything past about 25 ms.
+    variants:
+      - kind: choice
+        prompt: |
+          A **6 V** battery drives current through a **20 Ω** resistor. A large coil is added in series. Its own wire has almost no resistance.
+
+          **Once the current has settled, how does it compare with before the coil was added?**
+        hints:
+          - "What does a coil do to a steady current?"
+        options:
+          - id: a
+            text: "The same: 300 mA"
+            correct: true
+            short: "To a steady current, the coil is just wire."
+            feedback: |
+              **Right.** The coil makes the current take longer to get there. But once it is steady, the coil is just wire, and the current is 6 V ÷ 20 Ω = 300 mA, as before.
+          - id: b
+            text: "Smaller, because a large coil adds a lot of resistance"
+            misconception: inductor-is-a-resistor
+            short: "A coil fights change, not steady current."
+            feedback: |
+              **Not quite.** A large coil makes the climb slower, but it doesn't hold back a steady current. Its wire has almost no resistance.
+
+              The current is **the same: 300 mA**.
+          - id: c
+            text: "Larger, because the coil stores energy and adds it to the current"
+            misconception: coil-adds-energy
+            short: "A coil only gives back what it stored. It can't raise the steady current."
+            feedback: |
+              **Not quite.** A coil stores energy while the current builds and gives it back when the current falls. It has no energy of its own to add.
+
+              The current is **the same: 300 mA**.
+        simpler: |
+          Steady current: the coil doesn't count. 6 V ÷ 20 Ω = 300 mA.
+        deeper: |
+          A large coil could make the climb take a noticeable fraction of a second. The final current is still set only by the battery and the resistance.
+
+  - type: question
+    id: just-coiled-wire
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A friend says: **"An inductor is just wire wound into a coil. It does nothing a straight wire wouldn't."**
+
+        **What is the best reply?**
+      hints:
+        - "What happened at switch-on in the experiment?"
+      options:
+        - id: a
+          text: "For a steady current, that's right. But it fights every change in current, which a straight wire hardly does."
+          correct: true
+          short: "Steady current: just wire. Changing current: it pushes back."
+          feedback: |
+            **Right.** Your friend is half right. To a steady current it is just wire. But winding the wire into a coil gives it strong magnetism, and that makes it fight every change in current.
+        - id: b
+          text: "Wrong. The coil has much more resistance than a straight wire, so it cuts the current."
+          misconception: inductor-is-a-resistor
+          short: "Its effect is not resistance. A steady current passes freely."
+          feedback: |
+            **Not quite.** A good inductor has little resistance. In the experiment, the coil loop reached the same 90 mA as the plain loop.
+
+            The difference is that it **fights changes in current**, which a straight wire hardly does.
+        - id: c
+          text: "Right. Winding the wire up changes nothing."
+          misconception: coil-does-nothing
+          short: "Winding it up is exactly what makes the difference."
+          feedback: |
+            **Not quite.** Winding the wire into a coil concentrates its magnetism. That makes it slow the current at switch-on and keep it going at switch-off.
+
+            To a steady current it is just wire, but it **fights every change in current**.
+      simpler: |
+        Half right: nothing for steady current, a lot for changing current.
+      deeper: |
+        A straight wire does have a tiny inductance of its own. It only matters at very high frequencies, such as in radio circuits, where even a few inches of wire can act like a small coil.
+    variants:
+      - kind: choice
+        prompt: |
+          Two loops have the same battery and resistor. One has a straight piece of wire, the other a coil made from the same length of the same wire.
+
+          **When the switches close, what is different?**
+        hints:
+          - "Think of the two graphs in the experiment."
+        options:
+          - id: a
+            text: "The coil's current takes longer to build up. Both end at the same current."
+            correct: true
+            short: "The coil slows the climb, not the final current."
+            feedback: |
+              **Right.** The same wire has the same resistance either way, so both end at the same current. Coiled up, though, it fights the change, so its current climbs more slowly.
+          - id: b
+            text: "Nothing. It is the same wire."
+            misconception: coil-does-nothing
+            short: "Coiling it makes it fight changes in current."
+            feedback: |
+              **Not quite.** The wire is the same, but its shape matters. Coiled up, it fights changes in current.
+
+              **The coil's current takes longer to build up.** Both end at the same current.
+          - id: c
+            text: "The coil's loop ends up with less current."
+            misconception: inductor-is-a-resistor
+            short: "Same wire, same resistance. Both end at the same current."
+            feedback: |
+              **Not quite.** The same length of the same wire has the same resistance, coiled or straight. Both end at the same current.
+
+              What differs is that **the coil's current takes longer to build up**.
+        simpler: |
+          Same end point. The coil gets there more slowly.
+        deeper: |
+          How much the coil slows things depends on how tightly it is wound, how many turns it has, and whether there is iron inside it.
+
+  - type: question
+    id: where-the-energy-goes
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        At switch-off, the experiment's coil kept current flowing round through the diode for a few thousandths of a second. The battery was no longer connected.
+
+        **What kept that current going?**
+      hints:
+        - "Where did the coil put energy while the current was building up?"
+      options:
+        - id: a
+          text: "Energy the coil stored in its magnetic field while the current built up."
+          correct: true
+          short: "The field stored energy at switch-on and gave it back at switch-off."
+          feedback: |
+            **Right.** While the current built up, the coil stored energy in its magnetic field. At switch-off it gave that energy back by keeping the current flowing until the field was gone.
+        - id: b
+          text: "Charge stored on the coil's wire, like a capacitor."
+          misconception: inductor-is-a-capacitor
+          short: "A capacitor stores charge on plates. A coil stores energy in magnetism."
+          feedback: |
+            **Not quite.** That is a capacitor's way: charge pulled apart onto two plates. A coil has no plates.
+
+            It stores energy in its **magnetic field**, built up while the current rose.
+        - id: c
+          text: "Nothing. The current stopped the moment the switch opened."
+          misconception: coil-does-nothing
+          short: "That was the loop without a coil. The coil's current faded slowly."
+          feedback: |
+            **Not quite.** That is what happened in the loop **without** a coil. The coil's current faded away over a few thousandths of a second.
+
+            It was kept going by energy stored in the coil's **magnetic field**.
+      simpler: |
+        The magnetic field. It stored energy on the way up and gave it back on the way down.
+      deeper: |
+        In the paddle-wheel picture, the stored energy is the wheel's spin. Lesson 7.3.2 showed what happens if that energy has no path: it makes a voltage spike big enough to jump a gap.
+    variants:
+      - kind: choice
+        prompt: |
+          In the water picture, a heavy paddle wheel in a pipe stands for a coil.
+
+          **What does the wheel's spinning stand for?**
+        hints:
+          - "What keeps the water moving after the pump stops?"
+        options:
+          - id: a
+            text: "The energy stored in the coil's magnetic field."
+            correct: true
+            short: "A spinning wheel holds energy, and gives it back as it slows."
+            feedback: |
+              **Right.** A spinning wheel holds energy, and it keeps the water moving as it slows down. A coil's magnetic field holds energy, and keeps the current moving as it fades.
+          - id: b
+            text: "The coil's resistance."
+            misconception: inductor-is-a-resistor
+            short: "A steadily spinning wheel costs nothing. It isn't resistance."
+            feedback: |
+              **Not quite.** Once the wheel spins steadily it doesn't hold the water back at all, just as a coil doesn't hold back a steady current.
+
+              The spinning stands for **the energy stored in the magnetic field**.
+          - id: c
+            text: "The battery's voltage."
+            misconception: coil-adds-energy
+            short: "The pump is the battery. The wheel only stores what the pump gave it."
+            feedback: |
+              **Not quite.** In the picture the battery is the pump. The wheel only holds energy the pump put into it.
+
+              The spinning stands for **the energy stored in the magnetic field**.
+        simpler: |
+          Spin = stored energy, in the magnetic field.
+        deeper: |
+          A heavier wheel holds more energy at the same speed. A coil with more inductance holds more energy at the same current.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **An inductor is a coil that resists changes in current. To a steady current, it is just wire.**
+    points:
+      - "Like a heavy wheel in a pipe: slow to get turning, slow to stop."
+      - "Inductance is measured in **henries** (H). Most inductors are a few **millihenries** (mH)."
+      - "The current climbs with a time constant of **L ÷ R**. Millihenries ÷ ohms gives milliseconds."
+      - "The energy is stored in the coil's **magnetic field**, and given back when the current falls."

@@ -1,0 +1,607 @@
+id: "8.2.6"
+title: "Cutoff frequency"
+minutes: 7
+goal: Calculate the frequency where a resistor-capacitor filter takes effect, and choose parts to put it where you want it.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: filter
+      config:
+        type: low
+        ohms: 1000
+        microfarads: 1
+        freqs: [10, 100, 1000, 10000]
+        still: true
+        showGraph: true
+        hide: true
+        expect: { cutoff: 159 }
+      caption: "The 1 kΩ and 1 µF low-pass filter from lesson 8.2.4, with its graph."
+    prompt: |
+      Every filter has a **cutoff frequency**. It marks where the filter takes effect.
+
+      For the 1 kΩ and 1 µF low-pass filter from lesson 8.2.4, the cutoff frequency is about **159 Hz**.
+
+      **How much of the input comes out at exactly 159 Hz?**
+    options:
+      - { id: a, text: "None of it. That is what \"cutoff\" means." }
+      - { id: b, text: "About half." }
+      - { id: c, text: "About 70%." }
+      - { id: d, text: "All of it. The fade only starts above the cutoff." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: filter
+      config:
+        type: low
+        ohms: [1000, 1600, 3300, 10000]
+        microfarads: [0.1, 1]
+        freqs: [10, 100, 160, 1000, 1600, 10000]
+        showGraph: true
+        showCutoff: true
+        target: 1000
+        expect:
+          cutoff: 1590
+          points:
+            - { at: 1600, percent: 71 }
+            - { at: 10000, percent: 16 }
+    intro: |
+      **Here is a low-pass filter with three sliders: frequency, resistor and capacitor.**
+
+      On the graph, two red dashed lines mark the cutoff frequency and the 71% level. Under the picture, the cutoff is worked out for the parts you have chosen.
+
+      There is also a design job: choose a resistor and a capacitor that put the cutoff near **1 kHz**.
+    tasks:
+      - id: at-cutoff
+        text: Set the frequency to the cutoff printed under the picture
+        event: at-cutoff
+        caption: "At the cutoff, the output is 71% of the input. The signal is turned down, not cut off."
+      - id: bigger-r
+        text: Set the resistor to 10 kΩ
+        event: r-10000
+        caption: "Ten times the resistance of 1 kΩ, and the cutoff is ten times lower."
+      - id: bigger-c
+        text: Set the capacitor to 1 µF
+        event: c-1
+        caption: "Ten times the capacitance of 0.1 µF, and the cutoff is ten times lower."
+      - id: design
+        text: Choose parts that give a cutoff near 1 kHz
+        event: on-target
+        caption: "On target. 1.6 kΩ with 0.1 µF gives a cutoff of about 995 Hz."
+    responses:
+      c: |
+        **Your guess: about 70%. Correct.**
+
+        Every time the frequency sat at the cutoff, the output was 71% of the input. Most of the signal still gets through there.
+
+        Bigger parts moved the cutoff lower. Ten times the resistance, or ten times the capacitance, made it ten times lower.
+
+        **The cutoff frequency is where the output has fallen to about 71% of the input. It marks a point along the fade, not the end of the signal.**
+      a: |
+        **Your guess: none of it, because that is what "cutoff" means.**
+
+        The name does suggest that. But at the cutoff the output was 71% of the input. Most of the signal still gets through there.
+
+        Bigger parts moved the cutoff lower. Ten times the resistance, or ten times the capacitance, made it ten times lower.
+
+        **The cutoff frequency is where the output has fallen to about 71% of the input. It marks a point along the fade, not the end of the signal.**
+      b: |
+        **Your guess: about half.**
+
+        Close, but a little low. At the cutoff the output was 71% of the input.
+
+        Bigger parts moved the cutoff lower. Ten times the resistance, or ten times the capacitance, made it ten times lower.
+
+        **The cutoff frequency is where the output has fallen to about 71% of the input. It marks a point along the fade, not the end of the signal.**
+      d: |
+        **Your guess: all of it, because the fade starts above the cutoff.**
+
+        The fade had already begun. At the cutoff the output was 71% of the input, and some was lost well below that.
+
+        Bigger parts moved the cutoff lower. Ten times the resistance, or ten times the capacitance, made it ten times lower.
+
+        **The cutoff frequency is where the output has fallen to about 71% of the input. It marks a point along the fade, not the end of the signal.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: Working out the cutoff
+    figure:
+      scene: filter
+      config:
+        type: low
+        ohms: 1000
+        microfarads: 1
+        freqs: [10, 100, 160, 1000, 1600, 10000]
+        startFreq: 160
+        showGraph: true
+        showCutoff: true
+        expect:
+          cutoff: 159
+          points:
+            - { at: 100, percent: 85 }
+            - { at: 160, percent: 71 }
+            - { at: 1600, percent: 10 }
+      caption: "The 1 kΩ and 1 µF low-pass filter, with its cutoff marked."
+    body: |
+      **The cutoff frequency is where the capacitor's opposition equals the resistor's.** Below it, the capacitor has the bigger opposition. Above it, the resistor does.
+
+      There the output is about **71%** of the input. The exact figure is 70.7%.
+
+      The rule for the cutoff frequency:
+
+      **f = 1 ÷ (2π × R × C)**
+
+      2π is about 6.28. R is in ohms and C is in farads. For 1 kΩ and 1 µF:
+
+      1. R × C = 1,000 × 0.000001 = 0.001
+      2. 6.28 × 0.001 = 0.00628
+      3. 1 ÷ 0.00628 = about **159 Hz**
+
+      **A shortcut.** Lesson 5.1.4 showed that kilohms × microfarads gives milliseconds. Then:
+
+      **Cutoff in hertz = 159 ÷ (kΩ × µF)**
+
+      1 kΩ × 1 µF = 1, and 159 ÷ 1 = 159 Hz. The 159 is just 1,000 ÷ 6.28.
+
+      **Think of a dimmer, not a switch.** As you turn the knob, the light fades smoothly. The cutoff marks one point along the turn where the fade is well under way. Nothing switches off there. Slide the picture: at 100 Hz, about 85% comes out. At 159 Hz, 71%. Ten times higher, at 1.6 kHz, about 10%.
+
+      **The same rule gives the cutoff of a high-pass filter.** Swap the parts and the cutoff stays put. At that frequency a high-pass filter also lets out about 71%.
+    breaks: |
+      A dimmer can be turned all the way to off. A filter never quite gets there. However high the frequency, a tiny part of the wave still comes out of a low-pass filter.
+    simpler: |
+      Cutoff = 1 ÷ (6.28 × R × C). There, about 71% comes out, not zero.
+    deeper: |
+      Why 71%? Lesson 8.2.4's deeper note gave the exact output as X ÷ √(R² + X²) of the input, where X is the capacitor's opposition. At the cutoff X equals R, so that is 1 ÷ √2, which is 0.707.
+
+      Power depends on the voltage multiplied by itself, and 0.707 × 0.707 = 0.5. So at the cutoff, the output carries **half** the power it would carry at full size. Engineers call the cutoff the **half-power point**.
+
+      The time constant R × C from lesson 5.1.4 is hiding in the rule. A short time constant means the capacitor can follow fast changes, so the cutoff is high. A long one smooths away even slow changes, so the cutoff is low.
+
+  - type: teach
+    title: Designing for a cutoff
+    figure:
+      scene: filter
+      config:
+        type: low
+        ohms: 1600
+        microfarads: 0.1
+        freqs: [100, 1000, 10000]
+        startFreq: 1000
+        still: true
+        showGraph: true
+        showCutoff: true
+        expect:
+          cutoff: 995
+          points:
+            - { at: 1000, percent: 71 }
+            - { at: 10000, percent: 10 }
+      caption: "1.6 kΩ and 0.1 µF: a cutoff close to 1 kHz."
+    body: |
+      **Usually you know the cutoff you want, and need the parts.** Turn the rule around:
+
+      **R = 1 ÷ (2π × f × C)**
+
+      Work as lesson 5.2.3 did for timers. **Pick the capacitor first**, because capacitors come in fewer values. Work out the resistor. Then use the nearest resistor you can buy.
+
+      **Example: a cutoff of 1 kHz, with a 0.1 µF capacitor.**
+
+      1. 2π × f × C = 6.28 × 1,000 × 0.0000001 = 0.000628
+      2. R = 1 ÷ 0.000628 = about 1,590 Ω
+      3. The nearest common value is **1.6 kΩ**. That gives a cutoff of about **995 Hz**.
+
+      The shortcut works this way too: **kΩ = 159 ÷ (Hz × µF)**. Here, 159 ÷ (1,000 × 0.1) = 159 ÷ 100 = 1.59 kΩ.
+
+      **Only the product R × C matters**, as it did for timers. 16 kΩ with 0.01 µF gives the same cutoff.
+
+      **Close is good enough.** The fade is gradual, so a cutoff a few percent away from the aim makes little difference at any frequency. Real capacitors can be 20% away from their printed value anyway.
+    simpler: |
+      Choose C. Work out R = 1 ÷ (6.28 × f × C). Use the nearest real resistor.
+    deeper: |
+      Choosing between 1.6 kΩ with 0.1 µF and 16 kΩ with 0.01 µF is like choosing the size of a divider's resistors in lesson 3.1.5. The larger resistor draws less current from whatever feeds the filter. But, as lesson 3.3.4 showed for dividers, the larger it is, the more the output sags when something is connected to it.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: calculate-cutoff
+    question:
+      kind: numeric
+      prompt: |
+        A low-pass filter uses **R = 10 kΩ** and **C = 0.1 µF**.
+
+        **What is its cutoff frequency?**
+      template: "Cutoff = {f}"
+      blanks:
+        - { id: f, answer: 159, tolerance: 2, unit: Hz }
+      hints:
+        - "Shortcut: cutoff in hertz = 159 ÷ (kΩ × µF)."
+        - "10 kΩ × 0.1 µF = 1."
+      correct: |
+        **Right: about 159 Hz.**
+
+        10 kΩ × 0.1 µF = 1 ms, and 159 ÷ 1 = 159 Hz. In full: 1 ÷ (6.28 × 10,000 × 0.0000001) = 1 ÷ 0.000628 = 159 Hz.
+      recognized:
+        - when: { f: 1000 }
+          misconception: forgets-2-pi
+          feedback: |
+            **Not quite.** 1,000 is 1 ÷ (R × C). The rule divides by 2π as well.
+
+            1 ÷ (6.28 × 0.0001) = **159 Hz**.
+        - when: { f: 6283 }
+          misconception: multiplies-by-2-pi
+          feedback: |
+            **Not quite.** 6,283 is 2π ÷ (R × C). The 2π goes underneath, with R and C.
+
+            1 ÷ (6.28 × 10,000 × 0.0000001) = **159 Hz**.
+        - when: { f: "<0.01" }
+          misconception: forgets-to-divide-into-1
+          feedback: |
+            **Not quite.** That looks like 2π × R × C, which is 0.000628. The last step is to divide 1 by it.
+
+            1 ÷ 0.000628 = **159 Hz**.
+      fallback: |
+        **Not quite.** Use f = 1 ÷ (2π × R × C), or the shortcut 159 ÷ (kΩ × µF).
+
+        10 kΩ × 0.1 µF = 1, so the cutoff is 159 ÷ 1 = **159 Hz**.
+      simpler: |
+        159 ÷ (kΩ × µF) = 159 ÷ 1 = 159 Hz.
+      deeper: |
+        This is the same cutoff as the 1 kΩ and 1 µF filter in this lesson. Ten times the resistance and a tenth of the capacitance give the same product.
+    variants:
+      - kind: numeric
+        prompt: |
+          A high-pass filter is built from a **0.1 µF** capacitor and a **1 kΩ** resistor.
+
+          **Where is its cutoff frequency?**
+        template: "Cutoff = {f}"
+        blanks:
+          - { id: f, answer: 1590, tolerance: 20, unit: Hz }
+        hints:
+          - "A high-pass filter uses the same rule as a low-pass one."
+          - "1 kΩ × 0.1 µF = 0.1, and 159 ÷ 0.1 = ?"
+        correct: |
+          **Right: about 1,590 Hz.**
+
+          1 kΩ × 0.1 µF = 0.1 ms, and 159 ÷ 0.1 = 1,590 Hz. The arrangement doesn't change the rule.
+        recognized:
+          - when: { f: 10000 }
+            misconception: forgets-2-pi
+            feedback: |
+              **Not quite.** 10,000 is 1 ÷ (R × C). The rule divides by 2π as well.
+
+              10,000 ÷ 6.28 = **about 1,590 Hz**.
+          - when: { f: 62832 }
+            misconception: multiplies-by-2-pi
+            feedback: |
+              **Not quite.** 62,832 is 2π ÷ (R × C). The 2π goes underneath, with R and C.
+
+              1 ÷ (6.28 × 1,000 × 0.0000001) = **about 1,590 Hz**.
+          - when: { f: 15.9 }
+            misconception: shortcut-multiplied
+            feedback: |
+              **Not quite.** 15.9 is 159 × 0.1. The shortcut divides: 159 ÷ 0.1.
+
+              That is **about 1,590 Hz**.
+        fallback: |
+          **Not quite.** The high-pass filter uses the same rule: f = 1 ÷ (2π × R × C), or 159 ÷ (kΩ × µF).
+
+          1 kΩ × 0.1 µF = 0.1, so the cutoff is 159 ÷ 0.1 = **about 1,590 Hz**.
+        simpler: |
+          159 ÷ (1 × 0.1) = 1,590 Hz.
+        deeper: |
+          Below about 1.6 kHz this filter turns sounds down more and more. A voice would come through thin, with its deeper parts weakened.
+
+  - type: question
+    id: output-at-cutoff
+    question:
+      kind: choice
+      prompt: |
+        A low-pass filter has a cutoff frequency of **2 kHz**. A **1 V** wave at exactly **2 kHz** is fed into it.
+
+        **How big is the wave that comes out?**
+      hints:
+        - "What percentage did the experiment show at the cutoff?"
+      options:
+        - id: a
+          text: "About 0.71 V."
+          correct: true
+          short: "At the cutoff, about 71% comes out."
+          feedback: |
+            **Right.** At the cutoff the output is about 71% of the input. 71% of 1 V is about 0.71 V.
+        - id: b
+          text: "0 V. The wave is cut off."
+          misconception: cutoff-means-blocked
+          short: "The name misleads. At the cutoff, most of the wave still comes out."
+          feedback: |
+            **Not quite.** "Cutoff" sounds like a wall, but it is only a point along the fade. About 71% still comes out.
+
+            That is **about 0.71 V**.
+        - id: c
+          text: "0.5 V. Half gets through at the cutoff."
+          misconception: cutoff-is-half-voltage
+          short: "Half the power, not half the voltage. The voltage is about 71%."
+          feedback: |
+            **Not quite.** It is the **power** that halves at the cutoff. The voltage is about 71% of the input.
+
+            That is **about 0.71 V**.
+        - id: d
+          text: "1 V. The fade starts above the cutoff."
+          misconception: fade-starts-after-cutoff
+          short: "The fade is well under way by the cutoff."
+          feedback: |
+            **Not quite.** The fade starts well below the cutoff. By the cutoff it has reached about 71%.
+
+            That is **about 0.71 V**.
+      simpler: |
+        At the cutoff: about 71% of the input.
+      deeper: |
+        The 71% holds for every filter of this kind, whatever its parts. Only the frequency where it happens changes.
+    variants:
+      - kind: choice
+        prompt: |
+          **At its cutoff frequency, how much of the input does a high-pass filter let out?**
+        hints:
+          - "The same rule sets the cutoff of both kinds of filter."
+        options:
+          - id: a
+            text: "About 71%."
+            correct: true
+            short: "Same as a low-pass filter at its cutoff."
+            feedback: |
+              **Right.** At the cutoff the capacitor's opposition equals the resistor's, whichever way round they are. The output is about 71% either way.
+          - id: b
+            text: "None."
+            misconception: cutoff-means-blocked
+            short: "The cutoff is a point along the fade, not a wall."
+            feedback: |
+              **Not quite.** Nothing is cut off at the cutoff. **About 71%** comes out.
+          - id: c
+            text: "All of it."
+            misconception: fade-starts-after-cutoff
+            short: "The fade is already under way at the cutoff."
+            feedback: |
+              **Not quite.** By the cutoff, the fade is well under way. **About 71%** comes out.
+          - id: d
+            text: "About half."
+            misconception: cutoff-is-half-voltage
+            short: "The power halves. The voltage is about 71%."
+            feedback: |
+              **Not quite.** The **power** halves at the cutoff, not the voltage. **About 71%** of the voltage comes out.
+        simpler: |
+          71%, for high-pass and low-pass alike.
+        deeper: |
+          At the cutoff, a low-pass filter and a high-pass filter built from the same parts let out the same 71%. It is the one frequency where they agree.
+
+  - type: question
+    id: choose-the-resistor
+    question:
+      kind: numeric
+      prompt: |
+        You want a low-pass filter with a cutoff of **1.6 kHz**. You have a **0.01 µF** capacitor.
+
+        **What resistor does it need?**
+      template: "R = {r}"
+      blanks:
+        - { id: r, answer: 9.95, tolerance: 0.25, unit: kΩ }
+      hints:
+        - "R = 1 ÷ (2π × f × C), or kΩ = 159 ÷ (Hz × µF)."
+        - "1,600 × 0.01 = 16."
+      correct: |
+        **Right: about 9.95 kΩ.**
+
+        159 ÷ (1,600 × 0.01) = 159 ÷ 16 = about 9.94 kΩ. A 10 kΩ resistor is the one to use, giving a cutoff of about 1.59 kHz.
+      recognized:
+        - when: { r: 62.5 }
+          misconception: forgets-2-pi
+          feedback: |
+            **Not quite.** 62.5 kΩ is 1 ÷ (f × C). The rule divides by 2π as well.
+
+            62.5 ÷ 6.28 = **about 9.95 kΩ**.
+        - when: { r: ">1000" }
+          misconception: ohms-written-as-kilohms
+          feedback: |
+            **Close.** That looks like the answer in ohms. The blank asks for kilohms.
+
+            About 9,950 Ω is **about 9.95 kΩ**.
+      fallback: |
+        **Not quite.** Use the shortcut: kΩ = 159 ÷ (Hz × µF).
+
+        1,600 × 0.01 = 16, and 159 ÷ 16 = **about 9.95 kΩ**. Use a 10 kΩ resistor.
+      simpler: |
+        159 ÷ (1,600 × 0.01) = 159 ÷ 16, about 10 kΩ.
+      deeper: |
+        To check a design, run it forward. 10 kΩ × 0.01 µF = 0.1, and 159 ÷ 0.1 = 1,590 Hz. Close enough to 1.6 kHz.
+    variants:
+      - kind: numeric
+        prompt: |
+          A filter must have its cutoff at **160 Hz**, using a **1 µF** capacitor.
+
+          **How big should the resistor be?**
+        template: "R = {r}"
+        blanks:
+          - { id: r, answer: 0.995, tolerance: 0.03, unit: kΩ }
+        hints:
+          - "kΩ = 159 ÷ (Hz × µF)."
+          - "160 × 1 = 160."
+        correct: |
+          **Right: about 0.995 kΩ, which is 995 Ω.**
+
+          159 ÷ (160 × 1) = about 0.99 kΩ. A 1 kΩ resistor is the one to use.
+        recognized:
+          - when: { r: 6.25 }
+            misconception: forgets-2-pi
+            feedback: |
+              **Not quite.** 6.25 kΩ is 1 ÷ (f × C). The rule divides by 2π as well.
+
+              6.25 ÷ 6.28 = **about 0.995 kΩ**.
+          - when: { r: ">100" }
+            misconception: ohms-written-as-kilohms
+            feedback: |
+              **Close.** That looks like the answer in ohms. The blank asks for kilohms.
+
+              995 Ω is **about 0.995 kΩ**.
+        fallback: |
+          **Not quite.** Use the shortcut: kΩ = 159 ÷ (Hz × µF).
+
+          159 ÷ (160 × 1) = **about 0.995 kΩ**. Use a 1 kΩ resistor.
+        simpler: |
+          159 ÷ 160, just under 1 kΩ.
+        deeper: |
+          This is the filter from lessons 8.2.4 and 8.2.5: 1 kΩ and 1 µF, with a cutoff of 159 Hz.
+
+  - type: question
+    id: bigger-capacitor-lower-cutoff
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A filter has a cutoff of **400 Hz**. Its capacitor is replaced by one **twice as big**. The resistor stays the same.
+
+        **What is the new cutoff?**
+      hints:
+        - "The capacitor is on the bottom of the rule: f = 1 ÷ (2π × R × C)."
+      options:
+        - id: a
+          text: "200 Hz."
+          correct: true
+          short: "Double C, half the cutoff."
+          feedback: |
+            **Right.** C is underneath in the rule, so doubling it halves the cutoff: 400 ÷ 2 = 200 Hz.
+        - id: b
+          text: "800 Hz."
+          misconception: bigger-part-raises-cutoff
+          short: "C is underneath. Bigger C, lower cutoff."
+          feedback: |
+            **Not quite.** The capacitor is underneath in the rule, so a bigger one makes the cutoff smaller.
+
+            The new cutoff is **200 Hz**.
+        - id: c
+          text: "Still 400 Hz. Only the resistor sets the cutoff."
+          misconception: one-part-sets-cutoff
+          short: "R and C both appear in the rule."
+          feedback: |
+            **Not quite.** Both parts are in the rule. Only their product R × C matters, and it has doubled.
+
+            The new cutoff is **200 Hz**.
+      simpler: |
+        Double C, half the cutoff.
+      deeper: |
+        A bigger capacitor gives a longer time constant. It smooths away slower changes, so the cutoff moves down.
+    variants:
+      - kind: choice
+        prompt: |
+          A filter's cutoff is **5 kHz**. Its resistor is swapped for one **ten times as big**.
+
+          **Where does the cutoff go?**
+        hints:
+          - "R × C has grown ten times."
+        options:
+          - id: a
+            text: "500 Hz."
+            correct: true
+            short: "Ten times R, a tenth of the cutoff."
+            feedback: |
+              **Right.** R × C is ten times bigger, so the cutoff is ten times lower: 5,000 ÷ 10 = 500 Hz.
+          - id: b
+            text: "50 kHz."
+            misconception: bigger-part-raises-cutoff
+            short: "Bigger R lowers the cutoff."
+            feedback: |
+              **Not quite.** R is underneath in the rule, so a bigger resistor lowers the cutoff.
+
+              It goes to **500 Hz**.
+          - id: c
+            text: "It stays at 5 kHz."
+            misconception: one-part-sets-cutoff
+            short: "The resistor is part of the rule."
+            feedback: |
+              **Not quite.** R is part of the rule, so changing it moves the cutoff.
+
+              It goes to **500 Hz**.
+        simpler: |
+          Ten times R: a tenth of the cutoff.
+        deeper: |
+          The experiment showed this when the resistor went from 1 kΩ to 10 kΩ.
+
+  - type: question
+    id: far-above-cutoff
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A low-pass filter's cutoff is **100 Hz**.
+
+        **About how much of a 1 kHz wave comes out?**
+      hints:
+        - "1 kHz is ten times the cutoff."
+        - "Well past the cutoff, ten times the frequency leaves about a tenth."
+      options:
+        - id: a
+          text: "About 10%."
+          correct: true
+          short: "Ten times the cutoff leaves about a tenth."
+          feedback: |
+            **Right.** Well past the cutoff, ten times the frequency leaves about a tenth as much. At ten times the cutoff, about 10% comes out.
+        - id: b
+          text: "None. It is above the cutoff."
+          misconception: cutoff-means-blocked
+          short: "Above the cutoff the fade continues. It doesn't reach zero."
+          feedback: |
+            **Not quite.** Above the cutoff the output keeps fading, but it never drops to zero.
+
+            **About 10%** comes out.
+        - id: c
+          text: "About 71%. That is the figure above the cutoff."
+          misconception: seventy-one-percent-everywhere
+          short: "71% is only at the cutoff itself. Further up, less gets through."
+          feedback: |
+            **Not quite.** 71% is the output at the cutoff frequency only. Further up, it keeps falling.
+
+            **About 10%** comes out.
+      simpler: |
+        Ten times the cutoff: about a tenth.
+      deeper: |
+        The teaching pictures showed this: the 159 Hz filter let out about 10% at 1.6 kHz.
+    variants:
+      - kind: choice
+        prompt: |
+          A low-pass filter's cutoff is **1 kHz**. A wave at **100 Hz**, ten times lower, is fed in.
+
+          **About how much of it comes out?**
+        hints:
+          - "Is 100 Hz well below the cutoff?"
+        options:
+          - id: a
+            text: "Nearly all of it."
+            correct: true
+            short: "Well below the cutoff, a low-pass filter barely touches the wave."
+            feedback: |
+              **Right.** Ten times below the cutoff, a low-pass filter lets nearly all of the wave through, about 99.5%.
+          - id: b
+            text: "About 71%. It is below the cutoff."
+            misconception: seventy-one-percent-everywhere
+            short: "71% is at the cutoff. Well below it, nearly everything passes."
+            feedback: |
+              **Not quite.** 71% is the output at the cutoff itself. Ten times lower, **nearly all of it** comes out.
+          - id: c
+            text: "About 10%. Ten times away from the cutoff."
+            misconception: low-pass-direction-reversed
+            short: "That would be ten times above. Below, a low-pass filter passes the wave."
+            feedback: |
+              **Not quite.** About 10% would be right ten times **above** the cutoff. Below it, a low-pass filter lets the wave through.
+
+              **Nearly all of it** comes out.
+        simpler: |
+          Well below the cutoff of a low-pass filter: nearly all.
+        deeper: |
+          For a high-pass filter it would be the other way round: about 10% at 100 Hz, and nearly all at 10 kHz.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A filter's cutoff frequency is f = 1 ÷ (2π × R × C). There, the output is about 71% of the input. It marks a point along a gradual fade, not where the signal stops.**
+    points:
+      - "At the cutoff the capacitor's opposition equals the resistor's. The same rule works for low-pass and high-pass filters."
+      - "Shortcut: cutoff in hertz = 159 ÷ (kΩ × µF)."
+      - "A bigger resistor or a bigger capacitor lowers the cutoff. Only the product R × C matters."
+      - "To design one, pick the capacitor, work out R = 1 ÷ (2π × f × C), and use the nearest real resistor."

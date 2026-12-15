@@ -1,0 +1,593 @@
+id: "8.2.4"
+title: "The low-pass filter"
+minutes: 6
+goal: Explain how a resistor and a capacitor together turn down high frequencies and let low ones through.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: filter
+      config:
+        type: low
+        ohms: 1000
+        microfarads: 1
+        freqs: [100]
+        still: true
+        hide: true
+      caption: "A resistor and a capacitor in series on an AC source. The output is taken across the capacitor."
+    prompt: |
+      Lesson 3.1.5 built a **voltage divider** from two resistors and took the output across the bottom one.
+
+      Here the bottom resistor has been replaced by a **capacitor**. The source is AC, and its frequency can be changed. Lesson 8.2.1 showed that a capacitor's opposition to AC falls as the frequency rises.
+
+      The same size of wave goes in each time, first at a low frequency, then at a high one.
+
+      **What comes out?**
+    options:
+      - { id: a, text: "Low frequencies come out nearly full size. Higher frequencies come out smaller and smaller." }
+      - { id: b, text: "High frequencies come out nearly full size. Low frequencies come out smaller." }
+      - { id: c, text: "Every frequency comes out the same size. The parts are the same each time." }
+      - { id: d, text: "Everything below one frequency comes out whole, and everything above it is blocked completely." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: filter
+      config:
+        type: low
+        ohms: 1000
+        microfarads: 1
+        freqs: [10, 50, 100, 500, 1000, 5000, 10000]
+        showGraph: true
+        hide: [cutoff]
+        expect:
+          cutoff: 159
+          points:
+            - { at: 10, percent: 100 }
+            - { at: 500, percent: 30 }
+            - { at: 10000, percent: 2 }
+    intro: |
+      **Here is that circuit with a frequency slider.** The resistor is 1 kΩ and the capacitor is 1 µF.
+
+      Beside the drawing, the blue wave is what goes in and the amber wave is what comes out.
+
+      The graph below shows the output, as a percentage of the input, against frequency. Each mark along its bottom is ten times the frequency of the one before.
+
+      Sweep the frequency from one end to the other and watch the amber wave.
+    tasks:
+      - id: slow
+        text: Set the frequency to 10 Hz
+        event: freq-10
+        caption: "At 10 Hz the output is 100% of the input, as near as the picture shows. A slow wave gets straight through."
+      - id: middle
+        text: Set the frequency to 500 Hz
+        event: freq-500
+        caption: "At 500 Hz the output is about 30% of the input. Smaller, but far from gone."
+      - id: fast
+        text: Set the frequency to 10 kHz
+        event: freq-10000
+        caption: "At 10 kHz only about 2% comes out. A fast wave hardly gets through."
+    responses:
+      a: |
+        **Your guess: low frequencies come out nearly whole, higher ones smaller and smaller. Correct.**
+
+        At 10 Hz all of the wave came out. At 500 Hz about 30% did, and at 10 kHz only about 2%.
+
+        The graph has no step in it. It slopes down steadily.
+
+        **Low frequencies pass. High frequencies are turned down, more and more as the frequency rises.** A circuit like this is called a **low-pass filter**.
+      b: |
+        **Your guess: high frequencies come out nearly whole.**
+
+        It was the other way round. At 10 Hz all of the wave came out. At 10 kHz only about 2% did.
+
+        It is a tempting guess, because a capacitor lets high frequencies through easily. But the output here is the voltage **across** the capacitor. The next screen shows why an easy path means little voltage.
+
+        **Low frequencies pass. High frequencies are turned down, more and more as the frequency rises.** A circuit like this is called a **low-pass filter**.
+      c: |
+        **Your guess: every frequency comes out the same size.**
+
+        That would be true with two resistors. But the capacitor's opposition changes with frequency, so the output changed a lot. At 10 Hz all of the wave came out. At 10 kHz only about 2% did.
+
+        **Low frequencies pass. High frequencies are turned down, more and more as the frequency rises.** A circuit like this is called a **low-pass filter**.
+      d: |
+        **Your guess: everything below one frequency gets through whole, and everything above is blocked.**
+
+        You had the direction right: low frequencies pass. But there was no sharp line. At 500 Hz about 30% came out, at 10 kHz about 2%. The graph slopes down steadily, with no step.
+
+        **Low frequencies pass. High frequencies are turned down, more and more as the frequency rises.** A circuit like this is called a **low-pass filter**.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A divider with a part that changes
+    figure:
+      scene: reactance
+      config:
+        part: capacitor
+        microfarads: 1
+        freqs: [10, 100, 1000, 10000]
+        hide: [current]
+        expect:
+          - { at: 10, ohms: 15900 }
+          - { at: 1000, ohms: 159 }
+      caption: "The same 1 µF capacitor on its own. The picture prints its opposition to AC at each frequency."
+    body: |
+      **Lesson 3.1.5's rule for a divider: the bottom part gets the same share of the voltage as it has of the total opposition.**
+
+      In this filter the bottom part is the capacitor, and its opposition is not fixed. Slide the frequency on the picture:
+
+      - **At 10 Hz** the capacitor opposes the current with about 15.9 kΩ. Next to the 1 kΩ resistor, that is nearly all of the total. The capacitor gets nearly all the voltage, so **nearly all of the wave comes out.**
+      - **At 1 kHz** it is down to about 159 Ω. Now the 1 kΩ resistor is the big one. The capacitor gets only a small share, so **little of the wave comes out.**
+
+      **A low-pass filter is a voltage divider whose bottom part shrinks as the frequency rises.**
+
+      That is why the guess "the capacitor passes high frequencies, so they come out" goes wrong. The capacitor does pass them easily. It passes them straight down to the bottom wire. An easy path has little voltage across it, and the output is that voltage.
+
+      **Think of a car's suspension.** Drive over a long, slow hill and the car body rises and falls with the road. Drive over a row of quick bumps and the springs soak them up, and the body hardly moves. The road is the input and the car body is the output. **Slow changes are followed. Fast ones are smoothed away.**
+    breaks: |
+      A car's springs can bounce. Hit bumps at just the wrong pace and a car can rock more than the road does. A filter made of a resistor and a capacitor never does that. Its output is never bigger than its input, at any frequency.
+    simpler: |
+      A capacitor at the bottom of a divider. Slow waves: the capacitor takes almost all the voltage. Fast waves: it takes almost none.
+    deeper: |
+      The divider rule is the idea, not the exact sum. A capacitor's voltage peaks a little later than the current through it, so the resistor's voltage and the capacitor's voltage don't peak at the same moment. Their shares don't add up as simply as two resistors' do.
+
+      The exact output is X ÷ √(R² + X²) of the input, where X is the capacitor's opposition. At 10 Hz, in kilohms: 15.9 ÷ √(1² + 15.9²) is about 99.8%. The plain divider rule would give 15.9 ÷ 16.9, about 94%. Close, but not the same. The picture always uses the exact sum.
+    another: |
+      Listen to a party through a wall. You hear the thump of the bass clearly, but the high voices are muffled. The wall lets slow vibrations through and soaks up fast ones. For sound, the wall is a low-pass filter.
+
+  - type: teach
+    title: A slope, not a cliff
+    figure:
+      scene: filter
+      config:
+        type: low
+        ohms: 1000
+        microfarads: 1
+        freqs: [10, 50, 100, 500, 1000, 5000, 10000]
+        startFreq: 100
+        showGraph: true
+        hide: [cutoff]
+        expect:
+          points:
+            - { at: 100, percent: 85 }
+            - { at: 500, percent: 30 }
+            - { at: 1000, percent: 16 }
+            - { at: 10000, percent: 2 }
+      caption: "The same low-pass filter, starting at 100 Hz."
+    body: |
+      **A low-pass filter has no sharp edge.** Look along the graph. There is no frequency where the output drops from everything to nothing.
+
+      - 100 Hz: about 85% comes out.
+      - 500 Hz: about 30%.
+      - 1 kHz: about 16%.
+      - 10 kHz: about 2%.
+
+      **The output fades gradually as the frequency rises.** Once the fade is well under way, ten times the frequency leaves about a tenth as much. From 1 kHz to 10 kHz, 16% became about 2%.
+
+      **What is it for?** Smoothing. A sensor's reading often has a fast jitter on top of the slow change you care about. A low-pass filter keeps the slow change and turns the jitter down. In sound, one can take the hiss off a recording.
+
+      **It also links back to Chapter 5.** A sudden jump in voltage is the fastest change there is. Feed a jump into a low-pass filter and the output cannot follow it quickly. It climbs gradually, along the charging curve from lesson 5.1.3.
+
+      In fact, the RC timer from lesson 5.2.3 is this very circuit: a resistor, then a capacitor, with the meter across the capacitor. **A timer and a low-pass filter are the same two parts, looked at two ways.**
+    simpler: |
+      No sharp edge. The higher the frequency, the less gets through, a little at a time.
+    deeper: |
+      To make the fall steeper, put a second filter after the first. Each extra stage turns the high frequencies down further. Even then there is no perfect cliff. Real designs trade sharpness against the number of parts.
+
+      Lesson 8.2.6 gives a way to say where the fade begins for any resistor and capacitor.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: which-comes-out-bigger
+    question:
+      kind: choice
+      figure:
+        scene: filter
+        config:
+          type: low
+          ohms: 1000
+          microfarads: 1
+          freqs: [1000]
+          still: true
+          hide: true
+        caption: "A low-pass filter: the output is taken across the capacitor."
+      prompt: |
+        This low-pass filter is fed two waves in turn, each the same size. One is at **50 Hz**. The other is at **5 kHz**.
+
+        **Which comes out bigger?**
+      hints:
+        - "Which frequency does a low-pass filter let through?"
+        - "Think of the car's suspension. Which does the car body follow: the slow hill or the quick bumps?"
+      options:
+        - id: a
+          text: "The 50 Hz wave."
+          correct: true
+          short: "Low frequencies pass. The faster wave is turned down."
+          feedback: |
+            **Right.** At 50 Hz the capacitor's opposition is large, so it takes most of the voltage, and most of the wave comes out. At 5 kHz its opposition is small, so it takes little, and little comes out.
+        - id: b
+          text: "The 5 kHz wave. A capacitor lets high frequencies through."
+          misconception: capacitor-passes-high-so-high-comes-out
+          short: "It passes them down to the bottom wire. The output is the voltage across it, which is small."
+          feedback: |
+            **Not quite.** A capacitor does let high frequencies through easily. But here it lets them through straight to the bottom wire. An easy path has little voltage across it, and the output is the voltage across the capacitor.
+
+            **The 50 Hz wave** comes out bigger.
+        - id: c
+          text: "They come out the same size. The parts don't change."
+          misconception: filter-output-fixed
+          short: "The capacitor's opposition changes with frequency, so its share changes."
+          feedback: |
+            **Not quite.** The parts stay the same, but the capacitor's opposition doesn't. It falls as the frequency rises, so its share of the voltage falls too.
+
+            **The 50 Hz wave** comes out bigger.
+      simpler: |
+        Low-pass: low frequencies come out bigger.
+      deeper: |
+        With these parts, about 95% of the 50 Hz wave comes out, and about 3% of the 5 kHz wave.
+    variants:
+      - kind: choice
+        prompt: |
+          A deep **80 Hz** hum and a high **8 kHz** whistle, each 1 V, go into the same low-pass filter.
+
+          **After the filter, which is louder?**
+        hints:
+          - "A low-pass filter keeps the slow ones."
+        options:
+          - id: a
+            text: "The hum."
+            correct: true
+            short: "80 Hz is the lower frequency, so more of it gets through."
+            feedback: |
+              **Right.** The hum is the lower frequency. The capacitor takes most of its voltage, so most of it comes out. The whistle is turned well down.
+          - id: b
+            text: "The whistle. Capacitors pass high frequencies best."
+            misconception: capacitor-passes-high-so-high-comes-out
+            short: "The capacitor passes it to the bottom wire, leaving little across the output."
+            feedback: |
+              **Not quite.** The capacitor passes the whistle easily, down to the bottom wire. That leaves little voltage across it, and the output is that voltage.
+
+              **The hum** is louder after the filter.
+          - id: c
+            text: "Neither. Both come out at 1 V."
+            misconception: filter-output-fixed
+            short: "The capacitor's share depends on frequency."
+            feedback: |
+              **Not quite.** The capacitor's opposition depends on frequency, so the two waves are divided differently.
+
+              **The hum** is louder after the filter.
+        simpler: |
+          Low frequency in, most of it out.
+        deeper: |
+          This is the job a treble control does when it is turned down. It is a low-pass filter on the sound.
+
+  - type: question
+    id: why-high-frequencies-shrink
+    question:
+      kind: choice
+      prompt: |
+        **Why does a low-pass filter's output get smaller as the frequency rises?**
+      hints:
+        - "Which of the two parts behaves differently at different frequencies?"
+        - "The output is the bottom part's share of the voltage."
+      options:
+        - id: a
+          text: "The capacitor's opposition falls, so it gets a smaller share of the voltage."
+          correct: true
+          short: "A divider whose bottom part shrinks gives a smaller output."
+          feedback: |
+            **Right.** The filter is a divider with the capacitor at the bottom. As the frequency rises, the capacitor's opposition falls, its share of the total falls, and so does the voltage across it.
+        - id: b
+          text: "The resistor's resistance rises with frequency."
+          misconception: resistor-changes-with-frequency
+          short: "A resistor's resistance is the same at every frequency."
+          feedback: |
+            **Not quite.** A resistor has the same resistance at every frequency. The part that changes is the capacitor.
+
+            **Its opposition falls, so its share of the voltage falls.**
+        - id: c
+          text: "The capacitor soaks up the fast waves and keeps them."
+          misconception: capacitor-stores-the-signal
+          short: "It holds nothing back for long. It charges and empties every cycle."
+          feedback: |
+            **Not quite.** A capacitor on AC charges and empties every cycle. It doesn't collect the wave and keep it.
+
+            **Its opposition falls, so its share of the voltage falls.**
+        - id: d
+          text: "The source makes smaller waves at high frequencies."
+          misconception: source-weakens-with-frequency
+          short: "The input wave is the same size at every frequency. Only the output shrinks."
+          feedback: |
+            **Not quite.** The blue input wave stayed the same size the whole time. Only the output changed.
+
+            **The capacitor's opposition falls, so its share of the voltage falls.**
+      simpler: |
+        Capacitor at the bottom, and its opposition shrinks with frequency. Smaller share, smaller output.
+      deeper: |
+        Put a second resistor where the capacitor is, and the output would be the same at every frequency. The filtering comes from the capacitor alone.
+    variants:
+      - kind: choice
+        prompt: |
+          In a low-pass filter, the frequency goes up.
+
+          **Which part's opposition changes, and which way?**
+        hints:
+          - "Lesson 8.2.1 looked at a capacitor on AC."
+        options:
+          - id: a
+            text: "The capacitor's. It falls."
+            correct: true
+            short: "Higher frequency, lower opposition for a capacitor."
+            feedback: |
+              **Right.** A capacitor's opposition falls as the frequency rises. In a low-pass filter it is the bottom part of the divider, so the output falls with it.
+          - id: b
+            text: "The capacitor's. It rises."
+            misconception: capacitor-reactance-rises
+            short: "It falls. Fast waves get through a capacitor more easily."
+            feedback: |
+              **Not quite.** A capacitor lets fast waves through more easily, so its opposition **falls** as the frequency rises.
+          - id: c
+            text: "The resistor's. It rises."
+            misconception: resistor-changes-with-frequency
+            short: "A resistor is the same at every frequency."
+            feedback: |
+              **Not quite.** A resistor's resistance doesn't depend on frequency.
+
+              **The capacitor's opposition falls.**
+        simpler: |
+          Capacitor: higher frequency, less opposition.
+        deeper: |
+          Lesson 8.2.3 met a part that does the opposite: an inductor's opposition rises with frequency.
+
+  - type: question
+    id: no-sharp-edge
+    question:
+      kind: choice
+      prompt: |
+        A low-pass filter lets out **85%** of the input at **100 Hz** and **16%** at **1 kHz**.
+
+        **About how much does it let out at 500 Hz?**
+      hints:
+        - "Does the output drop suddenly, or fade?"
+        - "500 Hz is between 100 Hz and 1 kHz."
+      options:
+        - id: a
+          text: "About 30%."
+          correct: true
+          short: "Between the two, because the output fades smoothly."
+          feedback: |
+            **Right.** The output fades smoothly as the frequency rises, so at 500 Hz it is somewhere between 85% and 16%. For the filter in this lesson it was about 30%.
+        - id: b
+          text: "0%. Above some frequency, the filter blocks everything."
+          misconception: filter-is-a-sharp-cutoff
+          short: "There is no line where it drops to nothing. It fades."
+          feedback: |
+            **Not quite.** A filter has no sharp line. Even at 1 kHz, 16% still gets through, so at 500 Hz more does.
+
+            The answer is **about 30%**, between the two.
+        - id: c
+          text: "About 85%. It stays at that level until it is cut off."
+          misconception: filter-is-a-sharp-cutoff
+          short: "The output keeps falling the whole way. It doesn't hold steady and then drop."
+          feedback: |
+            **Not quite.** The output doesn't hold steady and then drop. It keeps falling smoothly the whole way.
+
+            The answer is **about 30%**, between the two.
+      simpler: |
+        A slope, not a step. In between frequencies give in-between outputs.
+      deeper: |
+        On this graph the steps along the bottom go up ten times at a time. Drawn that way, the far end of the slope looks like a straight line going down.
+    variants:
+      - kind: choice
+        prompt: |
+          Someone says: "This low-pass filter passes everything below 300 Hz and nothing above it."
+
+          You measure its output at **250 Hz** and then at **350 Hz**.
+
+          **What do you expect?**
+        hints:
+          - "Does a filter have a sharp edge?"
+        options:
+          - id: a
+            text: "Similar outputs, both part of the input, a little smaller at 350 Hz."
+            correct: true
+            short: "The output fades smoothly, so nearby frequencies give nearby outputs."
+            feedback: |
+              **Right.** A filter fades gradually. Two frequencies close together give outputs close together, with slightly less at the higher one.
+          - id: b
+            text: "The whole input at 250 Hz, and nothing at 350 Hz."
+            misconception: filter-is-a-sharp-cutoff
+            short: "There is no sharp line. Both give part of the input."
+            feedback: |
+              **Not quite.** That is what a sharp line would do, and a filter doesn't have one.
+
+              Expect **similar outputs, a little smaller at 350 Hz**.
+          - id: c
+            text: "More output at 350 Hz than at 250 Hz."
+            misconception: low-pass-direction-reversed
+            short: "A low-pass filter lets out less as the frequency rises."
+            feedback: |
+              **Not quite.** A low-pass filter lets out less, not more, as the frequency goes up.
+
+              Expect **similar outputs, a little smaller at 350 Hz**.
+        simpler: |
+          Close frequencies, close outputs. Slightly less at the higher one.
+        deeper: |
+          For the 1 kΩ and 1 µF filter in this lesson, the outputs would be about 54% and 41%.
+
+  - type: question
+    id: steady-voltage-through-low-pass
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A steady **6 V** from a battery is connected to the input of a low-pass filter. Nothing is connected to the output.
+
+        **Once it has settled, what does the output read?**
+      hints:
+        - "Lesson 5.1.6: once settled, what does a capacitor do to a steady current?"
+        - "With no current, how much voltage is there across the resistor?"
+      options:
+        - id: a
+          text: "6 V."
+          correct: true
+          short: "No current once settled, so no voltage across the resistor. The capacitor has all 6 V."
+          feedback: |
+            **Right.** Once the capacitor has filled, no current flows. With no current through the resistor, there is no voltage across it. All 6 V is across the capacitor, which is the output.
+
+            A steady voltage is the lowest frequency of all, and a low-pass filter lets it through whole.
+        - id: b
+          text: "0 V. A capacitor blocks a steady voltage."
+          misconception: blocks-current-means-zero-output
+          short: "It blocks steady current. The voltage across it is the whole 6 V."
+          feedback: |
+            **Not quite.** A settled capacitor blocks steady **current**. But it has a voltage across it: it filled up to 6 V. The output is taken across it.
+
+            The output reads **6 V**.
+        - id: c
+          text: "3 V. Each part takes half."
+          misconception: divider-always-halves
+          short: "With no current, the resistor takes nothing."
+          feedback: |
+            **Not quite.** Lesson 3.1.5 warned that a divider halves only when its two parts are equal. Here, once settled, no current flows, so the resistor takes no voltage at all.
+
+            The output reads **6 V**.
+      simpler: |
+        Settled: no current, nothing lost in the resistor, so the full 6 V comes out.
+      deeper: |
+        This is lesson 5.1.6's rule 2 at work: cover the settled capacitor with your thumb. Nothing flows, so the resistor drops nothing, and the open end sits at the battery's voltage.
+    variants:
+      - kind: choice
+        prompt: |
+          A low-pass filter has a steady **9 V** on its input, and it has settled.
+
+          **What is the voltage across the resistor?**
+        hints:
+          - "Does any current flow once the capacitor has filled?"
+        options:
+          - id: a
+            text: "0 V."
+            correct: true
+            short: "No current through it, so no voltage across it."
+            feedback: |
+              **Right.** Once the capacitor has filled, no current flows. By Ohm's law, V = I × R, and with no current the resistor has 0 V across it. The capacitor has all 9 V.
+          - id: b
+            text: "9 V."
+            misconception: blocks-current-means-zero-output
+            short: "The capacitor has the 9 V, not the resistor."
+            feedback: |
+              **Not quite.** The capacitor filled up to 9 V. With no current flowing, the resistor has **0 V** across it.
+          - id: c
+            text: "4.5 V."
+            misconception: divider-always-halves
+            short: "No current means no share for the resistor."
+            feedback: |
+              **Not quite.** The voltage isn't shared equally. With no current, the resistor drops nothing: **0 V**.
+        simpler: |
+          No current, no voltage across the resistor.
+        deeper: |
+          While the capacitor was still filling, current did flow, and the resistor had some voltage across it. That faded away as the capacitor filled.
+
+  - type: question
+    id: button-press-output
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A low-pass filter's input is joined to a **9 V** battery by pressing a button. The capacitor starts empty.
+
+        **What does the output do once the button is pressed?**
+      hints:
+        - "A sudden jump is the fastest change there is."
+        - "Lesson 5.1.3: how does a capacitor charge through a resistor?"
+      options:
+        - id: a
+          text: "It climbs gradually toward 9 V, fast at first and then more slowly."
+          correct: true
+          short: "The filter smooths the sudden jump into the charging curve."
+          feedback: |
+            **Right.** The input jumps at once, but the output is the capacitor's voltage, and it can only rise as the capacitor charges through the resistor. That is the curve from lesson 5.1.3.
+        - id: b
+          text: "It jumps to 9 V at once, like the input."
+          misconception: output-follows-instantly
+          short: "The capacitor has to charge first. That takes time."
+          feedback: |
+            **Not quite.** The output is the capacitor's voltage, and the capacitor has to fill through the resistor first. That takes time.
+
+            It **climbs gradually toward 9 V**.
+        - id: c
+          text: "It stays at 0 V. A sudden jump is too fast to get through."
+          misconception: step-is-blocked-forever
+          short: "The jump is smoothed, not removed. Once settled, the whole 9 V is there."
+          feedback: |
+            **Not quite.** The sudden edge is smoothed, but the 9 V stays on after it. A steady voltage gets through a low-pass filter whole, once the capacitor has filled.
+
+            It **climbs gradually toward 9 V**.
+        - id: d
+          text: "It jumps to 9 V, then falls back to 0 V."
+          misconception: output-spikes-then-falls
+          short: "That would need the output taken across the resistor. Here it is across the capacitor."
+          feedback: |
+            **Not quite.** The voltage across the resistor would do that: high at first, then fading. But this output is across the capacitor, which starts empty and fills.
+
+            It **climbs gradually toward 9 V**.
+      simpler: |
+        Sudden jump in, slow climb out.
+      deeper: |
+        This is the same circuit as the RC timer of lesson 5.2.3. The time constant R × C tells you how quickly the output climbs.
+    variants:
+      - kind: choice
+        prompt: |
+          The same push-button low-pass filter is rebuilt with a capacitor **ten times as big**. The battery and resistor stay the same.
+
+          **What changes when the button is pressed?**
+        hints:
+          - "Lesson 5.1.4: what does a bigger capacitor do to the time constant?"
+        options:
+          - id: a
+            text: "The output climbs more slowly, but still ends up at 9 V."
+            correct: true
+            short: "Ten times the capacitance, ten times the time constant. The end point is unchanged."
+            feedback: |
+              **Right.** The time constant R × C is ten times longer, so the climb takes ten times as long. The battery still decides where it ends: 9 V.
+          - id: b
+            text: "The output climbs to a lower voltage."
+            misconception: bigger-cap-lower-final-voltage
+            short: "The battery sets the end point. The capacitor only sets the time."
+            feedback: |
+              **Not quite.** Lesson 5.1.4 showed that the size of the capacitor changes how long the climb takes, not where it ends.
+
+              It **climbs more slowly, but still reaches 9 V**.
+          - id: c
+            text: "The output climbs faster."
+            misconception: bigger-cap-charges-faster
+            short: "A bigger capacitor takes longer to fill."
+            feedback: |
+              **Not quite.** A bigger capacitor holds more charge, so it takes longer to fill through the same resistor.
+
+              It **climbs more slowly, but still reaches 9 V**.
+        simpler: |
+          Bigger capacitor: slower climb, same end.
+        deeper: |
+          Seen as a filter, the bigger capacitor smooths away slower changes too. Lesson 8.2.6 puts a number on that.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A low-pass filter is a voltage divider with a capacitor as its bottom part. Low frequencies come out nearly whole. Higher frequencies are turned down, gradually, more and more.**
+    points:
+      - "The capacitor's opposition falls as the frequency rises, so its share of the voltage falls."
+      - "There is no sharp edge. The output fades smoothly as the frequency climbs."
+      - "A steady voltage gets through whole once the capacitor has filled. A sudden jump comes out as a slow climb."
+    bench:
+      text: |
+        **Watch a low-pass filter smooth a sudden jump.** You need a 9 V battery with a clip, a push button, a 100 kΩ resistor, a 100 µF capacitor, a breadboard and a multimeter.
+
+        Wire it in this order: battery + to the button, the button to the resistor, the resistor to the capacitor's longer lead, and the capacitor's other lead, the one beside the stripe of minus signs, back to battery −. Lesson 5.2.4 explains why it must go that way round.
+
+        Set the meter to DC volts and put it across the capacitor. That is the filter's output.
+
+        **Press the button and hold it.** The input jumps from 0 V to 9 V at once. The output doesn't. It climbs gradually: about 5.7 V after about 10 seconds, which is 100 kΩ × 100 µF, and close to 9 V after about a minute.
+
+        Let go of the button and the climbing stops. To start again, empty the capacitor by touching a spare resistor across its two leads for a few seconds, as in lesson 5.2.3.

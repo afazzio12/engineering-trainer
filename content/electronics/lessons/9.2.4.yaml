@@ -1,0 +1,655 @@
+id: "9.2.4"
+title: "The two golden rules"
+minutes: 6
+goal: Analyze an op-amp circuit with two simple rules.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: opamp
+      config:
+        mode: noninverting
+        inputs: 1
+        rf: 2000
+        rg: 1000
+        hide: true
+        still: true
+        expect: { out: 3, vminus: 1, gain: 3 }
+      caption: "An op-amp with feedback. The + input is fed 1 V."
+    prompt: |
+      This op-amp's **+ input is fed 1 V**.
+
+      Its output is wired back to its **− input** through a resistor, Rf. A second resistor, Rg, runs from the − input down to 0 V. This is negative feedback, the idea from lesson 9.2.3.
+
+      **What voltage do you expect on the − input?**
+    options:
+      - { id: a, text: "About 1 V, the same as the + input." }
+      - { id: b, text: "0 V. Only resistors are connected to it." }
+      - { id: c, text: "The same as the output, whatever that is." }
+      - { id: d, text: "There's no way to tell without knowing what is inside the chip." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: opamp
+      config:
+        mode: noninverting
+        inputs: [0.5, 1, 1.5, 2]
+        rf: [1000, 2000, 3000]
+        rg: 1000
+        start: { input: 1, rf: 2000 }
+        show: [plus, minus, diff, out, current]
+        expect:
+          - { out: 3, vminus: 1, gain: 3, diff: 0.00003 }
+          - { input: 2, out: 6, vminus: 2 }
+          - { input: 2, rf: 3000, out: 8, vminus: 2, diff: 0.00008 }
+          - { input: 0.5, rf: 1000, out: 1, vminus: 0.5 }
+    intro: |
+      **Here is that circuit with sliders.** One sets the input on the + side. The other changes Rf, the resistor in the feedback path.
+
+      Under the drawing are the two inputs, the **difference** between them, the output, and the current flowing **into** the inputs.
+
+      Change things and keep your eye on the two inputs.
+    tasks:
+      - id: input-up
+        text: Set the input to 2 V
+        event: in-2
+        caption: "The − input moved with it: both inputs read 2 V. The output moved too, to whatever value made that true."
+      - id: change-rf
+        text: Set Rf to 3 kΩ
+        event: rf-3000
+        caption: "The output went somewhere new, yet the two inputs still match. Change the feedback, and the output simply finds a new place to sit."
+      - id: input-down
+        text: Set the input to 0.5 V
+        event: in-0.5
+        caption: "Both inputs read 0.5 V, and the output came down with them. The current into the inputs stayed at about 0 A throughout."
+    responses:
+      a: |
+        **Your guess: about 1 V, the same as the + input. Correct.**
+
+        At the start the − input sat at 1 V and the output at 3 V. Whatever you changed, the − input kept matching the + input. The output was the thing that moved.
+
+        The two inputs weren't **exactly** equal. The difference line showed a few tens of millionths of a volt: 30 µV at the start. That is close enough to call them equal.
+
+        And the current into the inputs read about 0 A the whole time.
+
+        **Those two facts are the golden rules, and they will let you work out almost any op-amp circuit.**
+      b: |
+        **Your guess: 0 V, because only resistors are connected to it.**
+
+        It is a fair thought: Rg does run down to 0 V. But Rf runs up to the output, and the output moved until the − input sat at 1 V, matching the + input. The output itself went to 3 V.
+
+        Whatever you changed, the − input kept matching the + input. The difference between them was only a few tens of millionths of a volt: 30 µV at the start.
+
+        And the current into the inputs read about 0 A the whole time.
+
+        **Those two facts are the golden rules, and they will let you work out almost any op-amp circuit.**
+      c: |
+        **Your guess: the same as the output.**
+
+        The − input is wired to the output, but through Rf, and Rg pulls it toward 0 V. So it sits below the output. At the start the output was at 3 V and the − input at 1 V, the same as the + input.
+
+        Whatever you changed, the − input kept matching the + input. The difference between them was only a few tens of millionths of a volt: 30 µV at the start.
+
+        And the current into the inputs read about 0 A the whole time.
+
+        **Those two facts are the golden rules, and they will let you work out almost any op-amp circuit.**
+      d: |
+        **Your guess: no way to tell without knowing what is inside.**
+
+        That is a sensible worry, since an op-amp holds dozens of transistors. The good news is that you don't need them. At the start the − input sat at 1 V, the same as the + input, and the output at 3 V.
+
+        Whatever you changed, the − input kept matching the + input. The difference between them was only a few tens of millionths of a volt: 30 µV at the start.
+
+        And the current into the inputs read about 0 A the whole time.
+
+        **Those two facts are the golden rules. They let you work out almost any op-amp circuit without opening the chip.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Two rules for every op-amp circuit"
+    figure:
+      scene: opamp
+      config:
+        mode: follower
+        inputs: [1, 2, 4]
+        show: [plus, minus, out, current]
+        expect:
+          - { input: 1, out: 1, vminus: 1 }
+          - { input: 4, out: 4, vminus: 4 }
+      caption: "The simplest feedback circuit: the output wired straight back to the − input."
+    body: |
+      **Picture a tireless assistant with two gauges in front of them and a knob in their hand.** One gauge shows the + input. The other shows the − input. Their only job is to turn the knob until the two gauges read the same, and to keep doing it, forever.
+
+      The knob is the op-amp's output. The feedback wire is what lets the knob move the − gauge.
+
+      That gives the two golden rules:
+
+      1. **No current flows into the inputs.** The gauges only look. They take nothing from whatever they are measuring.
+      2. **With negative feedback, the output does whatever it takes to make the two inputs equal.**
+
+      To work out a circuit, you don't ask what goes on inside the chip. You ask: **what must the output be, so that the − input ends up equal to the + input?**
+
+      In this drawing the output is wired straight to the − input. So the only way to make them equal is for the output to equal the input. Slide the input and check.
+
+      In the experiment, Rf and Rg sat between the output and the − input. The output had to go higher to bring the − input up to match. Lesson 9.2.6 works out how much higher.
+    breaks: |
+      A real assistant could be slow or get tired. The op-amp corrects itself in millionths of a second, and never stops.
+
+      The rule says "equal", but not quite. In lesson 9.2.1 the op-amp multiplied the difference between its inputs by a huge factor. So to hold its output steady, it needs a tiny difference left over. This picture uses a factor of 100,000, and the difference stayed down at tens of millionths of a volt. For working out circuits, call it zero.
+    simpler: |
+      Rule 1: the inputs take no current. Rule 2: with feedback, the output moves until the two inputs match.
+    deeper: |
+      The "no current" rule is close to true for real parts. Many op-amps take less than a millionth of a milliamp at their inputs. Some take far less again.
+
+      These rules describe an **ideal** op-amp. Real op-amps follow them well as long as the output has room to move. If the output would need to go past its supply, it can't, and rule 2 fails. Lesson 9.2.8, on real op-amp limits, deals with that.
+    another: |
+      Think of cruise control in a car. You set a speed. The system watches the speedometer and keeps adjusting the throttle until the reading matches what you set. Up a hill it opens the throttle more, but the speed stays the same. The op-amp's output is the throttle. Rule 2 says the speed always ends up matching.
+
+  - type: teach
+    title: "Not joined inside, and not without feedback"
+    figure:
+      scene: opamp
+      config:
+        mode: open
+        plus: 1
+        minus: [0.9, 1.1]
+        expect:
+          - { minus: 0.9, out: 9 }
+          - { minus: 1.1, out: -9 }
+      caption: "An op-amp with no feedback: nothing joins its output to its inputs."
+    body: |
+      Two easy mistakes come from rule 2.
+
+      **Mistake one: "the two inputs are wired together inside."** They are not. This op-amp has no feedback. Its + input sits at 1 V and its − input at 0.9 V, and they stay that way. If they were joined inside, they couldn't sit at different voltages. Current would flow from one to the other, which would also break rule 1.
+
+      In a feedback circuit, the inputs end up equal because the **output** pushes the − input there, through the feedback path, from outside the chip.
+
+      **Mistake two: "the rules always hold."** Rule 1 does: the inputs take about no current here too. **Rule 2 needs negative feedback.** Without it, nothing can move the − input. The op-amp multiplies the 0.1 V difference by its huge factor, and the output goes as far as it can: +9 V, the top rail.
+
+      Slide the − input to 1.1 V. Now − is higher, and the output slams to −9 V. This is the comparator from lesson 9.2.2. Its inputs are allowed to differ. That's the whole point of it.
+
+      **Before you use rule 2, check that the output is fed back to the − input.**
+    simpler: |
+      The inputs are separate. They only end up equal when feedback makes them. No feedback, no rule 2.
+    deeper: |
+      Feedback to the **+** input works the opposite way. It pushes the output further in the direction it is already going, so the output runs to a rail and stays there. That is positive feedback. It has its uses, which come later in the course, but rule 2 doesn't apply to it.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: fill-in-the-inputs
+    question:
+      kind: numeric
+      figure:
+        scene: opamp
+        config:
+          mode: noninverting
+          inputs: 2
+          rf: 1000
+          rg: 1000
+          hide: true
+          still: true
+          expect: { out: 4, vminus: 2 }
+      prompt: |
+        The **+ input is fed 2 V**. The output is fed back to the − input through Rf, with Rg down to 0 V.
+
+        **Use the two golden rules to fill in the blanks.**
+      template: "Voltage on the − input = {vm}. Current flowing into the + input = {ia}"
+      blanks:
+        - { id: vm, answer: 2, tolerance: 0.01, unit: V }
+        - { id: ia, answer: 0, tolerance: 0.001, unit: mA }
+      hints:
+        - "Is the output fed back to the − input? Then rule 2 applies."
+        - "Rule 1 is about current into the inputs."
+      correct: |
+        **Right: 2 V and 0 mA.**
+
+        There is negative feedback, so the output moves until the − input matches the + input: 2 V. And rule 1 says no current flows into the inputs.
+      recognized:
+        - when: { vm: 0 }
+          misconception: minus-input-sits-at-ground
+          feedback: |
+            **Not quite.** Rg does run to 0 V, but Rf runs up to the output, and the output moves. Rule 2 says it moves until the − input equals the + input.
+
+            The − input is at **2 V**, and the current into the + input is **0 mA**.
+        - when: { vm: 4 }
+          misconception: minus-input-equals-output
+          feedback: |
+            **Not quite.** 4 V is where the output ends up. The − input is joined to it through Rf, with Rg pulling it toward 0 V, so it sits lower. Rule 2 says it matches the + input.
+
+            The − input is at **2 V**, and the current into the + input is **0 mA**.
+        - when: { ia: ">0" }
+          misconception: inputs-draw-current
+          feedback: |
+            **Not quite on the current.** Rule 1: no current flows into an op-amp's inputs. They only "look" at a voltage.
+
+            The − input is at **2 V**, and the current into the + input is **0 mA**.
+      fallback: |
+        **Not quite.** Rule 2: with negative feedback, the output makes the two inputs equal. So the − input is at **2 V**.
+
+        Rule 1: no current flows into the inputs. So the current into the + input is **0 mA**.
+      simpler: |
+        With feedback, − copies +. Inputs take no current.
+      deeper: |
+        Rf and Rg are equal here, so the − input is halfway between the output and 0 V. For it to sit at 2 V, the output must be at 4 V. That is the kind of reasoning the golden rules unlock.
+    variants:
+      - kind: numeric
+        figure:
+          scene: opamp
+          config:
+            mode: noninverting
+            inputs: 0.8
+            rf: 3000
+            rg: 1000
+            hide: true
+            still: true
+            expect: { out: 3.2, vminus: 0.8 }
+        prompt: |
+          A signal of **0.8 V** goes to this amplifier's + input. Rf feeds the output back to the − input, and Rg goes from there to 0 V.
+
+          **What are these two values?**
+        template: "The − input sits at {vm}. The signal source has to supply {ia} to the op-amp's input"
+        blanks:
+          - { id: vm, answer: 0.8, tolerance: 0.01, unit: V }
+          - { id: ia, answer: 0, tolerance: 0.001, unit: mA }
+        hints:
+          - "Rule 2 needs feedback to the − input. Is it there?"
+        correct: |
+          **Right: 0.8 V and 0 mA.**
+
+          The feedback makes the − input match the + input, and the input takes no current from the source.
+        recognized:
+          - when: { vm: 3.2 }
+            misconception: minus-input-equals-output
+            feedback: |
+              **Not quite.** 3.2 V is the output. The − input is reached through Rf, with Rg pulling it down, so it sits lower: at whatever matches the + input.
+
+              The − input is at **0.8 V**, and the source supplies **0 mA**.
+          - when: { vm: 0 }
+            misconception: minus-input-sits-at-ground
+            feedback: |
+              **Not quite.** Rg pulls toward 0 V, but the output pushes back through Rf until the − input matches the + input.
+
+              The − input is at **0.8 V**, and the source supplies **0 mA**.
+          - when: { ia: ">0" }
+            misconception: inputs-draw-current
+            feedback: |
+              **Not quite on the current.** Rule 1: the inputs take no current. The source only has to hold its voltage.
+
+              The − input is at **0.8 V**, and the source supplies **0 mA**.
+        fallback: |
+          **Not quite.** With feedback to the − input, rule 2 makes it equal the + input: **0.8 V**. Rule 1 says the input takes no current: **0 mA**.
+        simpler: |
+          − matches +. No current in.
+        deeper: |
+          Here Rf is three times Rg, so the − input gets a quarter of the output. For that quarter to be 0.8 V, the output must be 3.2 V.
+
+  - type: question
+    id: why-the-inputs-match
+    question:
+      kind: choice
+      prompt: |
+        Someone measures a working op-amp amplifier with feedback. They find **1.5 V on the + input and 1.5 V on the − input**.
+
+        They say: "The two inputs must be wired together inside the chip."
+
+        **What is really going on?**
+      hints:
+        - "What moves the − input in a feedback circuit?"
+      options:
+        - id: a
+          text: "The output keeps pushing the − input, through the feedback path, until it matches the + input."
+          correct: true
+          short: "The match is made from outside, by the output and the feedback."
+          feedback: |
+            **Right.** The inputs are separate. With negative feedback, the output moves until the − input equals the + input. That is rule 2.
+        - id: b
+          text: "They are joined inside, so they always share one voltage."
+          misconception: inputs-joined-inside
+          short: "With no feedback, the inputs sit at different voltages. They are not joined."
+          feedback: |
+            **Not quite.** An op-amp with no feedback, like a comparator, can have 1 V on one input and 0.9 V on the other. Joined inputs couldn't do that.
+
+            The match here is made by **the output, through the feedback path**.
+        - id: c
+          text: "No current flows into the inputs, so they must be at the same voltage."
+          misconception: rule-one-makes-inputs-equal
+          short: "Rule 1 is about current. Equal voltages come from rule 2, which needs feedback."
+          feedback: |
+            **Not quite.** Rule 1 says the inputs take no current. It says nothing about their voltages. A comparator's inputs take no current and still differ.
+
+            The voltages match because **the output pushes the − input there, through the feedback**.
+        - id: d
+          text: "The supply pins hold both inputs at the same voltage."
+          misconception: inputs-are-power-pins
+          short: "The supply pins power the chip. They don't set the inputs."
+          feedback: |
+            **Not quite.** The + and − inputs are not the power connections. The supply pins are separate, and they don't set the input voltages.
+
+            The match is made by **the output, through the feedback path**.
+      simpler: |
+        The output makes the inputs match. Nothing inside joins them.
+      deeper: |
+        If you cut the feedback wire, the − input would no longer follow, and the output would run to one rail or the other. That is a quick way to see that the match came from the loop, not from the chip.
+    variants:
+      - kind: choice
+        prompt: |
+          An op-amp has **no feedback**. A meter shows **2 V on its + input** and **2.5 V on its − input**, and both readings are correct.
+
+          **What does this tell you?**
+        hints:
+          - "Could the two readings differ if the inputs were joined?"
+        options:
+          - id: a
+            text: "The two inputs are separate. Nothing inside joins them."
+            correct: true
+            short: "Joined inputs would have to read the same."
+            feedback: |
+              **Right.** Two points wired together can't sit 0.5 V apart. The inputs are separate, and only feedback ever makes them match.
+          - id: b
+            text: "The meter must be wrong. The inputs are joined inside, so they always read the same."
+            misconception: inputs-joined-inside
+            short: "The readings are right. The inputs are not joined."
+            feedback: |
+              **Not quite.** The readings are correct. That is the proof: if the inputs were joined, they couldn't differ.
+
+              **The two inputs are separate.**
+          - id: c
+            text: "The op-amp is broken. A working op-amp always makes its inputs equal."
+            misconception: rules-hold-without-feedback
+            short: "Rule 2 needs feedback. With none, the inputs can differ."
+            feedback: |
+              **Not quite.** An op-amp makes its inputs equal only with negative feedback. With none, as here, the inputs can sit at any voltages. That is how a comparator works.
+
+              **The two inputs are separate.**
+          - id: d
+            text: "Current is flowing from the − input to the + input inside the chip."
+            misconception: current-flows-between-inputs
+            short: "No current flows into, or between, the inputs."
+            feedback: |
+              **Not quite.** Rule 1: no current flows into the inputs, and none flows between them.
+
+              **The two inputs are separate.**
+        simpler: |
+          Different readings, so they can't be joined.
+        deeper: |
+          With − higher than +, this op-amp's output sits near its bottom rail. That is the comparator's job: report which input is higher.
+
+  - type: question
+    id: equal-resistors-output
+    stretch: true
+    question:
+      kind: numeric
+      figure:
+        scene: opamp
+        config:
+          mode: noninverting
+          inputs: 1.5
+          rf: 1000
+          rg: 1000
+          hide: true
+          still: true
+          expect: { out: 3, vminus: 1.5 }
+      prompt: |
+        The **+ input is fed 1.5 V**. Rf and Rg are **equal**, both 1 kΩ.
+
+        No current goes into the − input (rule 1), so Rf and Rg carry the same current. They form a plain divider from the output down to 0 V, like the ones in lesson 3.1.5. With equal resistors, **the − input sits halfway between the output and 0 V**.
+
+        **Use rule 2 to find the output.**
+      template: "Output = {v}"
+      blanks:
+        - { id: v, answer: 3, tolerance: 0.01, unit: V }
+      hints:
+        - "Rule 2: what voltage must the − input be at?"
+        - "The − input is half the output. Half of what is 1.5 V?"
+      correct: |
+        **Right: 3 V.**
+
+        Rule 2 puts the − input at 1.5 V. The − input is half the output, so the output must be 2 × 1.5 V = 3 V.
+      recognized:
+        - when: { v: 1.5 }
+          misconception: output-equals-input-always
+          feedback: |
+            **Not quite.** 1.5 V is where the **− input** sits. The output must be higher, because the − input only gets half of it.
+
+            Half the output = 1.5 V, so the output is **3 V**.
+        - when: { v: 0.75 }
+          misconception: halves-instead-of-doubles
+          feedback: |
+            **Not quite.** 0.75 V is half of 1.5 V. It works the other way: the − input is half the output.
+
+            Half the output = 1.5 V, so the output is **3 V**.
+        - when: { v: 9 }
+          misconception: rules-hold-without-feedback
+          feedback: |
+            **Not quite.** With no feedback the output would run to the rail. Here the feedback holds it exactly where the − input matches the + input.
+
+            Half the output = 1.5 V, so the output is **3 V**.
+      fallback: |
+        **Not quite.** Rule 2 puts the − input at 1.5 V, the same as the + input. The equal resistors make the − input half the output.
+
+        So the output is 2 × 1.5 V = **3 V**.
+      simpler: |
+        − input = 1.5 V. It is half the output. Output = 3 V.
+      deeper: |
+        This is an amplifier with a gain of 2: the output is twice the input. Lesson 9.2.6 turns this reasoning into a formula for any pair of resistors.
+    variants:
+      - kind: numeric
+        figure:
+          scene: opamp
+          config:
+            mode: noninverting
+            inputs: 2.2
+            rf: 4700
+            rg: 4700
+            hide: true
+            still: true
+            expect: { out: 4.4, vminus: 2.2 }
+        prompt: |
+          Here Rf and Rg are both **4.7 kΩ**, and the + input gets **2.2 V**.
+
+          Because the two resistors match, the − input always gets exactly half of the output voltage.
+
+          **What voltage does the output settle at?**
+        template: "The output settles at {v}"
+        blanks:
+          - { id: v, answer: 4.4, tolerance: 0.01, unit: V }
+        hints:
+          - "Rule 2 tells you the − input's voltage."
+        correct: |
+          **Right: 4.4 V.**
+
+          The − input must match the + input: 2.2 V. That is half the output, so the output is 4.4 V.
+        recognized:
+          - when: { v: 2.2 }
+            misconception: output-equals-input-always
+            feedback: |
+              **Not quite.** 2.2 V is the − input. It gets only half the output, so the output is twice that: **4.4 V**.
+          - when: { v: 1.1 }
+            misconception: halves-instead-of-doubles
+            feedback: |
+              **Not quite.** The − input is half the output, not the other way round. 2.2 V is the half, so the output is **4.4 V**.
+        fallback: |
+          **Not quite.** The − input sits at 2.2 V (rule 2), and it is half the output. So the output is **4.4 V**.
+        simpler: |
+          Half the output must be 2.2 V.
+        deeper: |
+          Only the ratio of the two resistors matters here, just as with any divider. Two 1 kΩ resistors, or two 4.7 kΩ resistors, give the same halving.
+
+  - type: question
+    id: no-feedback-output
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: opamp
+        config:
+          mode: open
+          plus: 2
+          minus: 3
+          hide: true
+          still: true
+          expect: { out: -9 }
+      prompt: |
+        This op-amp has **no feedback**. Its + input is at **2 V** and its − input at **3 V**. It is powered from +9 V and −9 V.
+
+        **Where does its output go?**
+      hints:
+        - "Is there anything that lets the output move the − input?"
+      options:
+        - id: a
+          text: "To about −9 V, the bottom rail."
+          correct: true
+          short: "No feedback: − is higher, so the output slams to the bottom rail."
+          feedback: |
+            **Right.** With no feedback, the op-amp multiplies the difference by its huge factor. − is higher, so the output goes as low as it can: about −9 V.
+        - id: b
+          text: "To whatever voltage makes the two inputs equal."
+          misconception: rules-hold-without-feedback
+          short: "Rule 2 needs feedback. Here the output can't reach the − input."
+          feedback: |
+            **Not quite.** Rule 2 only holds with negative feedback. Here nothing connects the output to the − input, so it can't make them equal.
+
+            The output slams to **about −9 V**, because − is higher.
+        - id: c
+          text: "To −1 V, the difference between the inputs."
+          misconception: output-equals-difference
+          short: "The difference is multiplied by a huge factor, not passed on as it is."
+          feedback: |
+            **Not quite.** The op-amp multiplies the difference by a huge factor. −1 V times that is far beyond the supply.
+
+            So the output goes as far as it can: **about −9 V**.
+        - id: d
+          text: "To about +9 V, because 3 V is the bigger input."
+          misconception: bigger-input-pushes-output-up
+          short: "A higher − input pushes the output down, not up."
+          feedback: |
+            **Not quite.** It matters which input is higher. A higher **+** input pushes the output up. A higher **−** input pushes it down.
+
+            The output goes to **about −9 V**.
+      simpler: |
+        No feedback: no rule 2. − is higher, so the output hits the bottom rail.
+      deeper: |
+        This is the comparator from lesson 9.2.2. Rule 1 still holds for it: neither input takes current.
+    variants:
+      - kind: choice
+        prompt: |
+          You want to work out a circuit by saying "the two inputs end up equal".
+
+          **For which op-amp circuit is that allowed?**
+        hints:
+          - "Rule 2 has a condition."
+        options:
+          - id: a
+            text: "One whose output is wired back to its − input."
+            correct: true
+            short: "Negative feedback is what makes the inputs match."
+            feedback: |
+              **Right.** Rule 2 holds only with negative feedback: the output wired back, directly or through resistors, to the − input.
+          - id: b
+            text: "Any op-amp circuit, with or without feedback."
+            misconception: rules-hold-without-feedback
+            short: "Without feedback, the inputs can differ. That is a comparator."
+            feedback: |
+              **Not quite.** Without feedback nothing moves the − input, so the inputs can sit at any voltages. That is how a comparator works.
+
+              Rule 2 needs **the output wired back to the − input**.
+          - id: c
+            text: "One whose output is wired back to its + input."
+            misconception: any-feedback-will-do
+            short: "Feedback to + pushes the output to a rail. It doesn't make the inputs match."
+            feedback: |
+              **Not quite.** Feedback to the + input pushes the output further the way it is already going, until it hits a rail.
+
+              Rule 2 needs **the output wired back to the − input**.
+        simpler: |
+          Output fed back to −: rule 2 applies. Otherwise it doesn't.
+        deeper: |
+          Feedback to the − input pulls the output back toward balance. Feedback to the + input pushes it away from balance. The words "negative" and "positive" describe which way the feedback pushes.
+
+  - type: question
+    id: delicate-source
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A sensor gives out **0.6 V**, but it can't supply any real current. Even a small load would drag its voltage down.
+
+        You connect it straight to an op-amp's **+ input**.
+
+        **Does the sensor's voltage sag?**
+      hints:
+        - "Which golden rule is about current?"
+      options:
+        - id: a
+          text: "No. The + input takes about no current, so the sensor isn't loaded."
+          correct: true
+          short: "Rule 1: the inputs take no current."
+          feedback: |
+            **Right.** Rule 1: no current flows into an op-amp's inputs. The sensor only has to hold its voltage, and it can do that.
+        - id: b
+          text: "Yes. The input loads it like any other gadget would."
+          misconception: inputs-draw-current
+          short: "An op-amp input is a far lighter load than an ordinary gadget."
+          feedback: |
+            **Not quite.** An ordinary gadget draws current. An op-amp input takes about none, so it doesn't load the sensor.
+
+            **The voltage stays at 0.6 V.**
+        - id: c
+          text: "Yes. The op-amp takes the current it runs on from its inputs."
+          misconception: inputs-are-power-pins
+          short: "An op-amp runs on its supply pins, not its inputs."
+          feedback: |
+            **Not quite.** The op-amp gets its power from its supply pins. The + and − inputs only look at voltages.
+
+            **The sensor isn't loaded, and its voltage stays at 0.6 V.**
+      simpler: |
+        Inputs take no current, so the sensor is not loaded.
+      deeper: |
+        This is the idea behind the next lesson, 9.2.5: an op-amp can read a voltage from something weak without disturbing it.
+    variants:
+      - kind: choice
+        prompt: |
+          An op-amp's output is lighting an LED, so current is flowing out of the output.
+
+          **Where does the op-amp get that current from?**
+        hints:
+          - "Which pins are the power connections?"
+        options:
+          - id: a
+            text: "From its supply pins."
+            correct: true
+            short: "Power comes in on the supply pins."
+            feedback: |
+              **Right.** The supply pins connect the op-amp to its power. The current its output gives out comes from there.
+          - id: b
+            text: "From its + and − inputs."
+            misconception: inputs-are-power-pins
+            short: "The inputs take about no current. They only look at voltages."
+            feedback: |
+              **Not quite.** The inputs take about no current: that is rule 1. They are not the power connections.
+
+              The current comes **from the supply pins**.
+          - id: c
+            text: "The op-amp makes it from nothing. That's what amplifying means."
+            misconception: amplifier-creates-energy
+            short: "An amplifier only steers energy from its supply."
+            feedback: |
+              **Not quite.** Nothing makes energy from nothing. An amplifier controls energy that comes in from its supply.
+
+              The current comes **from the supply pins**.
+        simpler: |
+          Inputs look. Supply pins power.
+        deeper: |
+          A typical small op-amp can give a few tens of milliamps from its output. Enough for an LED, not for a motor.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Rule 1: no current flows into the inputs. Rule 2: with negative feedback, the output does whatever makes the two inputs equal.**
+    points:
+      - "To work out a circuit, ask: what must the output be for the − input to equal the + input?"
+      - "The inputs are not joined inside. The output makes them match, through the feedback path."
+      - "Rule 2 needs negative feedback. Without it, the inputs can differ and the output runs to a rail."
+      - "The inputs are never exactly equal: a few millionths of a volt apart. For working things out, call it zero."

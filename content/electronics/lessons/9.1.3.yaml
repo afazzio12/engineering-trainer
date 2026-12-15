@@ -1,0 +1,551 @@
+id: "9.1.3"
+title: "The transistor as an amplifier"
+minutes: 7
+goal: Explain in outline how a transistor held partly on can amplify.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: amp
+      config:
+        transistor: true
+        gain: 20
+        input: 0.1
+        rails: [0, 9]
+        rest: 4.5
+        still: true
+        hide: true
+        expect: { rest: 4.5, clipped: none }
+      caption: "A one-transistor amplifier on a 9 V supply. The resistor marked \"bias\" feeds the base a small, steady current."
+    prompt: |
+      Lesson 7.1.5 found three states for a transistor: **off**, **fully on**, and **partly on** in between. It said a **switch** should stay out of the middle.
+
+      An amplifier has a different job. It must make a bigger copy of a smooth wave, following every rise and fall.
+
+      **With no signal coming in, which state should an amplifier's transistor sit in?**
+    options:
+      - { id: a, text: "Off, ready for the signal to switch it on." }
+      - { id: b, text: "Fully on, so it can pass as much current as possible." }
+      - { id: c, text: "Partly on, about halfway." }
+      - { id: d, text: "It doesn't sit anywhere. It switches on and off very fast." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: amp
+      config:
+        transistor: true
+        gain: 20
+        input: 0.1
+        rails: [0, 9]
+        rests: [1, 3, 4.5, 6, 8]
+        rest: 6
+        expect:
+          - { rest: 6, outPeak: 2, outHigh: 8, outLow: 4, clipped: none }
+          - { rest: 4.5, outPeak: 2, outHigh: 6.5, outLow: 2.5, clipped: none }
+          - { rest: 8, outHigh: 9, outLow: 6, clipped: top }
+          - { rest: 1, outHigh: 3, outLow: 0, clipped: bottom }
+          - { rest: 3, outHigh: 5, outLow: 1, clipped: none }
+      caption: "The output is taken from the transistor's collector, where it meets the top resistor. The dashed line on the output screen is the resting point."
+    intro: |
+      **This amplifier is built from one transistor and a few resistors.** The input is a small wave, 0.1 V at its peak.
+
+      The **"Resting point"** slider sets the output's voltage when there is no signal. Changing it changes how far on the transistor sits: the bias resistor feeds its base a little more or a little less.
+
+      It starts at 6 V. **Look at the output screen as well: the wave is upside down compared with the input.** The next screens explain both.
+    tasks:
+      - id: middle
+        text: Set the resting point to the middle, 4.5 V
+        event: rest-4.5
+        caption: "Clean. The output swings 2 V each way, from 2.5 V to 6.5 V, with room to spare at both ends."
+      - id: high
+        text: Set the resting point to 8 V
+        event: rest-8
+        caption: "Resting at 8 V, the transistor is barely on. The output tries to reach 10 V, but stops at 9 V, where the transistor is fully off. The tops are flat."
+      - id: low
+        text: Set the resting point to 1 V
+        event: rest-1
+        caption: "Resting at 1 V, the transistor is nearly fully on. The output can't go below 0 V, where it is fully on. The bottoms are flat."
+    responses:
+      c: |
+        **Your guess: partly on, about halfway. Correct.**
+
+        With the resting point in the middle, the output had room to swing both ways, and the copy was clean.
+
+        Resting near 9 V, the transistor was nearly off, and the tops were cut flat. Resting near 0 V, it was nearly fully on, and the bottoms were cut flat.
+
+        **An amplifier holds its transistor partly on, in the middle, so the signal can push it both ways.**
+      a: |
+        **Your guess: off, waiting for the signal.**
+
+        Resting at 8 V, the transistor was nearly off, and half of every wave was cut flat. Push an off transistor further off and nothing changes. A transistor that starts off can only follow half of the wave.
+
+        In the middle, at 4.5 V, the copy was clean.
+
+        **An amplifier holds its transistor partly on, in the middle, so the signal can push it both ways.**
+      b: |
+        **Your guess: fully on, passing as much current as possible.**
+
+        Resting at 1 V, the transistor was nearly fully on, and the bottoms of the wave were cut flat. Lesson 7.1.3 found that once a transistor is fully on, more base current changes nothing, so it can't follow that half of the wave.
+
+        In the middle, at 4.5 V, the copy was clean.
+
+        **An amplifier holds its transistor partly on, in the middle, so the signal can push it both ways.**
+      d: |
+        **Your guess: it switches on and off very fast.**
+
+        Switching would give an output that jumps between two levels, like the digital signal in lesson 9.1.1. The output here was a smooth wave, rising and falling with the input.
+
+        It was cleanest with the resting point in the middle, at 4.5 V.
+
+        **An amplifier holds its transistor partly on, in the middle, so the signal can push it both ways.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "The half-open tap"
+    figure:
+      scene: tap
+      config:
+        levels: [0, 25, 50, 75, 100]
+        start: 50
+        names: true
+        terminals: true
+        expect: partway
+      caption: "Slide the handle a little either side of half open, then try the same at shut and at wide open."
+    body: |
+      Lesson 7.1.2 compared a transistor to a tap. The base is the handle, and the main current flows in at the collector and out at the emitter.
+
+      Now try wiggling the handle a little.
+
+      - **Shut:** nudge it further shut and nothing changes. No water either way.
+      - **Wide open:** nudge it further open and nothing changes. Lesson 7.1.3 found the same: once fully on, more base current gives no more.
+      - **Half open:** nudge it either way and the flow rises or falls with it. **Small wiggles of the handle make large wiggles in the flow.**
+
+      That is amplifying. Only the half-open tap can follow a wiggle in both directions.
+
+      **So an amplifier holds its transistor partly on, in what lesson 7.1.5 called the active region.** A small wave at the base then makes a bigger copy in the collector current.
+
+      Lesson 7.1.5 said a switch should stay out of the middle because it runs hot there. An amplifier lives in the middle on purpose, and its designers allow for the heat.
+    breaks: |
+      A tap's flow follows its handle in proportion only roughly, and a real transistor is not perfectly even either. Good amplifiers add parts that keep the copy faithful. This lesson's picture is the ideal: a perfect, even copy.
+    simpler: |
+      Half open, a tap follows every wiggle of the handle both ways. Shut or wide open, it can't. So an amplifier keeps its transistor half on.
+    deeper: |
+      Lesson 7.1.3's gain was a **current gain**: collector current ÷ base current, about 100. This lesson's amplifier has a **voltage gain**, output wave ÷ input wave, as in lesson 9.1.2. In the picture it is 20.
+
+      The voltage gain depends on the resistors around the transistor as well as on the transistor, so the two numbers are not the same.
+
+  - type: teach
+    title: "Setting the resting point"
+    figure:
+      scene: amp
+      config:
+        transistor: true
+        gain: 20
+        input: 0.1
+        rails: [0, 9]
+        rest: 4.5
+        still: true
+        expect: { rest: 4.5, outPeak: 2, outHigh: 6.5, outLow: 2.5, clipped: none }
+      caption: "Resting at 4.5 V: 2 V of swing each way, and room to spare."
+    body: |
+      Each part of the drawing has a job.
+
+      - **The bias resistor** runs from the 9 V supply into the base. It feeds in a small, steady current that holds the transistor partly on, even with no signal.
+      - **The input capacitor** lets the wave through but, as lesson 5.1.6 found, blocks a steady current. So whatever is plugged in can't upset the bias.
+      - **The collector resistor** sits between the supply and the collector. The output is taken where they meet.
+
+      The output is the voltage across the transistor, from collector down to 0 V. Lesson 7.1.5 used exactly that reading to tell the states apart:
+
+      - near the **whole supply** (9 V): off;
+      - near **0 V**: fully on;
+      - **in between**: partly on.
+
+      **The resting point is the output's voltage with no signal.** It shows how far on the transistor is sitting.
+
+      **Set it in the middle, about half the supply, and the output has room to swing both ways.** Here that is 4.5 V: room for 4.5 V of swing up and 4.5 V down.
+    breaks: |
+      In this picture the output can reach all the way to 0 V. A real one stops a little short, at the 0.2 V or so that a fully-on transistor keeps for itself (lesson 7.1.5).
+    simpler: |
+      The bias resistor holds the transistor half on. Half on, the output rests at about half the supply, with room to move both ways.
+    deeper: |
+      Choosing the resistors that set the resting point is called **biasing**. Real designs usually use two resistors as a voltage divider on the base, plus one in the emitter wire. That keeps the resting point steady even though transistors' current gains vary so much from one to the next, as lesson 7.1.3 warned.
+    another: |
+      Think of a swing at a playground. To swing both forward and back, it has to start hanging in the middle. Pulled all the way back against a wall, it can only swing one way.
+
+  - type: teach
+    title: "Upside down, and not switching"
+    figure:
+      scene: amp
+      config:
+        transistor: true
+        gain: 20
+        inputs: [0.05, 0.1, 0.2]
+        input: 0.05
+        rails: [0, 9]
+        rest: 4.5
+        expect:
+          - { input: 0.05, outPeak: 1, clipped: none }
+          - { input: 0.2, outPeak: 4, outHigh: 8.5, outLow: 0.5, clipped: none }
+      caption: "Compare the two screens: when the input rises, the output falls."
+    body: |
+      **This picture draws the output upside down because a real one-transistor amplifier of this kind turns the wave over.** When the input rises, the output falls.
+
+      Follow the chain:
+
+      1. The input rises, so a little more current flows into the base.
+      2. More base current lets more collector current through (lesson 7.1.3).
+      3. More current through the collector resistor means more voltage across it (Ohm's law).
+      4. The supply is fixed at 9 V, so **less is left across the transistor**. The output falls.
+
+      When the input falls, everything runs the other way and the output rises. The copy is bigger, and the right shape, but upside down.
+
+      For sound this doesn't matter: your ear can't tell a wave from its upside-down copy. Where it does matter, a second stage turns it over again.
+
+      **The transistor is not switching on and off.** It moves smoothly through the in-between states, a little more on, a little less on, following the input. That is why the output is a smooth wave and not the two-level jumps of a digital signal.
+    simpler: |
+      More input, more current, more voltage lost in the resistor, less left at the output. So the output is upside down. And the transistor moves smoothly; it doesn't switch.
+    deeper: |
+      This layout, with the input at the base and the output at the collector, is called a **common-emitter** amplifier, because the emitter is joined to the 0 V line that both the input and the output are measured from.
+
+      Lesson 7.1.5 mentioned a different trick: switching a transistor fully on and off very fast to control a lamp or motor. That is a separate kind of circuit. An amplifier like this one stays partly on all the time.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: state-for-amplifying
+    question:
+      kind: choice
+      prompt: |
+        A transistor is used as an amplifier on a **9 V** supply. With no signal, a voltmeter from its collector to 0 V reads **4.5 V**.
+
+        **Is something wrong?**
+      hints:
+        - "Lesson 7.1.5: what does a reading in between say about the state?"
+      options:
+        - id: a
+          text: "No. It is partly on, with room to swing both ways, as an amplifier needs."
+          correct: true
+          short: "Half the supply means partly on, in the middle. That is the right resting point."
+          feedback: |
+            **Right.** 4.5 V is half the 9 V supply, so the transistor is partly on, right in the middle. **The output has room to swing 4.5 V up and 4.5 V down.**
+        - id: b
+          text: "Yes. A working transistor should be fully on, with about 0.2 V across it."
+          misconception: amplifier-should-be-fully-on
+          short: "That is right for a switch. Fully on, an amplifier can't follow half of the wave."
+          feedback: |
+            **Not quite.** That is what a **switch** should do. Fully on, an amplifier's transistor can't go any further on, so it couldn't follow that half of the wave. **4.5 V, partly on, is just right.**
+        - id: c
+          text: "Yes. It should be off with no signal, and the signal should switch it on."
+          misconception: amplifier-rests-off
+          short: "Starting off, it could only follow half of the wave."
+          feedback: |
+            **Not quite.** A transistor that rests off can't go further off, so half of every wave would be lost. **4.5 V, partly on in the middle, is just right.**
+      simpler: |
+        Half the supply: partly on, in the middle. Just right for an amplifier.
+      deeper: |
+        The same reading in a switching circuit would be a fault, as lesson 7.1.5 showed: a switch stuck half on runs hot. The same transistor, the same reading, but a different job.
+    variants:
+      - kind: choice
+        prompt: |
+          **Why must an amplifier's transistor be held partly on, rather than off or fully on?**
+        hints:
+          - "Think of wiggling the handle of a tap that is shut, wide open, or half open."
+        options:
+          - id: a
+            text: "Only partly on can its current both rise and fall, following the signal both ways."
+            correct: true
+            short: "Off can't go lower, fully on can't go higher. Only the middle can do both."
+            feedback: |
+              **Right.** Like a half-open tap, it can open a little more or close a little more. **Off or fully on, it can only respond in one direction.**
+          - id: b
+            text: "Partly on uses the least power, so the battery lasts longer."
+            misconception: middle-is-efficient
+            short: "The middle is actually where a transistor runs hottest."
+            feedback: |
+              **Not quite.** Lesson 7.1.5 found the opposite: partly on is where a transistor makes the most heat. Amplifiers accept that cost because **only partly on can follow a signal both up and down**.
+          - id: c
+            text: "Partly on gives the most current, so the output is biggest."
+            misconception: more-current-more-gain
+            short: "Fully on gives the most current. Partly on gives room to move."
+            feedback: |
+              **Not quite.** Fully on gives the most current. But a fully-on transistor can't go any further on. **Partly on gives room to follow the signal both ways.**
+        simpler: |
+          Partly on can go up or down. Off and fully on can only go one way.
+        deeper: |
+          This is why amplifiers that drive loudspeakers get warm even when nothing is playing. Their transistors are sitting partly on, ready.
+
+  - type: question
+    id: resting-point-too-high
+    question:
+      kind: choice
+      prompt: |
+        A one-transistor amplifier runs from **9 V**. With a signal, its output should swing **2 V** above and below its resting point.
+
+        Someone sets the resting point at **8 V**.
+
+        **What happens to the output?**
+      hints:
+        - "How far is it from 8 V up to the 9 V supply?"
+        - "Near the whole supply, the transistor is nearly off."
+      options:
+        - id: a
+          text: "The tops are cut flat at 9 V, where the transistor is fully off."
+          correct: true
+          short: "Only 1 V of room above 8 V. Past that the transistor is fully off."
+          feedback: |
+            **Right.** From 8 V there is only 1 V of room up to the supply. The output tries to reach 10 V, but at 9 V the transistor is fully off and can't go further. **The tops are flat.**
+        - id: b
+          text: "The bottoms are cut flat at 0 V, where the transistor is fully on."
+          misconception: mixes-up-which-rail
+          short: "8 V is near the top. The bottoms only reach 6 V, nowhere near 0 V."
+          feedback: |
+            **Not quite.** The bottoms only go down to 8 − 2 = 6 V, far from 0 V. The trouble is at the top: **the tops are cut flat at 9 V**, where the transistor is fully off.
+        - id: c
+          text: "Nothing. It is a clean copy, just sitting higher."
+          misconception: resting-point-doesnt-matter
+          short: "It would need to reach 10 V, and the supply is only 9 V."
+          feedback: |
+            **Not quite.** 8 V + 2 V = 10 V, which is more than the 9 V supply. The output can't get there, so **the tops are cut flat at 9 V**.
+      simpler: |
+        8 + 2 = 10 V, but the supply is 9 V. The tops are cut off.
+      deeper: |
+        Because the output is upside down, the flattened tops of the output come from the dips in the input. Each time the input dips, the transistor turns further off, and at that end it runs out of room.
+    variants:
+      - kind: choice
+        prompt: |
+          A one-transistor amplifier on a **9 V** supply should swing **2 V** each way. Its resting point has been set too low, at **1 V**.
+
+          **What goes wrong?**
+        hints:
+          - "How far is it from 1 V down to 0 V?"
+        options:
+          - id: a
+            text: "The bottoms are cut flat at 0 V, where the transistor is fully on."
+            correct: true
+            short: "Only 1 V of room below. Past that the transistor is fully on."
+            feedback: |
+              **Right.** From 1 V there is only 1 V of room down to 0 V. At 0 V the transistor is fully on, and can't go further. **The bottoms are flat.**
+          - id: b
+            text: "The tops are cut flat at 9 V, where the transistor is fully off."
+            misconception: mixes-up-which-rail
+            short: "The tops only reach 3 V. The trouble is at the bottom."
+            feedback: |
+              **Not quite.** The tops only reach 1 + 2 = 3 V, far below 9 V. **The bottoms are cut flat at 0 V**, where the transistor is fully on.
+          - id: c
+            text: "The whole output is lost, because the transistor is fully on."
+            misconception: low-rest-means-no-output
+            short: "It is nearly on, not fully on. Only the bottoms are lost."
+            feedback: |
+              **Not quite.** At 1 V the transistor is nearly, not fully, on. The upper half of the wave still comes through. **Only the bottoms are cut flat**, at 0 V.
+        simpler: |
+          1 − 2 = −1 V, but the output can't go below 0 V. The bottoms are cut off.
+        deeper: |
+          In a real circuit the flat bottoms would sit at about 0.2 V rather than 0 V, the voltage a fully-on transistor keeps (lesson 7.1.5).
+
+  - type: question
+    id: which-way-the-output-goes
+    question:
+      kind: choice
+      prompt: |
+        In a one-transistor amplifier like this lesson's, the input wave rises, so a little more current flows into the base.
+
+        **What does the output do?**
+      hints:
+        - "More base current, more collector current. Where does that current go first?"
+      options:
+        - id: a
+          text: "It falls. More current means more voltage across the collector resistor, and less is left at the output."
+          correct: true
+          short: "The resistor takes more of the 9 V, so less is left across the transistor."
+          feedback: |
+            **Right.** More collector current means more voltage across the collector resistor. The supply is fixed, so **less is left across the transistor, and the output falls.** The copy is upside down.
+        - id: b
+          text: "It rises, because the output follows the input."
+          misconception: output-follows-input-direction
+          short: "It follows in shape and timing, but upside down."
+          feedback: |
+            **Not quite.** It follows the input's shape, but upside down. More current makes more voltage across the collector resistor, leaving less across the transistor. **The output falls.**
+        - id: c
+          text: "It jumps to 0 V, because the transistor switches on."
+          misconception: amplifier-switches
+          short: "A small rise moves it a little further on, not all the way."
+          feedback: |
+            **Not quite.** The transistor isn't switching. A small rise in input turns it a little further on, and the output **falls a little**, by gain × the rise.
+      simpler: |
+        Input up, output down. The copy is upside down.
+      deeper: |
+        The gain of this layout is roughly the collector resistor divided by a small resistance inside the transistor, and it comes out with a minus sign to show the flip. People write the gain as −20, say, rather than 20.
+    variants:
+      - kind: choice
+        prompt: |
+          **Why does a one-transistor amplifier like this lesson's give an upside-down copy of its input?**
+        hints:
+          - "The supply's 9 V is shared between the collector resistor and the transistor."
+        options:
+          - id: a
+            text: "When more current flows, the collector resistor takes more of the supply's voltage, leaving less across the transistor."
+            correct: true
+            short: "The output is what the resistor leaves over, so it moves the opposite way."
+            feedback: |
+              **Right.** The resistor and the transistor share the 9 V. More current, more for the resistor, **less for the output**. So the output moves the opposite way to the input.
+          - id: b
+            text: "The picture is drawn upside down to save space. A real amplifier's output isn't flipped."
+            misconception: inversion-is-a-drawing-choice
+            short: "A real stage like this really does turn the wave over."
+            feedback: |
+              **Not quite.** The flip is real. **The collector resistor takes more of the voltage when more current flows**, leaving less at the output.
+          - id: c
+            text: "The transistor's arrow points the wrong way."
+            misconception: inversion-from-symbol
+            short: "The arrow shows the transistor type, not the direction of the copy."
+            feedback: |
+              **Not quite.** The arrow shows which way current leaves the emitter. The flip comes from **the collector resistor taking more of the voltage as the current rises**, leaving less at the output.
+        simpler: |
+          The resistor takes more, the output gets less.
+        deeper: |
+          Lesson 3.1.3 showed series parts sharing a supply's voltage. Here the transistor acts like a resistor whose value the input keeps changing, so the share left to it keeps changing too.
+
+  - type: question
+    id: best-resting-point
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A one-transistor amplifier runs from a **12 V** supply.
+
+        **What resting point gives the output the most room to swing both ways?**
+      template: "Resting point = {v}"
+      blanks:
+        - { id: v, answer: 6, tolerance: 0.05, unit: V }
+      hints:
+        - "Equal room above and below."
+      correct: |
+        **Right: 6 V.**
+
+        Half the supply leaves 6 V of room up to 12 V and 6 V down to 0 V. Any other resting point gives less room on one side.
+      recognized:
+        - when: { v: 12 }
+          misconception: amplifier-rests-off
+          feedback: |
+            **Not quite.** At 12 V the transistor is off, and there is no room above. The output could only swing down. Half the supply, **6 V**, gives equal room both ways.
+        - when: { v: 0.2 }
+          misconception: amplifier-should-be-fully-on
+          feedback: |
+            **Not quite.** About 0.2 V means fully on, which suits a switch. There is no room below. Half the supply, **6 V**, gives equal room both ways.
+        - when: { v: 0 }
+          misconception: amplifier-should-be-fully-on
+          feedback: |
+            **Not quite.** At 0 V there is no room below at all. Half the supply, **6 V**, gives equal room both ways.
+      fallback: |
+        **Not quite.** For equal room above and below, rest at half the supply: 12 V ÷ 2 = **6 V**.
+      simpler: |
+        Half of 12 V.
+      deeper: |
+        Designers often aim a little off the exact middle, because a real output can get closer to one end than the other. Half the supply is the sensible starting point.
+    variants:
+      - kind: numeric
+        prompt: |
+          An amplifier like this lesson's runs from a **9 V** battery.
+
+          **Where should its output rest for the most room to swing both ways?**
+        template: "Resting point = {v}"
+        blanks:
+          - { id: v, answer: 4.5, tolerance: 0.05, unit: V }
+        hints:
+          - "Halfway between 0 V and the supply."
+        correct: |
+          **Right: 4.5 V.**
+
+          Half of 9 V leaves 4.5 V of room above and 4.5 V below.
+        recognized:
+          - when: { v: 9 }
+            misconception: amplifier-rests-off
+            feedback: |
+              **Not quite.** At 9 V the transistor is off, with no room above. Half the supply, **4.5 V**, gives equal room both ways.
+          - when: { v: 0 }
+            misconception: amplifier-should-be-fully-on
+            feedback: |
+              **Not quite.** At 0 V there is no room below. Half the supply, **4.5 V**, gives equal room both ways.
+        fallback: |
+          **Not quite.** Half the supply: 9 V ÷ 2 = **4.5 V**.
+        simpler: |
+          Half of 9 V.
+        deeper: |
+          This was the cleanest setting in the experiment: 2 V of swing each way, with 2.5 V to spare at each end.
+
+  - type: question
+    id: switching-fast-myth
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A friend says: "An amplifying transistor is really just switching on and off very fast."
+
+        **What is wrong with that?**
+      hints:
+        - "What would the output look like if it were switching?"
+      options:
+        - id: a
+          text: "It stays partly on and moves smoothly, so the output is a smooth copy rather than on-off jumps."
+          correct: true
+          short: "Partly on, moving smoothly. Switching would give two levels only."
+          feedback: |
+            **Right.** The transistor moves a little more on, a little less on, following the input. Switching would give an output that jumps between two levels, like lesson 9.1.1's digital signal. **The output is a smooth wave.**
+        - id: b
+          text: "Nothing. Amplifying and fast switching are the same thing."
+          misconception: amplifier-switches
+          short: "Switching uses two states. Amplifying uses the whole in-between range."
+          feedback: |
+            **Not quite.** A switching transistor is only ever off or fully on. An amplifying one **stays partly on and moves smoothly**, so its output is a smooth copy.
+        - id: c
+          text: "Transistors can't switch fast enough for that."
+          misconception: transistors-switch-slowly
+          short: "They can switch very fast. That just isn't what this amplifier does."
+          feedback: |
+            **Not quite.** Transistors can switch millions of times a second. But this amplifier doesn't switch. **It stays partly on and moves smoothly**, following the input.
+      simpler: |
+        It doesn't switch. It stays partly on and moves smoothly.
+      deeper: |
+        Some amplifiers, called class-D, really do switch fast, and then smooth the result with coils and capacitors. Inside, they work quite differently from the one-transistor amplifier in this lesson.
+    variants:
+      - kind: choice
+        prompt: |
+          An amplifier's input is a smooth wave. Its transistor is set up as in this lesson.
+
+          **What does the voltage across the transistor do while the wave plays?**
+        hints:
+          - "Is it ever off, or ever fully on, when the resting point is in the middle?"
+        options:
+          - id: a
+            text: "It moves smoothly up and down around its resting point."
+            correct: true
+            short: "It stays in between, following the wave."
+            feedback: |
+              **Right.** The transistor stays partly on, a little more or a little less, so **the voltage across it moves smoothly around its resting point**.
+          - id: b
+            text: "It jumps between 0 V and the supply, very quickly."
+            misconception: amplifier-switches
+            short: "That would be switching. An amplifier stays in between."
+            feedback: |
+              **Not quite.** Jumping between 0 V and the supply would be switching. With the resting point in the middle, **it moves smoothly around its resting point.**
+          - id: c
+            text: "It stays at its resting point. Only the current changes."
+            misconception: voltage-fixed-in-amplifier
+            short: "The voltage across it is the output, and the output moves."
+            feedback: |
+              **Not quite.** The voltage across the transistor **is** the output. When the current changes, so does the voltage across the collector resistor, and so does what is left. **It moves smoothly around its resting point.**
+        simpler: |
+          It moves smoothly around the resting point.
+        deeper: |
+          On an oscilloscope (lesson 8.1.4) you could see this directly: probe the collector and you see the output wave, riding on the resting voltage.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **An amplifier holds its transistor partly on, like a half-open tap, so small wiggles at the base make big wiggles at the output, both up and down.**
+    points:
+      - "A bias resistor sets the resting point. About half the supply gives the most room to swing both ways."
+      - "Rest too near the supply and the tops are cut flat, where the transistor is fully off. Rest too near 0 V and the bottoms are cut flat, where it is fully on."
+      - "A one-transistor amplifier like this one gives an upside-down copy: more input current leaves less voltage across the transistor."
+      - "It doesn't switch. It stays in between and moves smoothly, so the output is a smooth wave."

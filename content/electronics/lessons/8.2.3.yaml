@@ -1,0 +1,609 @@
+id: "8.2.3"
+title: "Inductors meet AC"
+minutes: 6
+goal: Predict that an inductor passes low frequencies more easily than high ones.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: reactance
+      config:
+        part: inductor
+        millihenries: 100
+        volts: 5
+        freqs: [50, 5000]
+        still: true
+        hide: true
+      caption: "A 5 V AC source, a current meter and a 100 mH inductor in a loop."
+    prompt: |
+      Lesson 8.2.1 put a capacitor on AC. The higher the frequency, the **more** current it let through.
+
+      Now the capacitor is swapped for a **100 mH inductor**, a coil like the one in lesson 8.2.2. The source is still **5 V AC**.
+
+      The frequency is turned up from **50 Hz** to **5,000 Hz**.
+
+      **What happens to the current?**
+    options:
+      - { id: a, text: "It goes up, just as it did with the capacitor." }
+      - { id: b, text: "It goes down. The faster swings are harder to get through." }
+      - { id: c, text: "It stays the same. A coil is only wire, so frequency makes no difference." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: reactance
+      config:
+        part: inductor
+        millihenries: 100
+        volts: 5
+        freqs: [0, 50, 500, 5000]
+        startFreq: 50
+        expect:
+          - { at: 0, ohms: 0, milliamps: 500 }
+          - { at: 50, ohms: 31.4, milliamps: 152 }
+          - { at: 500, ohms: 314, milliamps: 15.9 }
+          - { at: 5000, ohms: 3140, milliamps: 1.59 }
+    intro: |
+      **Here is the inductor on the same kind of slider as lesson 8.2.1.** The voltage stays at 5 V throughout.
+
+      It starts at 50 Hz: about **31.4 Ω** of opposition and about **152 mA** of current.
+
+      The coil's own wire has a little resistance, **10 Ω** in this picture. It matters only when the coil's reactance is small.
+    tasks:
+      - id: dc
+        text: Move the slider down to DC
+        event: dc
+        caption: "On DC the coil is just wire. Only its own 10 Ω holds the current back, so about 500 mA flows: 5 V ÷ 10 Ω."
+      - id: top
+        text: Move the slider all the way up to 5 kHz
+        event: freq-5000
+        caption: "At 5 kHz the opposition is about 3.14 kΩ, and only about 1.59 mA flows. At 50 Hz it was about 31.4 Ω and 152 mA."
+      - id: up
+        text: Move the slider up one step
+        event: less-current
+        caption: "A higher frequency, and less current gets through. The coil holds back more as the swings get faster."
+    responses:
+      b: |
+        **Your guess: less current at the higher frequency. Correct.**
+
+        At 50 Hz about 152 mA flowed. At 5,000 Hz only about 1.59 mA flowed, less than a hundredth as much.
+
+        On DC, the coil was just wire, and the most current of all flowed.
+
+        **The faster the current swings, the more an inductor holds it back: the opposite of a capacitor.**
+      a: |
+        **Your guess: more current, as with the capacitor.**
+
+        It went the other way. At 50 Hz about 152 mA flowed. At 5,000 Hz only about 1.59 mA flowed.
+
+        On DC, which the capacitor blocked completely, the coil let the most current of all through.
+
+        **The faster the current swings, the more an inductor holds it back: the opposite of a capacitor.**
+      c: |
+        **Your guess: the same current, because a coil is only wire.**
+
+        A coil is only wire to a **steady** current, as lesson 8.2.2 found. On DC, it let about 500 mA through. But AC never stops changing. At 50 Hz about 152 mA flowed, and at 5,000 Hz only about 1.59 mA.
+
+        **The faster the current swings, the more an inductor holds it back: the opposite of a capacitor.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Shaking a heavy wheel"
+    figure:
+      scene: reactance
+      config:
+        part: inductor
+        millihenries: 100
+        volts: 5
+        freqs: [0, 50, 500, 5000]
+        startFreq: 500
+        expect:
+          - { at: 500, ohms: 314, milliamps: 15.9 }
+      caption: "The same inductor. Slide through the frequencies again and watch the opposition."
+    body: |
+      **Go back to the heavy paddle wheel in the pipe from lesson 8.2.2.** It is hard to get turning and hard to stop.
+
+      AC doesn't just start and stop. It pushes one way, then the other, over and over. So the wheel has to be turned one way, stopped, and turned back, every cycle.
+
+      - **A slow swing.** The pump pushes one way for a long time. The wheel has time to get up to speed, and plenty of water flows before it turns round.
+      - **A fast swing.** The pump reverses long before the wheel gets going. The wheel only rocks back and forth a little, and hardly any water moves.
+      - **A steady push** gives the wheel all the time in the world. Once it is spinning, it is no obstacle. That is DC, and the coil is just wire.
+
+      So an inductor has reactance too, measured in ohms. But it goes the other way:
+
+      **An inductor's reactance rises as the frequency rises.** Double the frequency and the reactance doubles. Ten times the frequency, ten times the reactance. That is the slider's pattern: about 31.4 Ω at 50 Hz, 314 Ω at 500 Hz, 3.14 kΩ at 5 kHz.
+
+      At 50 Hz the current was about 152 mA, a little less than 5 V ÷ 31.4 Ω, because the coil's own 10 Ω of wire adds to the opposition there. Higher up, the wire's share is too small to notice.
+    breaks: |
+      A real wheel's weight slows every movement. An ideal inductor only fights **changes** in current, so it costs no energy over a whole cycle: what it takes while the current builds, it gives back as the current falls. The analogy also hides the coil's wire resistance, which is why this picture gives the coil 10 Ω of its own.
+    simpler: |
+      Shake a heavy wheel back and forth quickly and it barely moves. A coil does the same to a fast-swinging current. Slow swings and DC get through easily.
+    deeper: |
+      The sum for an inductor's reactance is **X = 2π × f × L**, with f in hertz and L in henries. For 100 mH at 50 Hz: 2 × 3.14 × 50 × 0.1 = about 31.4 Ω.
+
+      Here the frequency is on the top, not the bottom as it was for a capacitor. That one difference is why the two parts behave as opposites.
+
+      L is on the top too. **A bigger inductance has more reactance** at the same frequency: a heavier wheel is harder to shake.
+    another: |
+      Hold a long, heavy broom out in front of you. Sweep it slowly from side to side and it follows your hands easily. Try to wiggle it quickly and it fights you: your hands move, and the broom's head hardly does.
+
+  - type: teach
+    title: "Opposites side by side"
+    figure:
+      scene: reactance
+      config:
+        part: compare
+        parts: [capacitor, inductor]
+        microfarads: 1
+        millihenries: 100
+        volts: 5
+        freqs: [50, 500, 5000]
+        startFreq: 500
+        expect:
+          - { at: 500, part: capacitor, ohms: 318, milliamps: 15.7 }
+          - { at: 500, part: inductor, ohms: 314, milliamps: 15.9 }
+          - { at: 50, part: capacitor, ohms: 3180 }
+          - { at: 50, part: inductor, ohms: 31.4 }
+          - { at: 5000, part: capacitor, ohms: 31.8 }
+          - { at: 5000, part: inductor, ohms: 3140 }
+      caption: "The 1 µF capacitor from lesson 8.2.1 and the 100 mH inductor, on the same 5 V AC source."
+    body: |
+      **At 500 Hz these two parts look almost the same.** Each holds back with a little over 300 Ω, and each lets about 16 mA through.
+
+      Move the slider and they part company.
+
+      - **At 50 Hz**, the capacitor holds back with about 3.18 kΩ. The inductor, only about 31.4 Ω.
+      - **At 5 kHz** it is the other way round: about 31.8 Ω for the capacitor, about 3.14 kΩ for the inductor.
+
+      **A capacitor lets high frequencies through. An inductor lets low frequencies through.** They are not two ways of doing one job. They do opposite jobs.
+
+      That is what makes them useful together. A speaker box often has a large woofer for the low notes and a small tweeter for the high ones. An inductor in the woofer's wire lets the low notes in and keeps the high ones out. A capacitor in the tweeter's wire does the reverse.
+    simpler: |
+      Capacitor: high frequencies pass, low ones are held back, DC is blocked. Inductor: low frequencies and DC pass, high ones are held back.
+    deeper: |
+      The frequency where a capacitor and an inductor have equal reactance is special. Put them together and the circuit **resonates** there, like a swing pushed at just the right rhythm. Radios use this to pick one station out of many. For these two parts it is about 503 Hz.
+
+  - type: teach
+    title: "Capacitor or inductor?"
+    figure:
+      scene: sort
+      config:
+        buckets:
+          - { id: cap, label: Capacitor, tone: leaf }
+          - { id: ind, label: Inductor, tone: glow }
+        items:
+          - id: blocks-dc
+            text: "Lets no steady current through at all"
+            bucket: cap
+            why: "A steady voltage charges the plates once, and then the current stops. An inductor is just wire to DC."
+          - id: wire-for-dc
+            text: "Acts like a plain piece of wire on DC"
+            bucket: ind
+            why: "Once the current is steady, a coil's magnetism is steady too, and it stops pushing back."
+          - id: falls
+            text: "Its opposition falls as the frequency rises"
+            bucket: cap
+            why: "Fast swings turn round before the plates fill and push back."
+          - id: rises
+            text: "Its opposition rises as the frequency rises"
+            bucket: ind
+            why: "Fast swings never give the heavy wheel time to get going."
+          - id: high-pass
+            text: "Lets high notes through to a small tweeter"
+            bucket: cap
+            why: "High frequencies meet little opposition in a capacitor."
+          - id: low-pass
+            text: "Lets low notes through to a big woofer"
+            bucket: ind
+            why: "Low frequencies meet little opposition in an inductor."
+          - id: voltage-change
+            text: "Its voltage can't change in an instant"
+            bucket: cap
+            why: "Charge takes time to pile onto the plates, as Chapter 5 showed."
+          - id: current-change
+            text: "Its current can't change in an instant"
+            bucket: ind
+            why: "That is the heavy wheel: slow to start, slow to stop. Lesson 8.2.2 watched it happen."
+      caption: "Eight cards. Sort each one."
+    body: |
+      **Sort each card: is it a capacitor's habit, or an inductor's?**
+
+      Every card has a partner in the other group. That is the point: on each line, the two parts behave as opposites.
+
+      **Capacitors and inductors do not do the same job. Where one lets current through, the other holds it back.**
+    simpler: |
+      Capacitor: blocks steady, passes fast. Inductor: passes steady, blocks fast.
+    deeper: |
+      Even where they store energy is a mirror image. A capacitor stores it between its plates, as lesson 5.2.5 showed. An inductor stores it in its magnetic field.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: inductor-frequency-up
+    question:
+      kind: choice
+      prompt: |
+        An inductor is on an AC source at **1 kHz**. The frequency is raised to **10 kHz**, with the same voltage.
+
+        **What happens to the inductor's reactance?**
+      hints:
+        - "Think of shaking the heavy wheel faster."
+      options:
+        - id: a
+          text: "It rises to about ten times as much."
+          correct: true
+          short: "Ten times the frequency, ten times the reactance."
+          feedback: |
+            **Right.** Faster swings give the coil less time to build up current each way, so it holds them back more. Ten times the frequency gives ten times the reactance.
+        - id: b
+          text: "It falls to about a tenth, the same as a capacitor's would."
+          misconception: inductor-same-as-capacitor
+          short: "That is a capacitor. An inductor goes the opposite way."
+          feedback: |
+            **Not quite.** That is what a capacitor does. An inductor is its opposite: the faster the swing, the more it holds back.
+
+            Its reactance **rises to about ten times as much**.
+        - id: c
+          text: "It stays the same. A coil is only wire."
+          misconception: coil-does-nothing
+          short: "Only to a steady current. AC never stops changing."
+          feedback: |
+            **Not quite.** A coil is just wire to a **steady** current. AC is always changing, and a coil fights change.
+
+            Its reactance **rises to about ten times as much**.
+      simpler: |
+        Faster swings, more opposition from an inductor.
+      deeper: |
+        In X = 2π × f × L, the frequency is on the top. Multiply it by ten and the whole thing is ten times bigger.
+    variants:
+      - kind: choice
+        prompt: |
+          An inductor on a **100 Hz** AC source lets **20 mA** through. Its reactance is far larger than its wire's resistance.
+
+          The source is turned up to **1,000 Hz**, with the same voltage.
+
+          **About how much current flows now?**
+        hints:
+          - "Ten times the frequency. What does that do to an inductor's opposition?"
+        options:
+          - id: a
+            text: "About 2 mA"
+            correct: true
+            short: "Ten times the reactance lets a tenth of the current through."
+            feedback: |
+              **Right.** Ten times the frequency gives ten times the reactance. With the same voltage, ten times the opposition lets a tenth of the current through: about 2 mA.
+          - id: b
+            text: "About 200 mA"
+            misconception: inductor-same-as-capacitor
+            short: "That would be a capacitor. An inductor lets fast swings through less."
+            feedback: |
+              **Not quite.** A capacitor would let ten times the current through. An inductor does the opposite.
+
+              The current falls to **about 2 mA**.
+          - id: c
+            text: "Still 20 mA"
+            misconception: coil-does-nothing
+            short: "An inductor's opposition changes with frequency."
+            feedback: |
+              **Not quite.** A resistor would still pass 20 mA. An inductor's opposition rises with frequency, ten times here.
+
+              The current falls to **about 2 mA**.
+        simpler: |
+          Ten times faster, a tenth of the current through an inductor.
+        deeper: |
+          The note about the wire matters. If the reactance were small, near the wire's own resistance, the current wouldn't change in such a neat proportion. The experiment's 50 Hz setting showed a little of that.
+
+  - type: question
+    id: pick-the-part-for-the-woofer
+    question:
+      kind: choice
+      prompt: |
+        A big **woofer** speaker should get only the low notes of the music. High notes should be held back from it.
+
+        **Which part should go in series with the woofer?**
+      hints:
+        - "Which part lets low frequencies through easily, and holds high ones back?"
+      options:
+        - id: a
+          text: "An inductor"
+          correct: true
+          short: "Low frequencies pass an inductor easily. High ones meet a lot of opposition."
+          feedback: |
+            **Right.** An inductor's reactance is small at low frequencies and large at high ones. The low notes reach the woofer, and the high ones are held back.
+        - id: b
+          text: "A capacitor"
+          misconception: inductor-same-as-capacitor
+          short: "A capacitor does the reverse: it holds back low notes."
+          feedback: |
+            **Not quite.** A capacitor holds back **low** frequencies and lets high ones through. That would send the woofer exactly the notes it shouldn't get.
+
+            The part for the woofer is **an inductor**.
+        - id: c
+          text: "Either one. They both hold back AC."
+          misconception: inductor-same-as-capacitor
+          short: "They hold back opposite ends of the range."
+          feedback: |
+            **Not quite.** They both have reactance, but they hold back opposite ends of the range. A capacitor holds back low notes. An inductor holds back high ones.
+
+            The part for the woofer is **an inductor**.
+        - id: d
+          text: "A resistor"
+          misconception: resistor-picks-frequencies
+          short: "A resistor holds back every frequency the same."
+          feedback: |
+            **Not quite.** A resistor holds back every frequency by the same amount. It would make the woofer quieter without picking out the low notes.
+
+            The part for the woofer is **an inductor**.
+      simpler: |
+        Low notes through, high notes held back: inductor.
+      deeper: |
+        Real speaker crossovers often use both kinds of part for each speaker, to make the change from one speaker to the other sharper. Lessons 8.2.4 to 8.2.6 look at how parts like these filter by frequency.
+    variants:
+      - kind: choice
+        prompt: |
+          A tiny **tweeter** speaker should get only the high notes. Low notes, and any steady voltage, must be kept out of it.
+
+          **Which part should go in series with the tweeter?**
+        hints:
+          - "Which part blocks DC and lets high frequencies through?"
+        options:
+          - id: a
+            text: "A capacitor"
+            correct: true
+            short: "It blocks DC, holds back low notes, and lets high ones through."
+            feedback: |
+              **Right.** A capacitor blocks steady voltage completely, holds back low frequencies, and lets high ones through easily.
+          - id: b
+            text: "An inductor"
+            misconception: inductor-same-as-capacitor
+            short: "An inductor does the reverse: it lets DC and low notes through."
+            feedback: |
+              **Not quite.** An inductor lets DC and low frequencies through, and holds back high ones. That is the opposite of what the tweeter needs.
+
+              The part for the tweeter is **a capacitor**.
+          - id: c
+            text: "A resistor"
+            misconception: resistor-picks-frequencies
+            short: "A resistor treats every frequency, and DC, the same."
+            feedback: |
+              **Not quite.** A resistor holds back every frequency equally, and lets DC through. It can't separate high notes from low ones.
+
+              The part for the tweeter is **a capacitor**.
+        simpler: |
+          High notes through, low notes and DC blocked: capacitor.
+        deeper: |
+          A tweeter's coil is delicate. A steady voltage or strong bass would overheat it or tear it, so that capacitor also protects it.
+
+  - type: question
+    id: inductor-reactance-sum
+    question:
+      kind: numeric
+      prompt: |
+        An inductor has a reactance of **300 Ω** at **1 kHz**.
+
+        **What is its reactance at 3 kHz?**
+      template: "Reactance at 3 kHz = {x}"
+      blanks:
+        - { id: x, answer: 900, tolerance: 1, unit: Ω }
+      hints:
+        - "3 kHz is three times 1 kHz."
+        - "Does an inductor's reactance go up or down with frequency?"
+      correct: |
+        **Right: 900 Ω.**
+
+        3 kHz is three times 1 kHz. An inductor's reactance rises in step with frequency: 300 Ω × 3 = 900 Ω.
+      recognized:
+        - when: { x: 100 }
+          misconception: inductor-same-as-capacitor
+          feedback: |
+            **Not quite.** 100 is 300 ÷ 3. That is how a capacitor behaves. An inductor's reactance rises with frequency.
+
+            300 × 3 = **900 Ω**.
+        - when: { x: 300 }
+          misconception: coil-does-nothing
+          feedback: |
+            **Not quite.** A resistor would stay at 300 Ω. An inductor's reactance changes with frequency.
+
+            Three times the frequency gives three times the reactance: **900 Ω**.
+      fallback: |
+        **Not quite.** An inductor's reactance rises in step with frequency. Three times the frequency gives three times the reactance.
+
+        300 Ω × 3 = **900 Ω**.
+      simpler: |
+        Frequency up three times, reactance up three times.
+      deeper: |
+        Lesson 8.2.1 asked the same kind of question about a capacitor, and the answer went the other way. If you ever forget which is which, picture shaking a heavy wheel: faster is harder.
+    variants:
+      - kind: numeric
+        prompt: |
+          At **100 Hz**, a coil holds the current back with **50 Ω** of reactance.
+
+          **How much reactance does it have at 400 Hz?**
+        template: "Reactance at 400 Hz = {x}"
+        blanks:
+          - { id: x, answer: 200, tolerance: 1, unit: Ω }
+        hints:
+          - "400 Hz is four times 100 Hz."
+        correct: |
+          **Right: 200 Ω.**
+
+          Four times the frequency gives four times the reactance: 50 Ω × 4 = 200 Ω.
+        recognized:
+          - when: { x: 12.5 }
+            misconception: inductor-same-as-capacitor
+            feedback: |
+              **Not quite.** 12.5 is 50 ÷ 4. A capacitor's reactance would fall like that. An inductor's rises.
+
+              50 × 4 = **200 Ω**.
+          - when: { x: 50 }
+            misconception: coil-does-nothing
+            feedback: |
+              **Not quite.** A coil's reactance changes with frequency. Four times the frequency, four times the reactance.
+
+              50 × 4 = **200 Ω**.
+        fallback: |
+          **Not quite.** An inductor's reactance rises in step with frequency.
+
+          50 Ω × 4 = **200 Ω**.
+        simpler: |
+          Four times the frequency, four times the reactance.
+        deeper: |
+          At 10 Hz, a tenth of 100 Hz, it would be a tenth of 50 Ω: 5 Ω. That is small enough that the coil's own wire resistance would start to matter.
+
+  - type: question
+    id: same-job
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Someone says: **"Inductors and capacitors both hold back AC, so you can use either one."**
+
+        **What is wrong with that?**
+      hints:
+        - "Which frequencies does each one hold back?"
+      options:
+        - id: a
+          text: "They hold back opposite ends: a capacitor the low frequencies, an inductor the high ones."
+          correct: true
+          short: "Opposite jobs. Swapping one for the other turns the circuit inside out."
+          feedback: |
+            **Right.** A capacitor's reactance falls with frequency, and an inductor's rises. Swap one for the other and the circuit holds back exactly what it used to let through.
+        - id: b
+          text: "Nothing. Both have reactance in ohms, so they are interchangeable."
+          misconception: inductor-same-as-capacitor
+          short: "Both have reactance, but it changes in opposite directions."
+          feedback: |
+            **Not quite.** Both have reactance, measured in ohms. But a capacitor's falls as frequency rises, and an inductor's rises.
+
+            **They hold back opposite ends of the range.**
+        - id: c
+          text: "Only an inductor holds back AC. A capacitor blocks DC and nothing else."
+          misconception: capacitor-passes-all-ac
+          short: "A capacitor holds back low frequencies too, more the lower they go."
+          feedback: |
+            **Not quite.** A capacitor does block DC, but it also holds back low-frequency AC. Lesson 8.2.1 found about 3.18 kΩ at 50 Hz.
+
+            **They hold back opposite ends of the range**: a capacitor the low frequencies, an inductor the high ones.
+      simpler: |
+        Capacitor: holds back low. Inductor: holds back high. Opposite jobs.
+      deeper: |
+        Each part has a value at which it matches a given resistance at a given frequency. Even then they part company the moment the frequency moves, as the side-by-side picture showed.
+    variants:
+      - kind: choice
+        prompt: |
+          A circuit uses a capacitor to keep low notes out of a speaker. Someone replaces it with an inductor that has the same reactance at 1 kHz.
+
+          **What does the speaker get now?**
+        hints:
+          - "Which end of the range does an inductor hold back?"
+        options:
+          - id: a
+            text: "Mostly low notes. The inductor lets them through and holds back the high ones."
+            correct: true
+            short: "The inductor does the opposite job, so the result is turned around."
+            feedback: |
+              **Right.** Matching at 1 kHz means nothing elsewhere. Below 1 kHz the inductor holds back less, and above it more. The speaker now gets the low notes it was meant to be spared.
+          - id: b
+            text: "The same as before. Same reactance, same job."
+            misconception: inductor-same-as-capacitor
+            short: "They match only at 1 kHz. Away from it, they do opposite things."
+            feedback: |
+              **Not quite.** They match only at 1 kHz. Below it the capacitor holds back more and the inductor less; above it, the reverse.
+
+              The speaker now gets **mostly low notes**.
+          - id: c
+            text: "Nothing at all. An inductor blocks all AC."
+            misconception: inductor-blocks-all-ac
+            short: "An inductor lets low frequencies through easily."
+            feedback: |
+              **Not quite.** An inductor holds back high frequencies, not all AC. Low notes get through it easily.
+
+              The speaker now gets **mostly low notes**.
+        simpler: |
+          Swap a capacitor for an inductor and the circuit's job turns around.
+        deeper: |
+          This is a real mistake when replacing parts by "ohms". Capacitors and inductors are labeled in farads and henries for good reason: their ohms depend on the frequency.
+
+  - type: question
+    id: which-passes-dc
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A **1 µF capacitor** and a **100 mH inductor** are each connected to a steady **5 V**. The inductor's wire has 10 Ω of resistance.
+
+        **Which one lets current flow once things have settled?**
+      hints:
+        - "On DC, which part is just wire?"
+      options:
+        - id: a
+          text: "The inductor: about 500 mA, limited only by its wire."
+          correct: true
+          short: "To steady current an inductor is just wire. 5 V ÷ 10 Ω = 500 mA."
+          feedback: |
+            **Right.** Once the current is steady, the inductor is just wire, so only its 10 Ω holds it back: 5 V ÷ 10 Ω = 500 mA. The capacitor charges once and then lets nothing through.
+        - id: b
+          text: "The capacitor. It passes more than the inductor at high frequencies, so it passes more on DC too."
+          misconception: inductor-same-as-capacitor
+          short: "On DC the capacitor is an open circuit."
+          feedback: |
+            **Not quite.** DC is the lowest frequency there is, the opposite end from where the capacitor does well. On DC it lets nothing through.
+
+            **The inductor** passes about 500 mA, limited only by its wire.
+        - id: c
+          text: "Neither. Both of them hold back DC."
+          misconception: inductor-blocks-all-ac
+          short: "The inductor is just wire to a steady current."
+          feedback: |
+            **Not quite.** The capacitor does block DC. But an inductor only fights changes, and a steady current doesn't change.
+
+            **The inductor** passes about 500 mA, limited only by its wire.
+      simpler: |
+        DC: the inductor is wire, the capacitor is a gap.
+      deeper: |
+        Real inductors often have much less wire resistance than 10 Ω. Put one straight across a battery and the current is limited by almost nothing: a short circuit. Never wire a bare coil across a supply.
+    variants:
+      - kind: choice
+        prompt: |
+          A power supply's output must let its **steady DC** through, but hold back a fast **100 kHz** buzz riding on top of it.
+
+          **Which part, placed in series with the output, does that?**
+        hints:
+          - "Which part lets DC through and holds back high frequencies?"
+        options:
+          - id: a
+            text: "An inductor"
+            correct: true
+            short: "DC passes straight through it, and the fast buzz meets a lot of opposition."
+            feedback: |
+              **Right.** To DC an inductor is just wire, so the supply's output gets through. At 100 kHz its reactance is large, so the buzz is held back.
+          - id: b
+            text: "A capacitor"
+            misconception: inductor-same-as-capacitor
+            short: "In series, a capacitor would block the DC and pass the buzz."
+            feedback: |
+              **Not quite.** In series, a capacitor would block the steady DC completely and let the fast buzz through: the opposite of what is wanted.
+
+              The part is **an inductor**.
+          - id: c
+            text: "Neither. Nothing can let DC through and hold back AC."
+            misconception: coil-does-nothing
+            short: "An inductor does exactly that."
+            feedback: |
+              **Not quite.** That is exactly what an inductor does: just wire to DC, and a growing obstacle as the frequency rises.
+
+              The part is **an inductor**.
+        simpler: |
+          Let DC through, stop fast buzz: inductor in series.
+        deeper: |
+          Power supplies often put an inductor in series and a capacitor across the output. The inductor holds the buzz back, and the capacitor gives what gets past a short path to ground.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **An inductor lets DC and low frequencies through easily, and holds back high ones: the opposite of a capacitor.**
+    points:
+      - "An inductor's reactance **rises** with frequency. Ten times the frequency, ten times the reactance."
+      - "Like shaking a heavy wheel: slow swings move it, fast ones barely do."
+      - "To DC, an inductor is just wire. Only its wire's resistance limits the current."
+      - "Capacitors and inductors do opposite jobs. Swap one for the other and the circuit's job turns around."

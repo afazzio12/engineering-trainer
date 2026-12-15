@@ -1,0 +1,605 @@
+id: "8.3.1"
+title: "Transformers"
+minutes: 6
+goal: Explain how a transformer changes AC voltage, and what it costs.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: transformer
+      config:
+        volts: 12
+        primary: 100
+        secondary: 200
+        loadOhms: 24
+        hide: true
+        expect: { outVolts: 24 }
+      caption: "Two coils of wire on one iron core. The input coil is fed AC from the virtual bench."
+    prompt: |
+      This part is a **transformer**: two separate coils of wire wound on one iron core. The coils don't touch.
+
+      The input coil has **100 turns** of wire and is fed **12 V AC** from the virtual bench. The output coil has **200 turns**, twice as many. Out of it comes **24 V AC**: twice the voltage.
+
+      **Compared with the power going in, how much power comes out?**
+    options:
+      - { id: a, text: "Twice as much. The voltage doubled, so the power doubles too." }
+      - { id: b, text: "The same. If the voltage doubles, the current must halve." }
+      - { id: c, text: "Four times as much." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: transformer
+      config:
+        volts: 12
+        primary: 100
+        secondary: 100
+        turnsList: [25, 50, 100, 200]
+        slider: secondary
+        loadOhms: 24
+        dcButton: true
+        expect: { outVolts: 12, outAmps: 0.5, inAmps: 0.5, watts: 6 }
+    intro: |
+      **Here is the transformer on the virtual bench, feeding a 24 Ω load.** The input coil has 100 turns. The slider changes the turns on the output coil.
+
+      Under the drawing are the voltage out, the current out, the current drawn from the bench, and the power on each side.
+
+      The button swaps the bench's AC for steady DC.
+    tasks:
+      - id: up
+        text: Set the output coil to 200 turns
+        event: turns-200
+        caption: "On AC: 24 V out. The output gives 1 A, but the input draws 2 A. Power in and power out are both 24 W."
+      - id: down
+        text: Set the output coil to 50 turns
+        event: turns-50
+        caption: "On AC: 6 V out. The output gives 250 mA, and the input draws only 125 mA. Both sides: 1.5 W."
+      - id: dc
+        text: Switch the input to DC
+        event: dc
+        caption: "On DC there is one flick at the moment of switching on, then 0 V out, whatever the turns."
+    responses:
+      b: |
+        **Your guess: the same power, because the current halves. Correct.**
+
+        At 200 turns, 24 V came out at 1 A: 24 W. The input took 12 V at 2 A: also 24 W.
+
+        **The output side had twice the voltage of the input side, and half the current.** The power was the same on both sides.
+
+        And on DC, nothing came out at all.
+      a: |
+        **Your guess: twice the power, because the voltage doubled.**
+
+        That is the trap transformers set. At 200 turns, 24 V came out at 1 A: 24 W. The input took 12 V at 2 A: also 24 W.
+
+        **The output side had twice the voltage of the input side, and half the current.** The power was the same on both sides.
+
+        And on DC, nothing came out at all.
+      c: |
+        **Your guess: four times the power.**
+
+        At 200 turns, 24 V came out at 1 A: 24 W. The input took 12 V at 2 A: also 24 W. No gain at all.
+
+        **The output side had twice the voltage of the input side, and half the current.** The power was the same on both sides.
+
+        And on DC, nothing came out at all.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "The turns set the voltage"
+    figure:
+      scene: transformer
+      config:
+        volts: 12
+        primary: 100
+        secondary: 50
+        loadOhms: 24
+        expect: { outVolts: 6, outAmps: 0.25, inAmps: 0.125, watts: 1.5 }
+      caption: "A step-down transformer: 50 turns out for every 100 in."
+    body: |
+      **How can two coils that don't touch pass anything on?** Lesson 7.3.3 showed that current in a coil turns it into a magnet.
+
+      AC keeps rising, falling and reversing. So the input coil's magnetism keeps growing, shrinking and flipping. The iron core carries that changing magnetism through the middle of the other coil.
+
+      **A changing magnetism inside a coil makes a voltage in that coil.** That is the whole trick. Each turn of the output coil picks up the same small share of voltage, so more turns add up to more volts.
+
+      The rule uses the number of turns on each coil:
+
+      **Voltage out = voltage in × output turns ÷ input turns**
+
+      Here: 12 V × 50 ÷ 100 = **6 V**.
+
+      - **More turns on the output coil:** more voltage out. This is a **step-up** transformer.
+      - **Fewer turns on the output coil:** less voltage out. This is a **step-down** transformer.
+
+      **Only the ratio of the turns matters.** 50 turns out of 100 and 500 out of 1,000 both halve the voltage.
+    breaks: |
+      The picture and the sum are for an ideal transformer, with no losses. A real one wastes a few percent as heat in its wires and its core. Its output voltage also sags a little as the load draws more current.
+    simpler: |
+      Half the turns: half the voltage. Twice the turns: twice the voltage.
+    deeper: |
+      The iron core is there to carry the magnetism from one coil to the other with as little lost as possible. It is made of thin sheets, not a solid lump, to stop it wasting power as heat.
+
+      The ratio works the same for every way of measuring an AC voltage. Halve the peak and you halve the RMS value as well (lesson 8.1.3).
+
+  - type: teach
+    title: "Voltage up, current down"
+    figure:
+      scene: transformer
+      config:
+        volts: 12
+        primary: 100
+        secondary: 200
+        loadOhms: 24
+        expect: { outVolts: 24, outAmps: 1, inAmps: 2, watts: 24 }
+      caption: "Step-up: twice the voltage out, half the current of the input side."
+    body: |
+      **Think of two gears meshed together.** A small gear driving a big gear makes the big one turn more slowly, with more twisting force. Gear the other way and you get more speed but less force.
+
+      What gears can never do is give you more **power** than you put in. They only trade speed for force, or force for speed.
+
+      A transformer trades voltage for current in the same way. Lesson 4.1.2 gave the rule for power: **P = V × I**.
+
+      - Input: 12 V × 2 A = **24 W**
+      - Output: 24 V × 1 A = **24 W**
+
+      **Step the voltage up and the current comes down by the same factor. Power out can never be more than power in.**
+
+      A step-down transformer makes the opposite trade: less voltage out, more current than the input side draws.
+
+      **You use one all the time.** A plug-in mains adapter for a small gadget holds a step-down transformer, or a smaller, faster cousin of one, that brings the wall's voltage down to a few safe volts. It stays sealed in its case. Lesson 8.3.6 explains why you never open one.
+    breaks: |
+      Gears touch, and push each other directly. A transformer's coils never touch: only magnetism crosses between them. That gap is valuable. It keeps the low-voltage side of an adapter separate from the wall wiring, the same kind of separation the relay gave in lesson 7.3.3.
+    simpler: |
+      Twice the voltage out means half the current. The power stays the same.
+    deeper: |
+      Power companies use this trade on a giant scale. They step the voltage up very high for long cables, which lets the same power travel at a small current. Lesson 4.3.2 showed that heat in a wire grows with the current, so less current means far less wasted in the cables. Near your home it is stepped back down.
+
+      A real transformer is very good at this trade. Large ones pass on more than 98% of the power they take in (efficiency, lesson 4.3.3).
+    another: |
+      Think of carrying 24 bricks up a staircase. You can make 12 trips with 2 bricks each, or 24 trips with 1 brick each. The bricks delivered are the same either way. More trips with less in each hand is the step-up trade.
+
+  - type: teach
+    title: "AC only"
+    figure:
+      scene: transformer
+      config:
+        volts: 12
+        primary: 100
+        secondary: 200
+        loadOhms: 24
+        dc: true
+        dcButton: true
+        expect: { outVolts: 0 }
+      caption: "The same transformer fed steady DC. Try the button."
+    body: |
+      **The output coil only makes a voltage while the magnetism through it is changing.**
+
+      AC changes all the time, so the output keeps going.
+
+      Steady DC builds up its magnetism once, at the moment it is switched on, and then holds it still. The output gets one flick at switch-on, then **nothing**.
+
+      **A transformer does not work on DC.** A battery wired to one gives 0 V out.
+
+      It is worse than useless. With no changing magnetism to hold it back, the input coil is just a long piece of wire across the battery. A large current flows, and the coil heats up. Try that only here, on the virtual bench.
+    simpler: |
+      Changing magnetism makes the output. DC doesn't change, so nothing comes out.
+    deeper: |
+      On AC, the changing magnetism also pushes back against the input coil's own current. That is what keeps an unloaded transformer's input current small. The inductors of lesson 8.2.3 show the same effect. On DC there is no push-back, so only the wire's small resistance limits the current.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: output-voltage-from-turns
+    question:
+      kind: numeric
+      figure:
+        scene: transformer
+        config:
+          volts: 24
+          primary: 400
+          secondary: 100
+          loadOhms: 24
+          hide: true
+          expect: { outVolts: 6 }
+      prompt: |
+        A transformer's input coil has **400 turns** and is fed **24 V AC**. Its output coil has **100 turns**.
+
+        **What voltage comes out?**
+      template: "Voltage out = {v}"
+      blanks:
+        - { id: v, answer: 6, tolerance: 0.05, unit: V AC }
+      hints:
+        - "Voltage out = voltage in × output turns ÷ input turns."
+        - "The output coil has a quarter of the input coil's turns."
+      correct: |
+        **Right: 6 V.**
+
+        24 V × 100 ÷ 400 = 6 V. The output coil has a quarter of the turns, so it gives a quarter of the voltage. It is a step-down transformer.
+      recognized:
+        - when: { v: 96 }
+          misconception: turns-ratio-upside-down
+          feedback: |
+            **Not quite.** 96 is 24 × 400 ÷ 100: the ratio turned upside down. The output coil has **fewer** turns, so the voltage goes **down**.
+
+            24 V × 100 ÷ 400 = **6 V**.
+        - when: { v: 24 }
+          misconception: transformer-passes-voltage-unchanged
+          feedback: |
+            **Not quite.** A transformer only keeps the voltage the same when both coils have the same turns. This output coil has a quarter of the input coil's turns.
+
+            24 V × 100 ÷ 400 = **6 V**.
+      fallback: |
+        **Not quite.** Voltage out = voltage in × output turns ÷ input turns.
+
+        24 V × 100 ÷ 400 = **6 V**.
+      simpler: |
+        A quarter of the turns: a quarter of the voltage.
+      deeper: |
+        Designers usually quote the ratio rather than the turns: this one is "4 to 1". The actual numbers of turns are chosen for other reasons, such as how big the core is and how much current the wire must carry.
+    variants:
+      - kind: numeric
+        figure:
+          scene: transformer
+          config:
+            volts: 12
+            primary: 100
+            secondary: 250
+            loadOhms: 24
+            hide: true
+            expect: { outVolts: 30 }
+        prompt: |
+          The bench feeds **12 V AC** into a coil of **100 turns**. The other coil on the same core has **250 turns**.
+
+          **What AC voltage appears across the 250-turn coil?**
+        template: "Voltage out = {v}"
+        blanks:
+          - { id: v, answer: 30, tolerance: 0.1, unit: V AC }
+        hints:
+          - "The output coil has 2.5 times the turns."
+        correct: |
+          **Right: 30 V.**
+
+          12 V × 250 ÷ 100 = 30 V. Two and a half times the turns gives two and a half times the voltage. It is a step-up transformer.
+        recognized:
+          - when: { v: 4.8 }
+            misconception: turns-ratio-upside-down
+            feedback: |
+              **Not quite.** 4.8 is 12 × 100 ÷ 250: the ratio turned upside down. The output coil has **more** turns, so the voltage goes **up**.
+
+              12 V × 250 ÷ 100 = **30 V**.
+          - when: { v: 12 }
+            misconception: transformer-passes-voltage-unchanged
+            feedback: |
+              **Not quite.** The voltage only stays the same when the two coils have equal turns.
+
+              12 V × 250 ÷ 100 = **30 V**.
+        fallback: |
+          **Not quite.** Voltage out = voltage in × output turns ÷ input turns.
+
+          12 V × 250 ÷ 100 = **30 V**.
+        simpler: |
+          2.5 times the turns: 2.5 times the voltage.
+        deeper: |
+          The output current would be 2.5 times smaller than the input current. The power stays the same.
+
+  - type: question
+    id: output-current-from-power
+    question:
+      kind: numeric
+      figure:
+        scene: transformer
+        config:
+          volts: 12
+          primary: 100
+          secondary: 400
+          loadOhms: 96
+          hide: [outAmps, inAmps, watts]
+          expect: { outVolts: 48, outAmps: 0.5, inAmps: 2, watts: 24 }
+      prompt: |
+        A step-up transformer takes **12 V AC** from the bench and draws **2 A**. It gives **48 V AC** out.
+
+        Treat it as ideal, with no losses.
+
+        **How much current does the output give?**
+      template: "Output current = {a}"
+      blanks:
+        - { id: a, answer: 0.5, tolerance: 0.01, unit: A }
+      hints:
+        - "Work out the power going in first: P = V × I."
+        - "Power in is 24 W. The power out is the same. What current at 48 V makes 24 W?"
+      correct: |
+        **Right: 0.5 A.**
+
+        Power in = 12 V × 2 A = 24 W. Power out is the same 24 W, so the current out is 24 W ÷ 48 V = 0.5 A.
+
+        The voltage went up four times, so the current came down four times.
+      recognized:
+        - when: { a: 8 }
+          misconception: step-up-gives-more-power
+          feedback: |
+            **Not quite.** 8 A is the input current scaled **up** four times. Then the output would be 48 V × 8 A = 384 W, from 24 W going in. A transformer can't make power.
+
+            Power in = 12 V × 2 A = 24 W. Current out = 24 W ÷ 48 V = **0.5 A**.
+        - when: { a: 2 }
+          misconception: current-unchanged-through-transformer
+          feedback: |
+            **Not quite.** If the current stayed at 2 A, the output would be 48 V × 2 A = 96 W, from 24 W going in.
+
+            Power in = 12 V × 2 A = 24 W. Current out = 24 W ÷ 48 V = **0.5 A**.
+      fallback: |
+        **Not quite.** Power out equals power in.
+
+        Power in = 12 V × 2 A = 24 W. Current out = 24 W ÷ 48 V = **0.5 A**.
+      simpler: |
+        Four times the voltage, so a quarter of the current: 2 A ÷ 4 = 0.5 A.
+      deeper: |
+        A real transformer loses a little, so its output would give slightly less than 0.5 A for the same 2 A in. It can never give more.
+    variants:
+      - kind: numeric
+        figure:
+          scene: transformer
+          config:
+            volts: 24
+            primary: 400
+            secondary: 100
+            loadOhms: 3
+            hide: [outAmps, inAmps, watts]
+            expect: { outVolts: 6, outAmps: 2, inAmps: 0.5, watts: 12 }
+        prompt: |
+          A step-down transformer is fed **24 V AC** and draws **0.5 A** from it. Its output is **6 V AC**.
+
+          Assume no losses. **What current can the output deliver?**
+        template: "Output current = {a}"
+        blanks:
+          - { id: a, answer: 2, tolerance: 0.02, unit: A }
+        hints:
+          - "Power in = 24 V × 0.5 A."
+        correct: |
+          **Right: 2 A.**
+
+          Power in = 24 V × 0.5 A = 12 W. Power out is also 12 W, so the current out is 12 W ÷ 6 V = 2 A.
+
+          A quarter of the voltage, four times the current.
+        recognized:
+          - when: { a: 0.125 }
+            misconception: current-follows-voltage-through-transformer
+            feedback: |
+              **Not quite.** 0.125 A is the input current scaled **down** with the voltage. Then only 6 V × 0.125 A = 0.75 W would come out of 12 W going in.
+
+              Power in = 24 V × 0.5 A = 12 W. Current out = 12 W ÷ 6 V = **2 A**.
+          - when: { a: 0.5 }
+            misconception: current-unchanged-through-transformer
+            feedback: |
+              **Not quite.** If the current stayed at 0.5 A, only 3 W would come out of 12 W going in.
+
+              Power in = 24 V × 0.5 A = 12 W. Current out = 12 W ÷ 6 V = **2 A**.
+        fallback: |
+          **Not quite.** Power out equals power in.
+
+          Power in = 24 V × 0.5 A = 12 W. Current out = 12 W ÷ 6 V = **2 A**.
+        simpler: |
+          A quarter of the voltage, so four times the current.
+        deeper: |
+          This is why a step-down transformer's output wire is often thicker than its input wire: it carries more current.
+
+  - type: question
+    id: battery-into-transformer
+    question:
+      kind: choice
+      prompt: |
+        Someone wants 18 V from a **9 V battery**. They connect the battery to the 100-turn coil of a transformer whose other coil has 200 turns.
+
+        **What comes out of the 200-turn coil?**
+      hints:
+        - "What has to happen to the magnetism for the output coil to make a voltage?"
+      options:
+        - id: a
+          text: "Nothing after a brief flick at the moment of connecting. And the input coil heats up."
+          correct: true
+          short: "Steady DC makes no changing magnetism, so there is no output. The coil is just a wire across the battery."
+          feedback: |
+            **Right.** A battery's steady current makes a steady magnetism. Only a **changing** magnetism makes a voltage in the output coil, so after the first moment nothing comes out.
+
+            Meanwhile the input coil is just a long wire across the battery, so it draws a large current and heats up.
+        - id: b
+          text: "Steady 18 V DC. Twice the turns, twice the voltage."
+          misconception: transformers-work-on-dc
+          short: "The turns rule only works on AC. Steady DC gives nothing out."
+          feedback: |
+            **Not quite.** The turns rule is right for AC. But the output coil only makes a voltage while the magnetism through it changes, and a battery's current doesn't change.
+
+            **After a brief flick, nothing comes out.** The input coil, meanwhile, is a long wire across the battery and heats up.
+        - id: c
+          text: "Steady 9 V DC. The battery's voltage passes straight through."
+          misconception: transformer-is-a-wire-through
+          short: "The coils don't touch. Only changing magnetism links them."
+          feedback: |
+            **Not quite.** The two coils are not wired together. Only magnetism links them, and only a **changing** magnetism makes a voltage.
+
+            **After a brief flick, nothing comes out**, and the input coil heats up.
+        - id: d
+          text: "18 V AC. The transformer turns the DC into AC."
+          misconception: transformer-makes-ac
+          short: "A transformer can't create the change it needs. It must be given AC."
+          feedback: |
+            **Not quite.** A transformer has no moving parts and nothing inside to switch the current back and forth. It needs the change to come from its input.
+
+            With steady DC, **after a brief flick, nothing comes out**, and the input coil heats up.
+      simpler: |
+        Transformers need AC. A battery gives DC. Nothing comes out.
+      deeper: |
+        Circuits that do need to step DC up or down first chop it into fast pulses with a transistor switch, then feed the pulses to a small transformer or a coil. Many modern adapters and phone chargers work that way.
+    variants:
+      - kind: choice
+        prompt: |
+          A transformer works perfectly when the bench feeds it **12 V AC**. The bench is switched to **12 V DC** instead.
+
+          **What does the meter on the output coil read once things have settled?**
+        hints:
+          - "Is the magnetism in the core still changing?"
+        options:
+          - id: a
+            text: "0 V."
+            correct: true
+            short: "Steady current, steady magnetism, no voltage out."
+            feedback: |
+              **Right.** On DC the magnetism in the core stops changing after the moment of switching on. With no change, the output coil makes **no voltage**.
+          - id: b
+            text: "The same voltage as before, but as DC."
+            misconception: transformers-work-on-dc
+            short: "The output needs a changing magnetism. DC doesn't change."
+            feedback: |
+              **Not quite.** The turns rule only works while the magnetism is changing. On DC it stops changing, so the output reads **0 V**.
+          - id: c
+            text: "Half the voltage, because DC is weaker than AC."
+            misconception: dc-weaker-than-ac
+            short: "DC is not weaker. It just doesn't change, so nothing is passed on."
+            feedback: |
+              **Not quite.** 12 V DC is not a weaker voltage. The problem is that it doesn't change, and only a changing magnetism makes a voltage in the output coil. The output reads **0 V**.
+        simpler: |
+          No change, no output. DC gives 0 V out.
+        deeper: |
+          The input coil on DC behaves as a plain length of wire, so the bench would deliver a large current into it. On real equipment that can burn out the coil.
+
+  - type: question
+    id: more-power-claim
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        An online advert says: "Put **10 W** into our step-up transformer and get **40 W** out!"
+
+        **What is wrong with the claim?**
+      hints:
+        - "Think of the gears. Can they give more power than you put in?"
+      options:
+        - id: a
+          text: "A transformer can't give more power than it takes. At best, 10 W in gives 10 W out."
+          correct: true
+          short: "It trades voltage for current. Power out is at most power in."
+          feedback: |
+            **Right.** Stepping the voltage up brings the current down by the same factor. The power out can be at most the power in, and a real one gives a little less.
+        - id: b
+          text: "Nothing. A step-up transformer multiplies the power by its turns ratio."
+          misconception: step-up-gives-more-power
+          short: "It multiplies the voltage. The current is divided by the same amount."
+          feedback: |
+            **Not quite.** It multiplies the **voltage** by the turns ratio, and divides the current by the same ratio. **At best, 10 W in gives 10 W out.**
+        - id: c
+          text: "Only that it should say 20 W, because power goes up half as fast as voltage."
+          misconception: power-partly-gained
+          short: "No power is gained at all. At best, 10 W out."
+          feedback: |
+            **Not quite.** No power is gained at all, not even a little. **At best, 10 W in gives 10 W out.**
+      simpler: |
+        Power out can never be more than power in.
+      deeper: |
+        Any machine that claims more power out than in is promising energy from nothing. Lesson 4.3.3 showed that every real device gives out less useful power than it takes in.
+    variants:
+      - kind: choice
+        prompt: |
+          A transformer steps **10 V up to 50 V**.
+
+          **Which statement is true for an ideal transformer?**
+        hints:
+          - "Use P = V × I on each side."
+        options:
+          - id: a
+            text: "The output current is one fifth of the input current."
+            correct: true
+            short: "Five times the voltage, a fifth of the current. Same power."
+            feedback: |
+              **Right.** Five times the voltage means a fifth of the current, so the power on each side is the same.
+          - id: b
+            text: "The output power is five times the input power."
+            misconception: step-up-gives-more-power
+            short: "Power out equals power in. Only the voltage went up."
+            feedback: |
+              **Not quite.** Power out equals power in. The voltage went up five times, so **the current is one fifth**.
+          - id: c
+            text: "The output current is five times the input current."
+            misconception: current-follows-voltage-through-transformer
+            short: "Then the power would be 25 times bigger. The current goes down."
+            feedback: |
+              **Not quite.** Five times the voltage and five times the current would be 25 times the power. **The output current is one fifth** of the input current.
+        simpler: |
+          Voltage up five times, current down five times.
+        deeper: |
+          The input coil must carry the larger current, so in a step-up transformer it is the input coil that is wound with the thicker wire.
+
+  - type: question
+    id: which-coil-has-more-turns
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A sealed plug-in adapter brings the wall's voltage down to a few volts for a small gadget. It contains a transformer.
+
+        **Which of its coils has more turns?**
+      hints:
+        - "Is this transformer stepping up or stepping down?"
+      options:
+        - id: a
+          text: "The coil on the wall side."
+          correct: true
+          short: "A step-down transformer has fewer turns on its output coil."
+          feedback: |
+            **Right.** It steps the voltage down, so the output coil has fewer turns. **The wall-side coil has more.**
+        - id: b
+          text: "The coil on the gadget side."
+          misconception: turns-ratio-upside-down
+          short: "More output turns would step the voltage up."
+          feedback: |
+            **Not quite.** More turns on the output side would give **more** voltage out. To bring the voltage down, **the wall-side coil has more turns**.
+        - id: c
+          text: "Both have the same turns. Its other parts lower the voltage."
+          misconception: turns-dont-set-voltage
+          short: "Equal turns give the same voltage out. The turns ratio does the stepping down."
+          feedback: |
+            **Not quite.** Equal turns would pass the voltage on unchanged. The turns ratio does the stepping down, so **the wall-side coil has more turns**.
+      simpler: |
+        Stepping down: more turns on the input side.
+      deeper: |
+        This is about what is inside, not an invitation to look. Wall-powered equipment stays closed (lesson 8.3.6).
+    variants:
+      - kind: choice
+        prompt: |
+          You need **24 V AC** from the bench's **6 V AC**.
+
+          **How should the transformer be wound?**
+        hints:
+          - "Is this a step-up or a step-down?"
+        options:
+          - id: a
+            text: "The output coil with four times the turns of the input coil."
+            correct: true
+            short: "24 ÷ 6 = 4: step up four times."
+            feedback: |
+              **Right.** 24 V is four times 6 V, so the output coil needs **four times the turns** of the input coil.
+          - id: b
+            text: "The input coil with four times the turns of the output coil."
+            misconception: turns-ratio-upside-down
+            short: "That would step down, to 1.5 V."
+            feedback: |
+              **Not quite.** That would step **down**: 6 V × 1 ÷ 4 = 1.5 V. For 24 V, **the output coil needs four times the turns**.
+          - id: c
+            text: "The output coil with 18 more turns than the input coil."
+            misconception: turns-added-not-multiplied
+            short: "The ratio matters, not the difference."
+            feedback: |
+              **Not quite.** It is the **ratio** of the turns that sets the voltage, not the difference. 24 ÷ 6 = 4, so **the output coil needs four times the turns**.
+        simpler: |
+          Four times the voltage: four times the turns on the output.
+        deeper: |
+          The output would then give a quarter of the current the input draws.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A transformer changes an AC voltage by the ratio of its coils' turns. Whatever it does to the voltage, it does the opposite to the current, so it never gives more power than it takes. It does not work on DC.**
+    points:
+      - "Voltage out = voltage in × output turns ÷ input turns."
+      - "More turns on the output: step-up. Fewer: step-down."
+      - "Voltage up means current down. Power out is at most power in (P = V × I)."
+      - "Only a changing magnetism makes the output, so steady DC gives nothing out and heats the input coil."

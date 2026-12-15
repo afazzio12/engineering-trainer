@@ -1,0 +1,545 @@
+id: "9.1.1"
+title: "Analog and digital signals"
+minutes: 6
+goal: Tell a signal that can take any value from one that has only two.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: signalkind
+      config:
+        supply: 5
+        knob: 50
+        still: true
+        hide: true
+        expect: { analog: 2.5, digital: 0 }
+      caption: "Left: a dimmer knob and a lamp. Right: a light switch and a lamp. Both run from 5 V."
+    prompt: |
+      A **signal** is a voltage that carries a message. The message might be "how bright", "how loud" or "is the door open?".
+
+      Here are two ways to send "how bright" to a lamp, both from a **5 V** supply:
+
+      - a **dimmer knob**, turned slowly from off to full;
+      - a **light switch**, flicked from off to on.
+
+      **What voltages does each lamp's wire pass through on the way?**
+    options:
+      - { id: a, text: "The dimmer passes through every voltage from 0 V to 5 V. The switch jumps from 0 V to 5 V with nothing between." }
+      - { id: b, text: "Both pass smoothly through every voltage from 0 V to 5 V." }
+      - { id: c, text: "Both jump straight from 0 V to 5 V." }
+      - { id: d, text: "The dimmer goes up in steps of 1 V. The switch jumps from 0 V to 5 V." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: signalkind
+      config:
+        supply: 5
+        knob: 50
+        expect: { analog: 2.5, digital: 0 }
+      caption: "Each screen draws its wire's voltage over the last few seconds, newest on the right."
+    intro: |
+      **Turn the dimmer knob with the slider, and flick the switch with its button.**
+
+      Under each lamp is a small screen. It draws that wire's voltage as a line, moving along like a heart monitor. High on the screen is 5 V, low is 0 V.
+
+      The dimmer starts at 50%, which gives **2.5 V**. The switch starts off, at **0 V**.
+    tasks:
+      - id: dim
+        text: Set the dimmer knob to 20%
+        event: knob-20
+        caption: "20% of 5 V is 1 V. The lamp glows dimly, and the line glides down to its new level instead of jumping."
+      - id: bright
+        text: Set the dimmer knob to 90%
+        event: knob-90
+        caption: "90% of 5 V is 4.5 V. Every knob position gives a voltage of its own."
+      - id: on
+        text: Switch the switch on
+        event: switch-on
+        caption: "Straight up to 5 V, with no stop on the way. The lamp is fully lit at once."
+      - id: off
+        text: Switch it off again
+        event: switch-off
+        caption: "Straight back down to 0 V. The switch has only two voltages to give: 0 V and 5 V."
+    responses:
+      a: |
+        **Your guess: the dimmer passes through every voltage, the switch jumps. Correct.**
+
+        The dimmer's line glided from one level to the next. At 20% it sat at 1 V, at 90% at 4.5 V, and it could sit anywhere between.
+
+        The switch's line was either at the bottom or at the top. It never stopped in the middle.
+
+        **A signal that can take any value is called analog. One that has only two levels is called digital.**
+      b: |
+        **Your guess: both pass smoothly through every voltage.**
+
+        The dimmer's did. But the switch's line went straight from 0 V to 5 V. A light switch is either open or closed, so its wire is either at 0 V or at the full 5 V.
+
+        **A signal that can take any value is called analog. One that has only two levels is called digital.**
+      c: |
+        **Your guess: both jump from 0 V to 5 V.**
+
+        The switch's did. But the dimmer's line glided, and it could stop anywhere: 1 V at 20%, 4.5 V at 90%, and any value between.
+
+        **A signal that can take any value is called analog. One that has only two levels is called digital.**
+      d: |
+        **Your guess: the dimmer goes up in steps of 1 V.**
+
+        The slider in this app does move in steps of 10%, which is 0.5 V each. But the line glided smoothly between them, and a real dimmer has no steps at all. Turn it a hair and its voltage moves a hair.
+
+        The switch did jump, from 0 V to 5 V with nothing between.
+
+        **A signal that can take any value is called analog. One that has only two levels is called digital.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Any value, or just two"
+    figure:
+      scene: signalkind
+      config:
+        supply: 5
+        knob: 30
+        "on": true
+        still: true
+        expect: { analog: 1.5, digital: 5 }
+      caption: "The dimmer at 30%: 1.5 V. The switch on: 5 V."
+    body: |
+      **An analog signal can take any value in its range.** The dimmer's wire can be at 1.5 V, or 1.51 V, or anything else from 0 V to 5 V. The voltage itself is the message: more volts means a brighter lamp.
+
+      In this picture the dimmer's voltage is in proportion to how far the knob is turned. At 30%, it gives 30% of 5 V:
+
+      0.3 × 5 V = **1.5 V**
+
+      The knob works like the potentiometer from lesson 3.1.6: it picks off a share of the supply, and turning it changes the share.
+
+      **A digital signal has only two levels.** The switch's wire is at 0 V or at 5 V. The message is a plain yes or no: on or off, **high** or **low**.
+
+      The two words come from old ways of copying things. An **analog** copy is made by imitating the original smoothly, like a record's groove following the shape of a sound. **Digital** comes from "digit": the message is counted out in steps.
+    simpler: |
+      Analog: any value, like a dimmer. Digital: only two values, like a light switch.
+    deeper: |
+      A single on-or-off wire can only answer yes or no. To send a number, digital circuits use many yes-or-no answers, either side by side on several wires or one after another on a single wire. Eight of them can stand for any whole number from 0 to 255. Each yes-or-no is called a **bit**.
+
+      That is how a computer stores a photo or a song: as a very long list of bits.
+    another: |
+      Think of a ramp and a staircase with only one step. On the ramp you can stand at any height. On the one-step staircase you are either at the bottom or at the top.
+
+  - type: teach
+    title: "Sort the signals"
+    figure:
+      scene: sort
+      config:
+        buckets:
+          - { id: analog, label: "Analog: any value", tone: glow }
+          - { id: digital, label: "Digital: two levels", tone: leaf }
+        items:
+          - id: microphone
+            text: "A microphone's voltage, rising and falling with the sound of a voice."
+            bucket: analog
+            why: "A voice gets louder and softer smoothly, and the microphone's voltage follows every bit of it."
+          - id: doorbell
+            text: "A doorbell button: 0 V when it is up, 5 V when it is pressed."
+            bucket: digital
+            why: "Pressed or not pressed. Two levels, and nothing in between means anything."
+          - id: thermometer
+            text: "A temperature sensor whose voltage climbs a little for every degree of warmth."
+            bucket: analog
+            why: "Temperature changes smoothly, so the voltage can be any value in its range."
+          - id: keyboard
+            text: "The wire from one key on a computer keyboard."
+            bucket: digital
+            why: "Each key is down or up. That is a yes-or-no message."
+          - id: volume
+            text: "The voltage from a radio's volume knob."
+            bucket: analog
+            why: "Like the dimmer: the knob can sit anywhere, and so can its voltage."
+          - id: motion
+            text: "A motion detector's output: high when someone is there, low when no one is."
+            bucket: digital
+            why: "Someone there, or no one. Two levels."
+      caption: "Pick a group for each card. The reason appears either way."
+    body: |
+      **To tell them apart, ask: could this voltage usefully be halfway?**
+
+      - If halfway means something, such as half as loud or half as warm, it is **analog**.
+      - If the only answers are yes or no, it is **digital**.
+
+      Sort the six cards. Notice that both kinds turn up in the same gadgets. A phone has a microphone and a keyboard.
+    simpler: |
+      Does halfway mean something? Then it's analog. Only yes or no? Then it's digital.
+    deeper: |
+      A motion detector is analog inside. Its sensor gives a small voltage that changes smoothly as warm bodies move past. A circuit inside compares that voltage with a set level and gives out a plain yes or no. Many digital signals start life as analog ones in this way.
+
+  - type: teach
+    title: "Noise, and why both kinds are still used"
+    figure:
+      scene: signalkind
+      config:
+        supply: 5
+        knob: 50
+        "on": true
+        noise: true
+        expect: { analog: 2.5, digital: 5 }
+      caption: "Both wires now pick up a small random wobble. Press the button to take it away and put it back."
+    body: |
+      Real wires pick up small unwanted wobbles from motors, radios and other wires nearby. This is called **noise**.
+
+      In this picture the noise moves each wire by up to **0.4 V**.
+
+      - **The dimmer's message is changed.** Its voltage **is** the message, so 2.5 V wobbling to 2.9 V really does say "brighter". Nothing can tell the noise from the signal.
+      - **The switch's message is not.** A digital circuit only asks "high or low?". In this simple picture, anything above half the supply, 2.5 V, counts as high. A 5 V signal knocked down to 4.6 V is still plainly high.
+
+      **This is digital's great strength: a little noise can't change a yes into a no.** It is why computers, and copies of music and films, are digital.
+
+      **But digital is not simply the better, modern kind.** The world itself is analog. Sound, light and warmth all change smoothly. Every microphone, speaker and sensor works with analog signals, and so does every amplifier in the rest of this chapter. A digital gadget needs analog circuits at its edges to meet the world.
+
+      **Each kind suits its own jobs.**
+    breaks: |
+      Real digital circuits don't split the range at exactly half. Each chip's datasheet gives its own levels, often with a no-man's-land in the middle that counts as neither. Half the supply is the simple picture.
+    simpler: |
+      Noise changes an analog message, but not a digital one, unless it's very big. Still, sound and light are analog, so both kinds are needed.
+    deeper: |
+      Digital pays for its toughness in other ways. To carry a sound, it has to measure the voltage thousands of times a second and send each measurement as a string of bits. That takes far more wires, or far more speed, than the one analog wire it replaces.
+
+      The part that turns an analog voltage into numbers is called an analog-to-digital converter. The part that turns numbers back into a voltage, to drive a speaker, is a digital-to-analog converter. Your phone has both.
+    another: |
+      Think of shouting a message across a noisy room. "How hot is the oven, exactly?" gets garbled: was that 180 or 190? "Is the oven on, yes or no?" gets through, even if half the words are lost.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: analog-or-digital
+    question:
+      kind: choice
+      prompt: |
+        A light sensor gives **0 V** in total darkness and **3 V** in bright sunshine. In dim light it gives something in between, such as 1.2 V.
+
+        **What kind of signal is this?**
+      hints:
+        - "Could its voltage usefully be halfway?"
+      options:
+        - id: a
+          text: "Analog. Its voltage can be any value from 0 V to 3 V."
+          correct: true
+          short: "Halfway means something here: half as bright."
+          feedback: |
+            **Right.** Light changes smoothly, and the voltage follows it. 1.2 V means something different from 1.3 V. **That is an analog signal.**
+        - id: b
+          text: "Digital. It is an electronic sensor, and modern sensors are digital."
+          misconception: electronic-means-digital
+          short: "Being electronic doesn't make it digital. What matters is how many levels it uses."
+          feedback: |
+            **Not quite.** Plenty of electronic parts give analog signals. What decides it is the voltage itself. This one can be any value from 0 V to 3 V, so it is **analog**.
+        - id: c
+          text: "Digital. It has a top and a bottom: 0 V and 3 V."
+          misconception: range-means-two-levels
+          short: "Every signal has a range. Digital means only the two ends are used."
+          feedback: |
+            **Not quite.** Every signal has a lowest and a highest voltage. A digital one uses only those two. This sensor also uses every voltage between them, so it is **analog**.
+      simpler: |
+        Any value in between: analog.
+      deeper: |
+        Many light sensors use a part whose resistance falls smoothly in brighter light, placed in a voltage divider like those in lesson 3.1.5. As its resistance changes, the divider's voltage changes smoothly too.
+    variants:
+      - kind: choice
+        prompt: |
+          A push button is wired so that its wire reads **0 V** when the button is up and **3.3 V** when it is pressed down.
+
+          **Which kind of signal does it give?**
+        hints:
+          - "Does a button that is half pressed mean anything?"
+        options:
+          - id: a
+            text: "Digital: only two levels, pressed or not."
+            correct: true
+            short: "Two levels, a yes-or-no message."
+            feedback: |
+              **Right.** The button gives a yes-or-no message: pressed or not. Only the two levels matter, so **it is digital**.
+          - id: b
+            text: "Analog: a button is a simple mechanical part, not a computer."
+            misconception: digital-means-computer
+            short: "Digital is about two levels, not about computers."
+            feedback: |
+              **Not quite.** A simple light switch was the digital example in this lesson. What decides it is whether the signal has two levels or any value. This one has two, so **it is digital**.
+          - id: c
+            text: "Analog: it is carried by a voltage, and voltages can be any value."
+            misconception: voltage-means-analog
+            short: "Both kinds are carried by voltages. This one only ever uses two."
+            feedback: |
+              **Not quite.** Both kinds are voltages. What matters is which values this wire actually uses. It only ever sits at 0 V or 3.3 V, so **it is digital**.
+        simpler: |
+          Pressed or not: digital.
+        deeper: |
+          A real button bounces for a few thousandths of a second when pressed, flicking between the two levels before it settles. Digital circuits wait for it to settle before they believe it.
+
+  - type: question
+    id: noise-on-a-high
+    question:
+      kind: choice
+      prompt: |
+        A digital circuit on a **5 V** supply reads anything above **2.5 V** as high, and anything below as low.
+
+        A wire carrying a high signal at 5 V picks up noise, which pulls it down to **4.6 V** for a moment.
+
+        **What does the circuit read?**
+      hints:
+        - "Is 4.6 V above or below the 2.5 V line?"
+      options:
+        - id: a
+          text: "High, just as before."
+          correct: true
+          short: "4.6 V is well above 2.5 V, so the message is unchanged."
+          feedback: |
+            **Right.** 4.6 V is still far above the 2.5 V line, so it reads as high. The noise changed the voltage but **not the message**.
+        - id: b
+          text: "A little less than high: 4.6 V is 92% of the way up."
+          misconception: digital-reads-in-between-values
+          short: "A digital circuit only asks high or low. There is no 92%."
+          feedback: |
+            **Not quite.** That is how an analog signal would be read. A digital circuit asks only one thing: above or below 2.5 V? 4.6 V is above, so it reads **high**.
+        - id: c
+          text: "Low. The voltage has dropped, so the signal has changed."
+          misconception: any-drop-flips-digital
+          short: "It would have to fall below 2.5 V to read as low."
+          feedback: |
+            **Not quite.** It did drop, but not nearly far enough. Only a voltage below 2.5 V reads as low. 4.6 V still reads **high**.
+      simpler: |
+        Above the line is high. 4.6 V is above 2.5 V.
+      deeper: |
+        The gap between a signal and the line is its safety margin against noise. Here it is 2.5 V. That is why digital signals use the whole supply, 0 V and 5 V, rather than two levels close together.
+    variants:
+      - kind: choice
+        prompt: |
+          A digital circuit runs on **3.3 V**. In the simple picture, it reads anything above half the supply, **1.65 V**, as high.
+
+          A wire that should be low, at 0 V, has noise that lifts it to **0.3 V**.
+
+          **How does it read?**
+        hints:
+          - "Compare 0.3 V with the 1.65 V line."
+        options:
+          - id: a
+            text: "Low. 0.3 V is well below 1.65 V."
+            correct: true
+            short: "Still below the line, so still low."
+            feedback: |
+              **Right.** 0.3 V is far below 1.65 V, so the wire **still reads as low**. The noise moved the voltage but not the message.
+          - id: b
+            text: "High. Any voltage above 0 V means the wire is switched on."
+            misconception: any-voltage-means-high
+            short: "High means above the line, not merely above 0 V."
+            feedback: |
+              **Not quite.** The circuit doesn't ask "is it above 0 V?". It asks "is it above 1.65 V?". 0.3 V is not, so it reads **low**.
+          - id: c
+            text: "Neither. The circuit can't tell, so it gives a wrong answer."
+            misconception: digital-confused-by-any-noise
+            short: "Small noise like this is exactly what digital shrugs off."
+            feedback: |
+              **Not quite.** A digital circuit only has to decide which side of the line the voltage is on. 0.3 V is clearly below 1.65 V, so it reads **low**, with no confusion.
+        simpler: |
+          Below the line is low. 0.3 V is below 1.65 V.
+        deeper: |
+          Real chips list two levels on their datasheets: the most a low may be, and the least a high must be. The space between them is kept clear on purpose.
+
+  - type: question
+    id: is-analog-obsolete
+    question:
+      kind: choice
+      prompt: |
+        A friend says: "Analog is old technology. Everything modern is digital, so analog doesn't matter any more."
+
+        **Which reply is best?**
+      hints:
+        - "What kind of signal does a microphone give?"
+      options:
+        - id: a
+          text: "Sound, light and warmth change smoothly, so microphones, speakers and sensors still work with analog signals."
+          correct: true
+          short: "The world is analog. Digital gadgets need analog parts to meet it."
+          feedback: |
+            **Right.** Digital is excellent for storing and processing, because noise can't easily change it. But the world it has to listen to and speak to is analog. **Every phone, computer and music player still has analog circuits at its edges.**
+        - id: b
+          text: "Your friend is right. Digital is better in every way."
+          misconception: digital-always-better
+          short: "Digital is tougher against noise, but the world itself is analog."
+          feedback: |
+            **Not quite.** Digital is tougher against noise, which is a real advantage. But a microphone's voltage follows a voice smoothly, and a speaker needs a smooth voltage to move. **Both kinds are still needed.**
+        - id: c
+          text: "Your friend is wrong. Analog is better in every way, because it isn't chopped into two levels."
+          misconception: analog-always-better
+          short: "Analog has its strengths, but noise changes its message. Neither kind wins everywhere."
+          feedback: |
+            **Not quite.** That goes too far the other way. Noise changes an analog message, and that is why music, photos and computers moved to digital. **Each kind suits its own jobs**, and the world being analog is why analog is still needed.
+      simpler: |
+        The world is analog. Both kinds are still needed.
+      deeper: |
+        Some jobs are still done best in analog from start to finish: a simple dimmer, a guitar amplifier, the radio part of a phone that picks up the signal from the air. The amplifiers in the rest of this chapter are analog circuits.
+    variants:
+      - kind: choice
+        prompt: |
+          **Which part of a smartphone works with an analog signal?**
+        hints:
+          - "Which part has to follow something in the world that changes smoothly?"
+        options:
+          - id: a
+            text: "The microphone. Its voltage follows the sound of your voice."
+            correct: true
+            short: "A voice changes smoothly, and so does the microphone's voltage."
+            feedback: |
+              **Right.** The microphone's voltage rises and falls smoothly with the sound. A circuit then turns it into numbers. **The phone meets the world through analog parts.**
+          - id: b
+            text: "None of them. A smartphone is entirely digital."
+            misconception: digital-everywhere
+            short: "The microphone, speaker and sensors all work with analog signals."
+            feedback: |
+              **Not quite.** The phone's processing is digital, but its edges are not. **The microphone** gives an analog voltage that follows your voice, and the speaker needs one to make sound.
+          - id: c
+            text: "The main processor chip, because it is the most advanced part."
+            misconception: analog-means-advanced
+            short: "The processor is the most digital part of all."
+            feedback: |
+              **Not quite.** The processor works entirely in highs and lows: it is the most digital part of the phone. **The microphone** is the analog one: its voltage follows your voice.
+        simpler: |
+          The microphone follows your voice smoothly. That is analog.
+        deeper: |
+          The speaker, the camera's light sensor, the touch screen's sensing and the radio all start or end in analog. A phone may hold more analog circuits than you would guess.
+
+  - type: question
+    id: dimmer-voltage
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A dimmer runs from a **5 V** supply. Its voltage is in proportion to how far its knob is turned.
+
+        The knob is turned **60%** of the way.
+
+        **What voltage does the dimmer give?**
+      template: "Voltage = {v}"
+      blanks:
+        - { id: v, answer: 3, tolerance: 0.01, unit: V }
+      hints:
+        - "60% is 0.6 of the way."
+        - "0.6 × 5 V."
+      correct: |
+        **Right: 3 V.**
+
+        60% of 5 V = 0.6 × 5 V = 3 V. An analog signal can sit at any value like this, not just at 0 V or 5 V.
+      recognized:
+        - when: { v: 2 }
+          misconception: uses-the-remaining-share
+          feedback: |
+            **Not quite.** 2 V is 40% of 5 V, the part of the turn that is left. The knob is turned 60% of the way, so take 60%: 0.6 × 5 V = **3 V**.
+        - when: { v: 5 }
+          misconception: treats-dimmer-as-switch
+          feedback: |
+            **Not quite.** 5 V would be the switch, fully on. A dimmer gives a share of the supply in proportion to the turn: 0.6 × 5 V = **3 V**.
+      fallback: |
+        **Not quite.** Take the same share of the supply as the knob is turned: 60% of 5 V = 0.6 × 5 V = **3 V**.
+      simpler: |
+        60% of 5 V is 3 V.
+      deeper: |
+        Real dimmers for room lights work differently, by switching very quickly, but a potentiometer on a small supply gives exactly this kind of in-proportion voltage, as in lesson 3.1.6.
+    variants:
+      - kind: numeric
+        prompt: |
+          A volume knob gives a voltage in proportion to how far it is turned. It runs from a **12 V** supply and is turned **25%** of the way.
+
+          **What voltage does it give?**
+        template: "Voltage = {v}"
+        blanks:
+          - { id: v, answer: 3, tolerance: 0.01, unit: V }
+        hints:
+          - "25% is a quarter."
+        correct: |
+          **Right: 3 V.**
+
+          25% of 12 V = 0.25 × 12 V = 3 V.
+        recognized:
+          - when: { v: 9 }
+            misconception: uses-the-remaining-share
+            feedback: |
+              **Not quite.** 9 V is 75% of 12 V, the part of the turn that is left. Take 25%: 0.25 × 12 V = **3 V**.
+          - when: { v: 12 }
+            misconception: treats-dimmer-as-switch
+            feedback: |
+              **Not quite.** 12 V would be all of the supply. The knob is only a quarter turned: 0.25 × 12 V = **3 V**.
+        fallback: |
+          **Not quite.** A quarter of 12 V: 0.25 × 12 V = **3 V**.
+        simpler: |
+          A quarter of 12 V is 3 V.
+        deeper: |
+          A real volume knob uses a special potentiometer whose voltage rises slowly at first and quickly near the end, because our ears judge loudness that way.
+
+  - type: question
+    id: why-digital-shrugs-off-noise
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        **Why can a digital signal shrug off a little noise when an analog one can't?**
+      hints:
+        - "What question does a digital circuit ask of its wire?"
+      options:
+        - id: a
+          text: "The reader only decides high or low, and a small wobble doesn't carry a voltage across the line."
+          correct: true
+          short: "Only which side of the line counts, so small wobbles don't change the message."
+          feedback: |
+            **Right.** A digital reader only asks which side of the line the voltage is on. A wobble of a few tenths of a volt can't move 5 V below 2.5 V. An analog reader takes every bit of the voltage as message, wobble included.
+        - id: b
+          text: "Digital wires don't pick up noise at all."
+          misconception: digital-immune-to-noise
+          short: "They pick up the same noise. It just doesn't change the reading."
+          feedback: |
+            **Not quite.** In the picture both wires wobbled by the same amount. The digital one simply ignores it, because **only high or low matters**.
+        - id: c
+          text: "Digital signals use bigger voltages, so the noise is too small to matter."
+          misconception: digital-is-higher-voltage
+          short: "Both signals in the lesson ran from the same 5 V supply."
+          feedback: |
+            **Not quite.** The dimmer and the switch ran from the same 5 V supply. The difference is that **the digital reader only decides high or low**, so a small wobble changes nothing.
+      simpler: |
+        Digital only cares which side of the line. Small wobbles don't cross it.
+      deeper: |
+        Noise big enough to cross the line does cause errors. Long cables and fast signals make that more likely, so digital links often add extra check bits to catch the mistakes.
+    variants:
+      - kind: choice
+        prompt: |
+          A digital signal on a **5 V** supply reads high above **2.5 V**. A high wire sits at 5 V.
+
+          **About how big a dip would noise need to make it read as low?**
+        hints:
+          - "How far is it from 5 V down to the line?"
+        options:
+          - id: a
+            text: "More than 2.5 V."
+            correct: true
+            short: "It has to fall from 5 V to below 2.5 V."
+            feedback: |
+              **Right.** From 5 V to the 2.5 V line is 2.5 V. Only a dip **bigger than 2.5 V** would make it read low. Everyday noise is usually far smaller.
+          - id: b
+            text: "Any dip at all."
+            misconception: any-drop-flips-digital
+            short: "Small dips stay above the line."
+            feedback: |
+              **Not quite.** A dip to 4.6 V, or even 3 V, still reads high. The voltage has to fall below 2.5 V, so the dip must be **more than 2.5 V**.
+          - id: c
+            text: "More than 5 V."
+            misconception: low-means-zero
+            short: "It only has to fall below the line, not all the way to 0 V."
+            feedback: |
+              **Not quite.** It doesn't have to reach 0 V. Anything below 2.5 V reads as low, so a dip of **more than 2.5 V** is enough.
+        simpler: |
+          5 V down to 2.5 V is 2.5 V.
+        deeper: |
+          This gap is called the noise margin. Chips that run from lower supplies, such as 1.8 V, have smaller margins and need more careful wiring.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **An analog signal can take any value in its range, like a dimmer. A digital signal has only two levels, high and low, like a light switch.**
+    points:
+      - "To tell them apart, ask whether halfway would mean anything."
+      - "Noise changes an analog message. A digital one only changes if the noise carries it across the line between high and low."
+      - "Neither kind is simply better. The world is analog, so microphones, speakers, sensors and amplifiers still work with analog signals."

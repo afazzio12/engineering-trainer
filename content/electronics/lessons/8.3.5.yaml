@@ -1,0 +1,667 @@
+id: "8.3.5"
+title: "Voltage regulators"
+minutes: 7
+goal: Use a linear regulator to get a steady voltage, give it enough spare voltage to work, and work out how hot it will run.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: regulator
+      config:
+        vout: 5
+        dropout: 2
+        vins: [9]
+        loads: [100]
+        wobble: 0
+        hide: true
+        still: true
+        expect:
+          - { vin: 9, milliamps: 100, outVolts: 5, watts: 0.4 }
+      caption: "A 5 V regulator between a 9 V battery and a load that draws 100 mA."
+    prompt: |
+      A **voltage regulator** is a part with three legs: in, ground and out. Feed it a higher voltage, and it gives out one fixed, steady voltage.
+
+      This one gives **5 V**. It is fed from a **9 V** battery, and its load draws **100 mA**.
+
+      That leaves 4 V that the regulator does not pass on.
+
+      **What becomes of those spare 4 V?**
+    options:
+      - { id: a, text: "They push extra current through the load, so more than 100 mA flows." }
+      - { id: b, text: "The regulator turns them into heat." }
+      - { id: c, text: "Nothing. They stay in the battery, saving its energy for later." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: regulator
+      config:
+        vout: 5
+        dropout: 2
+        vins: [6, 9, 12]
+        loads: [100, 500]
+        wobble: 1
+        maxWatts: 1
+        expect:
+          - { vin: 6, milliamps: 100, outVolts: 3.5, watts: 0.25 }
+          - { vin: 9, milliamps: 100, outVolts: 5, watts: 0.4 }
+          - { vin: 9, milliamps: 500, outVolts: 5, watts: 2 }
+          - { vin: 12, milliamps: 100, outVolts: 5, watts: 0.7 }
+          - { vin: 12, milliamps: 500, outVolts: 5, watts: 3.5 }
+    intro: |
+      **Here is a 5 V regulator fed from a smoothed supply,** like the one in lesson 8.3.4. Its input still has 1 V of ripple, so it wobbles half a volt above and below its middle value.
+
+      The left graph is the input. The right graph is the output. The bar shows the heat in the regulator. This small one can get rid of about **1 W** on its own.
+
+      It starts with the input at 6 V. Use the two sliders to change the input and the current the load draws.
+    tasks:
+      - id: steady
+        text: Slide the input to 9 V
+        event: vin-9
+        caption: "Regulating. The input wobbles between 8.5 V and 9.5 V, and the output is a flat 5 V. The ripple is gone."
+      - id: dropout
+        text: Slide the input back down to 6 V
+        event: dropped-out
+        caption: "Dropped out. The input dips to 5.5 V, under the 7 V this regulator needs. The output sags to about 3.5 V and wobbles with the input."
+      - id: hot
+        text: Find a setting that makes the regulator too hot
+        event: hot
+        caption: "Over 1 W of heat. The spare voltage times the current is more than this small regulator can get rid of."
+    responses:
+      b: |
+        **Your guess: the regulator turns them into heat. Correct.**
+
+        At 9 V in, with the load drawing 100 mA, the heat bar read **0.4 W**: the spare 4 V times 0.1 A. The output stayed at 5 V whatever the input was, so the load's current stayed the same too.
+
+        Raise the input or the current, and the heat climbs, until the regulator is too hot. And with too little input, at 6 V, it couldn't hold 5 V at all.
+
+        **A regulator holds its output steady by turning the spare voltage into heat.**
+      a: |
+        **Your guess: the spare voltage pushes extra current through the load.**
+
+        The output was 5 V at 9 V in and at 12 V in. The regulator holds 5 V across the load, and the load's own resistance sets the current, as Ohm's law says. Same voltage, same current.
+
+        The spare voltage went into heat instead. At 9 V in and 100 mA, the bar read **0.4 W**: the spare 4 V times 0.1 A.
+
+        **A regulator holds its output steady by turning the spare voltage into heat.**
+      c: |
+        **Your guess: the spare voltage stays in the battery.**
+
+        It doesn't. The full 100 mA comes out of the battery at 9 V, all of it passing through the regulator. The regulator holds 5 V across the load and keeps the other 4 V across itself.
+
+        A voltage across a part with current through it means power, and here that power is heat. At 9 V in and 100 mA, the bar read **0.4 W**: 4 V × 0.1 A.
+
+        **A regulator holds its output steady by turning the spare voltage into heat.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: A self-adjusting tap
+    figure:
+      scene: regulator
+      config:
+        vout: 5
+        dropout: 2
+        vins: [9]
+        loads: [100]
+        wobble: 0
+        expect:
+          - { vin: 9, milliamps: 100, outVolts: 5, watts: 0.4 }
+      caption: "A steady 9 V battery, a 5 V regulator and a 100 mA load."
+    body: |
+      **Think of a tap that adjusts itself.** It watches the water pressure on its outlet side. When the inlet pressure rises, it closes a little. When the inlet pressure falls, it opens a little. The outlet stays at the same pressure whatever the inlet is doing.
+
+      A **linear regulator** works the same way. It sits in the current's path, between the supply and the load. Inside, a transistor acts as the tap. A small circuit keeps comparing the output with a fixed reference voltage, and opens or closes the transistor a little to keep the output where it should be.
+
+      That is how it smoothed away the ripple in the experiment. The input wobbled up and down, and the regulator took up the difference each moment.
+
+      **Where the spare voltage goes.** The regulator holds 5 V across the load and keeps the rest across itself. The same current flows through both. From lesson 4.1.2, power is voltage × current, so:
+
+      **Heat in the regulator = (V in − V out) × current**
+
+      Here: (9 V − 5 V) × 0.1 A = **0.4 W**
+
+      **What it does not do** is turn the spare voltage into extra current. The load decides its own current. A regulator can only hold the voltage down, never push more through.
+
+      **A linear regulator keeps its output steady by turning the spare voltage into heat.**
+    breaks: |
+      A real tap closes off the water it doesn't let through. A regulator can't hold anything back. All of the load's current still flows through it, and the voltage it drops across itself is turned into heat.
+    simpler: |
+      The regulator gives the load exactly 5 V. Whatever voltage is left over becomes heat in the regulator: spare volts × amps.
+    deeper: |
+      Lesson 4.3.3 gave efficiency as useful power out ÷ power in. Here the battery gives 9 V × 0.1 A = 0.9 W. The load gets 5 V × 0.1 A = 0.5 W. That is 0.5 ÷ 0.9, about 56%, and the rest is the 0.4 W of heat.
+
+      So a linear regulator is only efficient when the input is not much above the output. When a big drop is needed at a large current, designers use a **switching regulator**, which works by switching on and off rapidly. It can manage 90% or more. It is more complicated, and its output carries a faint buzz of its own.
+
+      The best-known linear regulator is the **7805**: "78" for the family, "05" for 5 V. The 7812 gives 12 V, and the 7833 gives 3.3 V.
+    another: |
+      Think of a driver keeping to exactly 30 mph on a hilly road. Downhill, they ride the brake. The car's speed stays the same, and the brakes turn the extra into heat. The steeper the hill, the hotter the brakes.
+
+  - type: teach
+    title: "It needs room to work"
+    figure:
+      scene: regulator
+      config:
+        vout: 5
+        dropout: 2
+        vins: [5, 7, 8, 12]
+        loads: [100, 300]
+        wobble: 1
+        maxWatts: 1
+        expect:
+          - { vin: 5, milliamps: 100, outVolts: 2.5 }
+          - { vin: 7, milliamps: 100, outVolts: 4.5 }
+          - { vin: 8, milliamps: 100, outVolts: 5, watts: 0.3 }
+          - { vin: 12, milliamps: 300, outVolts: 5, watts: 2.1 }
+      caption: "The same regulator, with 1 V of ripple on its input. It starts at 5 V in."
+    body: |
+      **A regulator can't give out 5 V from 5 V in.** The tap inside it needs some voltage across it to work with. The least it needs is called the **dropout voltage**.
+
+      For a 7805-style regulator it is about **2 V**. So for 5 V out, the input must stay at **7 V or more**.
+
+      **Stay at, every moment.** The input from a smoothed supply has ripple. What matters is its lowest point. The picture starts at 5 V in, and the output is only about 2.5 V. Slide it up:
+
+      - **7 V in** wobbles down to 6.5 V. That is under 7 V, so the output sags to about 4.5 V and wobbles with the input.
+      - **8 V in** dips only to 7.5 V. Now it holds a flat 5 V. The heat is (8 − 5) V × 0.1 A = **0.3 W**.
+
+      **Too much spare voltage is a problem too.** At 12 V in, with the load at 300 mA, the heat is (12 − 5) V × 0.3 A = **2.1 W**. That is more than twice what this small regulator can get rid of. It would need a **heat sink**, the finned metal block from lesson 7.1.5, or a lower input.
+
+      So choose the input with both limits in mind:
+
+      - **Its lowest point at least the output plus the dropout.** Here: 7 V.
+      - **Not much more than that,** so the heat stays small.
+
+      **A regulator needs spare voltage to work, but every spare volt becomes heat.**
+    simpler: |
+      Too little input: the output sags. Too much: the regulator cooks. Aim for a little more than output + 2 V at the input's lowest point.
+    deeper: |
+      **Low-dropout regulators**, sold as **LDOs**, need far less room: often a few tenths of a volt. They are the usual choice when a battery is only just above the voltage you need, such as a single lithium cell at about 3.7 V feeding a 3.3 V circuit.
+
+      Real regulators also protect themselves. If they get too hot, most switch their output down until they cool, so an overheated regulator shows up as a circuit that keeps cutting out.
+
+      They need two small capacitors to stay stable, one on the input and one on the output, close to the legs. The datasheet gives their values.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: regulator-heat
+    question:
+      kind: numeric
+      figure:
+        scene: regulator
+        config:
+          vout: 5
+          vins: [12]
+          loads: [200]
+          wobble: 0
+          hide: true
+          still: true
+          expect:
+            - { vin: 12, milliamps: 200, outVolts: 5, watts: 1.4 }
+        caption: "A 5 V regulator fed with 12 V. The load draws 200 mA."
+      prompt: |
+        A 5 V regulator is fed with a steady **12 V**. Its load draws **200 mA**.
+
+        **How much heat does the regulator make?**
+      template: "Heat = {w}"
+      blanks:
+        - { id: w, answer: 1.4, tolerance: 0.02, unit: W }
+      hints:
+        - "Heat = (V in − V out) × current."
+        - "200 mA is 0.2 A."
+      correct: |
+        **Right: 1.4 W.**
+
+        The spare voltage is 12 V − 5 V = 7 V. Then 7 V × 0.2 A = 1.4 W. That is more than a small regulator can get rid of on its own.
+      recognized:
+        - when: { w: 2.4 }
+          misconception: uses-input-voltage-for-heat
+          feedback: |
+            **Not quite.** 2.4 is 12 × 0.2: everything the supply gives. The 5 V across the load is power that does the job. Only the spare voltage becomes heat.
+
+            (12 − 5) V × 0.2 A = **1.4 W**.
+        - when: { w: 1 }
+          misconception: uses-output-voltage-for-heat
+          feedback: |
+            **Not quite.** 1 is 5 × 0.2: the power the **load** uses. The regulator's heat comes from the voltage it keeps for itself.
+
+            (12 − 5) V × 0.2 A = **1.4 W**.
+        - when: { w: 1400 }
+          misconception: forgets-milliamps
+          feedback: |
+            **Not quite.** The sum is right, but 200 mA went in as 200. In amps it is 0.2.
+
+            7 V × 0.2 A = **1.4 W**.
+        - when: { w: 35 }
+          misconception: divides-instead-of-multiplies
+          feedback: |
+            **Not quite.** 35 is 7 ÷ 0.2. Power is voltage **times** current.
+
+            7 V × 0.2 A = **1.4 W**.
+      fallback: |
+        **Not quite.** The regulator keeps the spare voltage: 12 V − 5 V = 7 V. The whole 0.2 A flows through it.
+
+        Heat = 7 V × 0.2 A = **1.4 W**.
+      simpler: |
+        Spare volts × amps.
+      deeper: |
+        Fed from 8 V in place of 12 V, the same circuit would make (8 − 5) × 0.2 = 0.6 W. Lowering the input is often the cheapest way to cool a regulator.
+    variants:
+      - kind: numeric
+        figure:
+          scene: regulator
+          config:
+            vout: 5
+            vins: [9]
+            loads: [150]
+            wobble: 0
+            hide: true
+            still: true
+            expect:
+              - { vin: 9, milliamps: 150, outVolts: 5, watts: 0.6 }
+          caption: "A 9 V battery, a 5 V regulator and a 150 mA load."
+        prompt: |
+          A 9 V battery feeds a 5 V regulator. The circuit after it draws **150 mA**.
+
+          **How much power does the regulator turn into heat?**
+        template: "Heat = {w}"
+        blanks:
+          - { id: w, answer: 0.6, tolerance: 0.01, unit: W }
+        hints:
+          - "How many volts does the regulator keep for itself?"
+          - "150 mA is 0.15 A."
+        correct: |
+          **Right: 0.6 W.**
+
+          (9 V − 5 V) × 0.15 A = 4 × 0.15 = 0.6 W.
+        recognized:
+          - when: { w: 1.35 }
+            misconception: uses-input-voltage-for-heat
+            feedback: |
+              **Not quite.** 1.35 is 9 × 0.15: all the battery gives. Only the spare voltage becomes heat.
+
+              (9 − 5) V × 0.15 A = **0.6 W**.
+          - when: { w: 0.75 }
+            misconception: uses-output-voltage-for-heat
+            feedback: |
+              **Not quite.** 0.75 is 5 × 0.15: the power the circuit after it uses. The regulator's heat comes from the voltage it keeps.
+
+              (9 − 5) V × 0.15 A = **0.6 W**.
+          - when: { w: 600 }
+            misconception: forgets-milliamps
+            feedback: |
+              **Not quite.** 150 mA went in as 150. In amps it is 0.15.
+
+              4 V × 0.15 A = **0.6 W**.
+        fallback: |
+          **Not quite.** Spare voltage: 9 V − 5 V = 4 V. Current: 0.15 A.
+
+          Heat = 4 × 0.15 = **0.6 W**.
+        simpler: |
+          (9 − 5) × 0.15.
+        deeper: |
+          The battery gives 1.35 W and the circuit uses 0.75 W. Almost half the battery's energy is warming the regulator.
+
+  - type: question
+    id: spare-volts-and-current
+    question:
+      kind: choice
+      prompt: |
+        A 5 V regulator is fed with **12 V**. Its load is a **50 Ω** resistor.
+
+        **How much current flows through the resistor?**
+      hints:
+        - "What voltage does the resistor have across it?"
+        - "Ohm's law: I = V ÷ R."
+      options:
+        - id: a
+          text: "100 mA"
+          correct: true
+          short: "5 V ÷ 50 Ω. The resistor only ever sees 5 V."
+          feedback: |
+            **Right.** The regulator holds 5 V across the resistor, so I = 5 V ÷ 50 Ω = 0.1 A, or 100 mA. The spare 7 V stays across the regulator, as heat.
+        - id: b
+          text: "240 mA"
+          misconception: load-sees-input-voltage
+          short: "That is 12 V ÷ 50 Ω. The resistor never sees 12 V."
+          feedback: |
+            **Not quite.** 240 mA is 12 V ÷ 50 Ω. That would be right with no regulator. With one, the resistor has only 5 V across it.
+
+            5 V ÷ 50 Ω = **100 mA**.
+        - id: c
+          text: "More than 100 mA. The spare 7 V adds some extra current."
+          misconception: spare-voltage-becomes-current
+          short: "The spare voltage becomes heat. The load still sees 5 V."
+          feedback: |
+            **Not quite.** A regulator can't turn spare voltage into current. It can only hold the output down to 5 V, and the load's resistance sets the current from there.
+
+            5 V ÷ 50 Ω = **100 mA**. The spare 7 V becomes heat.
+      simpler: |
+        5 V across 50 Ω: 100 mA, whatever the input.
+      deeper: |
+        That is the point of a regulator. The current in the load stays the same whether the input is 8 V, 12 V or wobbling between them. Only the heat in the regulator changes.
+    variants:
+      - kind: choice
+        prompt: |
+          A linear regulator is fed with 15 V and gives out 5 V.
+
+          **What does it do with the 10 V it doesn't pass on?**
+        hints:
+          - "Think of the driver riding the brake down a hill."
+        options:
+          - id: a
+            text: "It sends extra current to the load."
+            misconception: spare-voltage-becomes-current
+            short: "The load sets its own current. The spare voltage becomes heat."
+            feedback: |
+              **Not quite.** The load has 5 V across it, and its own resistance sets the current. Nothing extra is sent.
+
+              **The regulator turns the spare 10 V into heat**, at 10 V × the current.
+          - id: b
+            text: "It turns it into heat, at 10 V × the current."
+            correct: true
+            short: "Spare volts × amps becomes heat."
+            feedback: |
+              **Right.** The whole current flows through the regulator with 10 V across it. 10 V × the current is the heat it has to get rid of.
+          - id: c
+            text: "It stores it, and uses it when the input dips."
+            misconception: regulator-stores-energy
+            short: "A regulator stores nothing. That is the reservoir capacitor's job."
+            feedback: |
+              **Not quite.** A regulator has nowhere to store energy. Holding charge between humps is the reservoir capacitor's job, from lesson 8.3.4.
+
+              **The regulator turns the spare 10 V into heat.**
+          - id: d
+            text: "It sends it back to the supply."
+            misconception: regulator-returns-energy
+            short: "Nothing goes back. The spare voltage becomes heat."
+            feedback: |
+              **Not quite.** Current only goes through the regulator one way, from input to output. Nothing goes back.
+
+              **The regulator turns the spare 10 V into heat.**
+        simpler: |
+          Spare voltage becomes heat. Always.
+        deeper: |
+          With 10 V spare, a linear regulator is a poor choice for any sizeable current. A switching regulator would waste far less.
+
+  - type: question
+    id: five-from-five
+    question:
+      kind: choice
+      figure:
+        scene: regulator
+        config:
+          vout: 5
+          dropout: 2
+          vins: [5]
+          loads: [100]
+          wobble: 0
+          hide: true
+          still: true
+          expect:
+            - { vin: 5, milliamps: 100, outVolts: 3 }
+        caption: "A 5 V regulator fed from a steady 5 V."
+      prompt: |
+        Someone feeds a 7805-style **5 V** regulator from a steady **5 V** USB supply. The regulator needs about **2 V** of spare voltage.
+
+        **What comes out?**
+      hints:
+        - "How much room does the regulator have to work with?"
+      options:
+        - id: a
+          text: "A steady 5 V. That is what it is made to give."
+          misconception: regulator-works-without-headroom
+          short: "It needs 7 V in for 5 V out. With 5 V in, it can't."
+          feedback: |
+            **Not quite.** A 5 V regulator only gives 5 V when it has room to work. It needs about 2 V spare, so at least 7 V in.
+
+            With 5 V in, **the output sags to about 3 V**.
+        - id: b
+          text: "Less than 5 V: about 3 V."
+          correct: true
+          short: "It has dropped out: about 5 V − 2 V."
+          feedback: |
+            **Right.** The regulator needs about 2 V across itself to work. With only 5 V in, it has dropped out, and the output sags to about 5 V − 2 V = 3 V.
+        - id: c
+          text: "More than 5 V. The regulator boosts it a little."
+          misconception: regulator-boosts
+          short: "A linear regulator can only take voltage away."
+          feedback: |
+            **Not quite.** A linear regulator only ever lowers a voltage. It can't make more than it is given.
+
+            With 5 V in and 2 V needed, **the output sags to about 3 V**.
+        - id: d
+          text: "Nothing. It switches off completely below 7 V."
+          misconception: dropout-means-off
+          short: "It doesn't switch off. It passes what it can."
+          feedback: |
+            **Not quite.** A regulator without enough room doesn't shut off. It does what it can, and its output follows its input, about 2 V lower.
+
+            **About 3 V** comes out.
+      simpler: |
+        5 V regulator, 5 V in: no room. About 3 V out.
+      deeper: |
+        If 5 V really must come from a 5 V supply, the answer is to use the supply directly, with a capacitor to steady it. Or, from a battery that sits just above 5 V, a low-dropout regulator.
+    variants:
+      - kind: choice
+        prompt: |
+          A 5 V regulator needs about **2 V** of spare voltage.
+
+          **Which of these could power it and get a steady 5 V out?**
+        hints:
+          - "The input must be at least 5 V + 2 V."
+        options:
+          - id: a
+            text: "A 9 V battery"
+            correct: true
+            short: "9 V is above the 7 V it needs."
+            feedback: |
+              **Right.** 9 V is above 5 V + 2 V = 7 V. The regulator has room to work, and it gives a steady 5 V.
+          - id: b
+            text: "Four AA cells in series, 6 V"
+            misconception: any-voltage-above-output-works
+            short: "6 V is above 5 V, but below the 7 V needed."
+            feedback: |
+              **Not quite.** 6 V is above 5 V, which looks like enough. But the regulator needs 5 V + 2 V = 7 V. On 6 V it would drop out.
+
+              **The 9 V battery** gives it room to work.
+          - id: c
+            text: "A USB power bank, 5 V"
+            misconception: regulator-works-without-headroom
+            short: "Equal to the output leaves no room at all."
+            feedback: |
+              **Not quite.** With 5 V in, the regulator has no spare voltage to work with. The output would sag to about 3 V.
+
+              **The 9 V battery** gives it room to work.
+        simpler: |
+          Needs at least 5 + 2 = 7 V. Only the 9 V battery has that.
+        deeper: |
+          As a 9 V battery runs down, its voltage falls. Below about 7 V, the regulator drops out and the 5 V starts to sag. That is often the first sign of a flat battery in a regulated project.
+
+  - type: question
+    id: cooling-a-regulator
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A 5 V regulator, fed from **12 V**, powers a circuit that draws **300 mA**. That is (12 − 5) × 0.3 = 2.1 W of heat, and the regulator keeps getting too hot.
+
+        **Which change would help most?**
+      hints:
+        - "Which number in the heat sum can you change?"
+      options:
+        - id: a
+          text: "Feed it from a lower voltage that still leaves 2 V spare, such as 8 V."
+          correct: true
+          short: "(8 − 5) × 0.3 = 0.9 W, less than half."
+          feedback: |
+            **Right.** Less spare voltage means less heat. At 8 V in, (8 − 5) V × 0.3 A = 0.9 W. And 8 V still leaves the 2 V the regulator needs.
+        - id: b
+          text: "Feed it from a higher voltage, so it has more room to work."
+          misconception: more-headroom-is-better
+          short: "More spare voltage, more heat."
+          feedback: |
+            **Not quite.** It already has plenty of room. Every extra volt adds to the heat: at 15 V in it would be (15 − 5) × 0.3 = 3 W.
+
+            **Feed it from a lower voltage, such as 8 V.** That gives 0.9 W.
+        - id: c
+          text: "Fit a bigger reservoir capacitor before it."
+          misconception: capacitor-cools-regulator
+          short: "That lowers the ripple, not the heat."
+          feedback: |
+            **Not quite.** A bigger capacitor gives less ripple, but the average input and the current stay the same, so the heat does too.
+
+            **Feed it from a lower voltage, such as 8 V.** That gives 0.9 W.
+      simpler: |
+        Less spare voltage, less heat. Keep at least 2 V spare.
+      deeper: |
+        A heat sink is the other answer. It doesn't reduce the heat, but it carries it away so the regulator stays cooler. When the input can't be changed, that is the usual fix.
+    variants:
+      - kind: choice
+        prompt: |
+          A circuit needs 5 V at **250 mA**. Its 5 V regulator can be fed from either a **9 V** supply or a **15 V** supply.
+
+          **Which runs the regulator cooler, and how much heat does it make?**
+        hints:
+          - "Work out (V in − 5) × 0.25 for each."
+        options:
+          - id: a
+            text: "9 V: 1 W of heat, against 2.5 W from 15 V."
+            correct: true
+            short: "(9 − 5) × 0.25 = 1 W. (15 − 5) × 0.25 = 2.5 W."
+            feedback: |
+              **Right.** From 9 V: (9 − 5) × 0.25 = 1 W. From 15 V: (15 − 5) × 0.25 = 2.5 W. The 9 V supply still gives more than the 7 V the regulator needs.
+          - id: b
+            text: "15 V: more room to work means less effort, and less heat."
+            misconception: more-headroom-is-better
+            short: "Every spare volt becomes heat. 15 V gives 2.5 W."
+            feedback: |
+              **Not quite.** The regulator doesn't work harder with less room. It turns every spare volt into heat. 15 V gives (15 − 5) × 0.25 = 2.5 W.
+
+              **9 V** gives 1 W.
+          - id: c
+            text: "Both the same. The current is the same, so the heat is too."
+            misconception: heat-depends-only-on-current
+            short: "The heat depends on the spare voltage as well."
+            feedback: |
+              **Not quite.** The current is the same, but the spare voltage is not: 4 V against 10 V.
+
+              **9 V** gives 1 W. 15 V gives 2.5 W.
+        simpler: |
+          Fewer spare volts, less heat: 9 V wins.
+        deeper: |
+          On 9 V the regulator's efficiency is 5 ÷ 9, about 56%. On 15 V it is 5 ÷ 15, about 33%.
+
+  - type: question
+    id: ripple-and-dropout
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: regulator
+        config:
+          vout: 5
+          dropout: 2
+          vins: [7]
+          loads: [100]
+          wobble: 2
+          hide: true
+          still: true
+          expect:
+            - { vin: 7, milliamps: 100, outVolts: 4 }
+        caption: "A 5 V regulator fed from a smoothed supply with a lot of ripple."
+      prompt: |
+        A smoothed supply peaks at **8 V** and has **2 V** of ripple, so it dips to 6 V. It feeds a 5 V regulator that needs about 2 V spare.
+
+        **What does the output do?**
+      hints:
+        - "At its lowest point, does the input leave 2 V spare above 5 V?"
+      options:
+        - id: a
+          text: "A steady 5 V. Smoothing out ripple is what a regulator is for."
+          misconception: regulator-fixes-any-ripple
+          short: "Only while it has room. The dips go below 7 V."
+          feedback: |
+            **Not quite.** A regulator removes ripple only while the input stays above output + dropout. Here the input dips to 6 V, below the 7 V it needs.
+
+            **It holds 5 V near the peaks, and sags to about 4 V in each dip.**
+        - id: b
+          text: "Mostly 5 V, but it sags to about 4 V in each dip."
+          correct: true
+          short: "In the dips there is only 1 V spare, so it drops out briefly."
+          feedback: |
+            **Right.** Near the peaks the input is above 7 V, and the output is a steady 5 V. In each dip the input falls to 6 V, the regulator drops out, and the output sags to about 6 V − 2 V = 4 V. Some ripple gets through.
+        - id: c
+          text: "About 6 V all the time: the input's lowest point."
+          misconception: regulator-passes-lowest-input
+          short: "It never gives more than 5 V, and in the dips it loses its 2 V."
+          feedback: |
+            **Not quite.** A 5 V regulator never gives more than 5 V. And in the dips it still needs its 2 V, so it gives less.
+
+            **It holds 5 V near the peaks, and sags to about 4 V in each dip.**
+      simpler: |
+        The dips are below 7 V, so the output dips too.
+      deeper: |
+        The fix is a bigger reservoir capacitor to raise the dips, or a slightly higher supply. Lesson 8.3.4's rule of thumb tells you how big a capacitor is needed.
+    variants:
+      - kind: numeric
+        prompt: |
+          A 5 V regulator needs about **2 V** of spare voltage. It is fed from a smoothed supply with **1 V** of ripple.
+
+          **What is the lowest peak voltage that supply can have, if the regulator is never to drop out?**
+        template: "Lowest peak = {peak}"
+        blanks:
+          - { id: peak, answer: 8, tolerance: 0.05, unit: V }
+        hints:
+          - "The input's lowest point must be at least 5 V + 2 V."
+          - "The lowest point is the peak minus the ripple."
+        correct: |
+          **Right: 8 V.**
+
+          The lowest point must be at least 5 + 2 = 7 V. With 1 V of ripple, the peak must be 1 V higher: 8 V.
+        recognized:
+          - when: { peak: 7 }
+            misconception: ignores-ripple
+            feedback: |
+              **Not quite.** 7 V is the least the input can **dip to**. The ripple takes it 1 V below its peak, so the peak must be 1 V higher.
+
+              7 + 1 = **8 V**.
+          - when: { peak: 6 }
+            misconception: subtracts-ripple
+            feedback: |
+              **Not quite.** 6 is 7 − 1. The ripple takes the input **below** its peak, so the peak must be higher than 7 V, not lower.
+
+              7 + 1 = **8 V**.
+        fallback: |
+          **Not quite.** The input must never fall below 5 + 2 = 7 V. Its lowest point is the peak minus the 1 V of ripple, so the peak must be at least 7 + 1 = **8 V**.
+        simpler: |
+          Output + dropout + ripple: 5 + 2 + 1.
+        deeper: |
+          Real designs add a little more, because the wall voltage itself can sag by a few percent. A peak of 9 V or 10 V would leave a comfortable margin, at the cost of a little more heat.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A linear regulator holds its output steady, even when its input wobbles. It needs some spare voltage to work, and it turns every spare volt into heat: (V in − V out) × I.**
+    points:
+      - "The load sets its own current. Spare voltage never becomes extra current."
+      - "A 7805-style regulator needs about 2 V spare: at least 7 V in for 5 V out, at the input's lowest point."
+      - "Too little input and the output sags. Too much and the regulator overheats."
+      - "To cool a regulator, lower its input voltage (keeping the spare it needs) or fit a heat sink."
+    bench:
+      text: |
+        **Run a 9 V battery through a 5 V regulator, and measure both sides.** You need a 7805 regulator, a 9 V battery with a snap connector, a 0.33 µF and a 0.1 µF ceramic capacitor (marked "334" and "104", as lesson 5.2.4 showed), an LED, a 220 Ω resistor, a multimeter and a breadboard.
+
+        Check the 7805's datasheet for its legs. On the common kind, with the printed side facing you and the legs pointing down, they are **in, ground, out** from left to right.
+
+        Plug the regulator into three separate rows. Fit the 0.33 µF capacitor from **in** to **ground**, and the 0.1 µF from **out** to **ground**, close to the legs. Wire the LED and the 220 Ω resistor in series from **out** to **ground**, LED long leg toward out.
+
+        Check every connection. Then connect the battery last: **+** to **in**, **−** to **ground**. Getting the battery backward can ruin the regulator.
+
+        Set the meter to DC volts. Put the black probe on ground.
+
+        - Red probe on **in**: the battery voltage, about 9 V.
+        - Red probe on **out**: close to 5 V. Most 7805s read between 4.8 V and 5.2 V.
+
+        Work out the heat: the LED takes about 14 mA, so (9 − 5) × 0.014 is under a tenth of a watt. Touch the regulator: barely warm.
+
+        If you have a 4 × AA holder, try it in place of the 9 V battery. 6 V is less than the 7 V the regulator needs. Measure the output now: it sags below 5 V.

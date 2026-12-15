@@ -1,0 +1,529 @@
+id: "9.1.2"
+title: "Gain"
+minutes: 6
+goal: Calculate gain as output divided by input.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: amp
+      config:
+        gain: 10
+        input: 0.1
+        rails: [0, 9]
+        still: true
+        hide: true
+        expect: { gain: 10, input: 0.1, outPeak: 1, clipped: none }
+      caption: "An amplifier, drawn as a triangle, with a 9 V supply. Input wave on the left, output on the right."
+    prompt: |
+      An **amplifier** takes a small analog signal and gives out a bigger copy of it. In circuit drawings it is shown as a triangle pointing the way the signal goes.
+
+      This one is marked **×10**. Its input is a small wave whose **peak**, the most it rises above its middle line, is **0.1 V**. (Lesson 8.1.2 covers waves and their size.)
+
+      **How big will the output wave's peak be?**
+    options:
+      - { id: a, text: "1 V: ten times as big." }
+      - { id: b, text: "10.1 V: the amplifier adds 10 V." }
+      - { id: c, text: "10 V: the ×10 is how many volts come out." }
+      - { id: d, text: "0.1 V: the same size, but with more power behind it." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: amp
+      config:
+        gains: [1, 2, 5, 10, 20]
+        gain: 10
+        inputs: [0.05, 0.1, 0.2]
+        input: 0.1
+        rails: [0, 9]
+        power: true
+        expect:
+          - { gain: 10, input: 0.1, outPeak: 1, outHigh: 5.5, outLow: 3.5, clipped: none }
+          - { gain: 20, input: 0.1, outPeak: 2, clipped: none }
+          - { gain: 20, input: 0.2, outPeak: 4, clipped: none }
+          - { gain: 1, input: 0.1, outPeak: 0.1, clipped: none }
+          - { gain: 10, input: 0.2, outPeak: 2, clipped: none }
+      caption: "Both screens use the same scale, so you can compare the waves by eye. The bars compare the power in the two waves."
+    intro: |
+      **Two sliders: the gain, and the size of the input wave.** The readout under the screens gives both peaks, and divides one by the other.
+
+      The output rests at 4.5 V, halfway up its 9 V supply, and swings above and below that line.
+
+      It starts at **×10**, with a **100 mV** (0.1 V) input and a **1 V** output.
+    tasks:
+      - id: twenty
+        text: Set the gain to ×20
+        event: gain-20
+        caption: "At ×20 the output's peak is twenty times the input's, whatever size the input is. The power bar shows ×400."
+      - id: one
+        text: Set the gain to ×1
+        event: gain-1
+        caption: "At ×1 the output is the same size as the input. A copy, not an enlargement."
+      - id: bigger-input
+        text: Set the input to 200 mV
+        event: input-0.2
+        caption: "Twice the input gives twice the output. The readout's division still comes out at the gain."
+      - id: smaller-input
+        text: Set the input to 50 mV
+        event: input-0.05
+        caption: "Half the input, half the output. The gain is the same at every input size."
+    responses:
+      a: |
+        **Your guess: 1 V, ten times as big. Correct.**
+
+        At ×10, a 0.1 V input gave a 1 V output. At ×20, the output was twenty times the input. Changing the input size didn't change the ratio.
+
+        **Gain is a multiplier: output = gain × input.**
+      b: |
+        **Your guess: the amplifier adds 10 V.**
+
+        It doesn't add, it multiplies. A 0.1 V input gave a 1 V output at ×10. A 0.2 V input gave 2 V. Each time the output was ten times the input.
+
+        **Gain is a multiplier: output = gain × input.**
+      c: |
+        **Your guess: 10 V comes out.**
+
+        The ×10 isn't a voltage. It's how many times bigger the output is than the input. A 0.1 V input gave 1 V, and a 0.2 V input gave 2 V.
+
+        **Gain is a multiplier: output = gain × input.**
+      d: |
+        **Your guess: the same size, with more power behind it.**
+
+        That's what happened only at ×1. At ×10 the output wave was clearly bigger on the screen: 1 V against the input's 0.1 V.
+
+        **Gain is a multiplier: output = gain × input.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Gain is output ÷ input"
+    figure:
+      scene: amp
+      config:
+        gain: 20
+        input: 0.1
+        rails: [0, 9]
+        still: true
+        expect: { gain: 20, input: 0.1, outPeak: 2, outHigh: 6.5, outLow: 2.5, clipped: none }
+      caption: "×20: a 0.1 V input peak gives a 2 V output peak."
+    body: |
+      **Think of the zoom setting on a photocopier.** Set it to 200% and every line on the copy is twice as long as on the original. A short line stays short, and a long line stays long, but each is doubled. The setting is a **multiplier**.
+
+      An amplifier's **gain** is its zoom setting:
+
+      **Gain = output ÷ input**
+
+      For the amplifier above:
+
+      2 V ÷ 0.1 V = **20**
+
+      Turn it round to find the output:
+
+      **Output = gain × input** = 20 × 0.1 V = **2 V**
+
+      **Gain has no unit.** Volts divided by volts leaves a plain number. You say "a gain of 20", or "times 20".
+
+      **Measure both waves the same way.** Use the peak: how far each wave rises above its own middle line. The output rests at 4.5 V and rises to 6.5 V, so its peak is 6.5 − 4.5 = **2 V**, not 6.5 V.
+    breaks: |
+      A photocopier makes one copy of a finished page. An amplifier copies a wave that is still arriving, moment by moment, so the output rises and falls along with the input.
+
+      And a copier can only enlarge as far as the edge of its paper. An amplifier has an edge too. Lesson 9.1.4 finds it.
+    simpler: |
+      Gain is how many times bigger the output is. Divide the output by the input.
+    deeper: |
+      This is a **voltage gain**: output voltage ÷ input voltage. Lesson 7.1.3's transistor had a **current gain**: collector current ÷ base current. Both are "how many times bigger", but of different things, so the two numbers are not the same.
+
+      Sound engineers often give gain in **decibels** (dB). A voltage gain of 10 is 20 dB, and 100 is 40 dB. Each extra 20 dB means another ten times.
+    another: |
+      Think of a lever, with you pushing the short end. Move your end 1 cm and the long end moves 10 cm. Every wiggle you make comes out ten times bigger, in the same shape.
+
+  - type: teach
+    title: "Where the extra comes from"
+    figure:
+      scene: amp
+      config:
+        gains: [1, 2, 5, 10, 20]
+        gain: 10
+        input: 0.1
+        rails: [0, 9]
+        power: true
+        expect: { gain: 10, input: 0.1, outPeak: 1, clipped: none }
+      caption: "Slide the gain and watch the two power bars."
+    body: |
+      At ×10, the output wave has 10 times the voltage. **The power bar shows ×100.**
+
+      Lesson 4.1.3 explains why. For the same resistance, power = V² ÷ R. Ten times the voltage gives 10 × 10 = **100 times the power**.
+
+      So where does the extra power come from? **Not from nothing.** It comes from the amplifier's **9 V supply**.
+
+      This is lesson 7.1.1's idea again. A small signal controls a larger flow of power, and the power comes from a supply. The amplifier takes energy from its supply and shapes it into a bigger copy of the input.
+
+      Take the supply away and the amplifier gives out nothing at all, however good the input.
+
+      **An amplifier doesn't make energy. It draws it from its power supply, and the input only decides the shape.**
+    breaks: |
+      The bars compare the two waves as if each drove the same resistance. A real input is often fed into a high resistance and the output into a low one, such as a speaker. That makes the real power gain bigger still, and the extra still comes from the supply.
+    simpler: |
+      The output carries more power than the input. All of the extra comes from the supply.
+    deeper: |
+      No amplifier passes on all the supply power it takes. The rest turns into heat, which is why big audio amplifiers have metal fins. The best get roughly 90% of it to the speaker. Simple ones manage a quarter or less.
+    another: |
+      Think of a puppeteer. The puppet's big movements come from the puppeteer's arms. The strings only carry the instructions.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: gain-from-readings
+    question:
+      kind: numeric
+      prompt: |
+        An amplifier's input wave has a peak of **50 mV** (0.05 V). Its output wave has a peak of **2 V**.
+
+        **What is its gain?**
+      template: "Gain = {g}"
+      blanks:
+        - { id: g, answer: 40 }
+      hints:
+        - "Gain = output ÷ input."
+        - "Put both in volts first: 2 V ÷ 0.05 V."
+      correct: |
+        **Right: 40.**
+
+        Gain = output ÷ input = 2 V ÷ 0.05 V = 40. The output is forty times the size of the input.
+      recognized:
+        - when: { g: 0.025 }
+          misconception: divides-input-by-output
+          feedback: |
+            **Not quite.** 0.025 is 0.05 ÷ 2: the input divided by the output. Gain is the other way round, output ÷ input.
+
+            2 V ÷ 0.05 V = **40**.
+        - when: { g: 0.04 }
+          misconception: mixes-millivolts-and-volts
+          feedback: |
+            **Not quite.** 0.04 is 2 ÷ 50, which divides volts by millivolts. Put both in volts first: 50 mV is 0.05 V.
+
+            2 V ÷ 0.05 V = **40**.
+        - when: { g: 1.95 }
+          misconception: gain-as-difference
+          feedback: |
+            **Not quite.** 1.95 is 2 − 0.05, the difference. Gain is a multiplier, so divide: 2 V ÷ 0.05 V = **40**.
+      fallback: |
+        **Not quite.** Gain = output ÷ input, with both in volts. 50 mV is 0.05 V.
+
+        2 V ÷ 0.05 V = **40**.
+      simpler: |
+        Output ÷ input, both in volts.
+      deeper: |
+        A microphone's signal is often only a few millivolts. Getting it up to a volt or so for a speaker can need a gain of several hundred, usually shared between two or three amplifiers in a row. Their gains multiply: ×20 then ×20 is ×400.
+    variants:
+      - kind: numeric
+        prompt: |
+          On an oscilloscope (lesson 8.1.4), an amplifier's input has a peak of **0.2 V** and its output a peak of **3 V**.
+
+          **What is the amplifier's gain?**
+        template: "Gain = {g}"
+        blanks:
+          - { id: g, answer: 15 }
+        hints:
+          - "Divide the output's peak by the input's."
+        correct: |
+          **Right: 15.**
+
+          3 V ÷ 0.2 V = 15.
+        recognized:
+          - when: { g: "<0.1" }
+            misconception: divides-input-by-output
+            feedback: |
+              **Not quite.** That is 0.2 ÷ 3, the input divided by the output. Gain is output ÷ input: 3 V ÷ 0.2 V = **15**.
+          - when: { g: 2.8 }
+            misconception: gain-as-difference
+            feedback: |
+              **Not quite.** 2.8 is 3 − 0.2. Gain is a multiplier, so divide: 3 V ÷ 0.2 V = **15**.
+          - when: { g: 0.6 }
+            misconception: multiplies-instead-of-divides
+            feedback: |
+              **Not quite.** 0.6 is 3 × 0.2. To find how many times bigger, divide: 3 V ÷ 0.2 V = **15**.
+        fallback: |
+          **Not quite.** Gain = output ÷ input = 3 V ÷ 0.2 V = **15**.
+        simpler: |
+          3 ÷ 0.2 = 15.
+        deeper: |
+          Dividing by 0.2 is the same as multiplying by 5, so 3 V ÷ 0.2 V is 3 × 5 = 15.
+
+  - type: question
+    id: output-from-gain
+    question:
+      kind: numeric
+      prompt: |
+        An amplifier has a gain of **25**. Its input wave has a peak of **0.1 V**.
+
+        **What is the output wave's peak?**
+      template: "Output peak = {v}"
+      blanks:
+        - { id: v, answer: 2.5, tolerance: 0.01, unit: V }
+      hints:
+        - "Output = gain × input."
+      correct: |
+        **Right: 2.5 V.**
+
+        Output = gain × input = 25 × 0.1 V = 2.5 V.
+      recognized:
+        - when: { v: 25.1 }
+          misconception: gain-adds-volts
+          feedback: |
+            **Not quite.** 25.1 is 25 + 0.1. Gain multiplies, like a photocopier's zoom: 25 × 0.1 V = **2.5 V**.
+        - when: { v: 0.004 }
+          misconception: divides-by-gain
+          feedback: |
+            **Not quite.** 0.004 is 0.1 ÷ 25. That would make the output smaller. An amplifier multiplies: 25 × 0.1 V = **2.5 V**.
+        - when: { v: 25 }
+          misconception: gain-is-volts
+          feedback: |
+            **Not quite.** 25 is the gain itself, which isn't a voltage. The output is gain × input: 25 × 0.1 V = **2.5 V**.
+      fallback: |
+        **Not quite.** Output = gain × input = 25 × 0.1 V = **2.5 V**.
+      simpler: |
+        25 times 0.1 V.
+      deeper: |
+        If the amplifier's output rests at 4.5 V, a 2.5 V peak takes it up to 7 V and down to 2 V. That still fits inside a 9 V supply, but only just. Lesson 9.1.4 looks at what happens when it doesn't fit.
+    variants:
+      - kind: numeric
+        prompt: |
+          A **×8** amplifier is fed a wave with a peak of **0.3 V**.
+
+          **How big is the output's peak?**
+        template: "Output peak = {v}"
+        blanks:
+          - { id: v, answer: 2.4, tolerance: 0.01, unit: V }
+        hints:
+          - "Multiply the input by the gain."
+        correct: |
+          **Right: 2.4 V.**
+
+          8 × 0.3 V = 2.4 V.
+        recognized:
+          - when: { v: 8.3 }
+            misconception: gain-adds-volts
+            feedback: |
+              **Not quite.** 8.3 is 8 + 0.3. Gain multiplies: 8 × 0.3 V = **2.4 V**.
+          - when: { v: 0.0375 }
+            misconception: divides-by-gain
+            feedback: |
+              **Not quite.** That is 0.3 ÷ 8. An amplifier makes the wave bigger: 8 × 0.3 V = **2.4 V**.
+        fallback: |
+          **Not quite.** Output = gain × input = 8 × 0.3 V = **2.4 V**.
+        simpler: |
+          8 times 0.3 V.
+        deeper: |
+          A gain smaller than 1 is possible too. A gain of 0.5 gives an output half the size of the input. That circuit is usually called an attenuator rather than an amplifier.
+
+  - type: question
+    id: where-the-energy-comes-from
+    question:
+      kind: choice
+      prompt: |
+        An amplifier's output wave carries **100 times** as much power as its input wave.
+
+        **Where does the extra power come from?**
+      hints:
+        - "Lesson 7.1.1: a small signal controls power from somewhere else."
+      options:
+        - id: a
+          text: "From the amplifier's power supply."
+          correct: true
+          short: "The supply provides it. The input only sets the shape."
+          feedback: |
+            **Right.** The amplifier draws energy from its supply and shapes it to copy the input. **Take the supply away and the output is nothing.**
+        - id: b
+          text: "The amplifier creates it. That is what amplifying means."
+          misconception: amplifier-makes-energy
+          short: "Energy can't be made from nothing. It comes from the supply."
+          feedback: |
+            **Not quite.** Nothing can make energy from nothing. The amplifier is only a valve. **All of the extra comes from the power supply.**
+        - id: c
+          text: "From the input signal, squeezed into a bigger wave."
+          misconception: input-supplies-output-power
+          short: "The input has only a hundredth of the power. It sets the shape, not the energy."
+          feedback: |
+            **Not quite.** The input has only a hundredth of the output's power, so it can't be the source. It sets the shape. **The supply provides the power.**
+      simpler: |
+        From the supply. The input only gives the shape.
+      deeper: |
+        You can watch this happen in a battery-powered speaker. Turn the volume up and the batteries go flat faster, because the amplifier draws more from them to make the bigger output.
+    variants:
+      - kind: choice
+        prompt: |
+          A battery-powered speaker plays music from a phone. The phone's signal is tiny, yet the speaker is loud.
+
+          **Why do the speaker's batteries run down faster when the volume is turned up?**
+        hints:
+          - "Where does the amplifier get the energy for its output?"
+        options:
+          - id: a
+            text: "The amplifier takes the extra power for the bigger output from the batteries."
+            correct: true
+            short: "Bigger output, more power, all of it from the batteries."
+            feedback: |
+              **Right.** The phone only gives the shape of the sound. **Every bit of the speaker's power comes from its own batteries**, so more volume uses them faster.
+          - id: b
+            text: "They don't. The amplifier makes the loudness itself, so the batteries only run the lights."
+            misconception: amplifier-makes-energy
+            short: "The amplifier can't make energy. Louder sound takes more from the batteries."
+            feedback: |
+              **Not quite.** An amplifier can't make energy from nothing. Louder sound means more power, and **it all comes from the batteries**.
+          - id: c
+            text: "The phone pushes more power down the cable, and the batteries have to help."
+            misconception: input-supplies-output-power
+            short: "The phone's signal is tiny. It sets the shape; the batteries supply the power."
+            feedback: |
+              **Not quite.** The phone's signal stays tiny. It only sets the shape. **The batteries supply the power** for the louder sound.
+        simpler: |
+          Louder means more power, and the power comes from the batteries.
+        deeper: |
+          Even with no music playing, an amplifier draws a little from its supply just to stay ready. That is why speakers switch themselves off after a while of silence.
+
+  - type: question
+    id: peak-from-the-middle-line
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        An amplifier's output rests at **4.5 V**. With a signal it rises to **6 V** and falls to **3 V**.
+
+        Its input wave has a peak of **0.05 V**.
+
+        **What is its gain?**
+      template: "Gain = {g}"
+      blanks:
+        - { id: g, answer: 30, tolerance: 0.1 }
+      hints:
+        - "First find the output's peak: how far it rises above its resting line."
+        - "6 V − 4.5 V = 1.5 V. Now divide by the input."
+      correct: |
+        **Right: 30.**
+
+        The output's peak is 6 V − 4.5 V = 1.5 V. Gain = 1.5 V ÷ 0.05 V = 30.
+      recognized:
+        - when: { g: 120 }
+          misconception: peak-measured-from-zero
+          feedback: |
+            **Not quite.** 120 is 6 ÷ 0.05, which measures the output from 0 V. Measure it from its resting line, as the input is: 6 − 4.5 = 1.5 V.
+
+            1.5 V ÷ 0.05 V = **30**.
+        - when: { g: 60 }
+          misconception: uses-full-swing-as-peak
+          feedback: |
+            **Not quite.** 60 uses the whole swing, 6 − 3 = 3 V. The input's 0.05 V is a peak, measured from the middle up, so measure the output the same way: 6 − 4.5 = 1.5 V.
+
+            1.5 V ÷ 0.05 V = **30**.
+      fallback: |
+        **Not quite.** Find the output's peak from its resting line: 6 V − 4.5 V = 1.5 V. Then gain = 1.5 V ÷ 0.05 V = **30**.
+      simpler: |
+        Peak = 6 − 4.5 = 1.5 V. Then 1.5 ÷ 0.05 = 30.
+      deeper: |
+        Using the whole swing for both waves works too: 3 V ÷ 0.1 V is also 30. What matters is measuring both waves the same way.
+    variants:
+      - kind: numeric
+        prompt: |
+          An amplifier's output rests at **6 V**. With a signal it swings between **8 V** and **4 V**. The input's peak is **0.1 V**.
+
+          **What is the gain?**
+        template: "Gain = {g}"
+        blanks:
+          - { id: g, answer: 20, tolerance: 0.1 }
+        hints:
+          - "The output's peak is how far it rises above 6 V."
+        correct: |
+          **Right: 20.**
+
+          The output's peak is 8 V − 6 V = 2 V. Gain = 2 V ÷ 0.1 V = 20.
+        recognized:
+          - when: { g: 80 }
+            misconception: peak-measured-from-zero
+            feedback: |
+              **Not quite.** 80 is 8 ÷ 0.1, measuring from 0 V. Measure from the resting line: 8 − 6 = 2 V, and 2 V ÷ 0.1 V = **20**.
+          - when: { g: 40 }
+            misconception: uses-full-swing-as-peak
+            feedback: |
+              **Not quite.** 40 uses the whole swing, 4 V. The input's figure is a peak, so use the output's peak too: 2 V ÷ 0.1 V = **20**.
+        fallback: |
+          **Not quite.** The output's peak is 8 V − 6 V = 2 V. Gain = 2 V ÷ 0.1 V = **20**.
+        simpler: |
+          Peak = 8 − 6 = 2 V. Then 2 ÷ 0.1 = 20.
+        deeper: |
+          The resting level carries no part of the signal. It is just where the output sits so it has room to swing both ways. Lesson 9.1.3 shows how it is set.
+
+  - type: question
+    id: gain-stays-put
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A **×10** amplifier turns a 0.1 V input peak into a 1 V output peak. The input is doubled to **0.2 V**, and the output becomes **2 V**.
+
+        **What is the gain now?**
+      hints:
+        - "Divide the new output by the new input."
+      options:
+        - id: a
+          text: "Still 10."
+          correct: true
+          short: "2 V ÷ 0.2 V = 10. The gain is a setting of the amplifier."
+          feedback: |
+            **Right.** 2 V ÷ 0.2 V = 10. A bigger input gives a bigger output, but **the gain, the ratio between them, stays the same.**
+        - id: b
+          text: "20, because the output doubled."
+          misconception: gain-is-output-size
+          short: "The output doubled because the input doubled. The ratio is unchanged."
+          feedback: |
+            **Not quite.** The output did double, but so did the input. Gain is the ratio: 2 V ÷ 0.2 V = **still 10**.
+        - id: c
+          text: "5, because the bigger input leaves less room for gain."
+          misconception: gain-shrinks-with-input
+          short: "Here the output kept pace with the input. The ratio is still 10."
+          feedback: |
+            **Not quite.** The output grew just as much as the input: 2 V ÷ 0.2 V = **still 10**. (A big enough input does run out of room, but that is lesson 9.1.4.)
+      simpler: |
+        2 ÷ 0.2 = 10. Same as before.
+      deeper: |
+        That's what made the photocopier a good picture. The zoom setting belongs to the machine, not to the page. Put in a bigger page and you get a bigger copy, still at 200%.
+    variants:
+      - kind: choice
+        prompt: |
+          An amplifier gives a **3 V** output peak from a **0.1 V** input. The input is cut to **0.05 V**, and the output drops to **1.5 V**.
+
+          **What has happened to the gain?**
+        hints:
+          - "Work out output ÷ input both times."
+        options:
+          - id: a
+            text: "Nothing. It is 30 both times."
+            correct: true
+            short: "3 ÷ 0.1 = 30, and 1.5 ÷ 0.05 = 30."
+            feedback: |
+              **Right.** 3 V ÷ 0.1 V = 30, and 1.5 V ÷ 0.05 V = 30. **The gain hasn't changed.** Only the sizes of the waves have.
+          - id: b
+            text: "It has halved, because the output halved."
+            misconception: gain-is-output-size
+            short: "The input halved too, so the ratio is the same."
+            feedback: |
+              **Not quite.** The output halved because the input halved. The ratio is **30 both times**.
+          - id: c
+            text: "It has doubled, because the amplifier has less to do."
+            misconception: gain-shrinks-with-input
+            short: "Gain doesn't change with the input's size. 1.5 ÷ 0.05 is still 30."
+            feedback: |
+              **Not quite.** Gain doesn't depend on how hard the amplifier is working. 1.5 V ÷ 0.05 V = **30**, as before.
+        simpler: |
+          30 both times.
+        deeper: |
+          Real amplifiers keep their gain steady over a wide range of input sizes. Keeping it steady is a large part of what makes one sound clean. Section 9.2, on op-amps, shows how designers set a steady gain with two resistors.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Gain = output ÷ input. It is a multiplier, like a photocopier's zoom: output = gain × input.**
+    points:
+      - "Measure both waves the same way, usually by their peaks from their own middle lines."
+      - "Gain has no unit. A ×20 amplifier makes every wiggle twenty times bigger."
+      - "The bigger output carries more power, and all of the extra comes from the amplifier's power supply, not from nothing."

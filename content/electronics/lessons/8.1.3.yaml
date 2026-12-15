@@ -1,0 +1,649 @@
+id: "8.1.3"
+title: "Peak, peak-to-peak and RMS"
+minutes: 6
+goal: Convert between the peak value of a sine wave and its RMS value.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      Wall outlets in North America are called **120 V**.
+
+      That voltage is AC, as in lesson 8.1.1. It swings up and down as a sine wave, 60 times every second.
+
+      **During each swing, how high does the voltage get?**
+    options:
+      - { id: a, text: "Exactly 120 V. That is what the label says." }
+      - { id: b, text: "Higher than 120 V." }
+      - { id: c, text: "Lower than 120 V. The label gives the most it is allowed to reach." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: wave
+      config:
+        amplitude: [100, 120, 140, 170, 200]
+        startAmplitude: 120
+        frequency: 60
+        readouts: [amplitude]
+        levels: [peak, peakToPeak, rms]
+        tapLevels: true
+        heat: true
+        expect: { rms: 84.85, peakToPeak: 240, frequency: 60 }
+      caption: "A sine wave at 60 Hz, with three lines drawn on it. This is only a picture: nothing in this course connects to wall power."
+    intro: |
+      **Here is a sine wave with three lines on it.** Tap a line to see its name.
+
+      Under the graph are two identical lamps. The left one is fed the sine wave. The right one is fed a **steady** DC voltage, picked so that it glows exactly as brightly. The amber line on the graph shows that steady voltage.
+
+      The slider sets the wave's peak. Try a few, and watch the steady voltage that matches it.
+    tasks:
+      - id: peak
+        text: Tap the line along the tops of the wave
+        event: level-peak
+        caption: "That is the **peak**: the highest the voltage gets, measured from 0 V. Lesson 8.1.2 called it the amplitude."
+      - id: pp
+        text: Tap the arrow at the right
+        event: level-pp
+        caption: "That is **peak-to-peak**: from the lowest point to the highest. It is always twice the peak."
+      - id: rms
+        text: Tap the line that sits below the tops
+        event: level-rms
+        caption: "That is **RMS**, at about 0.7 of the peak. A steady voltage of that size heats the lamp just as much as the wave does."
+      - id: wall
+        text: Set the peak to 170 V
+        event: amp-170
+        caption: "A 170 V peak gives an RMS of about 120 V. That is the 120 V written on North American outlets."
+    responses:
+      b: |
+        **Your guess: higher than 120 V. Correct.**
+
+        A wave with a 120 V peak matched a steady voltage of only about 85 V. To match a steady 120 V, the peak had to go up to about **170 V**.
+
+        **The "120 V" on an outlet is not the peak. It is the RMS value: the steady voltage that would heat things just as much.** The real peak is about 170 V.
+      a: |
+        **Your guess: exactly 120 V.**
+
+        That is the most natural reading of the label, and it is the common mistake. A wave with a 120 V peak matched a steady voltage of only about 85 V. To match a steady 120 V, the peak had to go up to about **170 V**.
+
+        **The "120 V" on an outlet is not the peak. It is the RMS value: the steady voltage that would heat things just as much.** The real peak is about 170 V.
+      c: |
+        **Your guess: lower than 120 V.**
+
+        It goes the other way. A wave with a 120 V peak matched a steady voltage of only about 85 V. To match a steady 120 V, the peak had to go up to about **170 V**.
+
+        **The "120 V" on an outlet is not the peak. It is the RMS value: the steady voltage that would heat things just as much.** The real peak is about 170 V, well above the label.
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Three numbers for one wave"
+    figure:
+      scene: wave
+      config:
+        amplitude: 10
+        frequency: 50
+        readouts: [amplitude]
+        levels: [peak, peakToPeak, rms]
+        expect: { rms: 7.07, peakToPeak: 20 }
+      caption: "A sine wave with a 10 V peak, and its three levels."
+    body: |
+      A steady DC voltage needs one number. A sine wave is never still, so there is more than one way to say "how big".
+
+      - **Peak:** from 0 V up to the top. Here, **10 V**. This is the amplitude from lesson 8.1.2.
+      - **Peak-to-peak:** from the very bottom to the very top. Always twice the peak. Here, **20 V**.
+      - **RMS:** the steady voltage that would heat a resistor just as much. Here, about **7.07 V**.
+
+      **For a sine wave, the RMS is the peak divided by √2.** √2 is about 1.414, so:
+
+      **V<sub>rms</sub> = V<sub>peak</sub> ÷ 1.414**
+
+      10 ÷ 1.414 = **7.07 V**
+
+      Dividing by 1.414 is the same as multiplying by 0.707. So the RMS is always about **seven-tenths of the peak**.
+
+      Going the other way, multiply: **V<sub>peak</sub> = V<sub>rms</sub> × 1.414**.
+    simpler: |
+      Peak: the top. Peak-to-peak: bottom to top, twice the peak. RMS: the peak × 0.707.
+    deeper: |
+      RMS stands for **root mean square**, which lists the steps backward:
+
+      1. **Square** the voltage at every moment.
+      2. Take the **mean** (the average) of those squares over a whole cycle.
+      3. Take the square **root** of that average.
+
+      For a sine wave, the average of the squares works out to exactly half the peak squared. The square root of a half is 1 ÷ √2, which is where the 0.707 comes from.
+
+      The √2 rule is only for sine waves. A square wave that jumps between +10 V and −10 V has an RMS of 10 V, because it spends all its time at full height.
+
+  - type: teach
+    title: "RMS means \"same heat\""
+    figure:
+      scene: wave
+      config:
+        amplitude: 10
+        frequency: 50
+        readouts: [amplitude]
+        heat: true
+        expect: { rms: 7.07 }
+      caption: "A 10 V peak sine and a steady 7.07 V make the same heat in identical lamps."
+    body: |
+      **Think of a stop-start drive across town.** You speed up, brake, wait at lights, speed up again. Now picture driving the same distance at one steady speed, chosen so it burns exactly the same fuel. That one steady speed sums up the whole messy trip.
+
+      **RMS is the one steady voltage that sums up a wave, for heating.**
+
+      Why isn't that steady voltage simply the peak? Because a sine wave spends only a moment at its peak. The rest of the time it is lower, and twice every cycle it passes through 0 V.
+
+      Why isn't it the plain average, either? Over a whole cycle the wave is above 0 V exactly as much as below. Its plain average is **0 V**. Yet the lamp clearly glows.
+
+      **Heat doesn't care which way the current flows.** Lesson 4.1.3 showed that a resistor's power is **P = V² ÷ R**. Squaring makes a negative voltage count just like a positive one. It also makes the high parts of the wave count far more than the low parts. RMS is built to take both into account.
+
+      So a 10 V peak sine heats a resistor exactly as much as a steady **7.07 V**.
+    breaks: |
+      A car's fuel use doesn't follow a tidy rule. A resistor's heat does: it goes with the voltage squared. That is why RMS averages the **squares** of the voltage, and why the answer comes out at exactly 0.707 of the peak for a sine wave.
+    simpler: |
+      RMS is the steady voltage that would make the same heat. For a sine wave it is about 0.7 of the peak.
+    deeper: |
+      The same idea works for current. An AC current with a 2 A peak heats a resistor like a steady 1.41 A, so its RMS current is 1.41 A.
+
+      With RMS values, the power sums from Chapter 4 work on AC exactly as they did on DC: P = V<sub>rms</sub> × I<sub>rms</sub> for a resistor. That is the whole reason engineers use them.
+
+  - type: teach
+    title: "The number on the wall is RMS"
+    body: |
+      **Wall voltages are always quoted as RMS.**
+
+      - **North America: 120 V.** The peak is about **170 V**, and the peak-to-peak about 340 V.
+      - **Much of Europe: 230 V.** The peak is about **325 V**, and the peak-to-peak about 650 V.
+
+      The peaks come from multiplying: 120 × 1.414 ≈ 170, and 230 × 1.414 ≈ 325.
+
+      **Why RMS?** Because it makes the everyday sums come out right. Lesson 4.1.2 worked out that a 1,200 W hair dryer on 120 V draws 1,200 ÷ 120 = 10 A. That sum works because 120 V is the RMS value: it is the steady voltage that does the same heating.
+
+      **Why the peak still matters:** an insulator or a part only fails at the highest voltage it ever meets. A part connected straight to a 120 V outlet must stand at least 170 V, and in practice much more.
+
+      Lesson 2.2.7 said it, and it holds here: **nothing in this course works on wall power.** These numbers are for understanding the labels, not for testing them.
+    simpler: |
+      120 V and 230 V are RMS. The real peaks are about 170 V and 325 V.
+    deeper: |
+      Lesson 2.2.3 mentioned the setting on a multimeter marked with a wavy line, for AC. On that setting the meter shows the **RMS** value. Simple meters work it out by assuming the wave is a sine. Meters marked **"true RMS"** do the full square, average and root, so they give the right answer for other shapes as well.
+
+      The frequency differs too: 60 Hz in North America, 50 Hz in most of Europe.
+    another: |
+      Think of a fluctuating salary. One month you earn a lot, the next very little. A single "equivalent steady salary" tells you more about your year than your best month does. RMS is the equivalent steady voltage. The peak is the best month.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: rms-from-peak
+    question:
+      kind: numeric
+      prompt: |
+        A sine wave has a peak of **20 V**.
+
+        **What is its RMS value?**
+      template: "RMS = {v}"
+      blanks:
+        - { id: v, answer: 14.14, tolerance: 0.05, unit: V }
+      hints:
+        - "RMS = peak ÷ √2, and √2 is about 1.414."
+        - "Or multiply the peak by 0.707."
+      correct: |
+        **Right: about 14.14 V.**
+
+        RMS = 20 ÷ 1.414 = 14.14 V. A steady 14.14 V would heat a resistor just as much as this wave.
+      recognized:
+        - when: { v: 28.28 }
+          misconception: multiplies-instead-of-divides
+          feedback: |
+            **Not quite.** 28.28 is 20 × 1.414. Going from peak to RMS, the number gets **smaller**: the RMS is always below the peak.
+
+            20 ÷ 1.414 = **14.14 V**.
+        - when: { v: 10 }
+          misconception: rms-is-half-the-peak
+          feedback: |
+            **Not quite.** 10 is half the peak. The RMS is about 0.7 of the peak, not 0.5. The wave spends more of its time near the top than a half would suggest.
+
+            20 ÷ 1.414 = **14.14 V**.
+        - when: { v: 40 }
+          misconception: rms-is-peak-to-peak
+          feedback: |
+            **Not quite.** 40 V is the peak-to-peak, from bottom to top. The RMS is smaller than the peak, not bigger.
+
+            20 ÷ 1.414 = **14.14 V**.
+        - when: { v: 20 }
+          misconception: rms-is-peak
+          feedback: |
+            **Not quite.** 20 V is the peak itself. The wave is only at 20 V for an instant each cycle, so the steady voltage that heats the same is lower.
+
+            20 ÷ 1.414 = **14.14 V**.
+      fallback: |
+        **Not quite.** For a sine wave, RMS = peak ÷ √2, and √2 is about 1.414.
+
+        20 ÷ 1.414 = **14.14 V**.
+      simpler: |
+        Peak ÷ 1.414, or peak × 0.707.
+      deeper: |
+        A quick check: the RMS of a sine is always a bit more than two-thirds of its peak. Two-thirds of 20 is about 13, so 14 is in the right place.
+    variants:
+      - kind: numeric
+        prompt: |
+          A signal generator makes a sine wave that rises to **5 V** at its highest point.
+
+          **What steady DC voltage would heat a resistor just as much?**
+        template: "Steady voltage = {v}"
+        blanks:
+          - { id: v, answer: 3.54, tolerance: 0.02, unit: V }
+        hints:
+          - "The steady voltage that heats the same is the RMS."
+          - "RMS = peak ÷ 1.414."
+        correct: |
+          **Right: about 3.54 V.**
+
+          That steady voltage is the RMS: 5 ÷ 1.414 = 3.54 V.
+        recognized:
+          - when: { v: 7.07 }
+            misconception: multiplies-instead-of-divides
+            feedback: |
+              **Not quite.** 7.07 is 5 × 1.414. The steady voltage that heats the same is **less** than the peak, so divide.
+
+              5 ÷ 1.414 = **3.54 V**.
+          - when: { v: 2.5 }
+            misconception: rms-is-half-the-peak
+            feedback: |
+              **Not quite.** 2.5 is half the peak. The RMS is about 0.7 of the peak.
+
+              5 ÷ 1.414 = **3.54 V**.
+          - when: { v: 5 }
+            misconception: rms-is-peak
+            feedback: |
+              **Not quite.** The wave is only at 5 V for an instant each cycle. A steady 5 V would heat the resistor twice as much.
+
+              5 ÷ 1.414 = **3.54 V**.
+        fallback: |
+          **Not quite.** The steady voltage that heats the same is the RMS: peak ÷ 1.414.
+
+          5 ÷ 1.414 = **3.54 V**.
+        simpler: |
+          Peak × 0.707.
+        deeper: |
+          Signal generators often let you set either the peak or the RMS. Always check which one the display means.
+
+  - type: question
+    id: label-the-lines
+    question:
+      kind: choice
+      figure:
+        scene: wave
+        config:
+          amplitude: 12
+          frequency: 50
+          levels: [peak, peakToPeak, rms]
+          hide: true
+          expect: { rms: 8.49, peakToPeak: 24 }
+        caption: "A sine wave with a 12 V peak and three lines, unnamed."
+      prompt: |
+        Three lines have been drawn on this sine wave, which has a peak of **12 V**.
+
+        **Which one marks its RMS value?**
+      hints:
+        - "The RMS is about 0.7 of the peak."
+      options:
+        - id: a
+          text: "The red dashed line, about seven-tenths of the way up to the tops."
+          correct: true
+          short: "RMS = 12 × 0.707 ≈ 8.49 V: below the tops, above the middle."
+          feedback: |
+            **Right.** The RMS is about 0.7 of the peak: 12 ÷ 1.414 ≈ 8.49 V. That puts it below the tops of the wave but well above 0 V.
+        - id: b
+          text: "The black dashed line touching the tops of the wave."
+          misconception: rms-is-peak
+          short: "That is the peak, 12 V. The wave only touches it for an instant."
+          feedback: |
+            **Not quite.** That line is the **peak**, 12 V. The wave only touches it for an instant each cycle, so the steady voltage that heats the same is lower.
+
+            **The red dashed line**, at about 8.49 V, is the RMS.
+        - id: c
+          text: "The blue arrow from the lowest point to the highest."
+          misconception: rms-is-peak-to-peak
+          short: "That is the peak-to-peak, 24 V."
+          feedback: |
+            **Not quite.** The arrow spans the whole wave, bottom to top. That is the **peak-to-peak**, 24 V.
+
+            **The red dashed line**, at about 8.49 V, is the RMS.
+        - id: d
+          text: "The flat line through the middle, at 0 V."
+          misconception: rms-is-plain-average
+          short: "0 V is the plain average. RMS counts the heat, and the heat isn't zero."
+          feedback: |
+            **Not quite.** 0 V is the wave's plain average, because it is above zero as much as below. But a resistor still gets hot, and RMS measures that heat.
+
+            **The red dashed line**, at about 8.49 V, is the RMS.
+      simpler: |
+        RMS: a bit lower than the tops. About 0.7 of the way up.
+      deeper: |
+        On a real oscilloscope screen there is no RMS line to see. The scope shows the shape, and you work the RMS out from the peak, or read it from the scope's automatic measurements.
+    variants:
+      - kind: choice
+        figure:
+          scene: wave
+          config:
+            amplitude: 12
+            frequency: 50
+            levels: [peak, peakToPeak, rms]
+            hide: true
+            expect: { rms: 8.49, peakToPeak: 24 }
+          caption: "The same 12 V peak sine wave, with its lines unnamed."
+        prompt: |
+          This sine wave has a peak of **12 V**. Look at the **blue arrow** to the right of the graph.
+
+          **What does it measure, and how big is it?**
+        hints:
+          - "Where does the arrow start and finish?"
+        options:
+          - id: a
+            text: "The peak-to-peak: 24 V."
+            correct: true
+            short: "Bottom to top is twice the peak: 2 × 12 = 24 V."
+            feedback: |
+              **Right.** The arrow runs from the lowest point of the wave to the highest. That is the peak-to-peak: twice the peak, 2 × 12 = 24 V.
+          - id: b
+            text: "The peak: 12 V."
+            misconception: confuses-peak-and-peak-to-peak
+            short: "The peak is measured from 0 V. The arrow starts at the bottom."
+            feedback: |
+              **Not quite.** The peak is measured from 0 V up to the top. The arrow starts right at the bottom of the wave, at −12 V.
+
+              It measures the **peak-to-peak: 24 V**.
+          - id: c
+            text: "The RMS: about 8.5 V."
+            misconception: rms-is-peak-to-peak
+            short: "RMS is a single level below the tops, not a span."
+            feedback: |
+              **Not quite.** The RMS is a single level, drawn as a flat line a little below the tops. The arrow spans the whole wave.
+
+              It measures the **peak-to-peak: 24 V**.
+        simpler: |
+          Bottom to top is peak-to-peak. Twice the peak.
+        deeper: |
+          Peak-to-peak is the easiest number to read off a scope screen, because you don't need to know where 0 V is. You just measure the trace from its lowest point to its highest.
+
+  - type: question
+    id: wall-peak
+    question:
+      kind: choice
+      prompt: |
+        In much of Europe, wall outlets are called **230 V**.
+
+        **About how high does the voltage get at the top of each swing?**
+      hints:
+        - "Is 230 V the peak, or the RMS?"
+        - "Peak = RMS × 1.414."
+      options:
+        - id: a
+          text: "About 325 V."
+          correct: true
+          short: "230 V is the RMS. 230 × 1.414 ≈ 325 V."
+          feedback: |
+            **Right.** Wall voltages are given as RMS. The peak is the RMS × 1.414: 230 × 1.414 ≈ 325 V.
+        - id: b
+          text: "230 V. That is what the outlet is called."
+          misconception: wall-label-is-peak
+          short: "The label is the RMS. The peak is higher."
+          feedback: |
+            **Not quite.** That is the common mistake. The 230 V label is the RMS: the steady voltage that heats the same. The wave peaks higher.
+
+            230 × 1.414 ≈ **325 V**.
+        - id: c
+          text: "About 163 V."
+          misconception: divides-instead-of-multiplies
+          short: "That is 230 ÷ 1.414. Going from RMS to peak, multiply."
+          feedback: |
+            **Not quite.** 163 is 230 ÷ 1.414. That would be right if 230 V were the peak. It is the RMS, and the peak is bigger than the RMS.
+
+            230 × 1.414 ≈ **325 V**.
+        - id: d
+          text: "About 460 V."
+          misconception: doubles-for-peak
+          short: "Doubling doesn't turn RMS into peak. Multiply by 1.414."
+          feedback: |
+            **Not quite.** 460 is 230 × 2. The peak is the RMS × 1.414, not × 2.
+
+            230 × 1.414 ≈ **325 V**. (The peak-to-peak is twice that, about 650 V.)
+      simpler: |
+        Wall labels are RMS. Multiply by 1.414 for the peak.
+      deeper: |
+        Wall voltage also wanders a little through the day, often by several percent. Equipment is designed to cope with peaks well above even the highest of those.
+    variants:
+      - kind: choice
+        prompt: |
+          A North American outlet is labeled **120 V**.
+
+          **Which of these is the highest voltage it reaches in each cycle, roughly?**
+        hints:
+          - "The label is RMS. The peak is about 1.414 times bigger."
+        options:
+          - id: a
+            text: "About 85 V."
+            misconception: divides-instead-of-multiplies
+            short: "That is 120 ÷ 1.414. The peak is above the RMS."
+            feedback: |
+              **Not quite.** 85 is 120 ÷ 1.414. That treats 120 V as the peak. It is the RMS, so the peak is higher.
+
+              120 × 1.414 ≈ **170 V**.
+          - id: b
+            text: "120 V."
+            misconception: wall-label-is-peak
+            short: "120 V is the RMS. The wave goes higher."
+            feedback: |
+              **Not quite.** The 120 V label is the RMS, the steady voltage that heats the same. The wave itself goes higher.
+
+              120 × 1.414 ≈ **170 V**.
+          - id: c
+            text: "About 170 V."
+            correct: true
+            short: "120 × 1.414 ≈ 170 V."
+            feedback: |
+              **Right.** 120 V is the RMS, so the peak is 120 × 1.414 ≈ 170 V.
+          - id: d
+            text: "About 240 V."
+            misconception: doubles-for-peak
+            short: "240 is 120 × 2. Multiply by 1.414."
+            feedback: |
+              **Not quite.** 240 is 120 × 2. The peak is the RMS × 1.414.
+
+              120 × 1.414 ≈ **170 V**.
+        simpler: |
+          120 × 1.414 ≈ 170 V.
+        deeper: |
+          The peak-to-peak of a 120 V outlet is about 340 V: from about −170 V to about +170 V.
+
+  - type: question
+    id: peak-from-rms
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        A small power adapter is labeled **"12 V AC"**. Like wall labels, that figure is the RMS.
+
+        **What is the peak of its output?**
+      template: "Peak = {v}"
+      blanks:
+        - { id: v, answer: 16.97, tolerance: 0.1, unit: V }
+      hints:
+        - "Going from RMS to peak, the number gets bigger."
+        - "Peak = RMS × 1.414."
+      correct: |
+        **Right: about 17 V.**
+
+        Peak = 12 × 1.414 = 16.97 V.
+      recognized:
+        - when: { v: 8.49 }
+          misconception: divides-instead-of-multiplies
+          feedback: |
+            **Not quite.** 8.49 is 12 ÷ 1.414. That turns a peak into an RMS. Here you start from the RMS, so multiply.
+
+            12 × 1.414 = **16.97 V**.
+        - when: { v: 24 }
+          misconception: doubles-for-peak
+          feedback: |
+            **Not quite.** 24 is 12 × 2. The peak is the RMS × 1.414, not × 2.
+
+            12 × 1.414 = **16.97 V**.
+        - when: { v: 12 }
+          misconception: wall-label-is-peak
+          feedback: |
+            **Not quite.** 12 V is the RMS, as the question says. The wave rises above it.
+
+            12 × 1.414 = **16.97 V**.
+      fallback: |
+        **Not quite.** Peak = RMS × 1.414.
+
+        12 × 1.414 = **16.97 V**.
+      simpler: |
+        RMS × 1.414.
+      deeper: |
+        This matters when the AC is later turned into DC. A capacitor fills up to the peak, not the RMS, so a "12 V AC" adapter can give nearly 17 V of DC. Section 8.3 comes back to this.
+    variants:
+      - kind: numeric
+        prompt: |
+          An AC supply is rated **9 V RMS**.
+
+          **How high does its voltage get at the top of each swing?**
+        template: "Peak = {v}"
+        blanks:
+          - { id: v, answer: 12.73, tolerance: 0.1, unit: V }
+        hints:
+          - "Peak = RMS × 1.414."
+        correct: |
+          **Right: about 12.7 V.**
+
+          9 × 1.414 = 12.73 V.
+        recognized:
+          - when: { v: 6.36 }
+            misconception: divides-instead-of-multiplies
+            feedback: |
+              **Not quite.** 6.36 is 9 ÷ 1.414. From RMS to peak, multiply.
+
+              9 × 1.414 = **12.73 V**.
+          - when: { v: 18 }
+            misconception: doubles-for-peak
+            feedback: |
+              **Not quite.** 18 is 9 × 2. Multiply by 1.414, not 2.
+
+              9 × 1.414 = **12.73 V**.
+        fallback: |
+          **Not quite.** Peak = RMS × 1.414.
+
+          9 × 1.414 = **12.73 V**.
+        simpler: |
+          9 × 1.414.
+        deeper: |
+          A quick check: the peak is always a bit less than one and a half times the RMS. One and a half times 9 is 13.5, so 12.7 is in the right place.
+
+  - type: question
+    id: same-heat
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Two identical 100 Ω resistors.
+
+        - One has a sine wave across it, with a **10 V peak**.
+        - The other has a **steady 10 V DC** across it.
+
+        **Which gets hotter?**
+      hints:
+        - "What is the RMS of the sine wave?"
+        - "Lesson 4.1.3: P = V² ÷ R."
+      options:
+        - id: a
+          text: "The one on steady DC. It makes twice the heat."
+          correct: true
+          short: "The sine's RMS is 7.07 V. 10² ÷ 100 = 1 W, against 7.07² ÷ 100 = 0.5 W."
+          feedback: |
+            **Right.** The sine heats like a steady 7.07 V, its RMS. Using P = V² ÷ R:
+
+            - DC: 10 × 10 ÷ 100 = **1 W**
+            - Sine: 7.07 × 7.07 ÷ 100 ≈ **0.5 W**
+
+            The DC one makes twice the heat.
+        - id: b
+          text: "They get equally hot. Both are 10 V."
+          misconception: rms-is-peak
+          short: "The sine is only at 10 V for an instant. It heats like 7.07 V."
+          feedback: |
+            **Not quite.** The sine only touches 10 V for an instant each cycle. It heats like a steady 7.07 V, its RMS.
+
+            **The DC resistor gets hotter: 1 W against about 0.5 W.**
+        - id: c
+          text: "The one on the sine. It swings 10 V both ways, so it does double the work."
+          misconception: rms-is-peak-to-peak
+          short: "Swinging both ways doesn't add. It still heats like 7.07 V."
+          feedback: |
+            **Not quite.** Heat counts a negative voltage the same as a positive one, but the wave still spends most of its time below its peak. Overall it heats like a steady 7.07 V.
+
+            **The DC resistor gets hotter: 1 W against about 0.5 W.**
+        - id: d
+          text: "Only the DC one gets warm. The sine averages out to 0 V, so it makes no heat."
+          misconception: rms-is-plain-average
+          short: "Heat doesn't cancel out. Current either way warms a resistor."
+          feedback: |
+            **Not quite.** The plain average is 0 V, but heat doesn't cancel. Current warms a resistor whichever way it flows. The sine heats like a steady 7.07 V.
+
+            **The DC resistor gets hotter: 1 W against about 0.5 W.**
+      simpler: |
+        The sine heats like 7.07 V. That is less than 10 V, so the DC resistor gets hotter.
+      deeper: |
+        Why exactly twice? Power goes with the voltage squared. The RMS is the peak ÷ √2, and squaring √2 gives 2. So a sine always gives half the heat of a steady DC voltage equal to its peak.
+    variants:
+      - kind: choice
+        prompt: |
+          A sine wave has a peak of **14.14 V**.
+
+          **Which steady DC voltage would heat a resistor exactly as much?**
+        hints:
+          - "That steady voltage has a name: the RMS."
+        options:
+          - id: a
+            text: "14.14 V"
+            misconception: rms-is-peak
+            short: "That is the peak. The wave is only there for an instant."
+            feedback: |
+              **Not quite.** That is the peak. A steady 14.14 V would make twice the heat of this wave.
+
+              The RMS is 14.14 ÷ 1.414 = **10 V**.
+          - id: b
+            text: "10 V"
+            correct: true
+            short: "14.14 ÷ 1.414 = 10 V."
+            feedback: |
+              **Right.** The steady voltage that heats the same is the RMS: 14.14 ÷ 1.414 = 10 V.
+          - id: c
+            text: "7.07 V"
+            misconception: rms-is-half-the-peak
+            short: "That is half the peak. The RMS is about 0.7 of it."
+            feedback: |
+              **Not quite.** 7.07 is half of 14.14. The RMS is about 0.7 of the peak, not 0.5.
+
+              14.14 ÷ 1.414 = **10 V**.
+          - id: d
+            text: "0 V, because the wave averages to zero."
+            misconception: rms-is-plain-average
+            short: "The plain average is zero, but the heat isn't."
+            feedback: |
+              **Not quite.** The plain average is 0 V, but a resistor still gets warm. Heat counts current in either direction.
+
+              14.14 ÷ 1.414 = **10 V**.
+        simpler: |
+          The RMS: 14.14 ÷ 1.414 = 10 V.
+        deeper: |
+          14.14 is 10 × 1.414. Run the sum the other way as a check: a 10 V RMS wave has a peak of 10 × 1.414 = 14.14 V.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A sine wave's RMS value is the steady voltage that would heat a resistor just as much. It is the peak ÷ 1.414. Wall voltages, 120 V and 230 V, are RMS: their peaks are about 170 V and 325 V.**
+    points:
+      - "Peak: from 0 V to the top. Peak-to-peak: bottom to top, twice the peak."
+      - "RMS = peak × 0.707. Peak = RMS × 1.414."
+      - "A sine's plain average is 0 V, but its heat isn't zero. RMS measures the heat."
+      - "Power sums such as P = V² ÷ R work on AC when you use RMS values."

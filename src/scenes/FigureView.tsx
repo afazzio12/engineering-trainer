@@ -14,6 +14,12 @@ import { DatasheetFigure, StdValuesFigure, ValveFigure } from './ledparts';
 import { BjtSwitchFigure, TapFigure } from './bjt';
 import { MosSwitchFigure, TransPartsFigure } from './mosfet';
 import { FlybackFigure, PullFigure, RelayFigure } from './loads';
+import { AmpFigure, SignalKindFigure } from './amps';
+import { OpAmpFigure, SensorFigure } from './opamp';
+import { AcDcFigure, ScopeFigure, WaveFigure } from './waves';
+import { CoilFigure, FilterFigure, ReactanceFigure } from './filters';
+import { MainsFigure, RectifierFigure, RegulatorFigure, TransformerFigure } from './supply';
+import { BlocksFigure, BudgetFigure, NightLightFigure, SheetFigure } from './project';
 import { ChainFigure, ChargesFigure, ColorsFigure, FamilyFigure, GraphFigure, HeightsFigure, LadderFigure, LanesFigure, MarblesFigure, OhmLabFigure, PumpFigure, ResistorFigure, SeatsFigure, SeriesFigure, StrawsFigure, SymbolsFigure, ToleranceFigure, WireFigure } from './figures';
 
 /** Draws whichever picture or simulation a lesson screen asks for. */
@@ -74,6 +80,24 @@ export function FigureView({ figure, interactive = false, onEvent }: { figure: F
       {figure.scene === 'flyback' && <FlybackFigure {...props} />}
       {figure.scene === 'relay' && <RelayFigure {...props} />}
       {figure.scene === 'pull' && <PullFigure {...props} />}
+      {figure.scene === 'signalkind' && <SignalKindFigure {...props} />}
+      {figure.scene === 'amp' && <AmpFigure {...props} />}
+      {figure.scene === 'reactance' && <ReactanceFigure {...props} />}
+      {figure.scene === 'coil' && <CoilFigure {...props} />}
+      {figure.scene === 'filter' && <FilterFigure {...props} />}
+      {figure.scene === 'transformer' && <TransformerFigure {...props} />}
+      {figure.scene === 'rectifier' && <RectifierFigure {...props} />}
+      {figure.scene === 'regulator' && <RegulatorFigure {...props} />}
+      {figure.scene === 'mains' && <MainsFigure {...props} />}
+      {figure.scene === 'sheet' && <SheetFigure {...props} />}
+      {figure.scene === 'blocks' && <BlocksFigure {...props} />}
+      {figure.scene === 'budget' && <BudgetFigure {...props} />}
+      {figure.scene === 'nightlight' && <NightLightFigure {...props} />}
+      {figure.scene === 'acdc' && <AcDcFigure {...props} />}
+      {figure.scene === 'wave' && <WaveFigure {...props} />}
+      {figure.scene === 'scope' && <ScopeFigure {...props} />}
+      {figure.scene === 'opamp' && <OpAmpFigure {...props} />}
+      {figure.scene === 'sensor' && <SensorFigure {...props} />}
       {figure.caption && <figcaption className="mt-1 mb-3 text-center text-sm text-ink-soft">{figure.caption}</figcaption>}
     </figure>
   );

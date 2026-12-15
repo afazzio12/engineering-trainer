@@ -1,0 +1,567 @@
+id: "9.3.3"
+title: "Hysteresis: stopping the flicker"
+minutes: 6
+goal: Explain why a single threshold makes a sensor switch flicker, and how two thresholds cure it.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: sensor
+      config:
+        stage: hysteresis
+        hyst: 0
+        hide: true
+        expect:
+          - { hyst: 0, flips: 7 }
+      caption: "The light-activated switch from lesson 9.3.2, with a graph that will show the sensor's voltage over an evening."
+    prompt: |
+      Here is the light-activated switch from lesson 9.3.2. It turns the LED on when the sensor's voltage rises above **4.5 V**.
+
+      Evening falls slowly. But the light doesn't fade smoothly: clouds drift past and leaves sway in front of the sensor. So the sensor's voltage creeps upward **with a small wobble on top**.
+
+      **What does the LED do as the voltage creeps past 4.5 V?**
+    options:
+      - { id: a, text: "It comes on once, cleanly, and stays on." }
+      - { id: b, text: "It flickers on and off several times before it stays on." }
+      - { id: c, text: "It fades in slowly as the voltage rises." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: sensor
+      config:
+        stage: hysteresis
+        expect:
+          - { hyst: 0, flips: 7 }
+          - { hyst: 0.1, flips: 5 }
+          - { hyst: 0.4, flips: 1 }
+      caption: "Play runs one evening. The graph shows the sensor's voltage and the switching point; the strip under it shows when the LED was on."
+    intro: |
+      **Tap Play to run one evening.** The graph draws the sensor's voltage as it creeps up through the switching point. The red strip under it shows when the LED was on.
+
+      The slider adds **hysteresis**, a word you will meet properly in a moment. It starts at none. Try each setting, and play the evening again each time.
+    tasks:
+      - id: flicker
+        text: Play an evening that makes the LED flicker
+        event: flicker
+        caption: "Flicker. Each time the wobble carried the voltage back across the switching point, the LED changed again."
+      - id: small
+        text: Set the hysteresis to 0.1 V
+        event: hyst-0.1
+        caption: "Now there are two switching points, close together: on above 4.55 V, off below 4.45 V."
+      - id: big
+        text: Set the hysteresis to 0.4 V
+        event: hyst-0.4
+        caption: "Two switching points further apart: on above 4.7 V, off below 4.3 V."
+      - id: steady
+        text: Play an evening with no flicker
+        event: steady
+        caption: "With 0.4 V of hysteresis the LED changed once and stayed on. The wobble was never big enough to reach back down to 4.3 V."
+    responses:
+      b: |
+        **Your guess: it flickers before it stays on. Correct.**
+
+        With one switching point, the LED changed **7 times** in one evening. With two points 0.1 V apart, it still changed 5 times. With two points 0.4 V apart, it changed **once**.
+
+        **One threshold flickers when the input wobbles across it. Two thresholds, far enough apart, stop the flicker.**
+      a: |
+        **Your guess: once, cleanly.**
+
+        That is what you want, but with one switching point it didn't happen. The LED changed **7 times**, because the wobble kept carrying the voltage back and forth across 4.5 V.
+
+        Only with two switching points 0.4 V apart did it change **once**.
+
+        **One threshold flickers when the input wobbles across it. Two thresholds, far enough apart, stop the flicker.**
+      c: |
+        **Your guess: it fades in slowly.**
+
+        The comparator never lets it fade. Its output is fully high or fully low, so the LED is fully on or off. What you saw was worse than a fade: with one switching point, the LED changed **7 times**.
+
+        With two switching points 0.4 V apart, it changed **once**.
+
+        **One threshold flickers when the input wobbles across it. Two thresholds, far enough apart, stop the flicker.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Why one threshold flickers"
+    figure:
+      scene: sensor
+      config:
+        stage: hysteresis
+        hyst: 0
+        still: true
+        expect:
+          - { hyst: 0, flips: 7 }
+      caption: "One switching point at 4.5 V. The LED changed 7 times."
+    body: |
+      **Think of a heating thermostat set to 20 °C.** If it switched the heater on below 20.0 °C and off above 20.0 °C, it would never rest. A draft from a door, the heater's first warm puff, someone walking past: each nudge of a fraction of a degree would click it again. It would chatter all evening.
+
+      The light switch has the same problem. Real signals are never perfectly smooth. Here the sensor's voltage wobbles by up to about **0.2 V** either way as clouds and leaves pass.
+
+      - **Far from 4.5 V**, a wobble of 0.2 V changes nothing. The comparator's answer stays the same.
+      - **Near 4.5 V**, every wobble crosses the line. Up: yes. Down: no. Up again: yes.
+
+      A comparator is very good at its one job. It reacts to the smallest difference, and so it faithfully reports every wobble.
+
+      **With a single threshold, a slowly changing input that wobbles makes the output flicker as it passes through.**
+
+      Flicker is more than annoying. A relay that chatters wears out its contacts. A motor that is started and stopped many times a second runs hot.
+    breaks: |
+      A thermostat reacts to temperature, which changes slowly. An electronic comparator reacts in about a millionth of a second, so the flicker can be much faster than anything a thermostat would do: too fast to see, but enough to buzz a relay or warm a transistor.
+    simpler: |
+      Near the threshold, every little wobble crosses it, and the output changes every time.
+    deeper: |
+      Engineers call this flicker **chatter**. It shows up wherever a slow, noisy signal meets a sharp decision: a water tank's float switch, a car's low-fuel light as the fuel sloshes, or the light-activated switch at dusk.
+
+      The wobble is called **noise**. Some comes from the world, like the clouds here. Some comes from the wiring itself: long wires pick up small voltages from nearby mains wiring and motors.
+
+  - type: teach
+    title: "Two thresholds: hysteresis"
+    figure:
+      scene: sensor
+      config:
+        stage: hysteresis
+        hyst: 0.4
+        still: true
+        expect:
+          - { hyst: 0.4, flips: 1 }
+      caption: "Two switching points: on above 4.7 V, off below 4.3 V. The LED changed once."
+    body: |
+      A real thermostat set to 20 °C might switch the heater **on at 19.5 °C** and **off at 20.5 °C**. Between the two, it leaves the heater as it was.
+
+      **Hysteresis means having separate on and off points, with a gap between them where nothing changes.**
+
+      With 0.4 V of hysteresis around 4.5 V:
+
+      - The LED comes **on** when the voltage rises above **4.7 V**.
+      - It goes **off** only when the voltage falls below **4.3 V**.
+      - Between 4.3 V and 4.7 V, it **stays as it was**.
+
+      Each point is half the hysteresis away from the old threshold: 4.5 + 0.2 = 4.7 V, and 4.5 − 0.2 = 4.3 V.
+
+      Once the LED is on, a wobble would have to drag the voltage a full 0.4 V back down to turn it off. The wobble isn't that big, so the LED stays on. **Make the gap bigger than the wobble, and the flicker stops.**
+
+      0.1 V of hysteresis wasn't enough. The gap was smaller than the wobble, and the LED still changed 5 times.
+
+      **Where do the two points come from?** A little **positive feedback**, which this picture doesn't draw: a large resistor from the comparator's output back to its + input. When the output goes high, it pulls the + input up a touch, so the sensor must fall further before the answer changes back. When the output goes low, it pulls the + input down a touch. Whatever the output has just decided, the feedback pushes it to stick with it.
+
+      **Hysteresis: a little positive feedback gives separate on and off points, and a gap bigger than the noise stops the flicker.**
+    simpler: |
+      Switch on at one point and off at a lower one. Small wobbles in between change nothing.
+    deeper: |
+      **Negative** feedback (lesson 9.2.3) works against any change, so the output corrects itself and settles. **Positive** feedback works with the change, so the output reinforces itself. That makes an amplifier unstable, but in a comparator it is exactly what you want: once it has decided, it commits.
+
+      The size of the gap is set by the feedback resistor. A larger resistor feeds back less, and makes a smaller gap.
+
+      Too much hysteresis has a cost. With on at 7.5 V and off at 1.5 V, the night-light would wait until it was very dark to come on, and would stay on until the morning was bright. Choose a gap a little bigger than the noise, and no bigger.
+    another: |
+      Think of a light sleeper and a heavy sleeper. The light sleeper wakes at every creak in the night, then drifts off again, then wakes. The heavy sleeper needs a real alarm to wake up, and once up, stays up. Hysteresis makes the comparator a heavy sleeper.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: why-it-flickers
+    question:
+      kind: choice
+      prompt: |
+        A light-activated switch with a single 4.5 V threshold flickers at dusk. It works perfectly at midday and at midnight.
+
+        **Why does it flicker only at dusk?**
+      hints:
+        - "Where is the sensor's voltage at dusk, compared with the threshold?"
+      options:
+        - id: a
+          text: "At dusk the voltage is close to the threshold, so small wobbles keep carrying it back and forth across."
+          correct: true
+          short: "Near the threshold, every wobble is a crossing."
+          feedback: |
+            **Right.** At midday and midnight, the voltage is far from 4.5 V, and wobbles change nothing. At dusk it sits close to 4.5 V, and each small wobble crosses the line, so the output changes again and again.
+        - id: b
+          text: "The comparator is faulty. A good one would switch cleanly."
+          misconception: one-threshold-is-enough
+          short: "A perfect comparator flickers too. It faithfully reports every crossing."
+          feedback: |
+            **Not quite.** A perfect comparator would flicker just the same. It does its job exactly: it reports each time the wobbling voltage crosses 4.5 V.
+
+            **At dusk the voltage is close to the threshold, so small wobbles cross it again and again.**
+        - id: c
+          text: "The battery is running low at dusk."
+          misconception: blames-the-supply
+          short: "The time of day doesn't drain the battery. The voltage near the threshold is the cause."
+          feedback: |
+            **Not quite.** The battery is the same at dusk as at midnight, and at midnight it works fine. What is special about dusk is where the sensor's voltage sits.
+
+            **At dusk the voltage is close to the threshold, so small wobbles cross it again and again.**
+        - id: d
+          text: "The LDR flickers by itself at dusk."
+          misconception: sensor-makes-voltage
+          short: "The LDR follows the light. The light wobbles at all times; only at dusk does it matter."
+          feedback: |
+            **Not quite.** The light wobbles a little all day. Only at dusk is the voltage near enough to the threshold for the wobble to matter.
+
+            **At dusk the voltage is close to the threshold, so small wobbles cross it again and again.**
+      simpler: |
+        At dusk the voltage is near the line, so wobbles cross it.
+      deeper: |
+        The slower the light changes, the longer the voltage lingers near the threshold, and the more times it flickers. A cloudy evening, slow and wobbly, is the worst case.
+    variants:
+      - kind: choice
+        prompt: |
+          A simple thermostat turns a heater on below **20.0 °C** and off above **20.0 °C**, with no gap.
+
+          The room sits at about 20 °C for most of the evening.
+
+          **What happens?**
+        hints:
+          - "What does a small draft do to a temperature of exactly 20 °C?"
+        options:
+          - id: a
+            text: "The heater clicks on and off over and over, as tiny drafts nudge the temperature across 20.0 °C."
+            correct: true
+            short: "One threshold, a wobbly input sitting near it: chatter."
+            feedback: |
+              **Right.** With the room near 20.0 °C, every tiny draft or warm puff crosses the threshold. The heater chatters on and off. A real thermostat has a gap between its on and off points for exactly this reason.
+          - id: b
+            text: "The heater stays off. The room is already warm enough."
+            misconception: one-threshold-is-enough
+            short: "The room isn't steady at 20.0 °C. It wobbles across it."
+            feedback: |
+              **Not quite.** It would stay off if the room were steady at a little over 20 °C. But a real room wobbles by small amounts, back and forth across 20.0 °C.
+
+              **The heater clicks on and off over and over.**
+          - id: c
+            text: "The heater runs at half power, to hold 20 °C exactly."
+            misconception: switch-gives-in-between
+            short: "A thermostat is a switch: on or off, nothing between."
+            feedback: |
+              **Not quite.** A thermostat only switches. It can't give half power. Near its one threshold it switches on and off many times.
+
+              **The heater clicks on and off over and over.**
+        simpler: |
+          One threshold plus a wobbly room: on, off, on, off.
+        deeper: |
+          Old thermostats used a bent strip of two metals and a small magnet. The magnet made the contacts snap shut and hold, which gave them a gap between on and off: mechanical hysteresis.
+
+  - type: question
+    id: switching-points
+    question:
+      kind: numeric
+      prompt: |
+        A comparator's threshold is **4.5 V**. Positive feedback adds **0.4 V** of hysteresis, split evenly either side.
+
+        **At what voltages does the LED switch on and off?**
+      template: "On above {on}, off below {off}"
+      blanks:
+        - { id: "on", answer: 4.7, tolerance: 0.01, unit: V }
+        - { id: "off", answer: 4.3, tolerance: 0.01, unit: V }
+      hints:
+        - "Half of the hysteresis goes on each side of the threshold."
+        - "Half of 0.4 V is 0.2 V."
+      correct: |
+        **Right: on above 4.7 V, off below 4.3 V.**
+
+        Half the hysteresis, 0.2 V, goes each side: 4.5 + 0.2 = 4.7 V, and 4.5 − 0.2 = 4.3 V. The gap between them is the whole 0.4 V.
+      recognized:
+        - when: { "on": 4.9, "off": 4.1 }
+          misconception: uses-full-hysteresis-each-side
+          feedback: |
+            **Not quite.** That puts 0.4 V on each side, which makes a gap of 0.8 V. The hysteresis is the whole gap, so each side gets half.
+
+            4.5 ± 0.2: **on above 4.7 V, off below 4.3 V**.
+        - when: { "on": 4.3, "off": 4.7 }
+          misconception: on-and-off-swapped
+          feedback: |
+            **Not quite.** Those are the right two numbers, swapped. The LED comes on when the voltage rises, so it switches on at the **higher** point.
+
+            **On above 4.7 V, off below 4.3 V.**
+      fallback: |
+        **Not quite.** Split the hysteresis evenly either side of the threshold: half of 0.4 V is 0.2 V.
+
+        **On above 4.5 + 0.2 = 4.7 V. Off below 4.5 − 0.2 = 4.3 V.**
+      simpler: |
+        Threshold plus half, and threshold minus half.
+      deeper: |
+        The split doesn't have to be even. With some feedback arrangements, one point stays where it was and the other moves. Even is the simple case, and it is how this lesson's picture works.
+    variants:
+      - kind: numeric
+        prompt: |
+          A temperature switch has a threshold of **3 V**, with **0.2 V** of hysteresis split evenly about it. Its output goes high as the voltage rises.
+
+          **Where are its two switching points?**
+        template: "Goes high above {up}, goes low below {down}"
+        blanks:
+          - { id: up, answer: 3.1, tolerance: 0.01, unit: V }
+          - { id: down, answer: 2.9, tolerance: 0.01, unit: V }
+        hints:
+          - "Half of 0.2 V either side of 3 V."
+        correct: |
+          **Right: high above 3.1 V, low below 2.9 V.**
+
+          Half of 0.2 V is 0.1 V. 3 + 0.1 = 3.1 V and 3 − 0.1 = 2.9 V.
+        recognized:
+          - when: { up: 3.2, down: 2.8 }
+            misconception: uses-full-hysteresis-each-side
+            feedback: |
+              **Not quite.** That puts the whole 0.2 V on each side, a gap of 0.4 V. Each side gets half.
+
+              **High above 3.1 V, low below 2.9 V.**
+          - when: { up: 2.9, down: 3.1 }
+            misconception: on-and-off-swapped
+            feedback: |
+              **Not quite.** Swapped. A rising voltage switches the output high, so going high happens at the upper point.
+
+              **High above 3.1 V, low below 2.9 V.**
+        fallback: |
+          **Not quite.** Half the hysteresis either side: 0.1 V.
+
+          **High above 3.1 V, low below 2.9 V.**
+        simpler: |
+          3 V plus 0.1, and 3 V minus 0.1.
+        deeper: |
+          Between 2.9 V and 3.1 V the output keeps whatever it was last. To know what it is doing there, you have to know where the voltage came from.
+
+  - type: question
+    id: how-much-hysteresis
+    stretch: true
+    question:
+      kind: choice
+      prompt: |
+        A light-activated switch on a **9 V** battery has its threshold at **4.5 V**. Its sensor's voltage wobbles by up to **0.3 V** either way, so about **0.6 V** from top to bottom of a wobble.
+
+        **Which amount of hysteresis is the best choice?**
+      hints:
+        - "The gap must be bigger than the wobble."
+        - "But think about what a huge gap would do to when it switches."
+      options:
+        - id: a
+          text: "About 0.1 V."
+          misconception: one-threshold-is-enough
+          short: "Smaller than the wobble. The flicker would carry on."
+          feedback: |
+            **Not quite.** The gap would be much smaller than the 0.6 V wobble, so the wobble could still reach both points. It would still flicker.
+
+            **About 0.8 V**: a little bigger than the wobble.
+        - id: b
+          text: "About 0.8 V."
+          correct: true
+          short: "A little bigger than the 0.6 V wobble: no flicker, and it still switches near 4.5 V."
+          feedback: |
+            **Right.** 0.8 V is a little more than the wobble's full 0.6 V, so once the LED has switched, the wobble can't reach back to the other point. The two points, 4.9 V and 4.1 V, are still close to the intended 4.5 V.
+        - id: c
+          text: "About 6 V. The more hysteresis, the better."
+          misconception: more-hysteresis-always-better
+          short: "On at 7.5 V and off at 1.5 V: it would switch far too late, both ways."
+          feedback: |
+            **Not quite.** It would never flicker, but it would switch at the wrong times. The points would be 7.5 V and 1.5 V: on only when it is very dark, and off only when it is very bright.
+
+            **About 0.8 V**: a little bigger than the wobble.
+      simpler: |
+        Just bigger than the wobble. Not much bigger.
+      deeper: |
+        In practice, people measure or guess the noise, then pick a gap a bit bigger. If it still chatters, they make the gap bigger, or smooth the noise first with a capacitor, much as lesson 5.2.2 smoothed a bumpy supply.
+    variants:
+      - kind: choice
+        prompt: |
+          A heating thermostat is set to **20 °C**. Drafts make the room's temperature wobble by about **half a degree** from top to bottom.
+
+          **Which gap between its on and off points is most sensible?**
+        hints:
+          - "Bigger than the wobble, but the room should still feel like 20 °C."
+        options:
+          - id: a
+            text: "No gap. It should switch at exactly 20 °C."
+            misconception: one-threshold-is-enough
+            short: "With no gap, every draft would click it."
+            feedback: |
+              **Not quite.** With no gap, each draft would cross 20 °C and the heater would chatter.
+
+              **About 1 °C**: on at 19.5 °C and off at 20.5 °C.
+          - id: b
+            text: "About 1 °C: on at 19.5 °C, off at 20.5 °C."
+            correct: true
+            short: "Bigger than the half-degree wobble, and still close to 20 °C."
+            feedback: |
+              **Right.** A 1 °C gap is bigger than the half-degree wobble, so drafts can't make it chatter. And the room stays between 19.5 °C and 20.5 °C, which feels like 20 °C.
+          - id: c
+            text: "About 10 °C: on at 15 °C, off at 25 °C."
+            misconception: more-hysteresis-always-better
+            short: "No chatter, but the room would swing from chilly to hot."
+            feedback: |
+              **Not quite.** It would never chatter, but the room would cool to 15 °C before the heater came on, then heat to 25 °C before it went off.
+
+              **About 1 °C** is enough.
+        simpler: |
+          A gap just bigger than the wobble.
+        deeper: |
+          Many thermostats let you set this gap. It is sometimes called the **differential** or the **swing**.
+
+  - type: question
+    id: in-the-gap
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A night-light switches **on above 4.7 V** and **off below 4.3 V**.
+
+        It is morning. The LED is **on**, and as the light grows, the sensor's voltage falls to **4.5 V**.
+
+        **What is the LED doing?**
+      hints:
+        - "Has the voltage gone below the off point yet?"
+      options:
+        - id: a
+          text: "Still on. 4.5 V is in the gap, so it keeps its last state."
+          correct: true
+          short: "Inside the gap, nothing changes. It goes off below 4.3 V."
+          feedback: |
+            **Right.** 4.5 V is between the two points. In the gap, the LED keeps whatever it was doing, and it was on. It will go off when the voltage drops below 4.3 V.
+        - id: b
+          text: "Off. 4.5 V is below the 4.7 V on point."
+          misconception: on-point-used-for-both
+          short: "The on point only matters when it is off. To go off, it must pass 4.3 V."
+          feedback: |
+            **Not quite.** 4.7 V is where it turns **on**. To turn **off**, the voltage has to fall below 4.3 V.
+
+            At 4.5 V it is in the gap: **still on**.
+        - id: c
+          text: "Half lit, because 4.5 V is halfway between the two points."
+          misconception: switch-gives-in-between
+          short: "A comparator has no half-way. It keeps its last state."
+          feedback: |
+            **Not quite.** The comparator's output is fully high or fully low. In the gap, it keeps its last state.
+
+            The LED is **still on**.
+      simpler: |
+        In the gap, it stays as it was. It was on.
+      deeper: |
+        This is the "memory" in hysteresis. The same 4.5 V means "on" in the morning and "off" in the evening. Which one depends on where the voltage came from.
+    variants:
+      - kind: choice
+        prompt: |
+          A thermostat switches the heater **on below 19.5 °C** and **off above 20.5 °C**.
+
+          The heater is **off**. The room has cooled to **20.0 °C**.
+
+          **What does the heater do?**
+        hints:
+          - "Has the temperature crossed either switching point?"
+        options:
+          - id: a
+            text: "It comes on. The room is below 20.5 °C."
+            misconception: on-point-used-for-both
+            short: "20.5 °C is where it turns off. It turns on at 19.5 °C."
+            feedback: |
+              **Not quite.** 20.5 °C is the off point. The heater turns on only below 19.5 °C.
+
+              At 20.0 °C it is in the gap: **it stays off.**
+          - id: b
+            text: "It stays off until the room falls below 19.5 °C."
+            correct: true
+            short: "20.0 °C is in the gap, so nothing changes."
+            feedback: |
+              **Right.** 20.0 °C is between the two points. The heater keeps its last state, off, until the room cools below 19.5 °C.
+          - id: c
+            text: "It runs at half power to hold 20.0 °C."
+            misconception: switch-gives-in-between
+            short: "A thermostat only switches on or off."
+            feedback: |
+              **Not quite.** A thermostat only switches. In the gap it keeps its last state.
+
+              **It stays off** until the room falls below 19.5 °C.
+        simpler: |
+          In the gap, no change. It stays off.
+        deeper: |
+          Once on, it will heat the room right up to 20.5 °C before switching off. So the room drifts gently between 19.5 °C and 20.5 °C, and the heater switches only now and then.
+
+  - type: question
+    id: where-hysteresis-comes-from
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A comparator has a large resistor added from its **output** back to its **+ input**. Now it switches on at a higher voltage than it switches off.
+
+        **How does that resistor do it?**
+      hints:
+        - "When the output goes high, which way does the resistor pull the + input?"
+      options:
+        - id: a
+          text: "When the output switches, it nudges the + input further the same way, so the comparator sticks with its decision."
+          correct: true
+          short: "Positive feedback: the output backs up its own decision."
+          feedback: |
+            **Right.** When the output goes high, the resistor pulls the + input up a little, so the sensor must fall further to switch it back. When the output goes low, it pulls the + input down. That is positive feedback, and it makes the two switching points.
+        - id: b
+          text: "It corrects the output, the way negative feedback does, so it settles in the middle."
+          misconception: feedback-always-negative
+          short: "Negative feedback goes to the − input and settles. This goes to + and commits."
+          feedback: |
+            **Not quite.** Feedback to the − input is negative feedback, which corrects and settles. Feedback to the + input does the opposite: it reinforces.
+
+            **It nudges the + input the same way the output went, so the comparator sticks with its decision.**
+        - id: c
+          text: "It smooths away the noise before it reaches the comparator."
+          misconception: hysteresis-is-filtering
+          short: "The wobble still arrives. Hysteresis just ignores it."
+          feedback: |
+            **Not quite.** The wobble still reaches the comparator. The resistor doesn't remove it. It moves the switching point away from it.
+
+            **It nudges the + input the same way the output went, so the comparator sticks with its decision.**
+      simpler: |
+        The output pushes its own input further the way it has already gone. So it sticks.
+      deeper: |
+        Hysteresis turns up far from electronics. A magnet keeps some magnetism after the field that made it is removed. A light switch's spring snaps it fully over rather than letting it rest half way. In each case, what happens next depends on what happened before.
+    variants:
+      - kind: choice
+        prompt: |
+          **Why is the feedback that gives a comparator hysteresis called "positive"?**
+        hints:
+          - "Does it work against the output's change, or with it?"
+        options:
+          - id: a
+            text: "Because it only works with a positive supply."
+            misconception: positive-means-supply
+            short: "It's about direction, not the supply."
+            feedback: |
+              **Not quite.** It works on any supply. "Positive" describes what the feedback does to the output's change.
+
+              **It pushes the input the same way the output just went, so it reinforces the change.**
+          - id: b
+            text: "Because it pushes the input the same way the output just went, so it reinforces the change."
+            correct: true
+            short: "Positive: with the change. Negative: against it."
+            feedback: |
+              **Right.** Positive feedback adds to whatever the output has just done, so the comparator commits. Negative feedback works against the change, so the output corrects itself and settles.
+          - id: c
+            text: "Because it makes the output more positive than the supply."
+            misconception: feedback-raises-output
+            short: "The output still can't go past its supply."
+            feedback: |
+              **Not quite.** Nothing here can push the output beyond its supply. "Positive" is about direction.
+
+              **It pushes the input the same way the output just went, so it reinforces the change.**
+        simpler: |
+          Positive feedback goes with the change. Negative goes against it.
+        deeper: |
+          A microphone held too close to its own speaker howls because of positive feedback: the sound is picked up, made louder, picked up again. In an amplifier that is a fault. In a comparator, a small dose is a cure.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **One threshold flickers when a slow, wobbly input passes through it. Hysteresis gives separate on and off points, and a gap bigger than the wobble stops the flicker.**
+    points:
+      - "Near a single threshold, every small wobble is a crossing, and the output changes each time."
+      - "With hysteresis, the output switches on at the upper point and off at the lower one. In the gap, it keeps its last state."
+      - "The points sit half the hysteresis either side of the threshold. Make the gap a little bigger than the noise, and no bigger."
+      - "A little positive feedback, from the output to the + input, makes the two points."
+    bench:
+      text: |
+        **Add hysteresis to your light-activated switch** from lesson 9.3.2.
+
+        First, find the flicker. Set the potentiometer so the LED is just on the edge, then move your hand slowly over the LDR. Near the switching point you may see the LED stutter or glow faintly as it flickers too fast to see.
+
+        Now add a **100 kΩ** resistor from the LM358's output, pin 1, to its + input, pin 3. That is the positive feedback.
+
+        Move your hand slowly again. The LED should now snap on and snap off, at two slightly different hand positions.
+
+        Want a bigger gap? Try a smaller feedback resistor, such as 47 kΩ. Too small, and it will need much more darkness to come on, and much more light to go off.

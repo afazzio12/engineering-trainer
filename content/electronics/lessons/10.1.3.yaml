@@ -1,0 +1,561 @@
+id: "10.1.3"
+title: "A method for debugging"
+minutes: 6
+goal: Find a fault by method rather than by luck.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: ohms
+      config:
+        mode: hunt
+        points: 7
+        broken: 5
+      caption: "Seven test points joined by six wires. One wire is broken inside."
+    prompt: |
+      Six wires join seven points, P to V. One wire is broken inside its insulation, where you can't see it.
+
+      You have a meter on the continuity setting from lesson 2.2.6: **a beep means an unbroken path between the probes.**
+
+      Testing the wires one at a time could take five or six tests.
+
+      **What is the fewest tests that is always enough to find the broken wire?**
+    options:
+      - { id: a, text: "Five or six. One test per wire, and there is no shortcut." }
+      - { id: b, text: "Three. Each test can clear half of what is left." }
+      - { id: c, text: "One. Put the probes on P and V." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: ohms
+      config:
+        mode: hunt
+        points: 7
+        broken: 5
+    intro: |
+      **Find the broken wire.** Tap a point to touch the red probe to it, then tap another for the black probe.
+
+      This is a resistance test, so the power is off, as lesson 2.2.6 said.
+
+      Try testing a long stretch first, then half of whatever is still in doubt. Count your tests.
+    tasks:
+      - id: beep
+        text: Get a beep
+        event: beep
+        caption: "A beep clears every wire between the probes in one go, however many there are."
+      - id: silence
+        text: Get silence across a stretch
+        event: no-beep
+        caption: "Silence: the break is somewhere between the probes. Next, test half of that stretch."
+      - id: found
+        text: Pin the break down to one wire
+        event: found
+        caption: "Found: silence across a single wire. Halving does it in three tests, plus this one to see it for yourself."
+    responses:
+      b: |
+        **Your guess: three, because each test can clear half of what is left. Correct.**
+
+        Test from P to S, across three wires. A beep clears all three, so the break is in the other half.
+
+        Test from S to U, across two of the remaining three. Silence: it is one of those two. Test S to T: a beep, so the break is from T to U.
+
+        **Don't test one piece at a time. Test across half of what is still in doubt, and let each answer throw half away.**
+      a: |
+        **Your guess: five or six, one test per wire.**
+
+        One at a time works, but it is slow. There is a shortcut. Test from P to S, across three wires. A beep clears all three at once, so the break is in the other half.
+
+        Test from S to U: silence, so it is one of those two. Test S to T: a beep, so the break is from T to U. Three tests.
+
+        **Don't test one piece at a time. Test across half of what is still in doubt, and let each answer throw half away.**
+      c: |
+        **Your guess: one test, from P to V.**
+
+        That test is silent. It tells you there **is** a break, which you already knew, but not where.
+
+        The trick is to test **half**. P to S beeps, which clears three wires. S to U is silent, so it is one of two. S to T beeps, so the break is from T to U. Three tests.
+
+        **Don't test one piece at a time. Test across half of what is still in doubt, and let each answer throw half away.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Power first, then follow the signal"
+    figure:
+      scene: blocks
+      config:
+        layout: nightlight
+        labels: true
+      caption: "The night-light from lesson 10.1.2, with its blocks named."
+    body: |
+      **Think of a garden sprinkler that won't spray.** You don't dig up the hose. First you check that the tap is on. Then you squeeze the hose halfway along: is there water there? If there is, the trouble is further on. If not, it is nearer the tap.
+
+      Faults in circuits are found the same way. Here is the method.
+
+      1. **Say exactly what is wrong.** "The LED stays dark at night" is a start. Does it light if you cover the sensor? Is it on in daylight? The details point somewhere.
+      2. **Check the power first.** Measure the battery, then the voltage where it reaches the circuit. Lesson 3.4.2 did this first, and so should you. A flat battery makes every part look faulty.
+      3. **Follow the signal, block by block.** Measure where one block hands over to the next. Is the voltage what it should be?
+      4. **Halve the search.** Measure in the middle first. For the night-light, that is the comparator's output. High in the dark? Then the input and decision blocks are working, and the fault is in the output block. Low? Then it is before that.
+      5. **Fix the one thing you found, then test again.**
+
+      **Don't start by swapping parts until it works.** It is slow, it can add new faults, and when it does work you still don't know what was wrong. If the real fault is a flat battery, you could swap every part on the board and never fix it.
+    breaks: |
+      A hose carries water in one direction only, from the tap to the sprinkler. Some circuits loop the signal back on itself, so a fault late in the chain can upset an earlier stage. The method still works; you just have to break the loop, or look at both ends of it.
+    simpler: |
+      Check the battery. Then measure in the middle. Keep the half that's wrong, and measure in its middle.
+    deeper: |
+      Experienced builders often add a step 0: **look and smell.** A part that is scorched, swollen or hot to the touch, or a leg that has missed its hole on the breadboard, is often the whole answer. Lesson 2.2.2's advice about a leg one row out still finds a good share of faults.
+
+      Write down each reading as you take it. Halfway through a long search it is easy to forget what you have already cleared.
+
+  - type: teach
+    title: "Halving is the fastest search"
+    figure:
+      scene: ohms
+      config:
+        mode: hunt
+        points: 7
+        broken: 5
+        probes: [4, 6]
+        reveal: true
+      caption: "The break from the experiment, found."
+    body: |
+      Each test splits what is left into two halves: cleared, and still in doubt. If every test splits it evenly, the search shrinks very fast.
+
+      Here is the most tests each way could take:
+
+      - **6 wires:** up to 6 one at a time. **3** by halving.
+      - **16 wires:** up to 16 one at a time. **4** by halving.
+      - **100 wires:** up to 100 one at a time. **7** by halving.
+      - **1,000 wires:** up to 1,000 one at a time. **10** by halving.
+
+      **Doubling the size of the search adds only one test.** That is why halving is worth the small effort of choosing the middle.
+
+      A circuit isn't always a neat row of wires, but the idea is the same. The blocks of lesson 10.1.2 are your halves. Measure where the decision block hands over to the output block, and you have cleared half the circuit, or found the half with the fault in it, with one reading.
+
+      **Each measurement should answer one question: is the fault before this point, or after it?**
+    simpler: |
+      Test the middle. Throw away the good half. Repeat.
+    deeper: |
+      This is called a **binary search**, and it is used far beyond electronics: finding a word in a dictionary, or finding which change to a program broke it. Each answer is a yes or a no, and each one halves what is left.
+
+      Seven tests are enough for 100 wires because 2 × 2 × 2 × 2 × 2 × 2 × 2 = 128, which is more than 100.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: order-the-method
+    question:
+      kind: order
+      prompt: |
+        A circuit you built doesn't work.
+
+        **Put these steps in the order the method takes them.**
+      hints:
+        - "What could make every part look faulty at once?"
+      items:
+        - { id: fix, text: "Fix the fault you found, then test again." }
+        - { id: signal, text: "Follow the signal from the input toward the output." }
+        - { id: power, text: "Measure the supply voltage where it reaches the circuit." }
+        - { id: narrow, text: "Narrow it down to one part, halving each time." }
+      answer: [power, signal, narrow, fix]
+      topLabel: First
+      bottomLabel: Last
+      correct: |
+        **Right.** Power first, because a missing supply makes everything look broken. Then follow the signal, narrow it down by halving, and fix only what you found. Then test again, in case there was more than one fault.
+      recognized:
+        - order: [signal, power, narrow, fix]
+          misconception: power-checked-late
+          feedback: |
+            **Nearly.** Check the power before you follow the signal. With no supply, every block reads wrong, and you could waste a long search before finding the flat battery.
+
+            **Power, signal, narrow down, fix.**
+        - order: [power, signal, fix, narrow]
+          misconception: fixes-before-finding
+          feedback: |
+            **Nearly.** Find the one faulty part before changing anything. Fixing before narrowing it down is just swapping parts by another name.
+
+            **Power, signal, narrow down, fix.**
+      fallback: |
+        **Not quite.** The method goes from the general to the particular.
+
+        1. Check the power, because a missing supply makes everything look broken.
+        2. Follow the signal through the blocks.
+        3. Narrow it down to one part, halving each time.
+        4. Fix that part, then test again.
+      simpler: |
+        Power, signal, narrow it down, fix.
+      deeper: |
+        "Then test again" matters more than it sounds. A circuit that has never worked can have two faults. Fixing one and finding it still dead is not a sign you were wrong, only that the search goes on.
+    variants:
+      - kind: order
+        prompt: |
+          A garden sprinkler gives no water.
+
+          **Put these checks in the order a sensible person makes them.**
+        hints:
+          - "Is there any water to begin with?"
+        items:
+          - { id: replace, text: "Replace the split section of hose." }
+          - { id: middle, text: "Check for water halfway along the hose." }
+          - { id: tap, text: "Check that the tap is turned on." }
+          - { id: half, text: "Check the middle of the half that's still in doubt." }
+        answer: [tap, middle, half, replace]
+        topLabel: First
+        bottomLabel: Last
+        correct: |
+          **Right.** The tap is the power: check it first. Then halve the hose, and halve again, and replace only the section you have found.
+        recognized:
+          - order: [middle, tap, half, replace]
+            misconception: power-checked-late
+            feedback: |
+              **Nearly.** Check the tap first. If it's off, there is no water anywhere in the hose, and every check along it tells you nothing.
+
+              **Tap, middle, half again, replace.**
+        fallback: |
+          **Not quite.** Supply first, then halve the search, then fix.
+
+          **Tap, middle, half again, replace.**
+        simpler: |
+          Tap first. Then halfway. Then halfway again.
+        deeper: |
+          A plumber with a pressure gauge does exactly this on a building's pipes. The gauge plays the part of the multimeter.
+
+  - type: question
+    id: first-measurement
+    question:
+      kind: choice
+      prompt: |
+        Your night-light stays dark in a dark room. You have a multimeter.
+
+        **What should you do first?**
+      hints:
+        - "Which fault would make every block look broken?"
+      options:
+        - id: a
+          text: "Measure the battery, and the voltage where it reaches the circuit."
+          correct: true
+          short: "Power first. A flat or disconnected supply makes everything fail."
+          feedback: |
+            **Right.** If the power is missing, every block fails, and you would be chasing ghosts. It takes one reading to rule it out.
+        - id: b
+          text: "Swap the LED for a new one."
+          misconception: swap-parts-first
+          short: "That is guessing. The LED may be fine."
+          feedback: |
+            **Not quite.** Swapping is guessing. The LED may be fine, and a new one in the same circuit would stay dark too.
+
+            **Measure the power first.**
+        - id: c
+          text: "Replace the comparator. It's the most complicated part, so it's the most likely to fail."
+          misconception: blames-the-complex-part
+          short: "Complicated parts aren't the likeliest to fail. Flat batteries and loose wires are."
+          feedback: |
+            **Not quite.** The likeliest faults are the plainest: a flat battery, a wire one row out, a part in backward. Chips rarely fail on their own.
+
+            **Measure the power first.**
+        - id: d
+          text: "Check each wire with the continuity beeper, starting at the LED."
+          misconception: tests-one-piece-at-a-time
+          short: "That tests one piece at a time, and skips the power."
+          feedback: |
+            **Not quite.** That is a long search one piece at a time, and it starts at the wrong end.
+
+            **Measure the power first.** Then measure in the middle of the circuit.
+      simpler: |
+        Battery first. Always.
+      deeper: |
+        Measure the battery while the circuit is switched on. Lesson 3.3.6 showed that a worn battery can read nearly full with nothing connected, and sag once it has to supply current.
+    variants:
+      - kind: choice
+        prompt: |
+          A door alarm you built makes no sound when the button is pressed.
+
+          **Which check comes first?**
+        hints:
+          - "What does every block need?"
+        options:
+          - id: a
+            text: "The battery's voltage, measured where it reaches the circuit."
+            correct: true
+            short: "Without power, no block can work."
+            feedback: |
+              **Right.** One reading rules out the commonest fault of all. Only then is it worth following the signal from the button onward.
+          - id: b
+            text: "Swap the buzzer, then the transistor, until it works."
+            misconception: swap-parts-first
+            short: "Guessing is slow, and teaches you nothing."
+            feedback: |
+              **Not quite.** That is guessing. If the battery is flat, no number of swaps will fix it.
+
+              **Check the battery's voltage first.**
+          - id: c
+            text: "Measure the voltage across the buzzer."
+            misconception: starts-at-the-output
+            short: "That's later. Power comes first."
+            feedback: |
+              **Not quite.** That is a fine measurement for later, once you know the power is there.
+
+              **Check the battery's voltage first.**
+        simpler: |
+          Check the power before anything else.
+        deeper: |
+          Battery clips are a favorite hiding place for faults. A clip can look firmly on and still not touch one terminal. Measuring at the circuit, not at the battery itself, catches that.
+
+  - type: question
+    id: halving-count
+    question:
+      kind: numeric
+      prompt: |
+        A long chain of **16** wires has one broken somewhere in it.
+
+        You use the continuity beeper and halve the stretch in doubt each time.
+
+        **What is the most tests you could need to find the broken wire?**
+      template: "Most tests needed = {n}"
+      blanks:
+        - { id: n, answer: 4, tolerance: 0 }
+      hints:
+        - "After one test, 8 wires are still in doubt. After two, 4."
+      correct: |
+        **Right: 4.**
+
+        16 → 8 → 4 → 2 → 1. Each test halves what is left, so four tests leave a single wire.
+      recognized:
+        - when: { n: 16 }
+          misconception: tests-one-piece-at-a-time
+          feedback: |
+            **Not quite.** 16 is one test per wire. Halving is much faster.
+
+            16 → 8 → 4 → 2 → 1: **4 tests**.
+        - when: { n: 15 }
+          misconception: tests-one-piece-at-a-time
+          feedback: |
+            **Not quite.** 15 is one wire at a time, with the last one worked out rather than tested. Halving is much faster.
+
+            16 → 8 → 4 → 2 → 1: **4 tests**.
+        - when: { n: 8 }
+          misconception: halves-only-once
+          feedback: |
+            **Not quite.** 8 is what is left after **one** test. Keep halving.
+
+            16 → 8 → 4 → 2 → 1: **4 tests**.
+      fallback: |
+        **Not quite.** Count the halvings: 16 → 8 → 4 → 2 → 1.
+
+        That is **4 tests**.
+      simpler: |
+        Halve 16 until you reach 1, and count the steps.
+      deeper: |
+        Double the chain to 32 wires and it takes only one more test: 5. That is why halving matters most on the biggest searches.
+    variants:
+      - kind: numeric
+        prompt: |
+          A string of **32** decorative lights is wired in a row. One has a broken connection.
+
+          Testing across half of the suspect stretch each time, **what is the most tests you could need?**
+        template: "Most tests needed = {n}"
+        blanks:
+          - { id: n, answer: 5, tolerance: 0 }
+        hints:
+          - "32 → 16 → ..."
+        correct: |
+          **Right: 5.**
+
+          32 → 16 → 8 → 4 → 2 → 1. Five halvings.
+        recognized:
+          - when: { n: 32 }
+            misconception: tests-one-piece-at-a-time
+            feedback: |
+              **Not quite.** 32 is one test per light. Halving is far faster.
+
+              32 → 16 → 8 → 4 → 2 → 1: **5 tests**.
+          - when: { n: 16 }
+            misconception: halves-only-once
+            feedback: |
+              **Not quite.** 16 is what is left after the first test. Keep halving.
+
+              32 → 16 → 8 → 4 → 2 → 1: **5 tests**.
+        fallback: |
+          **Not quite.** Count the halvings: 32 → 16 → 8 → 4 → 2 → 1.
+
+          That is **5 tests**.
+        simpler: |
+          Halve 32 until you reach 1. Count the steps.
+        deeper: |
+          This is exactly how people find the dead bulb in an old-fashioned string of holiday lights, where one failure turns the whole string off.
+
+  - type: question
+    id: good-reading-clears-the-rest
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: blocks
+        config:
+          layout: nightlight
+          labels: true
+      prompt: |
+        Your night-light is dark in a dark room. You measure:
+
+        - The supply: a steady **5 V**. Good.
+        - The comparator's output: **high**, as it should be in the dark.
+
+        **Where is the fault?**
+      hints:
+        - "A good reading clears everything before it."
+      options:
+        - id: a
+          text: "In the output block: the transistor, its resistors or the LED."
+          correct: true
+          short: "The comparator is doing its job, so everything before it is cleared."
+          feedback: |
+            **Right.** A high output in the dark means the input and decision blocks are working. Two readings have cleared three blocks. The fault is in the output block.
+        - id: b
+          text: "In the input block. The light sensor is the likeliest part to fail."
+          misconception: retests-cleared-blocks
+          short: "If the input were wrong, the comparator's output would be wrong too."
+          feedback: |
+            **Not quite.** If the sensor or its resistor were faulty, the comparator would not have the right answer. Its high output proves the input block is working.
+
+            The fault is in the **output block**.
+        - id: c
+          text: "In the comparator. It is high, but maybe not high enough."
+          misconception: doubts-a-good-reading
+          short: "It's high, as it should be. Trust the reading and move on."
+          feedback: |
+            **Not quite.** It is possible, but it is not where the evidence points. The comparator gave the right answer, so move forward.
+
+            The fault is in the **output block**. If nothing there is wrong, you can come back.
+      simpler: |
+        Comparator high: everything up to there is fine. Look after it.
+      deeper: |
+        The next reading would halve the output block. Measure the transistor's base: about 0.7 V says the base resistor is fine and current is flowing. Then check the LED is the right way round, as lesson 6.2.1 warned.
+    variants:
+      - kind: choice
+        prompt: |
+          The night-light's supply reads a steady **5 V**. In a dark room, the voltage from the light-sensing divider is **0.4 V**. It should be well above the comparator's **2 V** threshold.
+
+          **Where should you look next?**
+        hints:
+          - "Which block makes that voltage?"
+        options:
+          - id: a
+            text: "The input block: the light sensor and its resistor."
+            correct: true
+            short: "The divider gives the wrong voltage, and the power is good."
+            feedback: |
+              **Right.** With good power, a wrong voltage from the divider points straight at the divider itself. Perhaps the sensor and resistor are swapped, or the sensor is in the wrong holes.
+          - id: b
+            text: "The comparator. Its job is to deal with that voltage."
+            misconception: blames-the-next-block
+            short: "The comparator gets a wrong input. It is reporting correctly."
+            feedback: |
+              **Not quite.** The comparator is being handed 0.4 V. Its output being low is the right answer to the wrong question.
+
+              Look at the **input block**.
+          - id: c
+            text: "The LED. That's what isn't lighting."
+            misconception: starts-at-the-output
+            short: "The fault shows at the LED, but it starts earlier."
+            feedback: |
+              **Not quite.** The LED is where the fault shows up, not where it starts. The 0.4 V is already wrong before the signal reaches the output.
+
+              Look at the **input block**.
+        simpler: |
+          The divider's voltage is wrong. Look at the divider.
+        deeper: |
+          Swapped divider parts are a classic mistake here. With the sensor on top instead of below, the voltage falls in the dark instead of rising, and the light comes on by day instead.
+
+  - type: question
+    id: why-not-swap
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A friend's circuit stopped working. They swapped the LED. Then the transistor. Then the chip. Still nothing.
+
+        Finally they noticed that the battery clip had come loose.
+
+        **What would the method have done differently?**
+      hints:
+        - "What does the method check first?"
+      options:
+        - id: a
+          text: "Found the loose clip with the very first measurement, and swapped nothing."
+          correct: true
+          short: "Power first would have found it in one reading."
+          feedback: |
+            **Right.** The method checks the supply where it reaches the circuit, before anything else. A loose clip shows up as 0 V there, in one reading.
+        - id: b
+          text: "Nothing. Swapping was a fine method; they were just unlucky."
+          misconception: swap-parts-first
+          short: "No number of swaps fixes a missing supply."
+          feedback: |
+            **Not quite.** It wasn't bad luck. Swapping parts can never fix a fault that isn't in a part.
+
+            The method would have **found the loose clip with the first measurement**.
+        - id: c
+          text: "Swapped the parts in a better order, starting with the chip."
+          misconception: swap-parts-first
+          short: "Any order of swaps misses a loose clip."
+          feedback: |
+            **Not quite.** The order doesn't matter. None of the parts was faulty.
+
+            The method would have **found the loose clip with the first measurement**.
+      simpler: |
+        Check power first. It would have taken one reading.
+      deeper: |
+        Swapping parts has a hidden cost too. Every part pulled out and pushed back in is a new chance to put something in the wrong hole, or backward.
+    variants:
+      - kind: choice
+        prompt: |
+          Someone swaps two parts in a dead circuit, and it starts working.
+
+          **What do they now know about the fault?**
+        hints:
+          - "Which of the two parts was the problem?"
+        options:
+          - id: a
+            text: "Very little. It could have been either part, or just a loose leg that got pushed back in."
+            correct: true
+            short: "A fix by swapping doesn't tell you the cause."
+            feedback: |
+              **Right.** Two parts changed at once, and the act of swapping disturbed other connections too. They don't know which change mattered, so they can't be sure it won't happen again.
+          - id: b
+            text: "Both old parts were faulty."
+            misconception: swap-proves-fault
+            short: "One may have been fine, or neither."
+            feedback: |
+              **Not quite.** Working afterward doesn't prove both were faulty. One might have been fine, or neither, if a loose leg was the cause.
+
+              They know **very little**.
+          - id: c
+            text: "Exactly which part was faulty."
+            misconception: swap-proves-fault
+            short: "Two changes at once can't say which one mattered."
+            feedback: |
+              **Not quite.** They changed two things at once, so they can't tell which one made the difference.
+
+              They know **very little**.
+        simpler: |
+          It works, but they don't know why.
+        deeper: |
+          If you must swap, change one thing at a time and test after each. That turns guessing into a slow form of the method. Measuring is still faster.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Find faults by method, not by luck: check the power first, then follow the signal block by block, halving what is still in doubt each time.**
+    points:
+      - "A flat or loose supply makes everything look broken. One reading rules it out."
+      - "Measure where one block hands over to the next. A good reading clears everything before it."
+      - "Halving is fast: 16 wires take 4 tests, 1,000 take 10."
+      - "Swapping parts until it works is slow, can add faults, and leaves you not knowing what was wrong."
+    bench:
+      text: |
+        **Hunt a fault on purpose.** Build the button-and-transistor LED circuit from lesson 7.3.4 on a 9 V battery, and check that it works.
+
+        Then ask someone to make one fault while you look away: move one leg one row over, turn the LED round, or pull out one wire.
+
+        Find it by method. Set the meter to V. Measure the battery at the circuit first. Then hold the button down and measure in the middle: the transistor's base should be about 0.7 V. Keep halving until you find the fault. Write down each reading as you go.

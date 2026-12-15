@@ -1,0 +1,559 @@
+id: "8.3.6"
+title: "Wall power: respect it"
+minutes: 6
+goal: Explain why beginners power projects from sealed low-voltage adapters and never open wall-powered equipment, switched off or unplugged.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      A table lamp is plugged into the wall, which supplies **120 V or 230 V**, depending on the country. The lamp is switched **off** at the switch on its cord.
+
+      Someone wants to unscrew the lamp's base and look at the wiring inside, leaving it plugged in.
+
+      **Is it safe to touch the wires inside?**
+    options:
+      - { id: a, text: "Yes. With the switch off, no current flows, so nothing inside can hurt you." }
+      - { id: b, text: "No. Some of the wiring inside is still connected to the wall." }
+      - { id: c, text: "Yes, as long as they keep their fingers away from the switch itself." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: sort
+      config:
+        buckets:
+          - { id: fine, label: "Fine: low-voltage side", tone: leaf }
+          - { id: never, label: "Never: wall side", tone: clay }
+        items:
+          - id: adapter-breadboard
+            text: "Powering a breadboard circuit from the cable of a sealed 5 V adapter."
+            bucket: fine
+            why: "The wall voltage stays sealed inside the adapter's case. Only 5 V comes out of the cable, which is as safe to handle as a battery."
+          - id: switched-off-lamp
+            text: "Opening a lamp that is switched off, but still plugged in, to look at its wiring."
+            bucket: never
+            why: "A switch breaks only one wire. Everything between the plug and the switch is still connected to the wall. Switched off doesn't mean safe inside."
+          - id: measure-adapter
+            text: "Measuring the voltage at the end of a sealed 12 V adapter's cable with a multimeter."
+            bucket: fine
+            why: "The cable carries only the low output voltage. The transformer inside keeps it apart from the wall's wires."
+          - id: touch-neutral
+            text: "Touching the neutral wire in a damaged cable, because \"it's only the return wire\"."
+            bucket: never
+            why: "Neutral is normally near 0 V, but a loose connection or a wiring mistake can put the full 120 V or 230 V on it. You can't tell by looking. Treat it like the live wire."
+          - id: unplugged-supply
+            text: "Opening an unplugged computer power supply to look at its big capacitors."
+            bucket: never
+            why: "Unplugging removes the supply, not the charge. Lesson 5.2.5 showed that big capacitors inside can hold a deadly charge for minutes or longer."
+          - id: use-lamp
+            text: "Plugging in a lamp and switching it on."
+            bucket: fine
+            why: "Using equipment the way it was designed is fine. Its case and insulation keep the wall voltage away from you. Respect doesn't mean fear."
+          - id: cut-plug
+            text: "Cutting the plug off an old cable and wiring it to a breadboard project."
+            bucket: never
+            why: "That puts the full 120 V or 230 V straight onto your bench, with nothing sealed and nothing keeping it apart from you."
+          - id: read-label
+            text: "Reading the label on an adapter to check its output voltage before using it."
+            bucket: fine
+            why: "Reading the outside of a sealed case is always fine, and it is a good habit. The label says what comes out of the cable."
+          - id: cracked-adapter
+            text: "Carrying on using an adapter whose case has cracked open."
+            bucket: never
+            why: "The sealed case is what keeps the wall voltage away from your fingers. Once it is broken, stop using the adapter and replace it."
+    intro: |
+      **Nine situations, two piles.** Lesson 2.2.7 said never to work on anything connected to a wall outlet. This sort looks closer at where the line is.
+
+      Take the cards one at a time and decide: is it **fine**, on the low-voltage side, or something to **never** do, on the wall side?
+
+      Each card explains itself once you have chosen.
+    tasks:
+      - id: sorted
+        text: Sort all nine cards
+        event: sorted
+        count: 9
+        caption: "The fine cards all kept the wall voltage sealed away. The never cards all brought it within reach: inside a case, through damage, or onto the bench."
+    responses:
+      b: |
+        **Your guess: no, some of the wiring is still connected to the wall. Correct.**
+
+        A switch breaks only one wire. Everything between the plug and the switch is still joined to the wall, at full voltage, whether the lamp is on or off. That was the lamp card.
+
+        And unplugging isn't the whole answer either. Equipment with big capacitors inside can hold a deadly charge after the plug is out.
+
+        **Switched off doesn't mean safe inside. Nor does unplugged.**
+      a: |
+        **Your guess: yes, because with the switch off no current flows.**
+
+        No current flows through the **bulb**. But a switch breaks only one wire. Everything between the plug and the switch is still joined to the wall, at full voltage. Touch it and the current can flow through you instead. That was the lamp card.
+
+        And unplugging isn't the whole answer either. Equipment with big capacitors inside can hold a deadly charge after the plug is out.
+
+        **Switched off doesn't mean safe inside. Nor does unplugged.**
+      c: |
+        **Your guess: yes, as long as they avoid the switch.**
+
+        The switch isn't the only live part. Everything between the plug and the switch is still joined to the wall, at full voltage, whether the lamp is on or off. That includes wires and connections all through the base. That was the lamp card.
+
+        And unplugging isn't the whole answer either. Equipment with big capacitors inside can hold a deadly charge after the plug is out.
+
+        **Switched off doesn't mean safe inside. Nor does unplugged.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Live, neutral and earth"
+    figure:
+      scene: mains
+      config:
+        show: [socket]
+        tap: true
+      caption: "A wall socket feeding an appliance. Tap each wire, and the fuse or breaker."
+    body: |
+      **Lesson 2.2.7 compared battery work to a wading pool.** You can splash about and come to no harm. Wall power is the **open sea**. It looks calm from the beach, it never runs out, and it can kill you.
+
+      Wall power is **120 V** in North America and **230 V** in Europe and much of the world. Both are far above the 50 V or so that lesson 2.2.7 gave as the edge of safety. Tap each wire in the picture.
+
+      - **Live** (called **hot** in North America) carries the full wall voltage to the appliance. Always dangerous.
+      - **Neutral** carries the current back. At the building's supply it is joined to the earth, so it normally sits near 0 V. **But normally isn't always.** If the neutral comes loose somewhere while an appliance is running, the stretch of neutral between the appliance and the break is joined to live through the appliance. It sits at the full voltage. Wiring mistakes swap live and neutral too. You can't tell by looking, and the colors vary by country.
+      - **Earth** (called **ground** in North America) is a safety path. It joins a metal case to the earth. If a live wire ever touches the case, a huge current rushes down the earth wire and trips the fuse or breaker, so the case can't stay live.
+
+      Lesson 4.3.1 said a fuse or breaker protects the **wiring**, not you. The current that can kill a person is far too small for it to notice. That is why a GFCI outlet, from the same lesson, guards places like bathrooms and kitchens. Many countries call it an **RCD**.
+
+      **Treat the neutral exactly like the live wire. Neither is safe to touch.**
+    breaks: |
+      The sea at least looks rough on a bad day. A wire carrying 230 V looks exactly like one carrying nothing. The danger gives no sign at all, which is why the rules have to be habits.
+    simpler: |
+      Live is always dangerous. Neutral can be just as dangerous, and you can't tell when. Earth is a safety path that helps trip the fuse.
+    deeper: |
+      Why is neutral joined to earth at all? It fixes the wall wiring to the ground's voltage, so the live wire swings a known amount above and below the earth around you. That makes the earth wire's protection work. It also means that touching **live alone** is enough for a shock: the current can return through your feet and the floor.
+
+      The earth wire is only one layer of protection. Many appliances have plastic cases and no earth wire at all. They are **double insulated**: two separate layers of insulation stand between the wall voltage and anything you can touch.
+
+  - type: teach
+    title: "Stay on the low-voltage side"
+    figure:
+      scene: mains
+      config:
+        show: [adapter, unplugged]
+        tap: true
+      caption: "A sealed adapter, and an unplugged appliance with its cover off. Tap the adapter and the capacitor."
+    body: |
+      **The safe way to use wall power on your bench is not to have it there at all.**
+
+      **A sealed low-voltage adapter** is your boundary. It plugs into the wall, and only a few volts come out of its cable. Inside it, a transformer, like the ones in lesson 8.3.1, has two coils that never touch. The low-voltage side has **no wire connection** to the wall's live or neutral. That separation is called **isolation**.
+
+      So the cable is safe twice over. The voltage is low, and there is no path from it back to the wall's wiring. Everything you build stays on that side, just as it does with a battery.
+
+      **Unplugged isn't safe inside either.** The second picture is an unplugged appliance with its cover off. Lesson 5.2.5 showed why it can still be deadly: big capacitors, like the reservoir capacitors of lesson 8.3.4, can stay charged to hundreds of volts long after the plug is pulled.
+
+      So the rules are short:
+
+      - **Power projects from a sealed low-voltage adapter**, or from batteries.
+      - **Never open anything that runs from the wall**: plugged in or unplugged, switched on or off.
+      - **If an adapter's case is cracked**, or a cable's insulation is split, stop using it and replace it.
+      - **Wall wiring is a job for a qualified electrician.**
+
+      **Respect wall power: keep it sealed away, and do all your work on the low-voltage side.**
+    simpler: |
+      Let a sealed adapter turn wall power into a few safe volts. Work only on that side. Never open anything that runs from the wall.
+    deeper: |
+      Buy adapters from a reputable seller, with a recognized safety mark printed on them. A sealed case only protects you if the isolation inside was built properly, and the cheapest unbranded chargers are sometimes not.
+
+      Most modern adapters don't use a big, heavy transformer. They rectify the wall voltage first, then switch it on and off thousands of times a second through a much smaller transformer. The idea is the same: two coils that never touch keep the output isolated. That is also why they have big capacitors inside, charged from the wall.
+    another: |
+      Think of the glass wall of an aquarium. The water on the other side could flood the room, but the glass keeps it where it belongs. You can stand right beside it in perfect safety. You would never take the glass out to get a closer look.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: neutral-is-not-safe
+    question:
+      kind: choice
+      prompt: |
+        A cable's outer covering has split, and the wires inside can be seen. The cable is still plugged in.
+
+        A friend says: "The neutral is the return wire. It's at 0 V, so it's safe to touch."
+
+        **What is right?**
+      hints:
+        - "Is the neutral always at 0 V? What if a connection is loose, or the wiring is wrong?"
+      options:
+        - id: a
+          text: "Treat the neutral as dangerous. A loose connection or a wiring mistake can put the full wall voltage on it."
+          correct: true
+          short: "Neutral is only near 0 V when everything is right, and you can't tell."
+          feedback: |
+            **Right.** Neutral is near 0 V only when every connection is sound and the wiring is correct. A loose neutral or a swapped wire puts the full 120 V or 230 V on it, and it looks exactly the same.
+
+            The safe thing is to touch nothing near the damage, unplug it by its plug, and have the cable or the appliance replaced.
+        - id: b
+          text: "The friend is right. Neutral is joined to earth, so it can never carry a dangerous voltage."
+          misconception: neutral-is-safe
+          short: "It is joined to earth at the supply. Break that link anywhere, and it isn't."
+          feedback: |
+            **Not quite.** Neutral is joined to earth back at the building's supply. If the neutral comes loose between there and here while the appliance is running, the stretch between the appliance and the break is joined to live through the appliance, at full voltage.
+
+            **Treat the neutral as dangerous as the live wire.**
+        - id: c
+          text: "Only the earth wire is dangerous, because it connects to the ground."
+          misconception: earth-wire-is-the-danger
+          short: "Earth is the safety path. Live is the dangerous one, and neutral can be."
+          feedback: |
+            **Not quite.** The earth wire is a safety path that carries current only when something has gone wrong. The live wire is the dangerous one, and the neutral can be just as dangerous.
+
+            **Treat the neutral as dangerous as the live wire.**
+      simpler: |
+        Neutral can carry the full wall voltage when something is wrong. Never touch it.
+      deeper: |
+        Electricians test every wire with a meter before they touch it, even ones they have just switched off themselves. That is the habit of people trained for the job, not a reason to try it.
+    variants:
+      - kind: choice
+        figure:
+          scene: mains
+          config:
+            show: [socket]
+          caption: "A wall socket feeding an appliance through a three-wire cable."
+        prompt: |
+          A wall socket feeds an appliance through three wires: live, neutral and earth.
+
+          **Which wires must be treated as able to give a deadly shock?**
+        hints:
+          - "Two of them carry the current to and from the appliance."
+        options:
+          - id: a
+            text: "Only the live wire."
+            misconception: neutral-is-safe
+            short: "Neutral can carry the full voltage when a connection fails."
+            feedback: |
+              **Not quite.** Live is the obvious one. But a loose neutral or a wiring mistake can put the full wall voltage on the neutral, and you can't tell when.
+
+              **Treat both live and neutral as dangerous.**
+          - id: b
+            text: "Live and neutral, both."
+            correct: true
+            short: "Live always is. Neutral can be, and you can't tell when."
+            feedback: |
+              **Right.** Live always carries the full voltage. Neutral normally sits near 0 V, but a fault can put the full voltage on it. Treat both the same.
+          - id: c
+            text: "None of them, as long as the appliance is switched off."
+            misconception: switched-off-means-safe
+            short: "Switching off breaks one wire. The rest still reaches the wall."
+            feedback: |
+              **Not quite.** The appliance's switch breaks only one wire. The cable from the socket stays connected to the wall either way.
+
+              **Treat both live and neutral as dangerous.**
+        simpler: |
+          Live and neutral. Both.
+        deeper: |
+          In a properly working, earthed appliance, even the earth wire can briefly carry a large current when a fault happens. None of the wires inside a cable are things to touch.
+
+  - type: question
+    id: off-or-unplugged
+    question:
+      kind: choice
+      prompt: |
+        An electric heater has stopped heating. Its owner switches it off at its own switch, but leaves it plugged in, and plans to open the case to see what is wrong.
+
+        **Is that safe?**
+      hints:
+        - "What does the heater's switch actually disconnect?"
+      options:
+        - id: a
+          text: "Yes. Switched off, nothing inside has any voltage."
+          misconception: switched-off-means-safe
+          short: "The switch breaks one wire. Everything before it is still live."
+          feedback: |
+            **Not quite.** The switch breaks only one wire. Everything between the plug and the switch is still connected to the wall, at 120 V or 230 V.
+
+            **It is not safe.** Wall-powered equipment stays closed, switched off or not. A broken heater goes to a repair shop, or gets replaced.
+        - id: b
+          text: "No. The wiring between the plug and the switch is still connected to the wall."
+          correct: true
+          short: "A switch breaks one wire. The rest is still live."
+          feedback: |
+            **Right.** Switching off breaks only one wire. Everything between the plug and the switch is still joined to the wall. Wall-powered equipment stays closed, switched off or not. A broken heater goes to a repair shop, or gets replaced.
+        - id: c
+          text: "Yes, if they only touch parts on the heater's side of the switch."
+          misconception: knows-which-side-is-dead
+          short: "You can't tell which side is which, or which wire the switch breaks."
+          feedback: |
+            **Not quite.** From outside, you can't know which wire the switch breaks, whether the wiring is right, or which parts are on which side. A heater may also have more than one switch inside.
+
+            **It is not safe.** Wall-powered equipment stays closed.
+      simpler: |
+        Switched off isn't disconnected. Leave it closed.
+      deeper: |
+        Even a properly trained person would unplug it first, and then check with a meter. Unplugging is a start, not a finish: some equipment keeps a charge inside afterward.
+    variants:
+      - kind: choice
+        prompt: |
+          A microwave oven has been **unplugged** for an hour. Its owner wants to look inside the case.
+
+          **Is it safe now?**
+        hints:
+          - "Lesson 5.2.5: what can a big capacitor do after the power is gone?"
+        options:
+          - id: a
+            text: "Yes. Unplugged means no power is reaching it."
+            misconception: unplugged-means-safe
+            short: "No power arrives, but the capacitors keep what they had."
+            feedback: |
+              **Not quite.** Unplugging stops more power arriving. It does nothing to the charge already stored. Lesson 5.2.5 said a microwave's capacitor is charged to around 2,000 V.
+
+              **It is not safe.** Leave it closed.
+          - id: b
+            text: "Yes. After an hour, everything inside has drained."
+            misconception: capacitors-drain-quickly
+            short: "Some capacitors hold their charge for far longer than an hour."
+            feedback: |
+              **Not quite.** A bleed resistor can drain a capacitor, but some equipment has none, and a resistor can fail. A capacitor can stay charged for hours or longer.
+
+              **It is not safe.** Leave it closed.
+          - id: c
+            text: "No. Capacitors inside can still hold a deadly charge."
+            correct: true
+            short: "Unplugged removes the supply, not the stored charge."
+            feedback: |
+              **Right.** A microwave's high-voltage capacitor can hold a deadly charge long after unplugging. Nothing about it looks different when it is charged. It stays closed.
+        simpler: |
+          Unplugged isn't empty. Leave it closed.
+        deeper: |
+          A microwave is one of the most dangerous things to open for this reason. Its high-voltage parts also deliver a large current, which makes a shock from them far more harmful than a static spark.
+
+  - type: question
+    id: why-an-adapter
+    question:
+      kind: choice
+      prompt: |
+        A project needs 9 V and will run for days, too long for batteries.
+
+        **Why should it be powered from a sealed 9 V adapter, not wired to the wall?**
+      hints:
+        - "What keeps the adapter's cable apart from the wall's wires?"
+      options:
+        - id: a
+          text: "The wall voltage stays sealed inside the adapter. A transformer keeps the low-voltage side apart from the wall's wires."
+          correct: true
+          short: "Sealed case plus isolation: only a few volts reach the bench."
+          feedback: |
+            **Right.** The dangerous part is sealed in a case you never open. The transformer's two coils never touch, so the cable has no wire connection to the wall. Only 9 V reaches your bench.
+        - id: b
+          text: "The adapter contains a fuse, and a fuse protects you from shocks."
+          misconception: fuse-protects-people
+          short: "Fuses protect wiring. A deadly current is too small to blow one."
+          feedback: |
+            **Not quite.** Lesson 4.3.1 showed that a fuse protects wiring and equipment. A current that can kill you is far too small to blow it.
+
+            **The adapter keeps the wall voltage sealed away, and its transformer keeps the low-voltage side apart from the wall.**
+        - id: c
+          text: "The adapter gives DC, and DC can't give a dangerous shock."
+          misconception: dc-is-always-safe
+          short: "It is the low voltage that makes it safe, not the DC."
+          feedback: |
+            **Not quite.** DC at high voltage can kill just as AC can. What makes the adapter's cable safe is that its voltage is low, and that it is isolated from the wall.
+
+            **The adapter keeps the wall voltage sealed away, and its transformer keeps the low-voltage side apart from the wall.**
+      simpler: |
+        The wall side is sealed away. Only a few isolated volts come out.
+      deeper: |
+        Some adapters carry a symbol of a square inside a square. That marks double insulation: two separate layers between the wall voltage and anything you can touch.
+    variants:
+      - kind: choice
+        prompt: |
+          A sealed adapter plugs into the wall at one end, and has a 5 V cable at the other.
+
+          **Where is it safe to do bench work?**
+        hints:
+          - "Which side carries only a few volts?"
+        options:
+          - id: a
+            text: "Only on the cable side, where the 5 V comes out."
+            correct: true
+            short: "The cable side is low voltage and isolated from the wall."
+            feedback: |
+              **Right.** The cable carries only 5 V, kept apart from the wall by the transformer inside. That is the side for your bench. The wall side stays sealed inside the case.
+          - id: b
+            text: "Inside the case too, once it is unplugged. The adapter is only small."
+            misconception: small-means-safe-inside
+            short: "Small adapters have capacitors charged from the wall too."
+            feedback: |
+              **Not quite.** Even a small adapter has capacitors inside, charged from the wall to well over 100 V. Size has nothing to do with it.
+
+              **Only the cable side** is for bench work.
+          - id: c
+            text: "On either side. The adapter makes everything low voltage."
+            misconception: adapter-makes-wall-side-safe
+            short: "The plug side is still connected to the wall."
+            feedback: |
+              **Not quite.** The adapter only makes its **output** low. The plug side, and everything near it inside the case, is still connected to the wall at 120 V or 230 V.
+
+              **Only the cable side** is for bench work.
+        simpler: |
+          The cable side, only.
+        deeper: |
+          This is the same idea as a battery: the danger is somewhere else, sealed away, and what reaches your bench is a few volts.
+
+  - type: question
+    id: earth-wire-job
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A kettle has a metal case, and its cable has an earth wire joined to that case.
+
+        **What is the earth wire for?**
+      hints:
+        - "What would happen if a live wire inside came loose and touched the metal case?"
+      options:
+        - id: a
+          text: "If a live wire touches the case, it carries a large current away, so the fuse or breaker cuts the power."
+          correct: true
+          short: "It stops a metal case staying live after a fault."
+          feedback: |
+            **Right.** Normally the earth wire carries nothing. If a live wire touches the case, the earth wire gives the current an easy path, a large current flows, and the fuse or breaker cuts the power. The case can't stay live, waiting for someone to touch it.
+        - id: b
+          text: "It carries the current back from the kettle, all the time."
+          misconception: confuses-earth-and-neutral
+          short: "That is the neutral's job. Earth carries current only after a fault."
+          feedback: |
+            **Not quite.** The neutral carries the current back. The earth wire carries nothing at all while everything is working.
+
+            **It gives a fault current a path, so the fuse or breaker cuts the power.**
+        - id: c
+          text: "It makes the kettle safe to open, as long as it is earthed."
+          misconception: earthing-makes-opening-safe
+          short: "It protects the outside of the case, not the inside."
+          feedback: |
+            **Not quite.** The earth wire protects you from a **metal case** that has gone live. Inside, the live and neutral wires are as dangerous as ever.
+
+            **It gives a fault current a path, so the fuse or breaker cuts the power.**
+      simpler: |
+        Earth: the emergency path that makes the fuse blow when a case goes live.
+      deeper: |
+        This only works if the earth connection is sound all the way back to the building's supply. It is one reason old, damaged or adapted plugs are dangerous: the earth may no longer be connected, and nothing would tell you.
+    variants:
+      - kind: choice
+        prompt: |
+          The three wires in a wall socket are live, neutral and earth.
+
+          **Which one carries current only when something has gone wrong?**
+        hints:
+          - "Two of them carry current every time the appliance runs."
+        options:
+          - id: a
+            text: "Earth"
+            correct: true
+            short: "It is a safety path, idle until a fault."
+            feedback: |
+              **Right.** Live and neutral carry the current to and from the appliance whenever it runs. The earth wire stays idle until a fault sends current down it, which trips the fuse or breaker.
+          - id: b
+            text: "Neutral"
+            misconception: neutral-is-safe
+            short: "Neutral carries the return current every time the appliance runs."
+            feedback: |
+              **Not quite.** Neutral carries the current back from the appliance every time it runs, as much as the live wire carries in.
+
+              **Earth** is the one that waits for a fault.
+          - id: c
+            text: "Live"
+            misconception: confuses-live-and-earth
+            short: "Live carries current every time the appliance runs."
+            feedback: |
+              **Not quite.** Live carries the current to the appliance every time it runs.
+
+              **Earth** is the one that waits for a fault.
+        simpler: |
+          Earth. It waits for a fault.
+        deeper: |
+          A GFCI or RCD watches for exactly this kind of leak. It compares the current going out on live with the current coming back on neutral. If they differ, some current is going somewhere else, perhaps through a person, and it cuts the power.
+
+  - type: question
+    id: fuse-or-gfci
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        Someone touches a faulty appliance and gets a shock. The circuit breaker in the panel does **not** trip.
+
+        **Why not?**
+      hints:
+        - "Lesson 4.3.1: who is a breaker there to protect?"
+      options:
+        - id: a
+          text: "A current that can harm a person is far too small for a breaker to notice. Breakers protect the wiring."
+          correct: true
+          short: "Deadly to a person: hundredths of an amp. A breaker: many amps."
+          feedback: |
+            **Right.** A few hundredths of an amp through the chest can stop a heart. A breaker is rated at many amps, hundreds of times more. It guards the wiring against fire. A GFCI or RCD is what guards people.
+        - id: b
+          text: "The breaker must be faulty. A working one always trips on a shock."
+          misconception: fuse-protects-people
+          short: "A working breaker can't tell a shock apart from a small appliance."
+          feedback: |
+            **Not quite.** A healthy breaker wouldn't trip either. To it, the current through a person looks like a small lamp.
+
+            **Breakers protect the wiring. A shock current is far too small for one to notice.**
+        - id: c
+          text: "Breakers only trip on DC, and wall power is AC."
+          misconception: breaker-only-for-dc
+          short: "Breakers work on AC. The current was simply too small."
+          feedback: |
+            **Not quite.** House breakers are made for AC. The current through the person was simply too small.
+
+            **Breakers protect the wiring. A shock current is far too small for one to notice.**
+      simpler: |
+        Breakers protect wires, not people.
+      deeper: |
+        In a house with GFCI or RCD protection, this shock would very likely have been cut off in a fraction of a second. That is why they are fitted where people and water meet.
+    variants:
+      - kind: choice
+        prompt: |
+          A house has two kinds of protection: circuit breakers in the panel, and a GFCI outlet in the bathroom (called an RCD in many countries).
+
+          **Which one is there to protect people from a shock?**
+        hints:
+          - "Which one notices a few thousandths of an amp going missing?"
+        options:
+          - id: a
+            text: "The GFCI or RCD"
+            correct: true
+            short: "It cuts the power when even a little current goes astray."
+            feedback: |
+              **Right.** It compares the current going out with the current coming back. If even a few thousandths of an amp go missing, perhaps through a person, it cuts the power in a fraction of a second.
+          - id: b
+            text: "The circuit breakers"
+            misconception: fuse-protects-people
+            short: "Breakers guard the wiring. They need many amps to trip."
+            feedback: |
+              **Not quite.** Breakers trip at many amps, to stop wiring overheating. A deadly current through a person is far smaller than that.
+
+              **The GFCI or RCD** protects people.
+          - id: c
+            text: "Both equally"
+            misconception: all-protection-is-the-same
+            short: "They do different jobs: wiring, and people."
+            feedback: |
+              **Not quite.** They do different jobs. Breakers guard the wiring. **The GFCI or RCD** guards people.
+        simpler: |
+          GFCI or RCD for people. Breakers for wires.
+        deeper: |
+          Even with a GFCI or RCD, a shock is felt before the power is cut. It makes a shock far less likely to kill. It doesn't make wall power safe to work on.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Wall power, at 120 V or 230 V, can kill. Keep it sealed inside a low-voltage adapter, and never open anything that runs from the wall: switched off or unplugged, it may not be safe inside.**
+    points:
+      - "Live is always dangerous. Neutral can carry the full voltage when something is wrong, so treat it the same."
+      - "Earth is a safety path for metal cases. Fuses and breakers protect wiring. A GFCI or RCD protects people."
+      - "A sealed adapter's transformer isolates its low-voltage cable from the wall. Do all bench work on that side."
+      - "A switch breaks only one wire, and big capacitors keep their charge after unplugging."
+    bench:
+      text: |
+        **Read an adapter's label, without opening anything.** Find a phone charger or another power adapter. Leave it unplugged, and read the small print on its case.
+
+        - **Input**: often something like "100–240 V ~ 50/60 Hz". That means it works on wall power in North America and in Europe. The wavy line means AC.
+        - **Output**: something like "5 V ⎓ 2 A". The straight line over a dashed line means DC. This is all that comes out of the cable.
+        - **A square inside a square**, if there is one: double insulated.
+
+        Work out the most power it can deliver: output volts × output amps.

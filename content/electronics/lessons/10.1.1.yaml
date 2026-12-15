@@ -1,0 +1,657 @@
+id: "10.1.1"
+title: "Reading a datasheet"
+minutes: 6
+goal: Find the handful of numbers that matter on a component's datasheet.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: sheet
+      config:
+        part:
+          name: "NX-2200"
+          description: "NPN switching transistor in a small three-legged plastic case"
+          pins:
+            - { n: 1, name: EMIT }
+            - { n: 2, name: BASE }
+            - { n: 3, name: COLL }
+          absMax:
+            - { id: vce, label: "Collector-emitter voltage", value: 40, unit: V }
+            - { id: ic, label: "Collector current", value: 600, unit: mA }
+            - { id: ptot, label: "Total power", value: 0.5, unit: W }
+          typical:
+            - { id: hfe, label: "Current gain", min: 100, typ: 200, max: 300, unit: "×" }
+            - { id: vcesat, label: "Voltage across it, fully on", typ: 0.2, max: 0.3, unit: V }
+        highlight: [ic]
+      caption: "A one-page datasheet for a made-up transistor. One line is marked."
+    prompt: |
+      Every part comes with a **datasheet**: the maker's page of facts and figures. Lesson 6.1.5 used two lines from a diode's.
+
+      This made-up transistor's datasheet lists **Collector current: 600 mA**, under the heading **Absolute maximum ratings**.
+
+      You want to use it as a switch, as in Chapter 7.
+
+      **What is that 600 mA?**
+    options:
+      - { id: a, text: "The current it is built to run at. Design for about 600 mA." }
+      - { id: b, text: "A limit it must never reach. Design to stay well under it." }
+      - { id: c, text: "The least current it needs before it will switch on." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: sheet
+      config:
+        part:
+          name: "NX-2200"
+          description: "NPN switching transistor in a small three-legged plastic case"
+          pins:
+            - { n: 1, name: EMIT }
+            - { n: 2, name: BASE }
+            - { n: 3, name: COLL }
+          absMax:
+            - { id: vce, label: "Collector-emitter voltage", value: 40, unit: V }
+            - { id: ic, label: "Collector current", value: 600, unit: mA }
+            - { id: ptot, label: "Total power", value: 0.5, unit: W }
+            - { id: tj, label: "Temperature inside the part", value: 150, unit: "°C" }
+          typical:
+            - { id: hfe, label: "Current gain", min: 100, typ: 200, max: 300, unit: "×" }
+            - { id: vcesat, label: "Voltage across it, fully on", typ: 0.2, max: 0.3, unit: V }
+            - { id: vbe, label: "Base voltage, on", min: 0.6, typ: 0.7, max: 0.9, unit: V }
+            - { id: leak, label: "Leakage current, off", max: 50, unit: nA }
+          extra:
+            - { id: pkg, label: "Case", value: "TO-92, three legs" }
+            - { id: code, label: "Ordering code", value: "NX-2200-TR, reel of 2,000" }
+            - { id: mark, label: "Printed on the case", value: "X22" }
+        tap: true
+      caption: "The whole datasheet. Tap any line or leg."
+    intro: |
+      **Here is the whole datasheet.** It has four parts: a drawing of the legs, the **absolute maximum ratings**, the **electrical characteristics**, and some ordering details.
+
+      Hunt for each figure below. Tap the line or leg that answers it.
+    tasks:
+      - id: limit
+        text: Find the most current the collector can ever take
+        event: row-ic
+        caption: "600 mA, under absolute maximum ratings. That is a cliff edge, not a cruising speed."
+      - id: fully-on
+        text: Find the voltage left across it when it is fully on
+        event: row-vcesat
+        caption: "About 0.2 V, and never more than 0.3 V. Lesson 7.1.5 used the same 0.2 V."
+      - id: gain
+        text: Find the least current gain you can count on
+        event: row-hfe
+        caption: "100. One transistor may have 300, but the maker only promises 100."
+      - id: base
+        text: Find the base leg
+        event: pin-2
+        caption: "Leg 2, in the middle, on this part. Lesson 7.1.2 warned that other parts put it elsewhere."
+      - id: skip
+        text: Find the ordering code
+        event: row-code
+        caption: "Handy when you buy the part, and no use for designing. Plenty of a datasheet is like this."
+    responses:
+      b: |
+        **Your guess: a limit it must never reach. Correct.**
+
+        Look at the warning under the heading: **limits only**. Going past any of them can ruin the part.
+
+        The numbers you design with are lower down, under **electrical characteristics**. Those say how the part behaves when it is used properly: a gain of at least 100, and about 0.2 V across it when it is fully on.
+
+        **Absolute maximum ratings are limits to stay well inside, never values to run at.**
+      a: |
+        **Your guess: the current it is built to run at.**
+
+        That is the most common way to misread a datasheet. The heading says **absolute maximum**, and the warning under it says these are limits only. Run it at 600 mA and you are standing right on the edge.
+
+        The numbers you design with are lower down, under **electrical characteristics**: a gain of at least 100, and about 0.2 V across it when it is fully on.
+
+        **Absolute maximum ratings are limits to stay well inside, never values to run at.**
+      c: |
+        **Your guess: the least current it needs to switch on.**
+
+        It is the other end of the scale. The heading says **absolute maximum**, and the warning under it says these are limits only. 600 mA is the most it can ever take.
+
+        What switches it on is a small base current, as lesson 7.1.3 showed. The figures for using it properly are lower down, under **electrical characteristics**.
+
+        **Absolute maximum ratings are limits to stay well inside, never values to run at.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Three things worth reading"
+    figure:
+      scene: sheet
+      config:
+        part:
+          name: "NX-2200"
+          description: "NPN switching transistor in a small three-legged plastic case"
+          pins:
+            - { n: 1, name: EMIT }
+            - { n: 2, name: BASE }
+            - { n: 3, name: COLL }
+          absMax:
+            - { id: vce, label: "Collector-emitter voltage", value: 40, unit: V }
+            - { id: ic, label: "Collector current", value: 600, unit: mA }
+            - { id: ptot, label: "Total power", value: 0.5, unit: W }
+            - { id: tj, label: "Temperature inside the part", value: 150, unit: "°C" }
+          typical:
+            - { id: hfe, label: "Current gain", min: 100, typ: 200, max: 300, unit: "×" }
+            - { id: vcesat, label: "Voltage across it, fully on", typ: 0.2, max: 0.3, unit: V }
+            - { id: vbe, label: "Base voltage, on", min: 0.6, typ: 0.7, max: 0.9, unit: V }
+            - { id: leak, label: "Leakage current, off", max: 50, unit: nA }
+          extra:
+            - { id: pkg, label: "Case", value: "TO-92, three legs" }
+            - { id: code, label: "Ordering code", value: "NX-2200-TR, reel of 2,000" }
+            - { id: mark, label: "Printed on the case", value: "X22" }
+        highlight: [pin-2, vce, ic, hfe, vcesat]
+      caption: "The lines a beginner checks first are marked."
+    body: |
+      **Think of the nutrition label on a box of cereal.** It is packed with numbers. Most days you check three lines and skip the rest.
+
+      A datasheet is the same. Real ones can run to twenty pages, but three things matter first.
+
+      1. **The pin drawing.** Which leg is which. Get this wrong and nothing else matters.
+      2. **Absolute maximum ratings.** The limits. Pass any one, even briefly, and the part can be ruined. **These are not values to run at.** Lesson 4.1.5 kept a resistor to about half its power rating, and lesson 6.1.5 wanted a diode rated about twice what the circuit asks. Treat every line here the same way.
+      3. **Electrical characteristics.** How the part behaves in normal use. **These are the numbers you design with.**
+
+      For this transistor switching a 12 V load:
+
+      - 12 V is well under the 40 V limit. Good.
+      - A load of 300 mA is half the 600 mA limit. Good.
+      - Count on a gain of **100**, the minimum, when you choose the base resistor as in lesson 7.1.4.
+      - Expect about **0.2 V** across it when it is fully on.
+
+      Everything else, such as the case, the ordering code and the marking, can wait until you buy the part.
+    breaks: |
+      A nutrition label looks the same on every box. Datasheets don't. Each maker lays them out differently, uses its own names for the lines, and adds graphs. The three sections are nearly always there, but you may have to hunt for them.
+    simpler: |
+      Pin drawing: which leg is which. Absolute maximum: never go near. Electrical characteristics: design with these.
+    deeper: |
+      Real datasheets use short codes for the lines. This transistor's would read VCEO = 40 V, IC = 600 mA, hFE = 100 to 300 and VCE(sat) = 0.2 V. A search for any code plus "meaning" usually explains it.
+
+      Each figure under electrical characteristics is measured under stated **test conditions**: a certain current, a certain temperature, usually 25 °C. A part that runs hotter, or at a very different current, can behave differently. The graphs further into a real datasheet show how much.
+
+  - type: teach
+    title: "min, typ, max: design for the worst case"
+    figure:
+      scene: sheet
+      config:
+        part:
+          name: "RG-5D"
+          description: "Two-color LED, red and green, 5 mm, with one shared cathode leg"
+          pins:
+            - { n: 1, name: RED }
+            - { n: 2, name: COM }
+            - { n: 3, name: GRN }
+          absMax:
+            - { id: ifmax, label: "Forward current, each color", value: 30, unit: mA }
+            - { id: peak, label: "Peak current, short pulses", value: 100, unit: mA }
+            - { id: vr, label: "Reverse voltage", value: 5, unit: V }
+          typical:
+            - { id: vfred, label: "Forward voltage, red", min: 1.8, typ: 2.0, max: 2.4, unit: V }
+            - { id: vfgrn, label: "Forward voltage, green", min: 2.0, typ: 2.2, max: 2.6, unit: V }
+            - { id: itest, label: "Test current", typ: 20, unit: mA }
+          extra:
+            - { id: lens, label: "Lens", value: "White, diffused" }
+        highlight: [ifmax, vfred, itest]
+      caption: "A made-up LED that glows red, green, or both. Leg 2 is the cathode for both colors."
+    body: |
+      An LED has a datasheet too. This one holds two LEDs in one case, red and green, sharing one cathode leg.
+
+      **The electrical characteristics give three columns: min, typ and max.**
+
+      - **typ**, typical, is what most parts come close to.
+      - **min** and **max** are the maker's promise. Every part falls somewhere between them.
+
+      Lesson 6.2.2 found an LED's resistor with **R = (supply − forward voltage) ÷ current**. The datasheet supplies both numbers:
+
+      - Forward voltage, red: **2.0 V** typical.
+      - Current: the **test current**, 20 mA. That is the current the maker measured it at, a comfortable working point. It is not the 30 mA limit.
+
+      On 5 V: (5 − 2.0) ÷ 0.02 = **150 Ω**, the value lesson 6.2.3 met.
+
+      **Then check the worst case against the limit.** Suppose your LED happens to be at the bottom of its range, 1.8 V. The resistor then gets 3.2 V, and the current is 3.2 ÷ 150 = about 21 mA. That is still well under 30 mA. The design is safe for every LED of this type, not just a typical one.
+
+      **Design with the typical values. Check that the worst case still stays inside the absolute maximum ratings.**
+    simpler: |
+      Use "typ" for the sum. Then try "min" or "max", whichever is worse, and check you are still under the limit.
+    deeper: |
+      For a transistor switch, the worst case is the **least** gain: a low-gain transistor needs the most base current. That is why the first screen said to count on 100, not 200.
+
+      For an LED, the worst case for current is the **lowest** forward voltage, because it leaves the most voltage for the resistor. Always ask which end of the range hurts you.
+
+      A blank in the min or max column means the maker doesn't promise that end. The leakage current of the transistor only has a max: it can be as small as it likes.
+    another: |
+      Think of a bus timetable that says "about 20 minutes, never more than 30". You plan around 20. But if you have a train to catch, you check what happens if it takes the full 30.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: limit-is-not-a-target
+    question:
+      kind: choice
+      prompt: |
+        A friend reads **Collector current: 600 mA** under the absolute maximum ratings of a transistor.
+
+        They plan to switch a motor that draws **600 mA** with it. "It's rated for exactly that," they say.
+
+        **What do you tell them?**
+      hints:
+        - "Read the heading the 600 mA sits under."
+        - "Lessons 4.1.5 and 6.1.5 both left a margin below a part's limit."
+      options:
+        - id: a
+          text: "600 mA is a limit, and that plan runs right at it. Pick a transistor rated for about twice the motor's current."
+          correct: true
+          short: "Absolute maximum is a cliff edge. Leave a margin, about two times."
+          feedback: |
+            **Right.** Absolute maximum ratings are limits, not working values. Running at one leaves no margin at all, and the starting current of a motor is often higher than its running current. A part rated for about 1.2 A or more would run cool and last.
+        - id: b
+          text: "Good plan. A part is meant to be used at its rating."
+          misconception: absolute-max-is-operating-value
+          short: "Absolute maximum means never reach it, not run here."
+          feedback: |
+            **Not quite.** That is the trap the heading warns about. Absolute maximum ratings are **limits**. Run a part right at one and any extra, such as a motor's surge as it starts, pushes it over.
+
+            **Pick a transistor rated for about twice the motor's current.**
+        - id: c
+          text: "It won't work: the transistor needs more than 600 mA to switch on."
+          misconception: absolute-max-is-a-minimum
+          short: "600 mA is the most it can take, not what it needs."
+          feedback: |
+            **Not quite.** The absolute maximum ratings are the most a part can take, not the least it needs. A small base current switches it on, as lesson 7.1.3 showed.
+
+            The real problem is the opposite: the plan runs it **at its limit**. Pick a part rated for about twice the current.
+      simpler: |
+        Absolute maximum = never get there. Choose a part rated well above what you need.
+      deeper: |
+        Motors are a hard case. A motor that is just starting, or held so it can't turn, draws several times its running current. Designers often size a motor's switch for three to five times the running current for that reason.
+    variants:
+      - kind: choice
+        prompt: |
+          An LED's datasheet gives **Forward current, absolute maximum: 30 mA**, and **Test current: 20 mA**.
+
+          **Which current should you choose the LED's resistor for?**
+        hints:
+          - "One of these is a limit. The other is a working point."
+        options:
+          - id: a
+            text: "20 mA, or less. 30 mA is a limit to stay under."
+            correct: true
+            short: "Design at the test current. The absolute maximum is a limit."
+            feedback: |
+              **Right.** 20 mA is a comfortable working current, and it leaves a margin below the 30 mA limit for an LED whose forward voltage is at the low end of its range.
+          - id: b
+            text: "30 mA, to get the most light the LED can give."
+            misconception: absolute-max-is-operating-value
+            short: "30 mA is the cliff edge. Any extra and the LED is damaged."
+            feedback: |
+              **Not quite.** 30 mA is the absolute maximum: a limit, not a target. Lesson 6.2.3 showed that a few percent of resistor tolerance can push the current up, and you would be over the edge.
+
+              **Choose 20 mA or less.** As lesson 6.2.3 found, a little less current costs very little brightness.
+          - id: c
+            text: "25 mA, halfway between the two."
+            misconception: splits-the-difference
+            short: "There is no reason to creep toward the limit."
+            feedback: |
+              **Not quite.** There is no reason to creep toward the limit. The test current is a good working point, and the absolute maximum is a line not to approach.
+
+              **Choose 20 mA or less.**
+        simpler: |
+          The limit is not the target. Use 20 mA.
+        deeper: |
+          The "peak current" line, often 100 mA, is for very short pulses with long gaps between them. It is for special uses such as infrared remote controls, which flash their LEDs hard for a moment.
+
+  - type: question
+    id: resistor-from-the-datasheet
+    question:
+      kind: numeric
+      figure:
+        scene: sheet
+        config:
+          part:
+            name: "RG-5D"
+            description: "Two-color LED, red and green, 5 mm, with one shared cathode leg"
+            pins:
+              - { n: 1, name: RED }
+              - { n: 2, name: COM }
+              - { n: 3, name: GRN }
+            absMax:
+              - { id: ifmax, label: "Forward current, each color", value: 30, unit: mA }
+              - { id: vr, label: "Reverse voltage", value: 5, unit: V }
+            typical:
+              - { id: vfred, label: "Forward voltage, red", min: 1.8, typ: 2.0, max: 2.4, unit: V }
+              - { id: vfgrn, label: "Forward voltage, green", min: 2.0, typ: 2.2, max: 2.6, unit: V }
+              - { id: itest, label: "Test current", typ: 20, unit: mA }
+      prompt: |
+        You want to light the **red** half of this LED from a **9 V** battery.
+
+        Use the typical forward voltage and the test current from the datasheet.
+
+        **What resistor does the sum give?**
+      template: "Resistor = {r}"
+      blanks:
+        - { id: r, answer: 350, tolerance: 2, unit: Ω }
+      hints:
+        - "Lesson 6.2.2: R = (supply − forward voltage) ÷ current."
+        - "Red's typical forward voltage is 2.0 V. The test current is 20 mA, which is 0.02 A."
+      correct: |
+        **Right: 350 Ω.**
+
+        (9 − 2.0) ÷ 0.02 = 7 ÷ 0.02 = 350 Ω. Lesson 6.2.3 would then take the next standard value up, 390 Ω.
+      recognized:
+        - when: { r: 233.3 }
+          misconception: absolute-max-is-operating-value
+          feedback: |
+            **Not quite.** 233 Ω is what you get with 30 mA, the absolute maximum. That would run the LED at its limit.
+
+            Use the test current, 20 mA: (9 − 2.0) ÷ 0.02 = **350 Ω**.
+        - when: { r: 450 }
+          misconception: forgets-forward-voltage
+          feedback: |
+            **Not quite.** 450 is 9 ÷ 0.02. The LED keeps its forward voltage, so the resistor only gets what is left.
+
+            (9 − 2.0) ÷ 0.02 = **350 Ω**.
+        - when: { r: 340 }
+          misconception: uses-the-wrong-color
+          feedback: |
+            **Not quite.** 340 Ω comes from 2.2 V, the green half's forward voltage. The red line says 2.0 V.
+
+            (9 − 2.0) ÷ 0.02 = **350 Ω**.
+        - when: { r: 0.35 }
+          misconception: milliamps-not-converted
+          feedback: |
+            **Nearly.** 0.35 is 7 ÷ 20, with the current left in milliamps. Change 20 mA to 0.02 A first.
+
+            (9 − 2.0) ÷ 0.02 = **350 Ω**.
+      fallback: |
+        **Not quite.** Take the two numbers from the electrical characteristics: red's typical forward voltage, 2.0 V, and the test current, 20 mA = 0.02 A.
+
+        R = (9 − 2.0) ÷ 0.02 = 7 ÷ 0.02 = **350 Ω**.
+      simpler: |
+        9 V minus the LED's 2 V leaves 7 V. Divide by 0.02 A.
+      deeper: |
+        Now the worst-case check. A red LED at the bottom of its range, 1.8 V, leaves 7.2 V for the resistor. With 390 Ω that is 7.2 ÷ 390 = about 18.5 mA: comfortably under the 30 mA limit.
+    variants:
+      - kind: numeric
+        prompt: |
+          A datasheet gives a green LED a typical forward voltage of **2.2 V**, and a test current of **20 mA**. Its absolute maximum current is **30 mA**.
+
+          You will run it from **5 V**.
+
+          **What resistor does the sum give, using the right two figures?**
+        template: "Resistor = {r}"
+        blanks:
+          - { id: r, answer: 140, tolerance: 1, unit: Ω }
+        hints:
+          - "Use the working current, not the limit."
+          - "(5 − 2.2) ÷ 0.02"
+        correct: |
+          **Right: 140 Ω.**
+
+          (5 − 2.2) ÷ 0.02 = 2.8 ÷ 0.02 = 140 Ω. The next standard value up is 150 Ω.
+        recognized:
+          - when: { r: 93.3 }
+            misconception: absolute-max-is-operating-value
+            feedback: |
+              **Not quite.** 93 Ω comes from 30 mA, the absolute maximum. That is a limit, not a working current.
+
+              (5 − 2.2) ÷ 0.02 = **140 Ω**.
+          - when: { r: 250 }
+            misconception: forgets-forward-voltage
+            feedback: |
+              **Not quite.** 250 is 5 ÷ 0.02. Take the LED's 2.2 V off first.
+
+              (5 − 2.2) ÷ 0.02 = **140 Ω**.
+        fallback: |
+          **Not quite.** Use the typical forward voltage and the test current.
+
+          (5 − 2.2) ÷ 0.02 = 2.8 ÷ 0.02 = **140 Ω**.
+        simpler: |
+          5 − 2.2 = 2.8 V for the resistor. Divide by 0.02 A.
+        deeper: |
+          If this LED happens to be at 2.0 V, the low end of its range, then 150 Ω passes (5 − 2.0) ÷ 150 = 20 mA. Still well inside 30 mA.
+
+  - type: question
+    id: which-gain-to-design-with
+    question:
+      kind: choice
+      prompt: |
+        A transistor's datasheet gives its current gain as:
+
+        - min **100**, typ **200**, max **300**
+
+        You are choosing its base resistor, as in lesson 7.1.4.
+
+        **Which gain should you design with?**
+      hints:
+        - "Which transistor would need the most base current: high gain or low?"
+      options:
+        - id: a
+          text: "100, the minimum. Then every one of them will switch fully on."
+          correct: true
+          short: "The worst case for a switch is the lowest gain."
+          feedback: |
+            **Right.** A low-gain transistor needs the most base current. Design for 100 and a typical part, at 200, simply has base current to spare. Lesson 7.1.4 added more on top, aiming for about a tenth of the load current.
+        - id: b
+          text: "200. That is the typical value, so most parts will be fine."
+          misconception: typical-is-guaranteed
+          short: "Most is not all. A part with gain 100 would be only partly on."
+          feedback: |
+            **Not quite.** "Typical" is not a promise. A transistor from the same reel could have a gain of 100, and with a base current sized for 200 it would sit only partly on and run hot, as lesson 7.1.5 showed.
+
+            **Design with 100, the minimum.**
+        - id: c
+          text: "300. The biggest gain needs the smallest base current."
+          misconception: designs-for-the-best-case
+          short: "Only some parts reach 300. Design for the worst."
+          feedback: |
+            **Not quite.** Only the luckiest parts reach 300. Size the base current for that and most transistors would be starved.
+
+            **Design with 100, the minimum.**
+      simpler: |
+        Use the number that makes your job hardest: the smallest gain.
+      deeper: |
+        A gain of 300 is no problem for a switch. The extra base current simply holds the transistor more firmly on. Designing for the worst case means every part works; the better ones just have room to spare.
+    variants:
+      - kind: choice
+        prompt: |
+          An LED's datasheet gives its forward voltage as min **1.8 V**, typ **2.0 V**, max **2.4 V**.
+
+          You have chosen its resistor using 2.0 V, and want to check the current can never pass the limit.
+
+          **Which forward voltage do you check with?**
+        hints:
+          - "The resistor gets what the LED doesn't keep. When does it get the most?"
+        options:
+          - id: a
+            text: "1.8 V. A low forward voltage leaves the most for the resistor, so the current is highest."
+            correct: true
+            short: "Lowest forward voltage = most current. That is the worst case here."
+            feedback: |
+              **Right.** The LED keeps less, so the resistor gets more voltage and passes more current. If the current is still inside the limit at 1.8 V, it is inside it for every LED of this type.
+          - id: b
+            text: "2.4 V. The biggest number is always the worst case."
+            misconception: max-is-always-worst
+            short: "At 2.4 V the current is lowest. That is the safe end."
+            feedback: |
+              **Not quite.** The worst case depends on the job. A higher forward voltage leaves **less** for the resistor, so the current falls.
+
+              **Check with 1.8 V**, where the current is highest.
+          - id: c
+            text: "2.0 V again. It is the typical value."
+            misconception: typical-is-guaranteed
+            short: "The check is for the parts that aren't typical."
+            feedback: |
+              **Not quite.** You already designed with 2.0 V. The check is for the LEDs that come out differently.
+
+              **Check with 1.8 V**, where the current is highest.
+        simpler: |
+          Ask which end makes the current biggest. That is the one to check.
+        deeper: |
+          Worst-case design is a habit, not a single rule. For a transistor switch, the worst gain is the smallest. For an LED's current, the worst forward voltage is the smallest. For a battery, the worst voltage is the one it sags to when nearly flat.
+
+  - type: question
+    id: supply-under-the-voltage-limit
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A transistor's absolute maximum **collector-emitter voltage** is **30 V**. It will switch a load on and off.
+
+        **Which supply for the load is a sensible choice?**
+      hints:
+        - "When the transistor is off, the whole supply sits across it."
+      options:
+        - id: a
+          text: "12 V"
+          correct: true
+          short: "Well under 30 V: a margin of more than two times."
+          feedback: |
+            **Right.** When the transistor is off, the whole supply sits across it, as lesson 7.1.5 showed. 12 V is well under the 30 V limit.
+        - id: b
+          text: "30 V, the voltage it is rated for."
+          misconception: absolute-max-is-operating-value
+          short: "That runs it right at its limit, every time it switches off."
+          feedback: |
+            **Not quite.** 30 V is the absolute maximum: a limit. A supply right at it leaves no margin for the small spikes every real circuit has.
+
+            **12 V** is well inside.
+        - id: c
+          text: "36 V. A little over is fine for a moment."
+          misconception: limits-can-be-passed-briefly
+          short: "Absolute maximum means never, not even for a moment."
+          feedback: |
+            **Not quite.** Absolute maximum means never, not even briefly. Over the limit, the part can break down at once, as lesson 6.1.5 showed for a diode.
+
+            **12 V** is well inside.
+      simpler: |
+        Stay well under the absolute maximum. 12 V against 30 V does that.
+      deeper: |
+        Lesson 7.3.2 showed why the margin matters for coils: switching one off can throw a spike far above the supply. Even with a flyback diode, designers like plenty of room on this line.
+    variants:
+      - kind: choice
+        prompt: |
+          An LED's absolute maximum **reverse voltage** is **5 V**.
+
+          **Which of these would break that limit?**
+        hints:
+          - "Reverse means backward. A backward LED has the whole supply across it, as lesson 6.1.5 said of diodes."
+        options:
+          - id: a
+            text: "Fitting it backward on a 9 V supply."
+            correct: true
+            short: "Backward, it blocks the whole 9 V: over its 5 V limit."
+            feedback: |
+              **Right.** Backward, the LED blocks, and the whole 9 V sits across it. That is nearly twice its 5 V limit.
+          - id: b
+            text: "Fitting it the right way round on a 9 V supply, with a resistor."
+            misconception: confuses-forward-and-reverse-ratings
+            short: "Forward, the LED keeps only about 2 V. The limit is for backward."
+            feedback: |
+              **Not quite.** The right way round, the LED conducts and keeps only about 2 V. The resistor takes the rest. The reverse limit only matters when it is **backward**.
+
+              **Fitting it backward on 9 V** breaks the limit.
+          - id: c
+            text: "Fitting it backward on a 3 V supply."
+            misconception: any-backward-is-over-limit
+            short: "3 V backward is under the 5 V limit. It just stays dark."
+            feedback: |
+              **Not quite.** Backward on 3 V, the LED blocks 3 V. That is under its 5 V limit: it stays dark and comes to no harm.
+
+              **Fitting it backward on 9 V** breaks the limit.
+        simpler: |
+          Reverse voltage matters only when the LED is backward. 9 V is more than 5 V.
+        deeper: |
+          LEDs are weak at blocking compared with ordinary diodes, which commonly stand 50 V or more. If an LED might ever see a large backward voltage, an ordinary diode in series protects it, as lesson 6.3.1 did for a whole circuit.
+
+  - type: question
+    id: what-typical-means
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        An LED's forward voltage is listed as min **1.8 V**, typ **2.0 V**, max **2.4 V**.
+
+        **What does that tell you about the LED in your hand?**
+      hints:
+        - "Which of the three numbers is a promise?"
+      options:
+        - id: a
+          text: "It is somewhere from 1.8 V to 2.4 V, and most likely near 2.0 V."
+          correct: true
+          short: "Min and max are the promise. Typical is the likely value."
+          feedback: |
+            **Right.** The maker promises every part lies between min and max. Typical is where most of them land, but your one could be anywhere in the range.
+        - id: b
+          text: "It is exactly 2.0 V. The other two are for faulty parts."
+          misconception: typical-is-exact
+          short: "Every good part is somewhere in the range."
+          feedback: |
+            **Not quite.** Min and max describe good parts, not faulty ones. Parts vary, as lesson 1.4.5 found with resistors.
+
+            Yours is **somewhere from 1.8 V to 2.4 V**, most likely near 2.0 V.
+        - id: c
+          text: "It is at least 2.0 V. Typical is the lowest it will be."
+          misconception: typical-is-a-minimum
+          short: "The lowest it will be is the min: 1.8 V."
+          feedback: |
+            **Not quite.** The lowest it can be is the **min** column, 1.8 V.
+
+            Yours is **somewhere from 1.8 V to 2.4 V**, most likely near 2.0 V.
+      simpler: |
+        Somewhere between min and max. Probably near typ.
+      deeper: |
+        If two LEDs are wired side by side with no resistor each, the one with the lower forward voltage takes most of the current. That spread from part to part is why lesson 6.2.4 gave each LED in parallel its own resistor.
+    variants:
+      - kind: choice
+        prompt: |
+          A datasheet gives a transistor's **leakage current, off**, with only a **max** of **50 nA** and nothing in the min or typ columns.
+
+          **What does the blank mean?**
+        hints:
+          - "Which end does the maker care about?"
+        options:
+          - id: a
+            text: "The maker only promises it won't be more than 50 nA. Less is fine, however much less."
+            correct: true
+            short: "Only the max is promised, because only too much would hurt."
+            feedback: |
+              **Right.** Leakage is current that sneaks through when the transistor is off. Too much would be a problem; too little never is. So only the max is given.
+          - id: b
+            text: "The datasheet is incomplete, so the part can't be trusted."
+            misconception: blank-means-missing-data
+            short: "A blank means no promise is needed at that end."
+            feedback: |
+              **Not quite.** Blanks are normal. They mean the maker makes no promise at that end, usually because it doesn't matter.
+
+              Here **only the max is promised**: no more than 50 nA.
+          - id: c
+            text: "It leaks exactly 50 nA."
+            misconception: max-is-exact
+            short: "50 nA is the most it can be, not what it is."
+            feedback: |
+              **Not quite.** 50 nA is the most it can be. A real part may leak far less.
+
+              The maker **only promises the max**.
+        simpler: |
+          Only the max matters here, so only the max is given.
+        deeper: |
+          50 nA is 0.00005 mA, far too small to light an LED or to matter in most battery circuits. It is the "off" in an off switch being very nearly perfect.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Absolute maximum ratings are limits, never values to run at. Design with the electrical characteristics, and check that the worst case stays well inside the limits.**
+    points:
+      - "Read three things first: the pin drawing, the absolute maximum ratings, and the electrical characteristics."
+      - "Leave a margin below every limit: about half, as lessons 4.1.5 and 6.1.5 did."
+      - "min and max are the maker's promise. typ is only the likely value."
+      - "Design with the typical value. Then check whichever end of the range hurts you most."
+    bench:
+      text: |
+        **Read a real datasheet.** Search online for the datasheet of the NPN transistor in your kit, such as the 2N2222 or the BC547.
+
+        Find the three things from this lesson: the drawing that names the legs, the absolute maximum collector current, and the least current gain. Hold the transistor the way the drawing shows and name each leg.
+
+        Then do the same for the 1N4007 diode in your kit. Find its maximum forward current and its maximum reverse voltage, the two lines lesson 6.1.5 used.

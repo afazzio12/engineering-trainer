@@ -1,0 +1,623 @@
+id: "9.2.7"
+title: "The inverting amplifier"
+minutes: 6
+goal: Calculate the gain of an inverting amplifier and explain why its output is upside down.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: opamp
+      config:
+        mode: inverting
+        inputs: 1
+        rin: 10000
+        rf: 20000
+        hide: true
+        still: true
+        expect: { out: -2, gain: -2 }
+      caption: "An op-amp wired a new way. The input arrives at the − input, through a resistor."
+    prompt: |
+      Lesson 9.2.6 fed the signal into the **+ input**. This circuit feeds it into the **− input** instead, through a resistor called **Rin**.
+
+      - **Rin** is 10 kΩ. It runs from the input to the − input.
+      - **Rf** is 20 kΩ. It runs from the output back to the − input.
+      - The **+ input** is wired to 0 V.
+      - The supply is +9 V and −9 V.
+
+      This kind of amplifier has a gain of **−2**.
+
+      **A steady 1 V goes in. What comes out?**
+    options:
+      - { id: a, text: "+2 V. The gain is 2, so the output is twice the input." }
+      - { id: b, text: "−2 V. Twice as big, but on the other side of 0 V." }
+      - { id: c, text: "0.5 V. A negative gain makes the signal smaller." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: opamp
+      config:
+        mode: inverting
+        inputs: [-1, -0.5, 0.5, 1]
+        rin: [10000, 20000]
+        rf: [10000, 20000, 50000]
+        start: { input: 0.5, rin: 10000, rf: 20000 }
+        expect:
+          - { out: -1, gain: -2, vminus: 0 }
+          - { rf: 50000, out: -2.5, gain: -5 }
+          - { input: 1, rf: 50000, out: -5, gain: -5 }
+          - { input: -1, out: 2, gain: -2 }
+          - { rin: 20000, out: -0.5, gain: -1 }
+          - { rin: 20000, rf: 10000, out: -0.25, gain: -0.5 }
+      caption: "An inverting amplifier on a +9 V and −9 V supply. Below it, the input and the output drawn as waves."
+    intro: |
+      **Here is that amplifier, with sliders for the input, Rin and Rf.** It starts with 0.5 V in, Rin at 10 kΩ and Rf at 20 kΩ.
+
+      Under the circuit are two little graphs. Treat the input as a wave that swings up and down, reaching the input voltage at its peak. The graph on the right shows what the output does at the same moments.
+
+      Watch the number on the − input as well, marked **virtual ground**.
+    tasks:
+      - id: bigger-rf
+        text: Raise Rf to 50 kΩ
+        event: rf-50000
+        caption: "The bigger Rf is compared with Rin, the bigger the output. With Rin at 10 kΩ and Rf at 50 kΩ, the gain is −5."
+      - id: negative-in
+        text: Set the input to −1 V
+        event: in--1
+        caption: "A negative input gives a positive output. Whatever goes in comes out on the other side of 0 V."
+      - id: bigger-rin
+        text: Raise Rin to 20 kΩ
+        event: rin-20000
+        caption: "A bigger Rin means a smaller gain. With Rin at 20 kΩ and Rf at 10 kΩ, the gain is −0.5: the output is half the size of the input, and still flipped."
+    responses:
+      b: |
+        **Your guess: −2 V, twice as big but on the other side of 0 V. Correct.**
+
+        With 0.5 V in and a gain of −2, the output was −1 V. Raising Rf to 50 kΩ made the gain −5. A negative input came out positive.
+
+        On the graphs, the output wave is the input wave turned upside down: when the input is at its top, the output is at its bottom.
+
+        **The size of the gain says how much bigger. The minus sign says "flipped over".**
+      a: |
+        **Your guess: +2 V.**
+
+        The size was right: twice as big. The sign was not. With 0.5 V in and a gain of −2, the output was **−1 V**. A negative input came out positive.
+
+        On the graphs, the output wave is the input wave turned upside down: when the input is at its top, the output is at its bottom.
+
+        **The size of the gain says how much bigger. The minus sign says "flipped over".**
+      c: |
+        **Your guess: 0.5 V, because a negative gain makes the signal smaller.**
+
+        That is a very common reading of the minus sign, but it is not what it means. With a gain of −2, 0.5 V in gave **−1 V** out: twice as big, and flipped. Raising Rf to 50 kΩ made it −5: five times as big.
+
+        The output only got smaller than the input when Rin was bigger than Rf.
+
+        **The size of the gain says how much bigger. The minus sign says "flipped over".**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "A seesaw: gain = −Rf ÷ Rin"
+    figure:
+      scene: opamp
+      config:
+        mode: inverting
+        inputs: 1
+        rin: 10000
+        rf: 30000
+        still: true
+        expect: { out: -3, gain: -3, vminus: 0 }
+      caption: "Rin 10 kΩ and Rf 30 kΩ: a gain of −3. With 1 V in, −3 V comes out."
+    body: |
+      **Picture a seesaw with its pivot off-center.** The pivot stays put. Push the short end up a little and the long end goes down a lot.
+
+      In this amplifier:
+
+      - The **pivot** is the − input. It stays at 0 V.
+      - The **short arm** is Rin, on the input side.
+      - The **long arm** is Rf, on the output side.
+
+      Push the input up by 1 V and the output goes **down**, by 1 V × (the long arm ÷ the short arm).
+
+      **Gain = −Rf ÷ Rin**
+
+      For the picture: −30 kΩ ÷ 10 kΩ = **−3**. So 1 V in gives 1 × −3 = **−3 V** out.
+
+      The minus sign does not shrink anything. **The number tells you how many times bigger. The minus tells you the output is flipped to the other side of 0 V.**
+
+      Make Rf smaller than Rin and the gain is less than 1, like −0.5. Then the output really is smaller, because the arms say so, not because of the minus.
+    breaks: |
+      A seesaw's pivot is a solid post. Nothing here is wired to hold the − input at 0 V. The op-amp holds it there by moving its output, as the next screen shows. And a real seesaw's arms are lengths you can see, while here the "arms" are resistances.
+    simpler: |
+      Gain = Rf ÷ Rin, with a minus sign to say the output is flipped. 20 kΩ over 10 kΩ: twice as big, upside down.
+    deeper: |
+      Lesson 9.2.6's non-inverting amplifier has a gain of 1 + Rf ÷ Rg, so it can never go below 1. The inverting amplifier can: −0.5, −0.1, whatever the ratio gives. That makes it handy for scaling a signal down as well as up.
+
+      A signal going through two inverting amplifiers in a row is flipped twice, so it comes out the right way up again.
+
+      For audio the flip usually doesn't matter. Your ear can't tell a sound from its upside-down copy.
+    another: |
+      Think of a lever used to lift a rock. Push your end down 10 cm and the rock end rises a few centimeters, the other way. How far it moves depends on where the pivot sits. The inverting amplifier is that lever, with the resistors setting where the pivot is.
+
+  - type: teach
+    title: "The virtual ground"
+    figure:
+      scene: opamp
+      config:
+        mode: inverting
+        inputs: [-2, -1, 1, 2]
+        rin: 10000
+        rf: 20000
+        start: { input: 2 }
+        show: [input, minus, out, current]
+        expect:
+          - { input: 2, out: -4, vminus: 0 }
+          - { input: -2, out: 4, vminus: 0 }
+      caption: "Slide the input. The − input stays at 0 V every time."
+    body: |
+      **Why does the − input sit at 0 V?** The golden rules from lesson 9.2.4 answer it.
+
+      - The + input is wired to 0 V.
+      - With negative feedback, the op-amp moves its output until the two inputs match.
+      - So it moves its output until the − input is at **0 V** too.
+
+      The − input isn't wired to 0 V. The op-amp holds it there. That is why it is called a **virtual ground**: it acts like 0 V without being connected to it.
+
+      **That makes the sums easy.** Take the picture: 2 V in, Rin 10 kΩ, Rf 20 kΩ.
+
+      1. Rin has 2 V at one end and 0 V at the other. Volts ÷ kilohms = milliamps (lesson 1.5.4): 2 ÷ 10 = **0.2 mA** flows through it.
+      2. No current goes into the op-amp's input, so all 0.2 mA carries on through Rf.
+      3. 0.2 mA through 20 kΩ puts 0.2 × 20 = **4 V** across Rf.
+      4. Rf's left end is at 0 V, and the current flows away from it toward the output. So the output is 4 V **below** 0 V: **−4 V**.
+
+      **The − input is held at 0 V, so the same current that Rin takes in, Rf must carry out.** That is where the flip comes from.
+    simpler: |
+      The op-amp keeps the − input at 0 V. Current comes in through Rin, and the output has to pull the same current out through Rf. To pull it, the output must go the other way.
+    deeper: |
+      Follow the steps with letters and you get the gain. The current is Vin ÷ Rin. The output is −(that current × Rf) = −Vin × Rf ÷ Rin. Divide by Vin: gain = −Rf ÷ Rin.
+
+      A side effect: whatever feeds this amplifier sees Rin going to 0 V, so it must supply Vin ÷ Rin of current. The follower of lesson 9.2.5 takes almost none. If the source is delicate, the inverting amplifier loads it and the follower doesn't.
+    another: |
+      Picture a water tank whose level a float valve keeps exactly at one mark. Water pours in through one pipe. However fast it comes in, the valve opens a drain pipe just enough to let the same amount out, so the level never moves. Rin is the inlet, Rf is the drain, and the op-amp is the float valve.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: gain-and-output
+    question:
+      kind: numeric
+      figure:
+        scene: opamp
+        config:
+          mode: inverting
+          inputs: 0.3
+          rin: 2000
+          rf: 10000
+          hide: true
+          expect: { out: -1.5, gain: -5 }
+        caption: "An inverting amplifier: Rin 2 kΩ, Rf 10 kΩ."
+      prompt: |
+        An inverting amplifier has **Rin = 2 kΩ** and **Rf = 10 kΩ**. Its supply is +9 V and −9 V.
+
+        **0.3 V** goes in. **What is the gain, and what comes out?**
+      template: "Gain = {g}, output = {out}"
+      blanks:
+        - { id: g, answer: -5, tolerance: 0.01 }
+        - { id: out, answer: -1.5, tolerance: 0.01, unit: V }
+      hints:
+        - "Gain = −Rf ÷ Rin."
+        - "−10 kΩ ÷ 2 kΩ = −5. Now multiply the input by the gain."
+      correct: |
+        **Right: a gain of −5, and −1.5 V out.**
+
+        Gain = −Rf ÷ Rin = −10 kΩ ÷ 2 kΩ = −5. Output = 0.3 V × −5 = −1.5 V. Five times as big, on the other side of 0 V.
+      recognized:
+        - when: { g: 5 }
+          misconception: drops-the-minus-sign
+          feedback: |
+            **Not quite.** 10 ÷ 2 = 5 is the right size, but this amplifier flips its signal. The gain carries a minus sign: **−5**.
+
+            Then 0.3 V × −5 = **−1.5 V**.
+        - when: { g: -0.2 }
+          misconception: divides-rin-by-rf
+          feedback: |
+            **Not quite.** −0.2 is Rin ÷ Rf, upside down. On the seesaw, the output arm is Rf, and it goes on top: −Rf ÷ Rin = −10 ÷ 2 = **−5**.
+
+            Then 0.3 V × −5 = **−1.5 V**.
+        - when: { g: 6 }
+          misconception: uses-non-inverting-formula
+          feedback: |
+            **Not quite.** 6 is 1 + 10 ÷ 2, the non-inverting formula from lesson 9.2.6. This circuit feeds the − input, and its gain is −Rf ÷ Rin = **−5**.
+
+            Then 0.3 V × −5 = **−1.5 V**.
+        - when: { out: 1.5 }
+          misconception: drops-the-minus-sign
+          feedback: |
+            **Not quite.** The size is right, but a positive input comes out **negative** from this amplifier. 0.3 V × −5 = **−1.5 V**.
+      fallback: |
+        **Not quite.** Gain = −Rf ÷ Rin = −10 kΩ ÷ 2 kΩ = **−5**.
+
+        Output = input × gain = 0.3 V × −5 = **−1.5 V**.
+      simpler: |
+        Rf ÷ Rin = 5. Add the minus: −5. Multiply: 0.3 × −5 = −1.5 V.
+      deeper: |
+        Check against the rails: −1.5 V is well inside −9 V, so nothing clips. With 2 V in, the sum would ask for −10 V, which this supply can't give. Lesson 9.1.4 showed what happens then.
+    variants:
+      - kind: numeric
+        figure:
+          scene: opamp
+          config:
+            mode: inverting
+            inputs: -0.25
+            rin: 5000
+            rf: 40000
+            hide: true
+            expect: { out: 2, gain: -8 }
+          caption: "An inverting amplifier: Rin 5 kΩ, Rf 40 kΩ."
+        prompt: |
+          This inverting amplifier has **Rin = 5 kΩ** and **Rf = 40 kΩ**, on a +9 V and −9 V supply.
+
+          The input is **−0.25 V**. **Work out the gain and the output.**
+        template: "Gain = {g}, output = {out}"
+        blanks:
+          - { id: g, answer: -8, tolerance: 0.01 }
+          - { id: out, answer: 2, tolerance: 0.01, unit: V }
+        hints:
+          - "Gain = −Rf ÷ Rin."
+          - "A negative input times a negative gain gives a positive output."
+        correct: |
+          **Right: a gain of −8, and +2 V out.**
+
+          Gain = −40 kΩ ÷ 5 kΩ = −8. Output = −0.25 V × −8 = +2 V. The input was below 0 V, so the flipped output is above it.
+        recognized:
+          - when: { g: 8 }
+            misconception: drops-the-minus-sign
+            feedback: |
+              **Not quite.** 40 ÷ 5 = 8 is the right size, but the gain carries a minus sign: **−8**.
+
+              Then −0.25 V × −8 = **+2 V**.
+          - when: { g: -0.125 }
+            misconception: divides-rin-by-rf
+            feedback: |
+              **Not quite.** That is Rin ÷ Rf, upside down. The output arm, Rf, goes on top: −40 ÷ 5 = **−8**.
+
+              Then −0.25 V × −8 = **+2 V**.
+          - when: { g: 9 }
+            misconception: uses-non-inverting-formula
+            feedback: |
+              **Not quite.** 9 is 1 + 40 ÷ 5, the non-inverting formula. This circuit's gain is −Rf ÷ Rin = **−8**.
+
+              Then −0.25 V × −8 = **+2 V**.
+          - when: { out: -2 }
+            misconception: output-always-negative
+            feedback: |
+              **Not quite.** The output isn't always negative. It is the input flipped. This input is negative, so the output is **positive**: −0.25 V × −8 = **+2 V**.
+        fallback: |
+          **Not quite.** Gain = −Rf ÷ Rin = −40 kΩ ÷ 5 kΩ = **−8**.
+
+          Output = −0.25 V × −8 = **+2 V**. Minus times minus is plus.
+        simpler: |
+          40 ÷ 5 = 8, so the gain is −8. −0.25 × −8 = +2 V.
+        deeper: |
+          This is the seesaw's other direction. Push the input end down a quarter of a volt and the output end rises 2 V.
+
+  - type: question
+    id: negative-is-not-smaller
+    question:
+      kind: choice
+      figure:
+        scene: opamp
+        config:
+          mode: inverting
+          inputs: 0.3
+          rin: 10000
+          rf: 100000
+          hide: true
+          expect: { out: -3, gain: -10 }
+        caption: "Rin 10 kΩ, Rf 100 kΩ: a gain of −10."
+      prompt: |
+        An inverting amplifier has a gain of **−10**. Its supply is +9 V and −9 V.
+
+        **0.3 V** goes in. **What comes out?**
+      hints:
+        - "The 10 says how many times bigger. The minus says which side of 0 V."
+      options:
+        - id: a
+          text: "−3 V"
+          correct: true
+          short: "Ten times bigger, flipped below 0 V."
+          feedback: |
+            **Right.** 0.3 V × −10 = −3 V. The output is ten times the size of the input, on the other side of 0 V.
+        - id: b
+          text: "0.03 V"
+          misconception: negative-gain-means-smaller
+          short: "That divides by 10. A minus sign flips the signal; it doesn't shrink it."
+          feedback: |
+            **Not quite.** 0.03 V is the input divided by 10. A negative gain doesn't mean "smaller". The 10 still means ten times bigger, and the minus means flipped.
+
+            0.3 V × −10 = **−3 V**.
+        - id: c
+          text: "+3 V"
+          misconception: drops-the-minus-sign
+          short: "Right size, wrong side of 0 V. This amplifier flips its input."
+          feedback: |
+            **Not quite.** The size is right, but this amplifier turns the signal upside down. A positive input comes out negative.
+
+            0.3 V × −10 = **−3 V**.
+        - id: d
+          text: "−0.03 V"
+          misconception: negative-gain-means-smaller
+          short: "Flipped, yes, but the gain's size is 10: ten times bigger, not smaller."
+          feedback: |
+            **Not quite.** You flipped it, which is right, but you also made it ten times smaller. The minus sign only flips. The 10 makes it ten times **bigger**.
+
+            0.3 V × −10 = **−3 V**.
+      simpler: |
+        Multiply by 10, then flip: −3 V.
+      deeper: |
+        Engineers often quote the size alone and say "inverting": "a gain of 10, inverting". It means exactly the same as −10.
+    variants:
+      - kind: choice
+        prompt: |
+          Two inverting amplifiers. One has a gain of **−4**. The other has a gain of **−0.5**.
+
+          **Which one makes its input signal bigger?**
+        hints:
+          - "Ignore the minus signs for a moment. Which number is more than 1?"
+        options:
+          - id: a
+            text: "The one with a gain of −4."
+            correct: true
+            short: "Size 4: four times bigger. Size 0.5: half."
+            feedback: |
+              **Right.** Leave the minus aside and compare the sizes. 4 means four times bigger. 0.5 means half the size. Both flip the signal.
+          - id: b
+            text: "The one with a gain of −0.5. It is the larger number."
+            misconception: compares-negative-numbers-not-sizes
+            short: "−0.5 is nearer zero, but the size of the gain is 0.5: it halves the signal."
+            feedback: |
+              **Not quite.** On a number line −0.5 is higher than −4, but for a gain what matters is the size. 0.5 halves the signal. **The gain of −4** makes it four times bigger.
+          - id: c
+            text: "Neither. A negative gain always makes a signal smaller."
+            misconception: negative-gain-means-smaller
+            short: "The minus only flips the signal. A size of 4 makes it four times bigger."
+            feedback: |
+              **Not quite.** The minus sign means "flipped", not "smaller". **The gain of −4** makes its input four times bigger, upside down.
+        simpler: |
+          Look at the size: 4 is bigger than 1, 0.5 is smaller than 1.
+        deeper: |
+          A gain of −1 keeps the size and only flips. It is called an inverter, and it is a quick way to turn a signal upside down without changing it otherwise.
+
+  - type: question
+    id: virtual-ground-reading
+    question:
+      kind: choice
+      prompt: |
+        A working inverting amplifier: **2 V** goes in through **Rin = 10 kΩ**, **Rf = 20 kΩ**, and the + input is wired to 0 V. The output is **−4 V**.
+
+        A meter measures the voltage on the **− input**, compared with 0 V.
+
+        **What does it read?**
+      hints:
+        - "What does the op-amp do with its output when it has negative feedback?"
+        - "The + input is at 0 V."
+      options:
+        - id: a
+          text: "About 0 V."
+          correct: true
+          short: "The op-amp holds − at the same voltage as +, which is 0 V: the virtual ground."
+          feedback: |
+            **Right.** With negative feedback the op-amp moves its output until its two inputs match. The + input is at 0 V, so it holds the − input at about 0 V too. That is the virtual ground.
+        - id: b
+          text: "2 V, the same as the input."
+          misconception: rin-carries-no-voltage
+          short: "Rin sits between the input and the − input, with 0.2 mA through it: 2 V is lost across it."
+          feedback: |
+            **Not quite.** The input reaches the − input through Rin, and 0.2 mA flows through Rin. All 2 V is across Rin, so the − input end is at **about 0 V**.
+        - id: c
+          text: "−4 V, the same as the output."
+          misconception: minus-input-equals-output
+          short: "That is true of a follower, where the output is wired straight back. Here Rf sits between them."
+          feedback: |
+            **Not quite.** In the follower of lesson 9.2.5 the output is wired straight to the − input. Here Rf sits between them, with 4 V across it. The − input is at **about 0 V**.
+        - id: d
+          text: "−1 V, halfway between the input and the output."
+          misconception: halfway-between
+          short: "The resistors aren't equal, and the op-amp holds − to match +, at 0 V."
+          feedback: |
+            **Not quite.** The op-amp doesn't settle for halfway. It moves its output until the − input matches the + input, which is at 0 V. So the meter reads **about 0 V**.
+      simpler: |
+        + is at 0 V, and the op-amp makes − match it.
+      deeper: |
+        It is not exactly 0 V. The op-amp needs a tiny difference between its inputs to hold the output at −4 V: about 4 V ÷ 100,000, which is 40 millionths of a volt. No ordinary meter would show it.
+    variants:
+      - kind: choice
+        prompt: |
+          In an inverting amplifier, the − input is called a **virtual ground**.
+
+          **Why "virtual"?**
+        hints:
+          - "Is there a wire from the − input to 0 V?"
+        options:
+          - id: a
+            text: "It sits at 0 V without being wired to 0 V. The op-amp holds it there."
+            correct: true
+            short: "No wire: the output moves until − matches +, which is at 0 V."
+            feedback: |
+              **Right.** Nothing connects the − input to 0 V. The op-amp moves its output, through Rf, until the − input matches the + input, which is wired to 0 V.
+          - id: b
+            text: "Inside the chip, the − input is wired to the + input, so it is at 0 V."
+            misconception: inputs-wired-together
+            short: "The inputs aren't joined inside. The output's feedback makes them match."
+            feedback: |
+              **Not quite.** The inputs aren't joined. They match because the op-amp **moves its output until they do**. Without feedback, they could be far apart.
+          - id: c
+            text: "No current flows into the − input, so it has no voltage."
+            misconception: no-current-means-no-voltage
+            short: "No current in doesn't mean 0 V. The 0 V comes from the feedback."
+            feedback: |
+              **Not quite.** "No current flows in" is golden rule 1, and it is true. But a pin can take no current and still sit at any voltage, as the + input of a follower does. The 0 V comes from rule 2: **the op-amp holds − to match +**.
+        simpler: |
+          Not wired to 0 V, but held there by the op-amp.
+        deeper: |
+          If the output can't do its job, the virtual ground disappears. Push this amplifier past its rails and the − input drifts away from 0 V. Lesson 9.2.8 looks at that.
+
+  - type: question
+    id: choose-rf
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        You need an inverting amplifier with a gain of **−10**. Rin is **4.7 kΩ**.
+
+        **Which Rf do you need?**
+      hints:
+        - "Gain = −Rf ÷ Rin, so Rf must be ten times Rin."
+      options:
+        - id: a
+          text: "47 kΩ"
+          correct: true
+          short: "47 ÷ 4.7 = 10, so the gain is −10."
+          feedback: |
+            **Right.** −47 kΩ ÷ 4.7 kΩ = −10. Rf must be ten times Rin.
+        - id: b
+          text: "470 Ω"
+          misconception: divides-rin-by-rf
+          short: "That makes Rf ten times smaller than Rin: a gain of −0.1."
+          feedback: |
+            **Not quite.** 470 Ω is a tenth of Rin. The gain would be −0.47 ÷ 4.7 = −0.1, ten times smaller. Rf must be ten times **bigger**: **47 kΩ**.
+        - id: c
+          text: "42.3 kΩ"
+          misconception: uses-non-inverting-formula
+          short: "That would suit 1 + Rf ÷ Rg = 10, the non-inverting formula."
+          feedback: |
+            **Not quite.** 42.3 kΩ is 9 × 4.7 kΩ, which would give 10 in the non-inverting formula, 1 + Rf ÷ Rg. The inverting gain has no "1 +": −Rf ÷ Rin. Rf = **47 kΩ**.
+        - id: d
+          text: "There is none. The minus sign would need a negative resistor."
+          misconception: negative-gain-needs-negative-part
+          short: "The minus comes from the wiring, not from any part."
+          feedback: |
+            **Not quite.** No part is negative. The minus comes from feeding the − input, which flips the signal. The size comes from the ratio: **47 kΩ** over 4.7 kΩ.
+      simpler: |
+        Ten times 4.7 kΩ: 47 kΩ.
+      deeper: |
+        47 kΩ and 4.7 kΩ are both standard values, which is why designers like ratios of 10 with them.
+    variants:
+      - kind: choice
+        prompt: |
+          An inverting amplifier must have a gain of **−3**. Rf is **30 kΩ**.
+
+          **What should Rin be?**
+        hints:
+          - "Rf ÷ Rin must come to 3."
+        options:
+          - id: a
+            text: "10 kΩ"
+            correct: true
+            short: "30 ÷ 10 = 3."
+            feedback: |
+              **Right.** −30 kΩ ÷ 10 kΩ = −3.
+          - id: b
+            text: "90 kΩ"
+            misconception: divides-rin-by-rf
+            short: "That would make the gain −30 ÷ 90, about −0.33."
+            feedback: |
+              **Not quite.** With Rin at 90 kΩ the gain is −30 ÷ 90, about −0.33: a third, not three times. Rin must be a third of Rf: **10 kΩ**.
+          - id: c
+            text: "15 kΩ"
+            misconception: uses-non-inverting-formula
+            short: "1 + 30 ÷ 15 = 3 is the non-inverting formula. Here −30 ÷ 15 = −2."
+            feedback: |
+              **Not quite.** 15 kΩ would give 3 in the non-inverting formula, 1 + Rf ÷ Rg. Here the gain is −Rf ÷ Rin = −30 ÷ 15 = −2. Rin must be **10 kΩ**.
+        simpler: |
+          30 kΩ ÷ 3 = 10 kΩ.
+        deeper: |
+          Any pair with the same ratio works: 3 kΩ and 1 kΩ, or 300 kΩ and 100 kΩ. Rin also sets how much current the amplifier takes from its source, so it is usually kept at a few kilohms or more.
+
+  - type: question
+    id: current-through-rin
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        An inverting amplifier has **1.5 V** going in, **Rin = 15 kΩ** and **Rf = 30 kΩ**. The output is −3 V.
+
+        **How much current flows through Rin?**
+      template: "Current through Rin = {i}"
+      blanks:
+        - { id: i, answer: 0.1, tolerance: 0.002, unit: mA }
+      hints:
+        - "The − input end of Rin is held at 0 V."
+        - "Volts ÷ kilohms = milliamps."
+      correct: |
+        **Right: 0.1 mA.**
+
+        Rin has 1.5 V at one end and the virtual ground, 0 V, at the other. 1.5 V ÷ 15 kΩ = 0.1 mA. The same 0.1 mA carries on through Rf: 0.1 mA × 30 kΩ = 3 V, which is why the output sits at −3 V.
+      recognized:
+        - when: { i: 0.033 }
+          misconception: adds-rin-and-rf
+          feedback: |
+            **Not quite.** That is 1.5 V ÷ 45 kΩ, as if Rin and Rf were in a row from the input to 0 V. They aren't: the − input between them is held at 0 V. Rin alone has 1.5 V across it.
+
+            1.5 V ÷ 15 kΩ = **0.1 mA**.
+        - when: { i: 0.05 }
+          misconception: uses-rf-for-input-current
+          feedback: |
+            **Not quite.** That is 1.5 V ÷ 30 kΩ, using Rf. The input's current goes through **Rin**: 1.5 V ÷ 15 kΩ = **0.1 mA**.
+      fallback: |
+        **Not quite.** The − input is a virtual ground, so Rin has the whole 1.5 V across it. Volts ÷ kilohms = milliamps: 1.5 ÷ 15 = **0.1 mA**.
+      simpler: |
+        1.5 V across 15 kΩ: 0.1 mA.
+      deeper: |
+        Counting from the output's side gives the same answer: Rf has 0 V at one end and −3 V at the other, and 3 ÷ 30 = 0.1 mA. The two currents must match, because none goes into the op-amp's input.
+    variants:
+      - kind: numeric
+        prompt: |
+          **3 V** goes into an inverting amplifier with **Rin = 6 kΩ** and **Rf = 12 kΩ**.
+
+          **What current flows through Rin?**
+        template: "Current through Rin = {i}"
+        blanks:
+          - { id: i, answer: 0.5, tolerance: 0.005, unit: mA }
+        hints:
+          - "Rin runs from the input to the virtual ground at 0 V."
+        correct: |
+          **Right: 0.5 mA.**
+
+          3 V ÷ 6 kΩ = 0.5 mA. The same current flows through Rf, putting 0.5 × 12 = 6 V across it, so the output is −6 V.
+        recognized:
+          - when: { i: 0.167 }
+            misconception: adds-rin-and-rf
+            feedback: |
+              **Not quite.** That is 3 V ÷ 18 kΩ, adding Rin and Rf. The − input between them is held at 0 V, so Rin alone has the 3 V across it.
+
+              3 ÷ 6 = **0.5 mA**.
+          - when: { i: 0.25 }
+            misconception: uses-rf-for-input-current
+            feedback: |
+              **Not quite.** That is 3 V ÷ 12 kΩ, using Rf. The input's current goes through **Rin**: 3 ÷ 6 = **0.5 mA**.
+        fallback: |
+          **Not quite.** Rin has 3 V at the input end and 0 V at the virtual ground. 3 V ÷ 6 kΩ = **0.5 mA**.
+        simpler: |
+          3 V across 6 kΩ: 0.5 mA.
+        deeper: |
+          Whatever feeds this amplifier must supply that 0.5 mA. A follower would take almost nothing from the same source.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **An inverting amplifier's gain is −Rf ÷ Rin. The number says how many times bigger; the minus says the output is flipped to the other side of 0 V.**
+    points:
+      - "The signal goes in through Rin to the − input. Rf feeds the output back. The + input goes to 0 V."
+      - "The op-amp holds the − input at 0 V: a **virtual ground**. Rin and Rf carry the same current."
+      - "A negative gain does not mean smaller. Only Rf being smaller than Rin makes the output smaller."
+    bench:
+      text: |
+        **Build an inverting amplifier.** In the app or with real parts. You need two 9 V batteries with clips, a general-purpose op-amp chip, a 10 kΩ and a 20 kΩ resistor, one AA cell, a multimeter and a breadboard. Check your op-amp's datasheet for which pin is which.
+
+        1. Join the first battery's − to the second battery's +. That joint is your 0 V. The free + is +9 V, and the free − is −9 V. Wire them to the op-amp's supply pins.
+        2. Wire the + input to 0 V.
+        3. Wire the 20 kΩ resistor (Rf) from the output to the − input.
+        4. Wire the 10 kΩ resistor (Rin) from the − input to the AA cell's +. Wire the cell's − to 0 V.
+
+        Measure the output against 0 V. Expect about −3 V: 1.5 V × −2. Measure the − input: about 0 V. Turn the cell round and the output should be about +3 V.

@@ -1,0 +1,618 @@
+id: "8.1.1"
+title: "DC and AC"
+minutes: 6
+goal: Tell a steady one-way supply from one that keeps reversing, and say what the charges do in each.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      A battery pushes the charges in a wire **one way, all the time**.
+
+      The supply in a wall outlet is different. Its push **reverses**. It goes one way, then the other, and back again: a full back-and-forth 60 times every second in North America, and 50 times in much of the rest of the world.
+
+      A lamp runs on wall power all evening.
+
+      **By the end of the evening, how far has a charge in the lamp's cord traveled?**
+    options:
+      - { id: a, text: "Many miles. It came all the way from the power station." }
+      - { id: b, text: "Round and round the lamp's circuit, many times." }
+      - { id: c, text: "Almost nowhere. It only shuffled back and forth where it was." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: acdc
+      config:
+        start: dc
+        highlight: true
+      caption: "A loop of wire with a lamp. One charge is drawn red, with a mark where it started. All the motion is slowed right down so you can see it."
+    intro: |
+      **Here is a loop of wire with a lamp in it.** The dots are the charges in the wire. One of them is red, and a mark shows where it started.
+
+      The buttons switch the source between **DC**, one-way like a battery, and **AC**, which keeps reversing like the wall's supply. The graph underneath shows the push against time.
+
+      Watch the red charge on each for a few seconds.
+    tasks:
+      - id: watch-dc
+        text: Watch the red charge on DC for a few seconds
+        event: watched-dc
+        caption: "On DC the red charge leaves its mark behind and keeps going round the loop, always the same way. The lamp is lit."
+      - id: watch-ac
+        text: Switch to AC and watch the red charge for a few seconds
+        event: watched-ac
+        caption: "On AC the red charge swings back and forth and never gets far from its mark. The lamp is still lit."
+    responses:
+      c: |
+        **Your guess: almost nowhere, only shuffling back and forth. Correct.**
+
+        On AC the red charge swung out and came back, again and again. It never got far from its mark, however long you watched.
+
+        On DC it was different: the red charge kept going round the loop.
+
+        Yet the lamp was lit both times. **With AC the charges go nowhere, and the energy still arrives.**
+      a: |
+        **Your guess: many miles, all the way from the power station.**
+
+        That is how it is often pictured. But on AC the red charge swung out and came back, again and again. It never got far from its mark.
+
+        The charges in the lamp's cord were in the cord all along, and they stay there. What comes from the power station is the push.
+
+        Yet the lamp was lit. **With AC the charges go nowhere, and the energy still arrives.**
+      b: |
+        **Your guess: round and round the lamp's circuit.**
+
+        That is what happened on DC: the red charge kept going round the loop. On AC it didn't. It swung out and came back, again and again, and never got far from its mark.
+
+        Yet the lamp was lit both times. **With AC the charges go nowhere, and the energy still arrives.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "One way, or back and forth"
+    figure:
+      scene: acdc
+      config:
+        start: ac
+        highlight: true
+      caption: "The same loop. Switch between DC and AC and compare the graphs of the push."
+    body: |
+      There are two kinds of supply.
+
+      - **DC, direct current.** The push is always the same way. The charges drift steadily round the loop. A battery gives DC. Every circuit in this course so far has run on it.
+      - **AC, alternating current.** The push keeps reversing. The charges drift one way, slow down, stop, and drift back. The wall outlet gives AC.
+
+      The graph under the picture shows the difference. For DC the push is a flat line. For AC it is a wave, above zero and then below.
+
+      **Think of a saw.** The blade goes back and forth. It never travels anywhere: after a hundred strokes it is right where it began. Yet it cuts the wood, because the work is done by the moving, not by getting somewhere.
+
+      A lamp is the same. Its filament heats up because charges are moving through it, bumping into its atoms. Lesson 1.1.1 said that each bump hands a little energy to the metal. A bump is a bump whichever way the charge is going.
+
+      **DC pushes one way. AC keeps reversing. Both can light a lamp.**
+    breaks: |
+      Many saws cut on only one of their two strokes: the other stroke is just bringing the blade back. A lamp on AC heats on both. The current through it is just as strong going one way as the other.
+
+      There is one moment in each reversal when the push is zero and nothing moves. The filament stays hot through that moment, so you don't see the lamp flicker.
+    simpler: |
+      DC: the push is one way, always. AC: the push goes one way, then the other, over and over.
+
+      A lamp lights either way, because the charges are moving through it either way.
+    deeper: |
+      The wall's supply reverses smoothly, not with a jolt. Its push rises to a top, falls through zero, rises to a top the other way, and comes back. Lesson 8.1.2 looks at the shape of that wave and how to measure it.
+
+      Wall power runs at **120 V**, going back and forth 60 times a second, in North America. Europe and much of the rest of the world use **230 V**, 50 times a second. For a voltage that is always changing, a figure like "230 V" needs explaining. Lesson 8.1.3 does that.
+
+      Why use AC at all? Mainly because its voltage is easy to raise and lower with a simple part, which makes it cheap to send over long distances. Section 8.3 comes back to this.
+    another: |
+      Think of the water loop from lesson 1.3.1: a pipe full of water with a pump. A DC pump pushes the water round and round.
+
+      Now picture a pump that pushes, stops, and pulls, over and over. The water sloshes back and forth in the pipe. A paddle wheel in the pipe would still be shoved, one way and then the other. Work gets done even though no water goes round.
+
+  - type: teach
+    title: "The electrons don't come from the power station"
+    body: |
+      Lesson 1.1.1 showed that a wire is already full of charges, all the way along. When a battery pushes, the charges everywhere in the wire start to move at once.
+
+      It also said how slowly they go: in an ordinary wire, **less than a millimeter each second**. What travels fast is the **push**, passed along the wire at close to the speed of light.
+
+      Now apply that to AC. The push goes back and forth 60 or 50 times a second. Each charge has a small fraction of a second to drift one way before it is pushed back. At less than a millimeter a second, it gets **a tiny fraction of a millimeter** before it turns round: about a few thousandths of a millimeter, far less than the width of a hair.
+
+      So the charges in your lamp's cord were in the cord when it was made, and they will still be there when it is thrown away. **The power station sends a push, not charges.**
+
+      Lesson 1.2.2 showed a bicycle chain carrying energy one way while the links went round and round. AC goes one step further: the energy goes one way, from the power station to your lamp, and the charges don't even go round. They just shuffle.
+
+      **With AC the charges stay where they are. The energy still travels to the lamp.**
+
+      One firm rule goes with this chapter: **nothing in this course involves working on wall power.** Anything that needs an AC source is done on the app's virtual bench. Real parts stay at battery voltages.
+    simpler: |
+      The charges in a wire never leave it. The power station pushes them back and forth, and that push carries the energy to your lamp.
+    deeper: |
+      Where exactly is the energy, if not in the charges? Lesson 1.2.2 mentioned the answer physicists give: it travels in the electric and magnetic fields around the wires. For DC and AC alike, the accounting comes out the same as "the push carries the energy".
+
+      Even on DC, the charges that pass through the lamp come back round to the battery. The energy is used up. The charges never are.
+
+  - type: teach
+    title: "Which sources give which?"
+    figure:
+      scene: sort
+      config:
+        buckets:
+          - { id: dc, label: "DC: one way", tone: leaf }
+          - { id: ac, label: "AC: back and forth", tone: glow }
+        items:
+          - id: aa
+            text: "An AA battery in a TV remote."
+            bucket: dc
+            why: "Every battery gives DC. Its chemicals push charge out of one end only, so the push never reverses."
+          - id: outlet
+            text: "A wall outlet."
+            bucket: ac
+            why: "The wall gives AC: back and forth 60 times a second in North America, 50 in much of the rest of the world. Never work on it."
+          - id: usb
+            text: "The USB end of a phone charger's cable."
+            bucket: dc
+            why: "The charger takes AC from the wall and turns it into steady DC for the phone. Section 8.3 shows how that is done."
+          - id: solar
+            text: "A solar panel in sunlight."
+            bucket: dc
+            why: "Light knocks charges loose inside the panel and they are always pushed the same way out. A solar panel gives DC."
+          - id: dynamo
+            text: "A dynamo in a bicycle's front hub, powering its lamp."
+            bucket: ac
+            why: "Inside, magnets spin past coils of wire. Each magnet pushes one way as it comes and the other way as it goes, so the output keeps reversing: AC."
+          - id: car
+            text: "A car battery."
+            bucket: dc
+            why: "A battery again, so DC. A car's electrics run on DC."
+      caption: "Six sources. Take each card and decide: DC or AC?"
+    body: |
+      **Sort the six cards.** For each source, ask one question: does its push always go the same way, or does it keep reversing?
+
+      Two rules of thumb help:
+
+      - **Anything with chemicals or sunlight doing the pushing gives DC.** Batteries and solar panels.
+      - **Anything with something spinning inside gives AC.** The generators at power stations and the dynamo on a bike both work by turning magnets past coils of wire.
+
+      A charger sits between the two. It takes AC in from the wall and gives DC out.
+
+      **Almost every electronic gadget runs on DC inside, even when it plugs into the wall.**
+    simpler: |
+      Batteries and solar panels: DC. Wall outlets and spinning generators: AC. A charger turns the wall's AC into DC.
+    deeper: |
+      A car is a mix. Its engine spins a generator called an alternator, and as the name says, that makes AC. The alternator has diodes built in that turn the output into DC before it reaches the battery. Chapter 6 showed diodes letting current through one way only. Section 8.3 puts that to work.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: electrons-from-the-station
+    question:
+      kind: choice
+      prompt: |
+        A friend says: *"The power station makes electrons and sends them down the power lines. They come out of the outlet and light my lamp."*
+
+        **What actually happens to the charges in the lamp's cord?**
+      hints:
+        - "Think of the red charge on AC. Did it ever get far from its mark?"
+      options:
+        - id: a
+          text: "They stay in the cord, shuffling back and forth. The power station sends the push, not the charges."
+          correct: true
+          short: "On AC each charge only shuffles. The push, and the energy, are what travel."
+          feedback: |
+            **Right.** The charges in the cord were there all along, as lesson 1.1.1 showed for any wire. On AC they move a tiny distance one way, then back. What comes from the power station is the push, and the push carries the energy.
+        - id: b
+          text: "Your friend is right, and the electrons make the trip at nearly the speed of light."
+          misconception: charges-travel-from-the-station
+          short: "The push travels that fast. Each charge drifts less than a millimeter a second."
+          feedback: |
+            **Not quite.** Something does travel at nearly the speed of light: the **push**. The charges themselves drift less than a millimeter a second, as lesson 1.1.1 said, and on AC they swing back and forth 60 or 50 times a second.
+
+            So **they stay in the cord, shuffling back and forth.**
+        - id: c
+          text: "They do come from the power station, but slowly. Tonight's electrons set off days ago."
+          misconception: ac-charges-creep-toward-the-house
+          short: "On AC there is no steady creep. Each charge comes back to where it started."
+          feedback: |
+            **Not quite.** That would make sense for DC, where the charges do drift slowly one way. On AC the push keeps reversing, so each charge goes out and comes back. There is no overall creep in either direction.
+
+            The charges **stay in the cord, shuffling back and forth.**
+        - id: d
+          text: "They flow into the lamp and are used up there to make light."
+          misconception: lamp-uses-up-charges
+          short: "A lamp uses energy, not charges. Lesson 1.2.2."
+          feedback: |
+            **Not quite.** Lesson 1.2.2 showed that a lamp takes energy from the charges, never the charges themselves. That is true on AC too.
+
+            The charges **stay in the cord, shuffling back and forth.** Only the energy is used.
+      simpler: |
+        The charges stay put and shuffle. The push comes from the power station.
+      deeper: |
+        Between the power station and your house there are usually several transformers. Section 8.3 shows that a transformer passes energy from one coil to another with no wire joining them at all. So no charge could make that whole trip even in principle.
+    variants:
+      - kind: choice
+        prompt: |
+          A kitchen lamp runs on AC all day long.
+
+          **At the end of the day, where is a typical electron that was in the lamp's cord this morning?**
+        hints:
+          - "On AC the push keeps reversing. Where does that leave a charge after many reversals?"
+        options:
+          - id: a
+            text: "Still in the cord, within a tiny fraction of a millimeter of where it began."
+            correct: true
+            short: "On AC it swings out and back, all day, and ends up where it started."
+            feedback: |
+              **Right.** Each reversal brings the electron back. After a whole day of swinging, it has gone nowhere, yet the lamp has been lit the whole time.
+          - id: b
+            text: "Miles away, back at the power station."
+            misconception: charges-travel-from-the-station
+            short: "No charge makes that trip. The push and the energy are what travel."
+            feedback: |
+              **Not quite.** Charges don't travel between the power station and the house. The power station sends a push, which carries the energy.
+
+              The electron is **still in the cord, within a tiny fraction of a millimeter of where it began.**
+          - id: c
+            text: "Inside the lamp's bulb, where it was used up."
+            misconception: lamp-uses-up-charges
+            short: "Lamps use energy, not charges."
+            feedback: |
+              **Not quite.** Lesson 1.2.2 showed that a lamp takes energy from the charges, not the charges themselves.
+
+              The electron is **still in the cord, within a tiny fraction of a millimeter of where it began.**
+          - id: d
+            text: "Somewhere else round the loop, after going round it many times."
+            misconception: ac-charges-circulate-like-dc
+            short: "That is DC. On AC the charge keeps coming back."
+            feedback: |
+              **Not quite.** On DC a charge does drift slowly round the loop. On AC the push reverses before the charge can get anywhere, so it swings out and back.
+
+              It is **still in the cord, within a tiny fraction of a millimeter of where it began.**
+        simpler: |
+          Back and forth all day ends where it began.
+        deeper: |
+          This is the same as the red charge in the picture, only far faster and over a far smaller distance: 60 or 50 swings a second, each a few thousandths of a millimeter.
+
+  - type: question
+    id: why-the-lamp-still-lights
+    question:
+      kind: choice
+      prompt: |
+        On AC, the charges in a lamp's filament only move back and forth. None of them ever arrives anywhere.
+
+        **Why does the lamp still light?**
+      hints:
+        - "Think of the saw. Why does it cut, if the blade never goes anywhere?"
+      options:
+        - id: a
+          text: "The charges are moving through the filament, and moving charges heat it whichever way they go."
+          correct: true
+          short: "The heat comes from the moving, not the arriving. Like a saw."
+          feedback: |
+            **Right.** The filament heats up because charges bump into its atoms as they move, and a bump hands over energy whichever way the charge is going. Like a saw, the work is done by the moving.
+        - id: b
+          text: "It only lights on the half of each swing when the charges go the right way."
+          misconception: ac-only-works-half-the-time
+          short: "A lamp doesn't have a right way. Both directions heat it."
+          feedback: |
+            **Not quite.** A filament is just a thin wire. Charges heat it as they move through it in either direction.
+
+            The lamp lights because **moving charges heat the filament whichever way they go.**
+        - id: c
+          text: "The charges do creep slowly forward overall. That creep carries the energy."
+          misconception: ac-has-hidden-drift
+          short: "On AC there is no overall creep. Each charge comes back."
+          feedback: |
+            **Not quite.** On AC each charge swings out and comes back. There is no creep in either direction, and none is needed.
+
+            The lamp lights because **moving charges heat the filament whichever way they go.**
+        - id: d
+          text: "If the charges only jiggle, no energy can arrive. It must be using energy stored in the bulb."
+          misconception: jiggling-charges-carry-no-energy
+          short: "A lamp stores almost no energy. It goes dark the moment it is unplugged."
+          feedback: |
+            **Not quite.** A bulb stores next to nothing: unplug it and it goes dark at once. The energy arrives all the time, carried by the push.
+
+            The lamp lights because **moving charges heat the filament whichever way they go.**
+      simpler: |
+        Moving either way heats the filament. The charges don't need to get anywhere.
+      deeper: |
+        The heating is the same in both directions because it depends on how hard the charges are pushed through, not on which way. Lesson 8.1.3 uses exactly this to say how much heating an AC supply gives, compared with steady DC.
+    variants:
+      - kind: choice
+        prompt: |
+          Someone says: *"AC can't deliver any energy. After each back-and-forth, the charges are right where they started, so nothing has really happened."*
+
+          **Which reply is best?**
+        hints:
+          - "After a hundred strokes, a saw blade is right where it started. Has nothing happened to the wood?"
+        options:
+          - id: a
+            text: "A saw blade also ends where it started, and the wood is still cut. The charges do work as they move."
+            correct: true
+            short: "Ending where you started doesn't mean nothing was done."
+            feedback: |
+              **Right.** Each time the charges move through the filament, in either direction, they heat it. Ending up back at the start doesn't undo that, any more than it uncuts the wood.
+          - id: b
+            text: "They're right. That's why lamps need DC to work."
+            misconception: jiggling-charges-carry-no-energy
+            short: "Lamps work on AC every day. The moving does the work."
+            feedback: |
+              **Not quite.** Lamps on AC light every evening, in every house. Charges heat a filament whenever they move through it.
+
+              The best reply: **a saw blade also ends where it started, and the wood is still cut.**
+          - id: c
+            text: "They're wrong, because the charges creep slowly forward with each swing."
+            misconception: ac-has-hidden-drift
+            short: "There is no forward creep on AC, and none is needed."
+            feedback: |
+              **Not quite.** The charges really do end each swing where they started. That part of the claim is true. The mistake is thinking that means nothing happened.
+
+              The best reply: **a saw blade also ends where it started, and the wood is still cut.**
+        simpler: |
+          Coming back to the start doesn't undo the work done on the way.
+        deeper: |
+          Swinging a skipping rope warms your arms even though the rope ends where it started. Work is done whenever something is pushed through a distance, whichever way it goes.
+
+  - type: question
+    id: which-source-is-ac
+    question:
+      kind: choice
+      prompt: |
+        **Which of these gives AC?**
+      hints:
+        - "Batteries and solar panels give DC. Which source has something spinning in it, or comes from one?"
+      options:
+        - id: a
+          text: "A wall outlet."
+          correct: true
+          short: "The wall's push goes back and forth 60 or 50 times a second."
+          feedback: |
+            **Right.** The wall outlet gives AC. It is fed by spinning generators at the power station, and its push goes back and forth 60 times a second in North America and 50 in much of the rest of the world.
+        - id: b
+          text: "The USB socket on a laptop."
+          misconception: plugged-in-means-ac
+          short: "USB gives DC. The laptop runs on DC inside."
+          feedback: |
+            **Not quite.** A laptop may be plugged into the wall, but it turns that AC into DC. Its USB sockets give steady DC.
+
+            **The wall outlet** gives AC.
+        - id: c
+          text: "A 9 V battery."
+          misconception: battery-gives-ac
+          short: "Batteries always give DC."
+          feedback: |
+            **Not quite.** A battery's chemicals push one way only, so every battery gives DC.
+
+            **The wall outlet** gives AC.
+        - id: d
+          text: "A solar panel."
+          misconception: solar-gives-ac
+          short: "A solar panel gives DC."
+          feedback: |
+            **Not quite.** Light knocks charges loose inside the panel and they are always pushed the same way. That is DC.
+
+            **The wall outlet** gives AC.
+      simpler: |
+        Wall outlets give AC. Batteries, solar panels and USB give DC.
+      deeper: |
+        Solar panels on a house roof do feed AC into the home. A box called an inverter does that, turning the panels' DC into AC that matches the wall's supply. The panels themselves still make DC.
+    variants:
+      - kind: choice
+        prompt: |
+          A cyclist's front lamp can be powered two ways: by a small battery pack, or by a dynamo turned by the wheel.
+
+          **Which of the two gives AC?**
+        hints:
+          - "Which one has magnets spinning past coils?"
+        options:
+          - id: a
+            text: "The dynamo."
+            correct: true
+            short: "Magnets spinning past coils push one way, then the other."
+            feedback: |
+              **Right.** In the dynamo, magnets spin past coils of wire. Each magnet pushes one way as it comes and the other way as it goes, so the output keeps reversing.
+          - id: b
+            text: "The battery pack."
+            misconception: battery-gives-ac
+            short: "Batteries always give DC."
+            feedback: |
+              **Not quite.** A battery's chemicals push one way only. Every battery gives DC.
+
+              **The dynamo** gives AC.
+          - id: c
+            text: "Both of them."
+            misconception: anything-powering-a-lamp-is-ac
+            short: "A lamp works on either. Only the dynamo's push reverses."
+            feedback: |
+              **Not quite.** A lamp lights on DC and on AC alike, so the lamp doesn't decide it. The battery's push never reverses.
+
+              Only **the dynamo** gives AC.
+          - id: d
+            text: "Neither. AC only comes from the wall."
+            misconception: ac-only-from-the-wall
+            short: "Any spinning generator makes AC, big or small."
+            feedback: |
+              **Not quite.** The wall's AC comes from huge spinning generators. A bike dynamo is a tiny one, and it makes AC too.
+
+              **The dynamo** gives AC.
+        simpler: |
+          Spinning magnets: AC. Battery: DC.
+        deeper: |
+          The faster you ride, the faster the dynamo's push reverses. Its frequency changes with your speed, unlike the wall's, which is held steady at 60 or 50 back-and-forths a second.
+
+  - type: question
+    id: read-the-push-graph
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: acdc
+        config:
+          start: ac
+          fixed: true
+          hide: true
+        caption: "A loop with a lamp, and a graph of its source's push against time."
+      prompt: |
+        Look at the graph of the push, and at how the charges move.
+
+        **What kind of supply is this?**
+      hints:
+        - "Does the push on the graph ever go below 0 V?"
+      options:
+        - id: a
+          text: "AC. The push keeps reversing and the charges only swing back and forth."
+          correct: true
+          short: "The graph goes above and below zero, so the push reverses."
+          feedback: |
+            **Right.** The push goes above zero, then below: it reverses. And the charges swing back and forth without getting anywhere. Both say AC.
+        - id: b
+          text: "DC. The lamp is lit, so the push must be one way."
+          misconception: lit-lamp-means-dc
+          short: "A lamp lights on AC too. Look at the graph."
+          feedback: |
+            **Not quite.** A lamp lights on both kinds, so the lamp can't tell you. The graph can: the push goes above zero and then below, so it reverses.
+
+            This is **AC.**
+        - id: c
+          text: "DC that is switching on and off."
+          misconception: ac-is-dc-switching-on-and-off
+          short: "Off would be a flat line at zero. This push goes below zero: the other way."
+          feedback: |
+            **Not quite.** DC switching on and off would jump between a flat line and zero. This push goes smoothly below zero, which means it is pushing the other way.
+
+            This is **AC.**
+      simpler: |
+        Above and below zero on the graph: AC.
+      deeper: |
+        A smooth wave like this one is called a sine wave. It is the shape a spinning generator naturally makes. Lesson 8.1.2 reads its height and timing.
+    variants:
+      - kind: choice
+        figure:
+          scene: acdc
+          config:
+            start: dc
+            fixed: true
+            hide: true
+          caption: "A loop with a lamp, and a graph of its source's push against time."
+        prompt: |
+          This time, read the graph under the loop.
+
+          **Which kind of supply is driving this loop?**
+        hints:
+          - "Is the line on the graph flat, or does it go up and down?"
+        options:
+          - id: a
+            text: "DC. The push is a flat line, the same way all the time."
+            correct: true
+            short: "A flat line above zero: steady, one way."
+            feedback: |
+              **Right.** The push is a flat line that never changes, and the charges drift steadily round the loop. That is DC.
+          - id: b
+            text: "AC. It's lighting a lamp, and lamps run on AC."
+            misconception: lamps-need-ac
+            short: "Lamps light on DC too, as every battery flashlight shows."
+            feedback: |
+              **Not quite.** A lamp lights on either kind. Every battery flashlight runs a lamp on DC.
+
+              The flat line says this is **DC.**
+          - id: c
+            text: "AC, because the charges are moving."
+            misconception: moving-charges-means-ac
+            short: "Charges move on both. On DC they drift one way."
+            feedback: |
+              **Not quite.** Charges move on both kinds. On DC they drift steadily one way, round the loop, as these do.
+
+              The flat line says this is **DC.**
+        simpler: |
+          A flat line on the push graph: DC.
+        deeper: |
+          A real battery's line is not perfectly flat. It droops slowly as the battery runs down, over hours. It never crosses zero, though, so it is still DC.
+
+  - type: question
+    id: dc-charge-journey
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A flashlight runs on a battery, which gives DC.
+
+        **What do the charges in its wires do while it is on?**
+      hints:
+        - "Think of the red charge on DC in the experiment."
+      options:
+        - id: a
+          text: "They drift slowly round the loop, always the same way."
+          correct: true
+          short: "One-way push, so a slow one-way drift. Less than a millimeter a second."
+          feedback: |
+            **Right.** A battery pushes one way, so the charges drift one way round the loop, slowly: less than a millimeter a second in an ordinary wire, as lesson 1.1.1 said.
+        - id: b
+          text: "They only shuffle back and forth where they are."
+          misconception: dc-charges-only-jiggle
+          short: "That is AC. On DC the push never reverses."
+          feedback: |
+            **Not quite.** That is what happens on AC, where the push keeps reversing. A battery's push never reverses.
+
+            On DC the charges **drift slowly round the loop, always the same way.**
+        - id: c
+          text: "They race round the loop at close to the speed of light."
+          misconception: charges-move-at-light-speed
+          short: "The push travels that fast. The charges drift slowly."
+          feedback: |
+            **Not quite.** Lesson 1.1.1 separated the two. The push is passed along at close to the speed of light. The charges themselves drift less than a millimeter a second.
+
+            They **drift slowly round the loop, always the same way.**
+      simpler: |
+        DC: a slow drift, one way, round the loop.
+      deeper: |
+        At less than a millimeter a second, a charge would take hours to get round even a small flashlight's loop. The light still comes on at once, because the whole loop starts moving together.
+    variants:
+      - kind: choice
+        prompt: |
+          The same lamp is lit twice: first from a battery, then from an AC supply.
+
+          **What is different about the charges in its wires?**
+        hints:
+          - "Which supply's push reverses?"
+        options:
+          - id: a
+            text: "On the battery they drift round the loop. On AC they only swing back and forth."
+            correct: true
+            short: "One-way push: one-way drift. Reversing push: back and forth."
+            feedback: |
+              **Right.** The battery pushes one way, so the charges drift steadily round the loop. AC keeps reversing, so each charge swings out and back. The lamp lights either way.
+          - id: b
+            text: "Nothing. Charges move the same way whatever the supply."
+            misconception: supply-kind-makes-no-difference
+            short: "The supply decides: one way, or back and forth."
+            feedback: |
+              **Not quite.** The kind of supply decides how the charges move. The lamp looks the same, but the charges don't behave the same.
+
+              **On the battery they drift round the loop. On AC they only swing back and forth.**
+          - id: c
+            text: "On AC they travel in from the outlet. On the battery they come out of the battery."
+            misconception: charges-come-from-the-source
+            short: "In both cases the charges were in the wire all along."
+            feedback: |
+              **Not quite.** Lesson 1.1.1 showed that the charges are in the wire all along. No source sends charges out: it pushes the ones already there.
+
+              **On the battery they drift round the loop. On AC they only swing back and forth.**
+        simpler: |
+          Battery: drift round. AC: swing back and forth.
+        deeper: |
+          On DC the slow drift does add up over time: leave a flashlight on long enough and every charge does get round the loop. On AC nothing adds up, however long you wait.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **DC pushes one way all the time. AC keeps reversing. On AC the charges only shuffle back and forth, and the energy still arrives.**
+    points:
+      - "Batteries and solar panels give **DC**. Wall outlets and spinning generators give **AC**."
+      - "Wall power is **120 V**, going back and forth **60** times a second, in North America, and **230 V**, **50** times a second, in much of the rest of the world."
+      - "The power station sends a **push**, not charges. The charges in your wiring never leave it."
+      - "Like a saw, AC does its work by moving back and forth. A lamp lights on either kind. **Nothing in this course involves working on wall power.**"
+    bench:
+      text: |
+        Find a phone charger or a laptop's power brick and read the small print on it. Don't open it or plug anything into it to test it.
+
+        Look for two lines. **Input** gives what it takes from the wall: AC, often marked with a wavy line **~**, and something like "100–240V 50/60Hz". **Output** gives what it hands to the gadget: DC, often marked with a straight line over a dashed one, at a few volts.
+
+        A box that says 100–240V and 50/60Hz is built to work on wall power in North America and in the rest of the world. Lesson 8.1.2 explains what "Hz" means.

@@ -17,6 +17,12 @@ import { LEDPARTS_EVENTS, checkDatasheet, checkStdValues, checkValve } from '../
 import { BJT_EVENTS, checkBjtSwitch, checkTap } from '../sim/bjt';
 import { MOSFET_EVENTS, checkMosSwitch, checkTransParts } from '../sim/mosfet';
 import { LOADS_EVENTS, checkFlyback, checkPull, checkRelay } from '../sim/loads';
+import { OPAMP_EVENTS, checkOpAmp, checkSensor } from '../sim/opamp';
+import { WAVES_EVENTS, checkAcDc, checkScope, checkWave } from '../sim/waves';
+import { AMPS_EVENTS, checkAmp, checkSignalKind } from '../sim/amps';
+import { FILTERS_EVENTS, checkCoil, checkFilter, checkReactance } from '../sim/filters';
+import { SUPPLY_EVENTS, checkMains, checkRectifier, checkRegulator, checkTransformer } from '../sim/supply';
+import { PROJECT_EVENTS, checkBlocks, checkBudget, checkNightLight, checkSheet } from '../sim/project';
 import { allFigures, course, lessonOrder, lessons, loopConfigOf, questionScreens } from './load';
 import type { Figure, LoopConfig, QuestionBody } from './schema';
 
@@ -40,7 +46,7 @@ const KNOWN_EVENTS = [
   'slide', 'turn', 'cell-flipped', 'shorted', 'revealed-all',
   'hole', 'hole-row', 'hole-rail', 'xray-on', 'xray-off', 'placed', 'mismatch', 'unsafe', 'ohms-live', 'ohms-safe', 'beep', 'no-beep', 'found', 'sorted',
 ];
-const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/, /^node(-\w+)?$/, /^switch-\w+-(closed|open)$/, /^button-\w+$/, /^(lit|dark)-\w+$/, /^drawing-\d$/, /^symbol(-\w+)?$/, /^board-(short|same-row|over|lit|backward)$/, /^dial-(off|volts|ohms|beep|amps)$/, /^lead-[va]$/, /^ready-(volts|ohms|beep|amps)$/, /^slide-\w+-\d+(\.\d+)?$/, /^fault-\w+-(open|short|off)$/, /^reading-\w+-\d+(\.\d+)?$/, /^step-\d$/, /^turn-\d+$/, /^pack-\d+(\.\d+)?$/, /^cells-\d$/, /^mode-(series|parallel)$/, /^watts-\w+-\d+(\.\d+)?$/, /^(hot|cool|blown|replaced)-\w+$/, /^joules-\w+-\d+$/, /^pv-\d+(\.\d+)?-\d+(\.\d+)?$/, /^power-\d+(\.\d+)?$/, /^hours-\d+(\.\d+)?$/, /^drain-\d+-\d+(\.\d+)?$/, /^reveal-\w+$/, /^wire-\d+(\.\d+)?-\d+(\.\d+)?$/, /^temp-(cool|warm|hot|danger)$/, /^device-\w+$/, ...CAPS_EVENTS, ...CAPPARTS_EVENTS, ...RC_EVENTS, ...DIODE_EVENTS, ...LEDPARTS_EVENTS, ...BJT_EVENTS, ...MOSFET_EVENTS, ...LOADS_EVENTS, /^(flip|conducts|blocks|burnt|glow)-\w+$/];
+const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/, /^node(-\w+)?$/, /^switch-\w+-(closed|open)$/, /^button-\w+$/, /^(lit|dark)-\w+$/, /^drawing-\d$/, /^symbol(-\w+)?$/, /^board-(short|same-row|over|lit|backward)$/, /^dial-(off|volts|ohms|beep|amps)$/, /^lead-[va]$/, /^ready-(volts|ohms|beep|amps)$/, /^slide-\w+-\d+(\.\d+)?$/, /^fault-\w+-(open|short|off)$/, /^reading-\w+-\d+(\.\d+)?$/, /^step-\d$/, /^turn-\d+$/, /^pack-\d+(\.\d+)?$/, /^cells-\d$/, /^mode-(series|parallel)$/, /^watts-\w+-\d+(\.\d+)?$/, /^(hot|cool|blown|replaced)-\w+$/, /^joules-\w+-\d+$/, /^pv-\d+(\.\d+)?-\d+(\.\d+)?$/, /^power-\d+(\.\d+)?$/, /^hours-\d+(\.\d+)?$/, /^drain-\d+-\d+(\.\d+)?$/, /^reveal-\w+$/, /^wire-\d+(\.\d+)?-\d+(\.\d+)?$/, /^temp-(cool|warm|hot|danger)$/, /^device-\w+$/, ...CAPS_EVENTS, ...CAPPARTS_EVENTS, ...RC_EVENTS, ...DIODE_EVENTS, ...LEDPARTS_EVENTS, ...BJT_EVENTS, ...MOSFET_EVENTS, ...LOADS_EVENTS, ...AMPS_EVENTS, ...FILTERS_EVENTS, ...SUPPLY_EVENTS, ...PROJECT_EVENTS, ...WAVES_EVENTS, ...OPAMP_EVENTS, /^(flip|conducts|blocks|burnt|glow)-\w+$/];
 
 /** What the voltmeter in a loop figure reads at the start (red probe compared with black). */
 function startingVolts(config: LoopConfig): number | undefined {
@@ -392,6 +398,24 @@ describe.each(written)('lesson %s', (id) => {
       flyback: checkFlyback,
       relay: checkRelay,
       pull: checkPull,
+      signalkind: checkSignalKind,
+      amp: checkAmp,
+      reactance: checkReactance,
+      coil: checkCoil,
+      filter: checkFilter,
+      transformer: checkTransformer,
+      rectifier: checkRectifier,
+      regulator: checkRegulator,
+      mains: checkMains,
+      sheet: checkSheet,
+      blocks: checkBlocks,
+      budget: checkBudget,
+      nightlight: checkNightLight,
+      acdc: checkAcDc,
+      wave: checkWave,
+      scope: checkScope,
+      opamp: checkOpAmp,
+      sensor: checkSensor,
     };
     for (const figure of allFigures(lesson)) {
       const check = checkers[figure.scene];

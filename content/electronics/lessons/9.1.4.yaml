@@ -1,0 +1,542 @@
+id: "9.1.4"
+title: "Clipping: hitting the rails"
+minutes: 6
+goal: Predict when an amplifier's output will flatten.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: amp
+      config:
+        gain: 40
+        input: 0.1
+        rails: [0, 9]
+        rest: 4.5
+        still: true
+        hide: true
+        expect: { gain: 40, input: 0.1, outPeak: 4, outHigh: 8.5, outLow: 0.5, clipped: none }
+      caption: "A ×40 amplifier on a 9 V supply. Its output rests at 4.5 V."
+    prompt: |
+      This amplifier runs from a **9 V** supply. Its output rests at **4.5 V**, halfway.
+
+      Its gain is **×40** and its input's peak is **0.1 V**. So the output's peak is 40 × 0.1 V = **4 V**: it swings from 0.5 V up to 8.5 V.
+
+      The gain is doubled to **×80**.
+
+      **What does the output do?**
+    options:
+      - { id: a, text: "Its peak doubles to 8 V. It swings from −3.5 V up to 12.5 V." }
+      - { id: b, text: "It can't go below 0 V or above 9 V, so the wave is flattened there." }
+      - { id: c, text: "The whole wave moves to fit: its peak is 8 V, still between 0 V and 9 V." }
+      - { id: d, text: "Nothing comes out. The amplifier shuts off when asked for too much." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: amp
+      config:
+        gains: [10, 20, 40, 60, 80]
+        gain: 40
+        input: 0.1
+        rails: [0, 9]
+        rests: [3, 4.5, 6]
+        rest: 4.5
+        expect:
+          - { gain: 40, rest: 4.5, outPeak: 4, outHigh: 8.5, outLow: 0.5, clipped: none }
+          - { gain: 60, rest: 4.5, outPeak: 4.5, outHigh: 9, outLow: 0, clipped: both }
+          - { gain: 80, rest: 4.5, outPeak: 4.5, outHigh: 9, outLow: 0, clipped: both }
+          - { gain: 40, rest: 6, outHigh: 9, outLow: 2, clipped: top }
+          - { gain: 40, rest: 3, outHigh: 7, outLow: 0, clipped: bottom }
+          - { gain: 60, rest: 6, outHigh: 9, outLow: 0, clipped: top }
+          - { gain: 80, rest: 6, outHigh: 9, outLow: 0, clipped: both }
+          - { gain: 60, rest: 3, outHigh: 9, outLow: 0, clipped: bottom }
+          - { gain: 80, rest: 3, outHigh: 9, outLow: 0, clipped: both }
+      caption: "The lines marked +9 V and 0 V on the output screen are the supply's two rails. The output turns red when it is clipped."
+    intro: |
+      **The two wires from the supply are called its rails: here 9 V at the top and 0 V at the bottom.**
+
+      Two sliders: the **gain**, and the output's **resting point**. The input stays at 0.1 V.
+
+      It starts at ×40, resting at 4.5 V: a clean 4 V peak.
+    tasks:
+      - id: both
+        text: Make the output clip at both the top and the bottom
+        event: clip-both
+        caption: "Flat at 9 V and flat at 0 V. The wave wants to go further, but it has hit both rails."
+      - id: more
+        text: Set the gain to ×80
+        event: gain-80
+        caption: "At ×80 the output still only spans 0 V to 9 V, just as at ×60. More gain, but nowhere for it to go."
+      - id: top
+        text: Make it clip at the top only
+        event: clip-top
+        caption: "Only the tops are flat. With the resting point above the middle, the 9 V rail is nearer, so that side runs out of room first."
+      - id: bottom
+        text: Make it clip at the bottom only
+        event: clip-bottom
+        caption: "Only the bottoms are flat. Resting below the middle, the 0 V rail is nearer."
+    responses:
+      b: |
+        **Your guess: it is flattened at 0 V and 9 V. Correct.**
+
+        Past ×45 the wave wanted more room than the supply has. Its tops were cut flat at 9 V and its bottoms at 0 V. At ×60 and ×80 the output looked the same size, just flatter.
+
+        Moving the resting point off the middle made one side clip first.
+
+        **An amplifier's output can't go past its supply rails. Ask for more and the wave is cut flat there.**
+      a: |
+        **Your guess: the peak doubles to 8 V, from −3.5 V to 12.5 V.**
+
+        That is what gain × input asks for. But the output never went above 9 V or below 0 V. The wave was cut flat at both, and ×80 looked no bigger than ×60.
+
+        **An amplifier's output can't go past its supply rails. Ask for more and the wave is cut flat there.**
+      c: |
+        **Your guess: the wave moves to fit between 0 V and 9 V.**
+
+        There isn't room. A wave with an 8 V peak spans 16 V from bottom to top, and the supply only spans 9 V. The resting point stayed where it was set, and the wave was cut flat at both rails.
+
+        **An amplifier's output can't go past its supply rails. Ask for more and the wave is cut flat there.**
+      d: |
+        **Your guess: the amplifier shuts off.**
+
+        It kept going. The output still rose and fell with the input, but its tops were cut flat at 9 V and its bottoms at 0 V.
+
+        **An amplifier's output can't go past its supply rails. Ask for more and the wave is cut flat there.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "A room with a low ceiling"
+    figure:
+      scene: amp
+      config:
+        gain: 60
+        input: 0.1
+        rails: [0, 9]
+        rest: 4.5
+        still: true
+        expect: { gain: 60, input: 0.1, outPeak: 4.5, outHigh: 9, outLow: 0, clipped: both }
+      caption: "×60 asks for a 6 V peak. There is only 4.5 V of room each way."
+    body: |
+      **Think of jumping in a room with a low ceiling.** Small jumps are fine. Jump harder and your head hits the ceiling. Jump harder still and you go no higher: the ceiling is where it is. And however hard you crouch, you can't go below the floor.
+
+      An amplifier's output lives in that room. **The top rail is the ceiling and the bottom rail is the floor.** The output is made from the supply's power, as lesson 9.1.2 found, so it can't go beyond the supply's own voltages.
+
+      When the wave is cut flat at a rail, it is **clipped**.
+
+      **To predict it, compare what the wave asks for with the room it has:**
+
+      - It asks for a peak of **gain × input**. Here, 60 × 0.1 V = 6 V.
+      - It has room from its resting point to each rail. Here, 9 − 4.5 = 4.5 V up, and 4.5 − 0 = 4.5 V down.
+
+      6 V is more than 4.5 V, so it clips. The biggest gain that fits is 4.5 V ÷ 0.1 V = **×45**.
+
+      **More gain only means a bigger output until the wave reaches the rails.** After that, more gain only makes the clipping worse.
+    breaks: |
+      You would feel the ceiling and stop jumping. An amplifier doesn't notice: it keeps trying, and the output simply waits at the rail until the wave comes back.
+    simpler: |
+      The output can't go above the top rail or below the bottom rail. If gain × input is bigger than the room, the wave is cut flat.
+    deeper: |
+      Many amplifiers can't quite reach their rails. Some stop a volt or two short. Ones that get within a few hundredths of a volt are sold as "rail-to-rail". Either way, the rule is the same: there is a ceiling and a floor, and the datasheet says where they are.
+
+      Some amplifiers run from two supplies, such as +9 V and −9 V. Their output rests at 0 V and has 9 V of room each way.
+    another: |
+      Think of a car in a parking garage with a low roof. A small car drives through fine. A tall van gets its top scraped off. A taller van doesn't get any taller inside: it just loses more of its roof.
+
+  - type: teach
+    title: "Reading a clipped wave"
+    figure:
+      scene: amp
+      config:
+        gains: [10, 20, 40]
+        gain: 40
+        input: 0.1
+        rails: [0, 9]
+        rest: 6
+        expect:
+          - { gain: 40, rest: 6, outHigh: 9, outLow: 2, clipped: top }
+          - { gain: 20, rest: 6, outPeak: 2, outHigh: 8, outLow: 4, clipped: none }
+      caption: "Resting at 6 V, above the middle. Try a lower gain."
+    body: |
+      On an oscilloscope (lesson 8.1.4), clipping is easy to spot: **the wave has flat parts where it should be rounded.** Where the flat parts are tells you why.
+
+      - **Flat at both top and bottom:** the wave is simply too big for the supply. Turn down the gain or the input.
+      - **Flat at the top only:** the resting point is above the middle, so the top rail is nearer. Here it rests at 6 V: only 3 V of room up, but 6 V down. The ×40 wave asks for 4 V, so the tops are cut.
+      - **Flat at the bottom only:** the resting point is below the middle.
+
+      Try ×20 in this picture. The wave asks for only 2 V, which fits inside the 3 V of room, and it is clean again.
+
+      **A clipped wave isn't a bigger copy any more.** Its shape has changed. In sound, clipping is heard as a harsh, buzzy roughness called **distortion**. Guitarists sometimes do it on purpose. Everyone else tries hard to avoid it.
+    simpler: |
+      Flat tops: hitting the top rail. Flat bottoms: hitting the bottom rail. Flat both: too much gain or too much input.
+    deeper: |
+      A wave that is clipped very hard ends up almost square: flat at the top, a quick drop, flat at the bottom. It has become nearly a two-level signal, like lesson 9.1.1's digital one. Section 9.2 uses this on purpose: an amplifier with a huge gain, always slammed against one rail or the other, makes a good decider.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: will-it-clip
+    question:
+      kind: choice
+      prompt: |
+        An amplifier runs from rails at **0 V** and **9 V**. Its output rests at **4.5 V**.
+
+        Its gain is **×50** and its input's peak is **0.1 V**.
+
+        **What does the output do?**
+      hints:
+        - "What peak does gain × input ask for?"
+        - "How much room is there from 4.5 V to each rail?"
+      options:
+        - id: a
+          text: "It clips at both the top and the bottom."
+          correct: true
+          short: "It asks for 5 V each way. There is only 4.5 V of room each way."
+          feedback: |
+            **Right.** 50 × 0.1 V = 5 V. From 4.5 V there is only 4.5 V of room up and 4.5 V down. **The wave is cut flat at both rails.**
+        - id: b
+          text: "It is clean, with a 5 V peak."
+          misconception: more-gain-always-bigger
+          short: "A 5 V peak would need to reach 9.5 V and −0.5 V."
+          feedback: |
+            **Not quite.** 4.5 + 5 = 9.5 V, above the 9 V rail, and 4.5 − 5 = −0.5 V, below 0 V. The output can't get there. **It clips at both.**
+        - id: c
+          text: "It clips at the top only, because 9 V is the limit."
+          misconception: only-the-top-rail-limits
+          short: "0 V is a limit too, and it is just as near."
+          feedback: |
+            **Not quite.** The bottom rail is a limit too. Resting in the middle, the output has the same 4.5 V of room each way, so the 5 V peak hits **both rails**.
+      simpler: |
+        Asks for 5 V. Has 4.5 V each way. Clips at both.
+      deeper: |
+        Only a little is cut off here: the top 0.5 V and the bottom 0.5 V of each wave. Mild clipping like this can be hard to see, but you can often still hear it.
+    variants:
+      - kind: choice
+        prompt: |
+          An amplifier's rails are **0 V** and **12 V**, and its output rests at **6 V**.
+
+          Its gain is **×25** and the input's peak is **0.2 V**.
+
+          **Will the output clip?**
+        hints:
+          - "Gain × input, then compare with the room each way."
+        options:
+          - id: a
+            text: "No. It asks for 5 V each way, and has 6 V of room each way."
+            correct: true
+            short: "25 × 0.2 = 5 V, inside the 6 V of room."
+            feedback: |
+              **Right.** 25 × 0.2 V = 5 V. The output swings from 1 V to 11 V, inside the rails. **It is clean.**
+          - id: b
+            text: "Yes. ×25 is a lot of gain, so it is bound to clip."
+            misconception: high-gain-always-clips
+            short: "Gain alone doesn't decide it. Compare gain × input with the room."
+            feedback: |
+              **Not quite.** Whether it clips depends on gain × input, not on the gain alone. 25 × 0.2 V = 5 V, which fits inside 6 V of room. **It is clean.**
+          - id: c
+            text: "Yes. The output would reach 25 × 0.2 = 5 V above 12 V."
+            misconception: peak-measured-from-rail
+            short: "The swing starts from the resting point, 6 V, not from the rail."
+            feedback: |
+              **Not quite.** The wave swings around its resting point, 6 V, not around 12 V. It reaches 11 V at the top and 1 V at the bottom. **It is clean.**
+        simpler: |
+          Asks for 5 V. Has 6 V. Clean.
+        deeper: |
+          Designers leave room to spare like this on purpose. Signals are rarely exactly the size you plan for, and a little headroom stops an unexpectedly loud moment from clipping.
+
+  - type: question
+    id: largest-clean-gain
+    question:
+      kind: numeric
+      prompt: |
+        An amplifier's rails are **0 V** and **9 V**, and its output rests at **4.5 V**. Its input's peak is **0.05 V**.
+
+        **What is the largest gain it can have without clipping?**
+      template: "Largest gain = {g}"
+      blanks:
+        - { id: g, answer: 90 }
+      hints:
+        - "How much room does the output have each way?"
+        - "Room ÷ input = the largest gain."
+      correct: |
+        **Right: 90.**
+
+        There is 4.5 V of room each way. The largest gain that fits is 4.5 V ÷ 0.05 V = 90. At ×90 the wave just touches both rails.
+      recognized:
+        - when: { g: 180 }
+          misconception: uses-whole-supply-as-room
+          feedback: |
+            **Not quite.** 180 is 9 ÷ 0.05, using the whole 9 V. But the wave swings around 4.5 V, so it has only 4.5 V of room each way.
+
+            4.5 V ÷ 0.05 V = **90**.
+        - when: { g: "<1" }
+          misconception: divides-input-by-room
+          feedback: |
+            **Not quite.** That divides the input by the room. The gain is the room divided by the input: 4.5 V ÷ 0.05 V = **90**.
+      fallback: |
+        **Not quite.** The room each way is 9 − 4.5 = 4.5 V. The largest gain is room ÷ input = 4.5 V ÷ 0.05 V = **90**.
+      simpler: |
+        4.5 ÷ 0.05 = 90.
+      deeper: |
+        In practice you would choose less than 90, to leave headroom for louder moments, and because real amplifiers often can't reach their rails exactly.
+    variants:
+      - kind: numeric
+        prompt: |
+          An amplifier runs from **0 V** and **12 V** rails, with its output resting at **6 V**. Its input's peak is **0.2 V**.
+
+          **What is the largest gain that keeps the output clean?**
+        template: "Largest gain = {g}"
+        blanks:
+          - { id: g, answer: 30 }
+        hints:
+          - "Room each way ÷ input's peak."
+        correct: |
+          **Right: 30.**
+
+          Room each way: 12 − 6 = 6 V. Largest gain = 6 V ÷ 0.2 V = 30.
+        recognized:
+          - when: { g: 60 }
+            misconception: uses-whole-supply-as-room
+            feedback: |
+              **Not quite.** 60 is 12 ÷ 0.2, using the whole supply. The wave swings around 6 V, so it has 6 V of room each way.
+
+              6 V ÷ 0.2 V = **30**.
+          - when: { g: 1.2 }
+            misconception: multiplies-instead-of-divides
+            feedback: |
+              **Not quite.** 1.2 is 6 × 0.2. To find how many times the input fits into the room, divide: 6 V ÷ 0.2 V = **30**.
+        fallback: |
+          **Not quite.** Room each way is 6 V. Largest gain = 6 V ÷ 0.2 V = **30**.
+        simpler: |
+          6 ÷ 0.2 = 30.
+        deeper: |
+          A bigger supply gives more room. The same input on 0 V and 24 V rails, resting at 12 V, could take a gain of 60.
+
+  - type: question
+    id: read-the-clipped-wave
+    question:
+      kind: choice
+      figure:
+        scene: amp
+        config:
+          gain: 40
+          input: 0.1
+          rails: [0, 9]
+          rest: 6
+          still: true
+          hide: true
+          expect: { gain: 40, rest: 6, outHigh: 9, outLow: 2, clipped: top }
+        caption: "The dashed line on the output screen marks the resting point."
+      prompt: |
+        The output screen shows **flat tops at 9 V**, but the bottoms of the wave are nicely rounded.
+
+        **What is the most likely cause?**
+      hints:
+        - "Where is the dashed resting line, compared with the middle of the screen?"
+      options:
+        - id: a
+          text: "The resting point is above the middle, so the top rail is too near."
+          correct: true
+          short: "One side flat means the wave isn't centred: there's less room on that side."
+          feedback: |
+            **Right.** Only the tops are flat, so the wave has more room below than above. **The resting point is above the middle.** Moving it to 4.5 V would share the room equally.
+        - id: b
+          text: "The gain is too low."
+          misconception: clipping-from-too-little-gain
+          short: "Clipping comes from asking for too much, not too little."
+          feedback: |
+            **Not quite.** Too little gain gives a small, clean output. Clipping means the wave asked for more room than it had. With only the tops flat, **the resting point is above the middle.**
+        - id: c
+          text: "The 0 V rail has come loose, so the bottoms can't be clipped."
+          misconception: one-sided-clip-means-fault
+          short: "The bottoms are round because there is room below, not because of a fault."
+          feedback: |
+            **Not quite.** Nothing has failed. The bottoms are round because they have plenty of room before 0 V. **The resting point is above the middle**, so the top runs out of room first.
+      simpler: |
+        Only the tops are flat, so the resting point is too high.
+      deeper: |
+        In a one-transistor amplifier like lesson 9.1.3's, a resting point that drifts too high usually means too little bias current: the transistor is sitting too close to off.
+    variants:
+      - kind: choice
+        figure:
+          scene: amp
+          config:
+            gain: 40
+            input: 0.1
+            rails: [0, 9]
+            rest: 3
+            still: true
+            hide: true
+            expect: { gain: 40, rest: 3, outHigh: 7, outLow: 0, clipped: bottom }
+          caption: "The dashed line on the output screen marks the resting point."
+        prompt: |
+          Here the output is **flat at the bottom, at 0 V**, but round at the top.
+
+          **What would fix it without making the output any smaller?**
+        hints:
+          - "Which side has run out of room, and why?"
+        options:
+          - id: a
+            text: "Move the resting point up to the middle of the supply."
+            correct: true
+            short: "Centred, the wave has equal room both ways."
+            feedback: |
+              **Right.** The wave rests below the middle, so it runs out of room at the bottom first. **Centred at 4.5 V**, it has 4.5 V of room each way, and its 4 V peak fits.
+          - id: b
+            text: "Turn up the gain, so the bottoms are pushed back up."
+            misconception: more-gain-fixes-clipping
+            short: "More gain makes the wave bigger, so it clips more."
+            feedback: |
+              **Not quite.** More gain makes the wave bigger in both directions, so it would clip even harder. **Move the resting point up to the middle.**
+          - id: c
+            text: "Turn down the gain."
+            misconception: shrinks-instead-of-centring
+            short: "That works, but it makes the output smaller."
+            feedback: |
+              **Not quite.** Turning down the gain would stop the clipping, but the question asked for a fix that keeps the output just as big. **Moving the resting point to the middle** does that.
+        simpler: |
+          Flat bottoms: the resting point is too low. Move it to the middle.
+        deeper: |
+          Centring the resting point gets the most clean output from a given supply. Only if the wave is still too big after that do you need less gain or a bigger supply.
+
+  - type: question
+    id: more-gain-myth
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        An amplifier on **0 V** and **9 V** rails, resting at **4.5 V**, is already clipping at both rails at **×60**.
+
+        The gain is turned up to **×200**.
+
+        **What happens to the output?**
+      hints:
+        - "Can the output pass the rails, whatever the gain?"
+      options:
+        - id: a
+          text: "It still only spans 0 V to 9 V, but more of each wave is flattened, until it looks almost square."
+          correct: true
+          short: "The rails don't move. More gain only means more clipping."
+          feedback: |
+            **Right.** The output can't pass the rails, so it is no bigger. **It spends more of each wave stuck at a rail**, and its shape gets closer to a square.
+        - id: b
+          text: "Its peak grows to 200 × the input, more than three times bigger."
+          misconception: more-gain-always-bigger
+          short: "Not past the rails. It is already as big as it can get."
+          feedback: |
+            **Not quite.** That is what the gain asks for, but the output is already reaching both rails. **It can't get any bigger**: it only clips harder.
+        - id: c
+          text: "It gets smaller, because the amplifier is overloaded."
+          misconception: overload-shrinks-output
+          short: "It stays the same size, between the rails. Only its shape changes."
+          feedback: |
+            **Not quite.** It doesn't shrink. It still reaches both rails. **More of each wave is flattened**, so its shape gets squarer.
+      simpler: |
+        Same size, flatter shape.
+      deeper: |
+        This is how a fuzz pedal for an electric guitar works: huge gain, deliberately clipped hard, to turn a smooth note into a buzzy, square-ish one.
+    variants:
+      - kind: choice
+        prompt: |
+          A speaker's amplifier is turned up until the music sounds harsh and buzzy. It is turned up further.
+
+          **Does the music get much louder?**
+        hints:
+          - "Harsh and buzzy means the wave is hitting the rails."
+        options:
+          - id: a
+            text: "Hardly at all. It is already clipping, so it mostly just sounds worse."
+            correct: true
+            short: "The rails cap the output. More gain adds distortion, not size."
+            feedback: |
+              **Right.** The buzz is clipping: the wave is already reaching the rails. **It can't get much bigger**, so turning up mainly adds more distortion.
+          - id: b
+            text: "Yes. More gain always means more output."
+            misconception: more-gain-always-bigger
+            short: "Only until the rails. After that it just clips more."
+            feedback: |
+              **Not quite.** More gain means more output only until the wave reaches the rails. **This one is already there**, so it mostly sounds worse.
+          - id: c
+            text: "It goes silent, because clipping switches the amplifier off."
+            misconception: clipping-switches-off
+            short: "Clipping flattens the wave, but the sound keeps coming."
+            feedback: |
+              **Not quite.** A clipping amplifier keeps working. **The wave is flattened at the rails**, so it gets little louder and sounds worse.
+        simpler: |
+          Already at the rails. Only the buzz gets worse.
+        deeper: |
+          A flattened wave sits at full voltage for longer, so it does carry a little more power. That extra can overheat a small speaker, which is one more reason to turn down when it starts to buzz.
+
+  - type: question
+    id: room-to-swing
+    held: true
+    question:
+      kind: numeric
+      prompt: |
+        An amplifier's rails are **0 V** and **9 V**. Its output rests at **3 V**, below the middle.
+
+        **What is the biggest peak its output can have before it clips?**
+      template: "Biggest clean peak = {v}"
+      blanks:
+        - { id: v, answer: 3, tolerance: 0.05, unit: V }
+      hints:
+        - "Find the room up to 9 V and the room down to 0 V."
+        - "The wave goes both ways, so the smaller room wins."
+      correct: |
+        **Right: 3 V.**
+
+        There is 9 − 3 = 6 V of room up, but only 3 − 0 = 3 V down. The wave swings both ways, so the smaller room decides it: 3 V.
+      recognized:
+        - when: { v: 6 }
+          misconception: uses-the-larger-room
+          feedback: |
+            **Not quite.** 6 V is the room upward. But the wave also swings down, and there is only 3 V of room that way. The smaller room decides it: **3 V**.
+        - when: { v: 4.5 }
+          misconception: assumes-centred
+          feedback: |
+            **Not quite.** 4.5 V would be right if the output rested in the middle. It rests at 3 V, so it has only 3 V of room down: **3 V**.
+      fallback: |
+        **Not quite.** Room up: 9 − 3 = 6 V. Room down: 3 − 0 = 3 V. The smaller one decides it: **3 V**.
+      simpler: |
+        3 V down to the floor. That is the limit.
+      deeper: |
+        Moving the resting point to 4.5 V would raise the limit to 4.5 V: half as much again, from the same supply.
+    variants:
+      - kind: numeric
+        prompt: |
+          An amplifier's rails are **0 V** and **12 V**, and its output rests at **7 V**.
+
+          **What is the biggest peak the output can have without clipping?**
+        template: "Biggest clean peak = {v}"
+        blanks:
+          - { id: v, answer: 5, tolerance: 0.05, unit: V }
+        hints:
+          - "Room up to 12 V, and room down to 0 V. Which is smaller?"
+        correct: |
+          **Right: 5 V.**
+
+          Room up: 12 − 7 = 5 V. Room down: 7 − 0 = 7 V. The smaller one, 5 V, decides it.
+        recognized:
+          - when: { v: 7 }
+            misconception: uses-the-larger-room
+            feedback: |
+              **Not quite.** 7 V is the room downward. Upward there is only 12 − 7 = 5 V. The smaller room decides it: **5 V**.
+          - when: { v: 6 }
+            misconception: assumes-centred
+            feedback: |
+              **Not quite.** 6 V would be right if the output rested at 6 V, in the middle. Resting at 7 V, it has only 5 V of room up: **5 V**.
+        fallback: |
+          **Not quite.** Room up: 12 − 7 = 5 V. Room down: 7 V. The smaller is **5 V**.
+        simpler: |
+          12 − 7 = 5 V of room up. That is the limit.
+        deeper: |
+          A wave bigger than 5 V here would clip at the top first. Only past 7 V would its bottoms clip too.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **An amplifier's output can't go past its supply rails. If gain × input asks for more room than there is, the wave is clipped: cut flat at the rail.**
+    points:
+      - "Room is measured from the resting point to each rail. The smaller of the two decides the biggest clean peak."
+      - "More gain means a bigger output only until the rails. After that it only means more clipping."
+      - "Flat at both ends: too much gain or input. Flat at one end only: the resting point is off the middle."
+      - "Clipping changes the wave's shape. In sound it is heard as harsh distortion."

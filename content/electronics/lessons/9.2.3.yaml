@@ -1,0 +1,607 @@
+id: "9.2.3"
+title: "Negative feedback"
+minutes: 6
+goal: Explain how feeding the output back to the inverting input makes an op-amp controllable.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: opamp
+      config:
+        mode: follower
+        inputs: 2
+        hide: true
+        still: true
+        expect: { input: 2, out: 2 }
+      caption: "The output is wired straight back to the − input. The + input is fed 2 V."
+    prompt: |
+      In lesson 9.2.2, an op-amp with nothing fed back went straight to a supply rail at the slightest difference.
+
+      Now one wire changes everything: the **output is joined straight back to the − input**.
+
+      The op-amp is the same: a gain of 100,000, powered from +9 V and −9 V. Its + input is set to **2 V**.
+
+      **Where does the output end up?**
+    options:
+      - { id: a, text: "At +9 V. + starts out higher than −, so it slams to the top, like a comparator." }
+      - { id: b, text: "At 2 V, the same as the + input." }
+      - { id: c, text: "Nowhere: it swings back and forth between +9 V and −9 V forever." }
+      - { id: d, text: "At 0 V. Feeding the output back cancels it out." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: opamp
+      config:
+        mode: steps
+        inputs: 2
+        expect: { out: 2, diff: 0.00002 }
+      caption: "The same circuit, slowed right down. Each press of \"Next step\" shows one link in the chain."
+    intro: |
+      **Here is that circuit, one step at a time.** Its input starts at 0 V and jumps to **2 V**.
+
+      Press **Next step** to move on. The readouts show both inputs, the difference between them, and the output. The wire that has just changed turns red.
+
+      A real op-amp runs through this whole story in a few millionths of a second. Here it is slowed down hugely, and the in-between values are made up to show the idea.
+    tasks:
+      - id: difference
+        text: Step on until a difference appears between the inputs
+        event: step-2
+        caption: "+ jumped to 2 V while − was still at 0 V. The op-amp sees a 2 V difference and pushes its output up hard."
+      - id: fed-back
+        text: Keep going until the output is fed back
+        event: step-4
+        caption: "The output reached 1.2 V, and the wire carries it straight to −. Now − is at 1.2 V, and the difference has shrunk to 0.8 V."
+      - id: settled
+        text: Step through to the end
+        event: settled
+        caption: "The output stops at 2 V, where − matches +. The difference left over is tiny: about 20 µV, just enough to hold the output there."
+    responses:
+      b: |
+        **Your guess: at 2 V, the same as the + input. Correct.**
+
+        At first + was higher, and the output did rise fast. But every bit it rose, the − input rose with it, and the difference shrank. The output stopped at 2 V, where − matched +.
+
+        **Feeding the output back to the − input makes the op-amp correct itself until its two inputs match.**
+      a: |
+        **Your guess: at +9 V, like a comparator.**
+
+        At first + was higher, and the output did rise fast. But this time the output was wired to −, so − rose with it, and the difference shrank. The output stopped at 2 V, where − matched +. It never got near 9 V.
+
+        **Feeding the output back to the − input makes the op-amp correct itself until its two inputs match.**
+      c: |
+        **Your guess: it swings back and forth forever.**
+
+        It didn't overshoot at all. As the output rose, − rose with it, and the difference shrank, so the push got gentler. The output crept up to 2 V and stopped there, where − matched +.
+
+        **Feeding the output back to the − input makes the op-amp correct itself until its two inputs match.**
+      d: |
+        **Your guess: at 0 V, because the feedback cancels it.**
+
+        The feedback didn't cancel the output. It steered it. As the output rose, − rose with it, and the difference shrank. The output stopped at 2 V, where − matched +.
+
+        **Feeding the output back to the − input makes the op-amp correct itself until its two inputs match.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "The output keeps correcting itself"
+    figure:
+      scene: opamp
+      config:
+        mode: follower
+        inputs: [-3, -1, 0, 1, 2, 4, 6]
+        start: { input: 2 }
+        show: [plus, minus, diff, out]
+        expect:
+          - { input: 2, out: 2, diff: 0.00002 }
+          - { input: -3, out: -3, diff: -0.00003 }
+          - { input: 6, out: 6, diff: 0.00006 }
+      caption: "The same circuit at full speed. Move the input anywhere and the output follows."
+    body: |
+      **Think of getting a shower just right.** You want it warm. You feel the water, and it is too cold. You turn the tap toward hot. You feel again: better, but still cool, so you nudge it a little more. When it feels right, you stop.
+
+      You are using **feedback**: you measure the result and use it to correct what you are doing.
+
+      The op-amp does the same, with its − input as its hand under the water.
+
+      - The **+ input** is the temperature you want.
+      - The **− input** feels what the output is actually doing.
+      - The op-amp turns the "tap", its output, whichever way shrinks the difference.
+
+      When the two inputs match, there is nothing left to correct, and the output holds still.
+
+      Move the input slider. Wherever you put it, the output settles at the same voltage, and the difference left between the inputs is only tens of millionths of a volt.
+
+      **With negative feedback, the output keeps correcting itself until the − input matches the + input.**
+    breaks: |
+      You adjust a shower in slow, separate nudges. The op-amp corrects itself smoothly and all the time, millions of times faster than a hand on a tap. And your hand gets tired; the op-amp never stops checking.
+    simpler: |
+      The output is fed back to −. The op-amp moves its output until − matches +. Then it stops.
+    deeper: |
+      This circuit, with the output wired straight back, copies its input. It is called a **voltage follower**, and lesson 9.2.5 shows what it is good for.
+
+      Why isn't the leftover difference exactly zero? The op-amp needs **some** difference to hold its output up: output ÷ 100,000. For a 2 V output that is 0.00002 V, or 20 µV. So small that it is usually treated as zero.
+    another: |
+      Think of steering a car down a straight road. You never hold the wheel perfectly still. Drift a little left, and you steer a little right. The car stays in its lane because you keep correcting, not because you got it exactly right once.
+
+  - type: teach
+    title: "Why \"negative\" is a good thing"
+    body: |
+      In everyday talk, "negative feedback" means criticism. **In electronics it means something different: feedback that works against any change.**
+
+      It is called negative because it goes to the **− input**, the inverting one. If the output rises too far, the − input rises with it. That makes the difference smaller, or below zero, and pushes the output back down. Every mistake is corrected.
+
+      **Compare the two op-amps you have now seen:**
+
+      - **No feedback (lesson 9.2.2):** the output is always slammed against a supply rail. Fine for saying which input is higher, but useless for a steady, in-between voltage.
+      - **Negative feedback:** the output settles at a sensible, in-between value and stays there. **The op-amp has become controllable.**
+
+      There is a second gift. The open-loop gain of a real op-amp is not exact; it varies from chip to chip and with temperature. With negative feedback it hardly matters. Whether the gain is 100,000 or a million, the follower still settles at its input, within a few tens of millionths of a volt.
+
+      **Negative feedback is what turns an op-amp from a touchy comparator into a steady, predictable amplifier.**
+    simpler: |
+      Negative feedback pushes back against any error. That is good: it makes the output steady and predictable.
+    deeper: |
+      Feedback that goes to the **+ input** works the other way. It pushes a change further in the same direction. That is **positive** feedback, and it makes the output snap to a rail and stay there. Lesson 9.3.3 uses a little of it on purpose, to stop a comparator flickering.
+
+      Negative feedback is everywhere: a car's cruise control, a room thermostat, the float valve in a toilet tank, and your own body holding its temperature near 37 °C. Each one measures the result and corrects the cause.
+
+      Lessons 9.2.6 and 9.2.7 feed back only part of the output, through resistors. That lets the output settle at a chosen multiple of the input: a gain set by two resistors.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: feedback-chain-order
+    question:
+      kind: order
+      prompt: |
+        An op-amp has its output wired back to its − input. Its + input suddenly rises.
+
+        **Put the chain of events in order.**
+      items:
+        - { id: out, text: "The output rises" }
+        - { id: settle, text: "The output settles where − matches +" }
+        - { id: rise, text: "The + input rises" }
+        - { id: shrink, text: "The difference between the inputs shrinks" }
+        - { id: diff, text: "A difference appears between + and −" }
+        - { id: back, text: "The − input rises along with the output" }
+      answer: [rise, diff, out, back, shrink, settle]
+      topLabel: "First"
+      bottomLabel: "Last"
+      hints:
+        - "The op-amp only acts on a difference between its inputs."
+        - "The − input can only rise after the output has, because it is fed from the output."
+      correct: |
+        **Right.** The + input rises, so a difference appears. The op-amp pushes its output up. The output is wired to −, so − rises too. The difference shrinks, the push gets gentler, and the output settles where − matches +.
+      recognized:
+        - order: [rise, out, diff, back, shrink, settle]
+          misconception: output-follows-input-directly
+          feedback: |
+            **Not quite.** The output doesn't respond to the + input on its own. It responds to the **difference** between the inputs. So the difference has to appear first.
+
+            The order: + rises, **a difference appears**, the output rises, − follows, the difference shrinks, it settles.
+        - order: [rise, diff, out, shrink, back, settle]
+          misconception: difference-shrinks-by-itself
+          feedback: |
+            **Not quite.** The difference can't shrink until the − input catches up, and − only moves because it is fed from the output.
+
+            The order: + rises, a difference appears, the output rises, **− follows**, then the difference shrinks, and it settles.
+      fallback: |
+        **Not quite.** Follow cause and effect.
+
+        The + input rises, so **a difference appears**. The op-amp pushes **the output up**. The output feeds −, so **− rises too**. Now **the difference shrinks**. The output **settles** where − matches +.
+      simpler: |
+        Input moves, gap opens, output moves, − follows, gap closes, everything settles.
+      deeper: |
+        This is a **loop**: the last links feed back into the first. The chain keeps running all the time. Any later change at either input starts it again, and the output chases the new match.
+    variants:
+      - kind: order
+        prompt: |
+          A voltage follower is sitting still at 3 V. Then its + input drops to **1 V**.
+
+          **Order what happens, from the drop to the output coming to rest.**
+        items:
+          - { id: rest, text: "The output comes to rest at 1 V" }
+          - { id: down, text: "The output is driven down" }
+          - { id: drop, text: "The + input drops from 3 V to 1 V" }
+          - { id: close, text: "The gap between the inputs closes" }
+          - { id: higher, text: "The − input is now higher than the + input" }
+          - { id: follow, text: "The − input falls along with the output" }
+        answer: [drop, higher, down, follow, close, rest]
+        topLabel: "First"
+        bottomLabel: "Last"
+        hints:
+          - "When − is higher than +, which way does the output go?"
+        correct: |
+          **Right.** The + input drops, leaving − higher. The op-amp drives its output down. − is fed from the output, so it falls too. The gap closes, and the output comes to rest at 1 V.
+        recognized:
+          - order: [drop, down, higher, follow, close, rest]
+            misconception: output-follows-input-directly
+            feedback: |
+              **Not quite.** The output only moves because of a difference between the inputs. First − must be left **higher** than +.
+
+              The order: + drops, **− is higher**, the output is driven down, − follows, the gap closes, it rests at 1 V.
+        fallback: |
+          **Not quite.** Follow cause and effect.
+
+          The + input drops, so **− is now higher**. The op-amp **drives its output down**. − is fed from the output, so **it falls too**. **The gap closes**, and the output **comes to rest at 1 V**.
+        simpler: |
+          Same loop, going down this time.
+        deeper: |
+          The loop works the same in both directions. That is what lets a follower track a signal that moves up and down, like an audio wave.
+
+  - type: question
+    id: where-the-follower-settles
+    question:
+      kind: choice
+      figure:
+        scene: opamp
+        config:
+          mode: follower
+          inputs: 3.5
+          hide: true
+          still: true
+          expect: { input: 3.5, out: 3.5 }
+      prompt: |
+        This op-amp has its output wired straight back to its − input. It runs from **+9 V** and **−9 V**, with a gain of 100,000.
+
+        Its + input is at **3.5 V**.
+
+        **What is the output, once it has settled?**
+      hints:
+        - "Where does the output stop correcting itself?"
+      options:
+        - id: a
+          text: "3.5 V"
+          correct: true
+          short: "It settles where − matches +, and − is the output."
+          feedback: |
+            **Right.** The output keeps correcting itself until the − input matches the + input. The − input is the output itself, so the output settles at 3.5 V.
+        - id: b
+          text: "+9 V, the top rail"
+          misconception: feedback-ignored
+          short: "That is a comparator. With feedback, it settles in between."
+          feedback: |
+            **Not quite.** With nothing fed back, it would slam to +9 V. But here, as the output rises, − rises with it and the difference shrinks.
+
+            **It settles at 3.5 V, where − matches +.**
+        - id: c
+          text: "350,000 V, the input times 100,000"
+          misconception: amplifies-each-input
+          short: "The gain acts on the difference, and feedback shrinks that almost to zero."
+          feedback: |
+            **Not quite.** The op-amp multiplies the **difference**, not the input. With feedback, that difference shrinks to about 35 millionths of a volt.
+
+            **It settles at 3.5 V.**
+        - id: d
+          text: "0 V. The feedback cancels the output."
+          misconception: feedback-cancels-output
+          short: "Feedback steers the output. It doesn't cancel it."
+          feedback: |
+            **Not quite.** If the output were 0 V, − would be at 0 V and + at 3.5 V. That is a big difference, so the op-amp would push the output up.
+
+            **It settles at 3.5 V, where − matches +.**
+      simpler: |
+        − is the output. − must match +. So the output is 3.5 V.
+      deeper: |
+        The leftover difference is 3.5 V ÷ 100,000 = 35 µV. The output is really 3.499965 V. No ordinary meter would show the gap.
+    variants:
+      - kind: choice
+        figure:
+          scene: opamp
+          config:
+            mode: follower
+            inputs: -2
+            hide: true
+            still: true
+            expect: { input: -2, out: -2 }
+        prompt: |
+          A voltage follower (output wired to −) is powered from **±9 V**. Its + input is at **−2 V**.
+
+          **What does a meter on its output read?**
+        hints:
+          - "The output moves until − matches +."
+        options:
+          - id: a
+            text: "−9 V. The input is negative, so it goes to the bottom rail."
+            misconception: feedback-ignored
+            short: "With feedback it doesn't go to a rail. It settles where − matches +."
+            feedback: |
+              **Not quite.** That would happen with nothing fed back. With the output wired to −, the op-amp stops as soon as − matches +.
+
+              **The meter reads −2 V.**
+          - id: b
+            text: "+2 V"
+            misconception: sign-dropped
+            short: "If the output were +2 V, − would be 4 V above +, and the output would be driven down."
+            feedback: |
+              **Not quite.** With +2 V on the output, − would be at +2 V and + at −2 V. − would be higher, so the output would be driven down until they matched.
+
+              **The meter reads −2 V.**
+          - id: c
+            text: "−2 V"
+            correct: true
+            short: "The output settles where − matches +."
+            feedback: |
+              **Right.** The output is wired to −, and it settles where − matches +. That is −2 V. Negative feedback works just as well below 0 V as above.
+        simpler: |
+          Output = input for a follower: −2 V.
+        deeper: |
+          The supply gives the output room on both sides of 0 V. On a single supply of 9 V and 0 V, this follower could not reach −2 V. Lesson 9.2.8 looks at limits like that.
+
+  - type: question
+    id: negative-means-correcting
+    question:
+      kind: choice
+      prompt: |
+        A datasheet says an amplifier "uses negative feedback".
+
+        **What does that tell you?**
+      hints:
+        - "Think of the shower. What is fed back, and what does it do?"
+      options:
+        - id: a
+          text: "Part of the output is fed back so that it works against any error. The output corrects itself."
+          correct: true
+          short: "Negative feedback opposes change, which keeps the output steady and predictable."
+          feedback: |
+            **Right.** Negative feedback means the output is fed back to the inverting input, so any error pushes back against itself. It is what makes an amplifier steady and predictable.
+        - id: b
+          text: "It has a known fault, and it should be avoided."
+          misconception: negative-feedback-is-bad
+          short: "In electronics, negative feedback is a cure, not a fault."
+          feedback: |
+            **Not quite.** In everyday talk, negative feedback means criticism. In electronics it means feedback that works **against** any change, and that is exactly what makes an amplifier steady.
+
+            **Part of the output is fed back so it corrects any error.**
+        - id: c
+          text: "Its output can only give negative voltages."
+          misconception: negative-means-negative-voltage
+          short: "\"Negative\" describes what the feedback does, not the output's voltage."
+          feedback: |
+            **Not quite.** The word describes the feedback working against change, by going to the − input. The output can be positive or negative.
+
+            **Part of the output is fed back so it corrects any error.**
+        - id: d
+          text: "It throws away most of the op-amp's gain, so it works worse than an op-amp with no feedback."
+          misconception: feedback-wastes-gain
+          short: "With no feedback, the op-amp is only a comparator. Feedback makes it a usable amplifier."
+          feedback: |
+            **Not quite.** With no feedback, the huge gain just slams the output against a rail. Feedback gives up some of that gain in exchange for a steady, predictable output, which is a very good trade.
+
+            **Part of the output is fed back so it corrects any error.**
+      simpler: |
+        Negative feedback = self-correcting. A good thing.
+      deeper: |
+        Almost every amplifier in a phone, a hi-fi or a sensor uses negative feedback. Designers pick it on purpose, because it makes the circuit's behavior depend on a few resistors rather than on the chip's uncertain gain.
+    variants:
+      - kind: choice
+        prompt: |
+          A friend says: "**Negative** feedback sounds like trouble. I'd want to keep it out of my circuit."
+
+          **What is the best reply?**
+        hints:
+          - "What did the op-amp do with feedback, and without it?"
+        options:
+          - id: a
+            text: "You're right. Feedback lets the output disturb the input, which makes it unstable."
+            misconception: negative-feedback-is-bad
+            short: "Negative feedback steadies the output. Without it, the output slams to a rail."
+            feedback: |
+              **Not quite.** Negative feedback is the steadying kind. Without it, an op-amp's output slams against a rail at the slightest difference. With it, the output settles where it should.
+
+              **Negative feedback is the cure: it makes the output correct itself.**
+          - id: b
+            text: "It's harmless, but it doesn't really do anything."
+            misconception: feedback-does-nothing
+            short: "It changes everything: from a slammed rail to a steady in-between output."
+            feedback: |
+              **Not quite.** It changes the op-amp's behavior completely. One wire turned a comparator stuck at a rail into a circuit that copies its input.
+
+              **Negative feedback is the cure: it makes the output correct itself.**
+          - id: c
+            text: "In electronics, negative feedback is the cure. It makes the output correct itself, so it is steady and predictable."
+            correct: true
+            short: "Negative feedback works against error. That is what makes an op-amp usable."
+            feedback: |
+              **Right.** The word "negative" means the feedback works against any change. That is what turns an op-amp's touchy, enormous gain into a steady, predictable output.
+        simpler: |
+          Negative feedback is the good kind. It keeps the output steady.
+        deeper: |
+          The kind to be careful with is **positive** feedback, which pushes a change further the same way. A little of it is useful, as lesson 9.3.3 shows. Too much where it isn't wanted makes a circuit snap or squeal.
+
+  - type: question
+    id: what-is-left-over
+    held: true
+    question:
+      kind: numeric
+      figure:
+        scene: opamp
+        config:
+          mode: follower
+          inputs: 4
+          hide: true
+          still: true
+          expect: { input: 4, out: 4, diff: 0.00004 }
+      prompt: |
+        A voltage follower has settled with its output at **4 V**. The op-amp's gain is **100,000**.
+
+        The op-amp needs a small difference between its inputs to hold its output there.
+
+        **How big is that difference?**
+      template: "Difference = {d}"
+      blanks:
+        - { id: d, answer: 40, tolerance: 0.5, unit: µV }
+      hints:
+        - "Output = gain × difference, so difference = output ÷ gain."
+        - "4 V ÷ 100,000 in volts, then × 1,000,000 for microvolts."
+      correct: |
+        **Right: 40 µV.**
+
+        4 V ÷ 100,000 = 0.00004 V, which is 40 µV. So small that the inputs look equal on any ordinary meter.
+      recognized:
+        - when: { d: 0.00004 }
+          misconception: forgets-unit-change
+          feedback: |
+            **Nearly.** 0.00004 is right in volts. The box asks for microvolts.
+
+            0.00004 V = **40 µV**.
+        - when: { d: 0 }
+          misconception: difference-exactly-zero
+          feedback: |
+            **Not quite.** With no difference at all, the op-amp would have nothing to amplify, and its output would fall. It keeps a tiny one: output ÷ gain.
+
+            4 V ÷ 100,000 = 0.00004 V = **40 µV**.
+        - when: { d: 400000 }
+          misconception: multiplies-instead-of-divides
+          feedback: |
+            **Not quite.** That is 4 × 100,000. You know the output and want the difference, so divide.
+
+            4 V ÷ 100,000 = 0.00004 V = **40 µV**.
+      fallback: |
+        **Not quite.** Difference = output ÷ gain.
+
+        4 V ÷ 100,000 = 0.00004 V = **40 µV**.
+      simpler: |
+        4 ÷ 100,000 = 0.00004 V = 40 µV.
+      deeper: |
+        This is why the leftover difference is usually treated as zero. Lesson 9.2.4 turns that into a rule for working out op-amp circuits quickly.
+    variants:
+      - kind: numeric
+        figure:
+          scene: opamp
+          config:
+            mode: follower
+            inputs: 6
+            gain: 200000
+            hide: true
+            still: true
+            expect: { input: 6, out: 6, diff: 0.00003 }
+        prompt: |
+          A different op-amp, with a gain of **200,000**, is wired as a follower. Its output has settled at **6 V**.
+
+          **What difference is left between its two inputs?**
+        template: "Difference = {d}"
+        blanks:
+          - { id: d, answer: 30, tolerance: 0.5, unit: µV }
+        hints:
+          - "Divide the output by the gain."
+        correct: |
+          **Right: 30 µV.**
+
+          6 V ÷ 200,000 = 0.00003 V = 30 µV.
+        recognized:
+          - when: { d: 0.00003 }
+            misconception: forgets-unit-change
+            feedback: |
+              **Nearly.** That is right in volts. The box wants microvolts.
+
+              0.00003 V = **30 µV**.
+          - when: { d: 60 }
+            misconception: wrong-gain
+            feedback: |
+              **Not quite.** 60 µV is what a gain of 100,000 would leave. This op-amp's gain is 200,000, twice as much, so it needs half the difference.
+
+              6 V ÷ 200,000 = **30 µV**.
+        fallback: |
+          **Not quite.** Difference = output ÷ gain.
+
+          6 V ÷ 200,000 = 0.00003 V = **30 µV**.
+        simpler: |
+          6 ÷ 200,000 = 0.00003 V = 30 µV.
+        deeper: |
+          Doubling the gain halved the leftover difference, but the output stayed at 6 V. That is negative feedback making the exact gain unimportant.
+
+  - type: question
+    id: cut-the-feedback-wire
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A voltage follower has **2 V** on its + input and is powered from **±9 V**. Its output reads 2 V.
+
+        The wire from the output back to the − input comes loose, and the − input ends up at **0 V**.
+
+        **What does the output do now?**
+      hints:
+        - "With no feedback, what kind of circuit is it?"
+      options:
+        - id: a
+          text: "It goes to +9 V, the top rail."
+          correct: true
+          short: "No feedback: it is a comparator, and + is higher."
+          feedback: |
+            **Right.** Without the feedback wire, nothing corrects the output. It is a comparator again. + (2 V) is higher than − (0 V), so the output slams to +9 V.
+        - id: b
+          text: "It stays at 2 V. It has already settled."
+          misconception: settled-means-fixed
+          short: "It only stays settled while the feedback keeps correcting it."
+          feedback: |
+            **Not quite.** The output stays at 2 V only because the feedback keeps correcting it, all the time. Cut the wire and the correction stops.
+
+            + is now 2 V above −, **so the output goes to +9 V**.
+        - id: c
+          text: "It goes to 0 V, to match the − input."
+          misconception: output-copies-input
+          short: "The output no longer reaches −, so nothing makes them match."
+          feedback: |
+            **Not quite.** The − input isn't joined to the output any more, so nothing pulls them together.
+
+            + is 2 V above −, **so the output goes to +9 V**.
+        - id: d
+          text: "It goes to 200,000 V: 2 V times 100,000."
+          misconception: ignores-the-rails
+          short: "The output can't go beyond its supply."
+          feedback: |
+            **Not quite.** That is what the sum asks for. But the output can't pass its supply.
+
+            **It goes to +9 V, the top rail.**
+      simpler: |
+        No feedback, so it is a comparator. + is higher: +9 V.
+      deeper: |
+        This is a useful clue when fixing a circuit. An op-amp output stuck hard at a rail, when it should be in between, often means a broken feedback path.
+    variants:
+      - kind: choice
+        prompt: |
+          A voltage follower should copy its **1 V** input. Instead its output is stuck at **+9 V**, the top rail.
+
+          **What is the most likely fault?**
+        hints:
+          - "What keeps a follower's output from running away to a rail?"
+        options:
+          - id: a
+            text: "The supply is too high. It should be 1 V."
+            misconception: blames-the-supply
+            short: "A follower works on a ±9 V supply. Something has stopped the correction."
+            feedback: |
+              **Not quite.** A ±9 V supply gives the output plenty of room to sit at 1 V. Something has stopped it correcting itself.
+
+              **The feedback path from the output to − is broken.**
+          - id: b
+            text: "The op-amp's gain is too small to hold the output at 1 V."
+            misconception: needs-more-gain
+            short: "A small gain wouldn't send it to a rail. A missing feedback path would."
+            feedback: |
+              **Not quite.** Even a modest gain would hold a follower within a fraction of a volt of its input. A rail means nothing is correcting it at all.
+
+              **The feedback path from the output to − is broken.**
+          - id: c
+            text: "The feedback path from the output to the − input is broken."
+            correct: true
+            short: "No feedback turns it back into a comparator, stuck at a rail."
+            feedback: |
+              **Right.** Without the feedback wire, the op-amp is a comparator. Its + input is higher than whatever its − input is left at, so the output slams to the top rail.
+        simpler: |
+          Stuck at a rail when it should be in between: look for a broken feedback path.
+        deeper: |
+          Check with a meter. On a working follower, the − input reads the same as the output. If they differ, the path between them is broken.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Negative feedback feeds the output back to the − input. The output then keeps correcting itself until the − input matches the + input.**
+    points:
+      - "Like adjusting a shower: measure the result, nudge the tap, stop when it is right."
+      - "Without feedback the op-amp is a comparator, slammed against a rail. With it, the output settles at a steady, in-between value."
+      - "\"Negative\" means it works against any error. In electronics, that is a good thing."
+      - "A tiny difference is left between the inputs, output ÷ gain: only millionths of a volt."
