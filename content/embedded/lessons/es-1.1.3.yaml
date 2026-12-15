@@ -1,0 +1,541 @@
+id: es-1.1.3
+title: "The program stays when the cable comes out"
+minutes: 5
+goal: Explain where a microcontroller keeps its program and why it runs on its own.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: devboard
+      config:
+        mode: blink
+        start: laptop
+        still: true
+      caption: "An ESP32 board plugged into a laptop, blinking an LED."
+    prompt: |
+      This ESP32 board has a program on it that blinks an LED: on for half a second, off for half a second, over and over. It is plugged into a laptop by a USB cable.
+
+      You unplug the cable from the laptop and plug it into a **power bank** instead: a pocket battery for charging phones. No computer is connected now.
+
+      **What does the LED do?**
+    options:
+      - { id: a, text: "It stays dark. The laptop was running the program, and the laptop is gone." }
+      - { id: b, text: "It blinks again. The program is stored on the board, and it starts from the beginning." }
+      - { id: c, text: "It blinks again, carrying on from exactly the blink where it stopped." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: devboard
+      config:
+        mode: blink
+        start: laptop
+    intro: |
+      **The buttons under the board choose what the USB cable is plugged into:** the laptop, nothing at all, or a power bank.
+
+      Under the drawing is a count of the blinks since the program last started.
+
+      Try each one.
+    tasks:
+      - id: unplug
+        text: Unplug the cable
+        event: power-unplugged
+        caption: "No power, so nothing runs: the LED and the board's power LED are both dark. The program itself is still stored on the board."
+      - id: bank
+        text: Power the board from the power bank
+        event: power-bank
+        caption: "On the power bank the LED blinks, with no computer anywhere. The board only needed power."
+      - id: restart
+        text: See the program restart
+        event: restarted
+        caption: "The blink count went back to 1. Whenever power arrives, the program starts again from the beginning."
+    responses:
+      b: |
+        **Your guess: it blinks again, starting from the beginning. Correct.**
+
+        On the power bank, the LED blinked with no computer in sight. The program was stored on the board all along.
+
+        And the blink count went back to 1. The board didn't carry on where it stopped: it started the program again from its first step.
+
+        **The program lives on the board and survives without power. When power returns, it starts again from the beginning.**
+      a: |
+        **Your guess: it stays dark, because the laptop was running the program.**
+
+        It blinked. The laptop was only supplying power through the cable. The program was stored on the board all along, so any USB power was enough.
+
+        Notice the blink count, too: it went back to 1. The program started again from its first step.
+
+        **The program lives on the board and survives without power. When power returns, it starts again from the beginning.**
+      c: |
+        **Your guess: it blinks again, carrying on where it stopped.**
+
+        It did blink again, with no computer in sight, so the program was stored on the board.
+
+        But it didn't carry on. The blink count went back to 1. Where it had got to was forgotten when the power went, and the program started again from its first step.
+
+        **The program lives on the board and survives without power. When power returns, it starts again from the beginning.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "The recipe card stays in the kitchen"
+    body: |
+      **Think of a recipe card and a very literal cook.** The program is the recipe card: a list of steps. The microcontroller is the cook, who follows the card one step at a time, top to bottom.
+
+      Putting a program onto the board, called **uploading**, is handing the card over. Once the card is in the kitchen, you can go home. The cooking still happens.
+
+      Lesson 1.1.1 said a microcontroller has two kinds of memory. Here is why that matters.
+
+      - **Flash memory** keeps the program. It holds on with the power off, like a USB stick. This is the card pinned to the kitchen wall.
+      - **Working memory** holds what the program is doing right now, such as which blink it is on. It is wiped when the power goes. This is what the cook was keeping in their head.
+
+      So when the power returns, the card is still there, but the cook has no idea where they had got to. They start again from the top.
+
+      **The program is kept in flash memory, which keeps it with the power off. Each time power arrives, the chip starts the program from the beginning.**
+    breaks: |
+      A real cook who is interrupted remembers roughly where they were. A microcontroller remembers nothing that was in working memory: it always starts again from step one. And a real cook might notice a silly step on the card and skip it. The chip follows every step exactly, even nonsense.
+    simpler: |
+      The program is saved on the board, like a file on a USB stick. Power on, and it starts from the top.
+    deeper: |
+      On the ESP32, the flash memory is the small second chip under the metal cover, beside the processor. On common boards it holds 4 megabytes or so, far more than a blinking program needs.
+
+      Flash can be rewritten many thousands of times, so uploading new programs every day won't wear it out in practice.
+
+      A program can also save a few numbers of its own into flash, so they survive a power cut: a setting chosen by the user, for example. Lesson 11.3.3 does that.
+
+  - type: teach
+    title: "What the computer is for"
+    figure:
+      scene: devboard
+      config:
+        mode: blink
+        powers: [power-bank]
+        start: power-bank
+        still: true
+      caption: "The same board on a power bank. No computer needed."
+    body: |
+      **The computer is where you write a program and send it to the board.** That's its job. Once the program is uploaded, the computer can be unplugged.
+
+      To run, the board needs only power. The USB socket takes about 5 V from almost anything:
+
+      - a laptop or desktop computer
+      - a USB phone charger
+      - a power bank
+
+      To the board, they are all the same: power. Only a computer can also send it a new program. Lesson 1.2.3 is about powering the board.
+
+      The board has a button marked **EN**. Pressing it restarts the chip, just as power arriving does: the program starts again from its first step.
+
+      **The computer is needed only to change the program. To run its program, the board needs nothing but power.**
+    simpler: |
+      Computer: to change the program. Power: to run it.
+    deeper: |
+      The computer is useful for one more thing: watching messages the program sends back over the USB cable, a window called the Serial Monitor. That helps a great deal when a program misbehaves. Chapter 2 sets up the tools and shows it.
+
+      A phone charger or power bank only supplies power. It can't send a program, because it has nothing on the other end to talk to the board.
+    another: |
+      Think of a music box. The tune is set into it at the factory. Wind it up anywhere, at any time, and the same tune plays from the start. To get a different tune, you need the workshop, not a different key.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: drawer-overnight
+    question:
+      kind: choice
+      prompt: |
+        Yesterday you uploaded a blinking program to an ESP32 board. Then you unplugged it and left it in a drawer overnight, with no power at all.
+
+        Today you plug it into a **phone charger**.
+
+        **What happens?**
+      hints:
+        - "Does flash memory need power to keep the program?"
+      options:
+        - id: a
+          text: "The LED blinks: the program was kept overnight and starts from the beginning."
+          correct: true
+          short: "Flash keeps the program without power. Power on, and it starts."
+          feedback: |
+            **Right.** Flash memory kept the program through the night with no power at all. The charger supplies power, and the chip starts the program from its first step.
+        - id: b
+          text: "Nothing, until the board is plugged into a computer again."
+          misconception: computer-runs-the-program
+          short: "A computer is only needed to change the program, not to run it."
+          feedback: |
+            **Not quite.** The computer only sent the program over. It is stored on the board, so any USB power will do.
+
+            **The LED blinks**, starting from the beginning.
+        - id: c
+          text: "Nothing. A night with no power wiped the program."
+          misconception: flash-forgets
+          short: "Flash memory keeps its contents with the power off."
+          feedback: |
+            **Not quite.** The program is in flash memory, which holds on without power, like a USB stick. Only the working memory was wiped.
+
+            **The LED blinks**, starting from the beginning.
+        - id: d
+          text: "The LED carries on from the blink it was on yesterday."
+          misconception: resumes-after-power-cut
+          short: "Where it had got to was in working memory, and that was wiped."
+          feedback: |
+            **Not quite.** Where the program had got to was in working memory, which is wiped when the power goes.
+
+            **The LED blinks**, but the program starts from the beginning.
+      simpler: |
+        Program kept, power on, starts from the top.
+      deeper: |
+        Flash keeps its contents for years without power. A board left in a drawer for a long time will still run its last program when it is plugged in.
+    variants:
+      - kind: choice
+        prompt: |
+          An ESP32 in the garden runs from a power bank. It switches a small fan on and off. One evening the power bank goes flat. Next morning you swap in a charged one.
+
+          **What does the board do?**
+        hints:
+          - "Where is the program, and what does a fresh start do?"
+        options:
+          - id: a
+            text: "It runs its program again, from the first step."
+            correct: true
+            short: "The program survived in flash. New power means a fresh start."
+            feedback: |
+              **Right.** The program survived in flash memory. With power back, the chip starts it from the first step.
+          - id: b
+            text: "Nothing, until a laptop uploads the program again."
+            misconception: flash-forgets
+            short: "Flash memory kept the program through the power cut."
+            feedback: |
+              **Not quite.** Flash memory keeps the program without power. No new upload is needed.
+
+              It **runs its program again, from the first step**.
+          - id: c
+            text: "It picks up where it was when the power bank went flat."
+            misconception: resumes-after-power-cut
+            short: "Working memory was wiped. It starts from the beginning."
+            feedback: |
+              **Not quite.** Where it had got to was in working memory, and that went with the power.
+
+              It **runs its program again, from the first step**.
+        simpler: |
+          New power, fresh start, same program.
+        deeper: |
+          Because of this, a good embedded program is written so that starting from the beginning is always safe. A fan controller should check the temperature again first, not assume the fan is off.
+
+  - type: question
+    id: where-the-program-lives
+    question:
+      kind: choice
+      prompt: |
+        **Where does an ESP32 board keep its program?**
+      hints:
+        - "Which memory holds on with the power off?"
+      options:
+        - id: a
+          text: "In flash memory on the board, which keeps it with the power off."
+          correct: true
+          short: "Flash keeps the program, like a USB stick."
+          feedback: |
+            **Right.** The program is in flash memory, under the board's metal cover. It stays there until a new program replaces it.
+        - id: b
+          text: "On the laptop that uploaded it."
+          misconception: computer-runs-the-program
+          short: "The laptop sent a copy. The board keeps its own."
+          feedback: |
+            **Not quite.** The laptop keeps the file you wrote, but uploading puts a copy on the board. The board runs its own copy.
+
+            It is **in flash memory on the board**.
+        - id: c
+          text: "In working memory, which is wiped every time the power goes."
+          misconception: program-in-working-memory
+          short: "Then it would be lost at every power cut. It isn't."
+          feedback: |
+            **Not quite.** If the program were in working memory, it would vanish at every power cut, and the board would need a new upload each time.
+
+            It is **in flash memory on the board**.
+        - id: d
+          text: "In the USB cable."
+          misconception: cable-holds-program
+          short: "A cable only carries power and messages."
+          feedback: |
+            **Not quite.** A USB cable only carries power and messages. Nothing is stored in it.
+
+            It is **in flash memory on the board**.
+      simpler: |
+        In flash memory, on the board.
+      deeper: |
+        Uploading a new program replaces the old one in flash. The board holds one program at a time, so if you want to keep an old program, keep its file on the computer.
+    variants:
+      - kind: choice
+        prompt: |
+          You upload a blinking program, unplug the board from the laptop, and take it to a friend's house. There you plug it into their phone charger, and it blinks.
+
+          **Where was the program while you carried it?**
+        hints:
+          - "The board had no power on the way."
+        options:
+          - id: a
+            text: "In the board's flash memory."
+            correct: true
+            short: "Flash kept it with no power at all."
+            feedback: |
+              **Right.** The program sat in flash memory the whole way, with no power. At your friend's house, power arrived and it started.
+          - id: b
+            text: "Still on your laptop at home. The charger fetched it."
+            misconception: computer-runs-the-program
+            short: "A charger only supplies power. It can't fetch anything."
+            feedback: |
+              **Not quite.** A charger only supplies power. It has no way to reach your laptop.
+
+              The program was **in the board's flash memory**.
+          - id: c
+            text: "In the board's working memory, kept alive by a tiny battery."
+            misconception: program-in-working-memory
+            short: "The board has no such battery. Flash needs none."
+            feedback: |
+              **Not quite.** The board has no battery of its own. Flash memory needs none: it keeps its contents with no power.
+
+              The program was **in the board's flash memory**.
+        simpler: |
+          Flash memory, on the board.
+        deeper: |
+          Some gadgets do have a small battery to keep a clock running through power cuts, which is why a microwave without one loses the time. It isn't needed to keep the program.
+
+  - type: question
+    id: what-needs-the-computer
+    question:
+      kind: choice
+      prompt: |
+        Your board blinks once a second, running from a power bank. You want it to blink **twice as fast**.
+
+        **What do you need to do?**
+      hints:
+        - "Is this changing the program, or just running it?"
+      options:
+        - id: a
+          text: "Connect it to the computer, change the program, and upload it again."
+          correct: true
+          short: "A new behavior means a new program, and that needs the computer."
+          feedback: |
+            **Right.** Blinking faster is a change to the program. You change it on the computer and upload it. Then you can unplug again, and the new program runs on any power.
+        - id: b
+          text: "Nothing. It will speed up on its own if you leave it plugged in to a laptop."
+          misconception: computer-runs-the-program
+          short: "The laptop only supplies power until you upload something new."
+          feedback: |
+            **Not quite.** Plugged into a laptop, the board runs the same program as on the power bank. The laptop changes nothing until you upload a new program.
+
+            **Connect it, change the program, and upload it again.**
+        - id: c
+          text: "Press the EN button."
+          misconception: en-changes-program
+          short: "EN restarts the same program. It doesn't change it."
+          feedback: |
+            **Not quite.** The EN button restarts the program from the beginning. It's still the same program, blinking at the same speed.
+
+            **Connect it, change the program, and upload it again.**
+      simpler: |
+        Changing the program needs the computer. Running it doesn't.
+      deeper: |
+        Chapter 2 does exactly this: install the tools, upload a blink program, then change its timing. Section 3.1 uses a variable to make the change easier.
+    variants:
+      - kind: choice
+        prompt: |
+          **Which of these jobs needs a computer connected to the board?**
+        hints:
+          - "Running, keeping and restarting all happen on the board."
+        options:
+          - id: a
+            text: "Changing what the program does."
+            correct: true
+            short: "A new program has to be written and uploaded from the computer."
+            feedback: |
+              **Right.** Writing and uploading a new program is what the computer is for. Everything else, the board does alone.
+          - id: b
+            text: "Running the program."
+            misconception: computer-runs-the-program
+            short: "Any USB power will do for running."
+            feedback: |
+              **Not quite.** A phone charger or power bank is enough to run the program. The board runs it alone.
+
+              The computer is needed for **changing what the program does**.
+          - id: c
+            text: "Keeping the program while the board is unplugged."
+            misconception: flash-forgets
+            short: "Flash keeps it with no power and no computer."
+            feedback: |
+              **Not quite.** Flash memory keeps the program with no power at all, let alone a computer.
+
+              The computer is needed for **changing what the program does**.
+          - id: d
+            text: "Restarting the program from the beginning."
+            misconception: computer-needed-to-restart
+            short: "The EN button, or unplugging and replugging, does that."
+            feedback: |
+              **Not quite.** Pressing EN, or unplugging and plugging back in, restarts the program. No computer needed.
+
+              The computer is needed for **changing what the program does**.
+        simpler: |
+          Only changing the program.
+        deeper: |
+          Boards with Wi-Fi, like the ESP32, can even receive a new program over the air, with no cable at all. It's an advanced trick, and the computer still writes the program.
+
+  - type: question
+    id: power-up-order
+    held: true
+    question:
+      kind: order
+      prompt: |
+        A board with a blinking program on it is plugged into a power bank.
+
+        **Put the steps in the order they happen.**
+      hints:
+        - "Nothing happens before power arrives."
+      items:
+        - { id: led, text: "The LED begins to blink." }
+        - { id: first, text: "The chip starts the stored program at its first step." }
+        - { id: power, text: "Power arrives through the USB socket." }
+        - { id: wake, text: "The chip starts up, with its working memory empty." }
+      answer: [power, wake, first, led]
+      topLabel: First
+      bottomLabel: Last
+      correct: |
+        **Right.** Power first. The chip wakes with nothing in working memory, so it starts the stored program from its first step, and the program blinks the LED.
+      recognized:
+        - order: [power, first, wake, led]
+          misconception: program-before-chip
+          feedback: |
+            **Nearly.** The chip has to be running before it can start the program. It wakes up first, then starts the program.
+
+            **Power, chip wakes, program starts, LED blinks.**
+        - order: [power, wake, led, first]
+          misconception: led-without-program
+          feedback: |
+            **Nearly.** The LED only blinks because the program tells it to. The program has to start first.
+
+            **Power, chip wakes, program starts, LED blinks.**
+      fallback: |
+        **Not quite.** Nothing happens without power. Then the chip wakes, starts the stored program from the top, and the program blinks the LED.
+
+        **Power, chip wakes, program starts, LED blinks.**
+      simpler: |
+        Power, chip, program, LED.
+      deeper: |
+        All of this takes a fraction of a second. Before your program starts, the ESP32 also runs a little start-up code of its own, which checks a few pins to decide whether to run your program or wait for a new one. Section 4.3 is about those pins.
+    variants:
+      - kind: order
+        prompt: |
+          A board is blinking on a laptop. You unplug it and plug it into a phone charger.
+
+          **Put the steps in the order they happen.**
+        hints:
+          - "Unplugging comes first. The program starting comes last."
+        items:
+          - { id: plug, text: "The cable goes into the charger." }
+          - { id: restart, text: "The program starts again from the beginning." }
+          - { id: unplug, text: "The cable comes out of the laptop." }
+          - { id: dark, text: "The LED goes dark, and the program stops." }
+        answer: [unplug, dark, plug, restart]
+        topLabel: First
+        bottomLabel: Last
+        correct: |
+          **Right.** Unplugged, the program stops and the LED goes dark. Plugged into the charger, power returns and the program starts again from the beginning.
+        recognized:
+          - order: [unplug, plug, dark, restart]
+            misconception: program-runs-without-power
+            feedback: |
+              **Nearly.** The program stops the moment the power goes, before the cable reaches the charger.
+
+              **Unplug, dark, plug in, restart.**
+        fallback: |
+          **Not quite.** No power, no program. Power back, program from the top.
+
+          **Unplug, LED dark, plug into the charger, program restarts.**
+        simpler: |
+          Unplug, dark, plug in, start again.
+        deeper: |
+          While the board is unplugged, the program is still in flash. Only the running has stopped.
+
+  - type: question
+    id: count-after-power-cut
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A board counts how many times a shop door opens. It keeps the count in working memory, and it has reached **214**.
+
+        The power cuts out for a second, then comes back.
+
+        **What happens to the count?**
+      hints:
+        - "What happens to working memory when the power goes?"
+      options:
+        - id: a
+          text: "It's lost. The program starts from the beginning, and the count starts again from zero."
+          correct: true
+          short: "Working memory is wiped when the power goes."
+          feedback: |
+            **Right.** The count was in working memory, which is wiped when the power goes. The program starts again from the top, and so does the count.
+        - id: b
+          text: "It's still 214. Everything on the board survives without power."
+          misconception: working-memory-survives
+          short: "Only flash survives. The count was in working memory."
+          feedback: |
+            **Not quite.** Only flash memory keeps its contents without power. The count was in working memory.
+
+            **It's lost**, and the count starts again from zero.
+        - id: c
+          text: "The program is lost too, and the board stops until it's uploaded again."
+          misconception: flash-forgets
+          short: "The program is in flash, which survives."
+          feedback: |
+            **Not quite.** The program is safe in flash memory. Only the count was lost.
+
+            The program **starts from the beginning, and the count starts again from zero**.
+      simpler: |
+        Count lost. Program kept. Back to zero.
+      deeper: |
+        A program can save a number like this into flash itself, so it survives. Lesson 11.3.3 shows how. Flash wears out if it's rewritten constantly, so a good program saves now and then, not at every door opening.
+    variants:
+      - kind: choice
+        prompt: |
+          A board is blinking, and its count shows **37 blinks**. You press the **EN** button.
+
+          **What happens?**
+        hints:
+          - "EN restarts the chip."
+        options:
+          - id: a
+            text: "The program starts again from the beginning, and the count goes back to 1."
+            correct: true
+            short: "EN restarts the chip, like power arriving."
+            feedback: |
+              **Right.** EN restarts the chip. Working memory starts empty, and the program runs from its first step.
+          - id: b
+            text: "The program is erased, and the board waits for a new one."
+            misconception: en-erases-program
+            short: "EN restarts. It never erases flash."
+            feedback: |
+              **Not quite.** EN only restarts the chip. The program stays in flash.
+
+              **The program starts again from the beginning**, and the count goes back to 1.
+          - id: c
+            text: "Nothing changes. The count carries on from 37."
+            misconception: working-memory-survives
+            short: "A restart empties working memory."
+            feedback: |
+              **Not quite.** A restart empties working memory, so the count is lost.
+
+              **The program starts again from the beginning**, and the count goes back to 1.
+        simpler: |
+          EN restarts the program from the top.
+        deeper: |
+          The board's other button, BOOT, is different. Held down while the board restarts, it makes the chip wait for a new program instead of running the old one. Lesson 1.2.1 tours both buttons.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A microcontroller keeps its program in flash memory, which survives with the power off. Whenever power arrives, the program starts from the beginning, with no computer needed.**
+    points:
+      - "**Flash memory** keeps the program without power, like a USB stick."
+      - "**Working memory** holds what the program is doing now, and is wiped when the power goes. That is why it always starts from the top."
+      - "The computer is needed only to change the program. To run it, any USB power will do: a laptop, a charger or a power bank."
+      - "The **EN** button restarts the program, just as power arriving does."

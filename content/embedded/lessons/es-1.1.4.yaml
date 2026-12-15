@@ -1,0 +1,597 @@
+id: es-1.1.4
+title: "Meet the ESP32"
+minutes: 6
+goal: Say what makes the ESP32 a good first microcontroller and how its family members differ.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      This course uses a microcontroller called the **ESP32**.
+
+      In an online shop you find two small boards side by side. One is labeled **ESP32**. The other is labeled **ESP32-C3**.
+
+      **What does the shared name tell you?**
+    options:
+      - { id: a, text: "They're the same chip with the same pins. The C3 is just a newer batch." }
+      - { id: b, text: "They're one family. They share some features, but their pins and other features differ." }
+      - { id: c, text: "Nothing. ESP32 is just a shop's brand name, and the chips are unrelated." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: sort
+      config:
+        buckets:
+          - { id: orig, label: "Original ESP32", tone: leaf }
+          - { id: both, label: "Both", tone: glow }
+          - { id: c3, label: "ESP32-C3", tone: clay }
+        items:
+          - id: wifi
+            text: "Wi-Fi built in"
+            bucket: both
+            why: "Both can join your home network with no extra parts. Wi-Fi is the reason most people choose this family."
+          - id: two-cores
+            text: "Two processor cores, at up to 240 MHz"
+            bucket: orig
+            why: "The original ESP32 has two processors on one chip. The C3 has one."
+          - id: gpio25
+            text: "A pin called GPIO 25"
+            bucket: orig
+            why: "The C3's pins are numbered only from GPIO 0 to GPIO 21. It has no GPIO 25 at all."
+          - id: ble
+            text: "Bluetooth Low Energy, the kind fitness bands and many phone accessories use"
+            bucket: both
+            why: "Both have it built in."
+          - id: one-core
+            text: "One processor core, at up to 160 MHz"
+            bucket: c3
+            why: "That is the C3: one core, and a lower top speed. It is still plenty for most small projects."
+          - id: classic-bt
+            text: "Classic Bluetooth, the older kind many wireless speakers use"
+            bucket: orig
+            why: "The original ESP32 has both kinds of Bluetooth. The C3 has only Bluetooth Low Energy."
+          - id: gpio4
+            text: "A pin called GPIO 4"
+            bucket: both
+            why: "Both chips have a GPIO 4. But it sits in a different place on their boards, and its extra abilities differ, so even a shared number needs checking."
+          - id: maker
+            text: "Made by Espressif"
+            bucket: both
+            why: "Espressif makes the whole ESP32 family. The name after the dash tells you which member you have."
+    intro: |
+      **Eight features. Which chip has each one?** The original ESP32, the one this course uses, or the ESP32-C3, or both?
+
+      Each card explains itself once you have chosen.
+    tasks:
+      - id: sorted
+        text: Sort all eight cards
+        event: sorted
+        count: 8
+        caption: "Four features were shared and four were not, including a pin number this course uses. Same family, not the same chip."
+    responses:
+      b: |
+        **Your guess: one family, with different pins and features. Correct.**
+
+        Both have Wi-Fi and Bluetooth Low Energy, and both come from Espressif. But the original ESP32 has two cores, Classic Bluetooth and a GPIO 25. The C3 has one core, and pin numbers that stop at 21.
+
+        **ESP32 is a family name. Each member has its own features and its own pins.**
+      a: |
+        **Your guess: the same chip with the same pins.**
+
+        The cards said otherwise. The original ESP32 has two cores, Classic Bluetooth and a GPIO 25. The C3 has one core, no Classic Bluetooth, and pin numbers that stop at 21.
+
+        They do share Wi-Fi, Bluetooth Low Energy and a maker.
+
+        **ESP32 is a family name. Each member has its own features and its own pins.**
+      c: |
+        **Your guess: the name means nothing, and the chips are unrelated.**
+
+        They are related. Both are made by Espressif, both have Wi-Fi and Bluetooth Low Energy, and the same tools program both.
+
+        But they aren't the same: the original has two cores and a GPIO 25; the C3 has one core and pin numbers that stop at 21.
+
+        **ESP32 is a family name. Each member has its own features and its own pins.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Why the ESP32"
+    figure:
+      scene: devboard
+      config:
+        mode: tour
+        highlight: [module, antenna]
+        still: true
+      caption: "The original ESP32 on a 38-pin dev board, the kind this course uses. The chip is under the metal cover; the wavy line above it is the antenna."
+    body: |
+      **The ESP32 is a microcontroller made by Espressif.** The original ESP32 has:
+
+      - **Two processor cores**, two processors on one chip, running at up to **240 MHz**. Its clock ticks up to 240 million times a second.
+      - **Wi-Fi and Bluetooth built in.** The antenna is the wavy line printed beside the chip, so it needs no extra parts to talk to your phone or your home network.
+      - **Plenty of pins.** The board this course uses has 38, and 32 of them are GPIO pins your program can use, although several have special jobs and a few must be left alone. Lesson 1.2.2 and Section 4.3 sort them out.
+      - **A low price.** A dev board with one on costs a few dollars, often less than ten.
+
+      There is one more reason it is a good first choice: it is popular. The free Arduino tools in Chapter 2 support it, and millions of people use it, so there are examples and answers for almost any problem.
+
+      **The ESP32: two fast cores, Wi-Fi and Bluetooth built in, plenty of pins, and a low price.**
+    simpler: |
+      Fast, wireless, lots of pins, cheap, and popular.
+    deeper: |
+      "MHz" means megahertz, millions of times a second. Each tick of the clock is roughly one small step of the program, so 240 MHz is a great deal of speed for reading buttons and lighting LEDs.
+
+      Most original ESP32 chips, including the one on common dev boards, have two cores, though a few rare single-core versions exist. The original also has about half a megabyte of working memory, as lesson 1.1.1 mentioned.
+
+  - type: teach
+    title: "What the features let you build"
+    figure:
+      scene: sort
+      config:
+        buckets:
+          - { id: wifi, label: "Wi-Fi", tone: leaf }
+          - { id: bt, label: "Bluetooth", tone: glow }
+          - { id: pins, label: "Pins", tone: clay }
+        items:
+          - id: web-page
+            text: "A page on your phone showing the room's temperature, from anywhere in the house"
+            bucket: wifi
+            why: "It goes through your home network, and that is Wi-Fi's job. Chapter 11 builds one."
+          - id: phone-near
+            text: "A lamp that switches on when your phone comes near, with no router involved"
+            bucket: bt
+            why: "Bluetooth links the board straight to a phone a few meters away."
+          - id: led-row
+            text: "A row of ten LEDs and four buttons"
+            bucket: pins
+            why: "Each LED and each button needs a pin of its own."
+          - id: clock
+            text: "A clock that sets itself from the internet"
+            bucket: wifi
+            why: "Reaching the internet goes through your home network, so it needs Wi-Fi."
+          - id: weather
+            text: "A weather station with a temperature sensor, a light sensor and a rain sensor"
+            bucket: pins
+            why: "Each sensor is wired to the board's pins."
+          - id: strap
+            text: "Reading a heart-rate chest strap, the kind that pairs with a phone"
+            bucket: bt
+            why: "Most of those straps send their readings by Bluetooth Low Energy."
+      caption: "Which feature does each project need most?"
+    body: |
+      **Sort the cards above.** Each is a project an ESP32 can do.
+
+      - **Wi-Fi** joins your home network, and through it the internet. It suits anything you want to reach from across the house.
+      - **Bluetooth** links straight to a nearby phone or gadget, with no network in between.
+      - **Pins** connect the board to the physical world: LEDs, buttons, sensors, motors.
+
+      And the two cores? In the Arduino tools this course uses, one core looks after Wi-Fi and Bluetooth, and your program runs on the other. Your program doesn't have to stop to keep the connection alive.
+
+      **Each feature opens a kind of project: Wi-Fi for your home network, Bluetooth for nearby phones, pins for the physical world.**
+    simpler: |
+      Wi-Fi: home network. Bluetooth: a phone nearby. Pins: real parts.
+    deeper: |
+      Most projects use more than one. The smart night-light at the end of this course uses pins for its sensor and LED, and Wi-Fi for a page on your phone.
+
+      Wi-Fi uses far more power than anything else on the chip. That matters for battery projects, and Chapter 12 is about it.
+
+  - type: teach
+    title: "One family name, several trims"
+    body: |
+      **Think of a car sold in several trims.** Every one wears the same family name. But the basic trim, the sport trim and the electric one have different engines and different features, and the switches aren't in the same places.
+
+      ESP32 is a family name. Espressif makes several members, and the name after the dash tells you which:
+
+      - **ESP32**, the original: two cores, Wi-Fi, both kinds of Bluetooth. **This course uses it.**
+      - **ESP32-S3:** two cores, more pins, and USB built into the chip itself.
+      - **ESP32-C3:** one core, fewer pins, low cost.
+      - **ESP32-C6:** one main core, a newer kind of Wi-Fi, and radios for some smart-home systems.
+
+      Their pins are numbered differently, sit in different places, and have different limits. The original's GPIO 25 doesn't exist on a C3 or an S3.
+
+      To tell which you have, look at the name printed on the board's metal cover. **ESP32-WROOM-32** (often with a letter after it, such as 32E) means the original. **ESP32-S3-...** or **ESP32-C3-...** means a variant.
+
+      **This course's pin numbers belong to the original ESP32 on a 38-pin board. On any other family member, use that board's own pinout.**
+    breaks: |
+      Car trims all drive the same way. ESP32 family members can differ more deeply than that: some even use a different design of processor inside. The Arduino tools hide most of this, so a simple program often runs on any of them once its pin numbers are changed. But "often" isn't "always", which is why the course sticks to one.
+    simpler: |
+      Same family, different trims. Check the name on the metal cover, and use the pinout for that board.
+    deeper: |
+      Even boards with the original ESP32 differ. A common 30-pin board has the same chip as this course's 38-pin board, so the GPIO numbers mean the same thing, but its pins are in a different order along the edge. Lesson 1.2.2 shows why you always find a pin by its number, never by its place.
+    another: |
+      Think of a family of phone chargers from one maker. Same logo, same idea, but one has a different plug. Using the wrong one with the wrong socket doesn't work, however alike they look.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: friends-c3-pins
+    question:
+      kind: choice
+      prompt: |
+        Your friend's board says **ESP32-C3**. This course wires things to pins such as **GPIO 25**.
+
+        **Can your friend use this course's pin numbers on their board?**
+      hints:
+        - "What did the cards say about the C3's pin numbers?"
+      options:
+        - id: a
+          text: "No. They need the C3 board's own pinout. A C3 has no GPIO 25 at all."
+          correct: true
+          short: "Different family member, different pins. Use its own pinout."
+          feedback: |
+            **Right.** The C3's pins are numbered from 0 to 21, sit in different places, and have different limits. Your friend should choose pins from the C3 board's own pinout.
+        - id: b
+          text: "Yes. They're both ESP32s, so the pins are the same."
+          misconception: every-esp32-same-pins
+          short: "ESP32 is a family name. The pins differ between members."
+          feedback: |
+            **Not quite.** That is the trap the shared name sets. Each family member has its own pins, and a C3 has no GPIO 25 at all.
+
+            **No: use the C3 board's own pinout.**
+        - id: c
+          text: "Yes, as long as they count the same number of pins along the edge."
+          misconception: pins-by-position
+          short: "Pins are found by number, not position, and the layouts differ anyway."
+          feedback: |
+            **Not quite.** Counting along the edge doesn't find a GPIO number on any board. And the C3 board's layout is different anyway.
+
+            **No: use the C3 board's own pinout.**
+        - id: d
+          text: "No, and nothing else from the course will help: a C3 can't be programmed the same way."
+          misconception: variants-are-unrelated
+          short: "The same Arduino tools program it. Only the pins and some features differ."
+          feedback: |
+            **Not quite.** The same Arduino tools program a C3, and most of what this course teaches still applies. The pins are what change.
+
+            **No: use the C3 board's own pinout.**
+      simpler: |
+        Different family member: use its own pinout.
+      deeper: |
+        It isn't only pin numbers. Which pins can measure voltages, which are read at power-up, and which can't drive an LED all differ between family members. Section 4.3 covers those limits for the original ESP32.
+    variants:
+      - kind: choice
+        prompt: |
+          This course lights an LED on **GPIO 23**. Your board's metal cover says **ESP32-S3**.
+
+          **What should you do?**
+        hints:
+          - "Is the S3 the original ESP32?"
+        options:
+          - id: a
+            text: "Choose a suitable pin from the S3 board's own pinout. An S3 has no GPIO 23."
+            correct: true
+            short: "The S3 is a different member with its own pins."
+            feedback: |
+              **Right.** The S3's pin numbers skip from 21 to 26, so there is no GPIO 23. Its own pinout shows which pins suit an LED.
+          - id: b
+            text: "Use GPIO 23. Every board with ESP32 in its name has one."
+            misconception: every-esp32-same-pins
+            short: "The pins differ between family members."
+            feedback: |
+              **Not quite.** Each family member has its own pins. On an S3 there is no GPIO 23.
+
+              **Choose a pin from the S3 board's own pinout.**
+          - id: c
+            text: "Use the pin in the same place on the board as GPIO 23 is on the course's board."
+            misconception: pins-by-position
+            short: "Same place doesn't mean same pin, or even a usable one."
+            feedback: |
+              **Not quite.** Boards lay out their pins differently. The pin in that place could be ground, power, or a pin with a special job.
+
+              **Choose a pin from the S3 board's own pinout.**
+        simpler: |
+          S3: use the S3's own pinout.
+        deeper: |
+          On some S3 boards a few pins are tied up by extra memory on the module. The board's own documentation says which, which is one more reason to read it.
+
+  - type: question
+    id: feature-for-the-job
+    question:
+      kind: choice
+      prompt: |
+        You want to see, on your phone, whether the back door is open. You want to check from any room in the house, through your home network.
+
+        **Which ESP32 feature does this need most?**
+      hints:
+        - "Which feature joins your home network?"
+      options:
+        - id: a
+          text: "Wi-Fi"
+          correct: true
+          short: "Wi-Fi joins the home network, which reaches every room."
+          feedback: |
+            **Right.** Your home network reaches every room, and Wi-Fi is how the ESP32 joins it. A switch on the door, wired to a pin, would tell it whether the door is open.
+        - id: b
+          text: "Bluetooth"
+          misconception: any-wireless-is-the-same
+          short: "Bluetooth links straight to a nearby phone, not through the home network."
+          feedback: |
+            **Not quite.** Bluetooth links directly to a phone a few meters away. It doesn't go through your home network.
+
+            The feature this needs most is **Wi-Fi**.
+        - id: c
+          text: "Two cores"
+          misconception: speed-solves-everything
+          short: "Speed doesn't reach your phone. A radio does."
+          feedback: |
+            **Not quite.** Two cores make it fast, but speed doesn't get a message to your phone. That takes a radio and a network.
+
+            The feature this needs most is **Wi-Fi**.
+      simpler: |
+        Through the home network: Wi-Fi.
+      deeper: |
+        This project needs a pin too: the door switch has to be read somehow. Most real projects use the pins plus one of the radios.
+    variants:
+      - kind: choice
+        prompt: |
+          You want a lamp that switches on when your phone comes within a few meters. There's no router or network involved: just the phone and the board.
+
+          **Which ESP32 feature does this need most?**
+        hints:
+          - "Which radio links straight to a nearby phone?"
+        options:
+          - id: a
+            text: "Bluetooth"
+            correct: true
+            short: "Bluetooth links straight to a nearby phone."
+            feedback: |
+              **Right.** Bluetooth links the board directly to a phone close by, with no network in between.
+          - id: b
+            text: "Wi-Fi"
+            misconception: any-wireless-is-the-same
+            short: "Wi-Fi joins a network. There isn't one here."
+            feedback: |
+              **Not quite.** Wi-Fi is for joining a network, usually through a router. With no network, the direct link is **Bluetooth**.
+          - id: c
+            text: "Lots of pins"
+            misconception: pins-are-wireless
+            short: "Pins connect wired parts, not phones."
+            feedback: |
+              **Not quite.** Pins connect wired parts like LEDs and sensors. A phone across the room needs a radio: **Bluetooth**.
+        simpler: |
+          Phone nearby, no network: Bluetooth.
+        deeper: |
+          The lamp itself would still need a pin, and probably a transistor or relay, as lesson 1.1.2's output block said. The radio only tells the program the phone is near.
+
+  - type: question
+    id: read-the-cover
+    question:
+      kind: choice
+      prompt: |
+        The metal cover on a board reads **ESP32-WROOM-32E**.
+
+        **Which family member is on this board?**
+      hints:
+        - "Is there an S3 or a C3 in the name?"
+      options:
+        - id: a
+          text: "The original ESP32, the one this course uses."
+          correct: true
+          short: "WROOM-32 means the original. The E is a later version of the module."
+          feedback: |
+            **Right.** WROOM-32, with or without a letter after it, holds the original ESP32. This course's pin numbers apply.
+        - id: b
+          text: "An ESP32-S3. The 3 at the end gives it away."
+          misconception: misreads-module-name
+          short: "The 32 is part of the module's name. An S3 says S3."
+          feedback: |
+            **Not quite.** The 32 belongs to the module's name, WROOM-32. A variant puts its name straight after "ESP32-", such as ESP32-S3-WROOM-1.
+
+            This is **the original ESP32**.
+        - id: c
+          text: "There's no way to tell from the cover."
+          misconception: cannot-identify-chip
+          short: "The cover's name tells you the family member."
+          feedback: |
+            **Not quite.** The name printed on the cover is exactly how you tell. WROOM-32 means the original.
+
+            This is **the original ESP32**.
+      simpler: |
+        WROOM-32 means the original ESP32.
+      deeper: |
+        WROOM is the name of the module: the chip, its flash memory and the antenna together under one cover. The letter after the 32, such as D or E, marks a newer version of the module. All of them hold the original ESP32.
+    variants:
+      - kind: choice
+        prompt: |
+          A board you were given has **ESP32-C3-MINI-1** printed on its metal cover.
+
+          **Can you use this course's pin numbers on it?**
+        hints:
+          - "What comes straight after ESP32-?"
+        options:
+          - id: a
+            text: "No. It's an ESP32-C3, so use its own pinout."
+            correct: true
+            short: "C3 in the name means a C3, with its own pins."
+            feedback: |
+              **Right.** C3 comes straight after "ESP32-", so this is a C3. Its pins differ from the original's. Use the pinout for this board.
+          - id: b
+            text: "Yes. ESP32 comes first in the name, so it's the original."
+            misconception: every-esp32-same-pins
+            short: "Every family member starts with ESP32. What follows tells you which."
+            feedback: |
+              **Not quite.** Every family member's name starts with ESP32. The part after the dash, here C3, tells you which.
+
+              **No: it's a C3, so use its own pinout.**
+          - id: c
+            text: "Yes. MINI means a smaller board with the same pins."
+            misconception: misreads-module-name
+            short: "MINI is the module's name. The C3 is what matters."
+            feedback: |
+              **Not quite.** MINI-1 is the name of the module, a small cover. The chip inside is a C3.
+
+              **No: it's a C3, so use its own pinout.**
+        simpler: |
+          C3 in the name: use the C3's pinout.
+        deeper: |
+          Some boards have the chip mounted bare, with no metal cover. Then the board's own label or the seller's page is the place to look, and the chip itself has its name printed in tiny letters.
+
+  - type: question
+    id: what-240-mhz-means
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        The original ESP32 has **two cores at up to 240 MHz**.
+
+        **What does that mean?**
+      hints:
+        - "MHz means millions of times a second."
+      options:
+        - id: a
+          text: "Two processors on one chip, each with a clock ticking up to 240 million times a second."
+          correct: true
+          short: "Two processors, each very fast."
+          feedback: |
+            **Right.** A core is a processor. MHz means millions of times a second, and each tick is roughly one small step of a program.
+        - id: b
+          text: "It can run 240 programs at once."
+          misconception: mhz-is-program-count
+          short: "240 MHz is a speed, not a count of programs."
+          feedback: |
+            **Not quite.** MHz is a speed: millions of ticks a second. It says nothing about how many programs.
+
+            It means **two processors, each ticking up to 240 million times a second**.
+        - id: c
+          text: "It has 240 megabytes of memory."
+          misconception: mhz-is-memory
+          short: "Hertz measures speed. Bytes measure memory."
+          feedback: |
+            **Not quite.** Memory is measured in bytes. Hertz measures how often something happens.
+
+            It means **two processors, each ticking up to 240 million times a second**.
+        - id: d
+          text: "Its Wi-Fi radio sends at 240 MHz."
+          misconception: mhz-is-radio
+          short: "That's the processor's clock. Wi-Fi uses a much higher frequency."
+          feedback: |
+            **Not quite.** Radios do have frequencies, but this figure is the processor's clock. The ESP32's Wi-Fi works at about 2.4 GHz, ten times higher.
+
+            It means **two processors, each ticking up to 240 million times a second**.
+      simpler: |
+        Two processors, each very fast.
+      deeper: |
+        "Up to" matters. A program can slow the clock down to save power, which is useful on batteries. Chapter 12 is about that.
+    variants:
+      - kind: choice
+        prompt: |
+          The original ESP32 has two cores at up to 240 MHz. The ESP32-C3 has one core at up to 160 MHz.
+
+          **Which statement is true?**
+        hints:
+          - "Compare the numbers, then think about the job."
+        options:
+          - id: a
+            text: "The original has more processing power, but both are fast enough for blinking LEDs and reading buttons."
+            correct: true
+            short: "More cores and a faster clock, but both are plenty for small jobs."
+            feedback: |
+              **Right.** Two cores at 240 MHz is more than one at 160 MHz. For the projects in this course, both are far faster than needed.
+          - id: b
+            text: "The C3 is too slow to be useful for anything."
+            misconception: slower-is-useless
+            short: "160 million ticks a second is plenty for most small projects."
+            feedback: |
+              **Not quite.** 160 MHz is very fast for a microcontroller. The C3 is used in many real products.
+
+              **The original has more power, but both are fast enough** for small jobs.
+          - id: c
+            text: "They're the same speed, since both are ESP32s."
+            misconception: every-esp32-same
+            short: "The numbers differ: two cores against one, 240 MHz against 160."
+            feedback: |
+              **Not quite.** The family name doesn't make them the same. Two cores at 240 MHz against one at 160.
+
+              **The original has more power, but both are fast enough** for small jobs.
+        simpler: |
+          The original is faster, and both are fast enough.
+        deeper: |
+          Speed is rarely what limits a small project. Pins, power use and price usually decide which family member to choose.
+
+  - type: question
+    id: family-and-trims
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        **Which statement about boards with "ESP32" in the name is true?**
+      hints:
+        - "Think of a car sold in several trims."
+      options:
+        - id: a
+          text: "They're a family. They share a lot, but each member has its own pins and features."
+          correct: true
+          short: "One family name, different members."
+          feedback: |
+            **Right.** The ESP32, S3, C3, C6 and others share a maker, Wi-Fi and tools. But their pins and features differ, so each needs its own pinout.
+        - id: b
+          text: "They all have the same pins, because they share a name."
+          misconception: every-esp32-same-pins
+          short: "Each member has its own pins."
+          feedback: |
+            **Not quite.** That is the mistake this lesson is about. A C3 and an S3 don't even have a GPIO 25.
+
+            **They're a family, and each member has its own pins and features.**
+        - id: c
+          text: "They have nothing in common except the name."
+          misconception: variants-are-unrelated
+          short: "Same maker, same tools, and many shared features."
+          feedback: |
+            **Not quite.** They share a maker, Wi-Fi, Bluetooth Low Energy and the same Arduino tools.
+
+            **They're a family, and each member has its own pins and features.**
+      simpler: |
+        One family. Different pins and features.
+      deeper: |
+        Espressif's own website has a comparison table for the whole family. When choosing a board for a new project, that table and the board's own pinout are the two places to start.
+    variants:
+      - kind: choice
+        prompt: |
+          A car is sold in a basic trim and a sport trim. Both have the same model name.
+
+          **How is this like the ESP32 family?**
+        hints:
+          - "Same name. Is everything else the same?"
+        options:
+          - id: a
+            text: "Same family name, but the members differ in features, and in where things are."
+            correct: true
+            short: "Like trims: shared name, different details."
+            feedback: |
+              **Right.** Just as trims differ in engine and switches, ESP32 family members differ in cores, radios and pins.
+          - id: b
+            text: "The trims are identical apart from the paint, and so are ESP32 boards."
+            misconception: every-esp32-same-pins
+            short: "Trims differ underneath, and so do ESP32s."
+            feedback: |
+              **Not quite.** Trims differ under the paint, and ESP32 family members differ in cores, radios and pins.
+
+              **Same family name, but the members differ.**
+          - id: c
+            text: "It isn't like it at all. Each ESP32 is an unrelated chip."
+            misconception: variants-are-unrelated
+            short: "They are related: one maker, shared tools and features."
+            feedback: |
+              **Not quite.** They are one family from one maker, with shared tools and many shared features.
+
+              **Same family name, but the members differ** in features and pins.
+        simpler: |
+          Same name, different details.
+        deeper: |
+          Where the analogy breaks: car trims all drive the same way, but some ESP32 members use a different design of processor inside. The tools hide most of that from you.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **The ESP32 has two fast cores, Wi-Fi and Bluetooth built in, plenty of pins and a low price. ESP32 is a family name: this course's pins belong to the original ESP32, and other members need their own pinouts.**
+    points:
+      - "The original ESP32: two cores at up to 240 MHz, Wi-Fi, both kinds of Bluetooth, and 32 GPIO pins on this course's 38-pin board."
+      - "Wi-Fi reaches your home network. Bluetooth links to a nearby phone. Pins connect the physical world."
+      - "The S3, C3 and C6 are other members, with different pins and features. A C3 or an S3 has no GPIO 25."
+      - "Read the name on the metal cover. **ESP32-WROOM-32** means the original."
+    bench:
+      text: |
+        **Real world only. Identify your board.** You need: an ESP32 dev board.
+
+        1. Read the name printed on the metal cover. Is it the original ESP32 (ESP32-WROOM-32, perhaps with a letter after it), or a variant such as an S3 or C3? If there is no cover, check the seller's page.
+        2. Find the two small buttons near the USB socket. One is marked **EN**, the restart button from lesson 1.1.3. The other is marked **BOOT** (sometimes IO0).
+        3. Look for a small LED besides the power LED. Many boards, including the original DevKitC design, have only the power LED. If yours has a second one, the seller's page or the board's pinout says which pin it is on.
+
+        If your board is a variant, keep it: it will still run most of what this course teaches, but choose pins from its own pinout.

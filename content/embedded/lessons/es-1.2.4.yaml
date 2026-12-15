@@ -1,0 +1,582 @@
+id: "es-1.2.4"
+title: "The 3.3 V world"
+minutes: 6
+goal: State the ESP32's logic voltage and the three wiring rules that protect it.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: devboard
+      config:
+        mode: pins
+        highlight: ["GPIO 23", "GND"]
+        still: true
+      caption: "GPIO 23 and a GND pin, where the night-light's output would be wired."
+    prompt: |
+      Remember the Electronics night-light? Its comparator ran on **4 × AA cells: 6 V**. When the room goes dark, the comparator's output goes high, close to **6 V**.
+
+      You want the ESP32 to know when it's dark. So you wire the comparator's output to **GPIO 23**, and the night-light's − to the board's **GND**.
+
+      **What happens when the room goes dark?**
+    options:
+      - { id: a, text: "The pin reads HIGH. High is high, whatever the voltage." }
+      - { id: b, text: "The pin is damaged. 6 V is more than a pin can take." }
+      - { id: c, text: "The pin reads the number 6." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: devboard
+      config:
+        mode: wire
+        sources: [signal-3v3, divider-5v, usb-5v, comparator-6v, battery-9v]
+        groundToggle: true
+        expect:
+          signal-3v3: safe
+          divider-5v: safe
+          usb-5v: damaged
+          comparator-6v: damaged
+          battery-9v: damaged
+      caption: "Pick a source to wire to GPIO 23. The button underneath removes or joins the ground wire."
+    intro: |
+      **This is a virtual board, so you can break it.** Pick something to wire to GPIO 23 and see what the pin makes of it.
+
+      A damaged pin stays damaged. When that happens, a button gives you a fresh board.
+
+      **Never try the damaging ones on a real board.**
+    tasks:
+      - id: comparator
+        text: Wire the night-light's comparator output to the pin
+        event: source-comparator-6v
+        caption: "6 V is far over the about 3.6 V a pin can take. With the grounds joined, it damages the pin."
+      - id: usb
+        text: Wire the 5 V from USB to the pin
+        event: source-usb-5v
+        caption: "5 V is only 1.7 V above 3.3 V, but it's past the about 3.6 V limit. With the grounds joined, it damages the pin too."
+      - id: safe
+        text: Get a safe reading on a working pin
+        event: pin-safe
+        caption: "Safe. A signal of about 3.3 V is inside the pin's range: it reads HIGH and comes to no harm."
+      - id: divider
+        text: Wire 5 V through a divider to the pin
+        event: source-divider-5v
+        caption: "Two resistors bring 5 V down to about 3.3 V, which a pin can take. That's the fix for a 5 V signal."
+      - id: ground
+        text: Remove the ground wire
+        event: ground-missing
+        caption: "With no shared ground, the pin has nothing to measure the voltage against. Its readings can't be trusted."
+    responses:
+      b: |
+        **Your guess: the pin is damaged. Correct.**
+
+        The comparator's 6 V, and the 5 V from USB, both damaged the pin. Only about 3.3 V was safe, whether from a 3.3 V part or from 5 V brought down by a divider.
+
+        **ESP32 pins are not 5 V tolerant. More than about 3.6 V on a pin can damage it.**
+      a: |
+        **Your guess: the pin reads HIGH, because high is high.**
+
+        In a circuit that all runs on one voltage, high is high. But the ESP32's high is 3.3 V, and its pins can't take much more. The comparator's 6 V damaged the pin, and so did the 5 V from USB.
+
+        **ESP32 pins are not 5 V tolerant. More than about 3.6 V on a pin can damage it.**
+      c: |
+        **Your guess: the pin reads the number 6.**
+
+        A digital pin doesn't read a number of volts. It reads only HIGH or LOW. And it can't take 6 V at all: the comparator's 6 V damaged the pin, and so did the 5 V from USB.
+
+        **ESP32 pins are not 5 V tolerant. More than about 3.6 V on a pin can damage it.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "The 3.3 V rule"
+    figure:
+      scene: devboard
+      config:
+        mode: wire
+        sources: [usb-5v]
+        start: usb-5v
+        still: true
+        expect: { usb-5v: damaged }
+      caption: "5 V from USB on GPIO 23. The pin is damaged."
+    body: |
+      Electronics lesson 9.1.1 showed that a **digital** signal has only two levels, **high** and **low**. In that lesson, high was 5 V.
+
+      **The ESP32 lives in a 3.3 V world.** On its pins:
+
+      - **HIGH** is about **3.3 V**.
+      - **LOW** is about **0 V**.
+
+      The same goes for what comes in. A pin expects a signal between 0 V and about 3.3 V.
+
+      **ESP32 pins are not 5 V tolerant. More than about 3.6 V on a pin can damage it.**
+
+      Think of a shower mixer made for warm water. Connect it straight to the boiler's hottest pipe and the seals fail, even though "it's only water". 5 V on a pin is that hot pipe. It's not "a little more than 3.3 V". It's well past the limit.
+
+      **The short version: if it's more than 3.3 V, it doesn't go on a pin.**
+    breaks: |
+      A failed shower mixer leaks where you can see it. A damaged pin often gives no sign. It may stop working, work only sometimes, or take the whole chip with it. A pin can also be weakened without failing at once, and then fail weeks later.
+    simpler: |
+      Pins work at 3.3 V. More than about 3.6 V damages them. 5 V is too much.
+    deeper: |
+      Why does a little over the limit do so much harm? Inside each pin are tiny protection diodes. When the voltage climbs above the chip's own 3.3 V, one of them starts to conduct and tries to carry the extra away. It's built for brief sparks of static, not for a supply that keeps pushing. A 5 V source can drive far more current through it than it can stand.
+
+      Some other microcontrollers run at 5 V, and some have pins marked "5 V tolerant". The original ESP32 has neither. Always check the datasheet of the chip in front of you.
+    another: |
+      Think of a phone charger cable plugged into a socket meant for a different phone. It might fit. It's the wrong power for what's on the other end, and fitting is no proof that it's safe.
+
+  - type: teach
+    title: "Three rules for every wire"
+    figure:
+      scene: devboard
+      config:
+        mode: wire
+        sources: [signal-3v3]
+        start: signal-3v3
+        sharedGround: false
+        still: true
+        expect: { signal-3v3: unreliable }
+      caption: "A safe 3.3 V signal on GPIO 23, but no ground wire. The reading can't be trusted."
+    body: |
+      **Rule 1: never connect a 5 V, 6 V or 9 V circuit straight to a pin.** That includes every circuit you built in Electronics. If a signal is too high, bring it down first. Two resistors as a **divider**, from Electronics lesson 3.1.5, will do it: 10 kΩ on top and 20 kΩ below turn 5 V into 5 × 20 ÷ 30 = **about 3.33 V**.
+
+      **Rule 2: everything connected must share the board's ground.** Electronics lesson 2.2.4 showed that a voltmeter needs two probes, because a voltage is a difference between two points. A pin is the same. It measures from the board's **GND**. If the other circuit's − isn't joined to GND, the pin has only one of the two points it needs, and its reading wanders. The picture shows it: a perfectly safe 3.3 V signal, and no ground wire.
+
+      **Rule 3: when in doubt, measure first.** Set your multimeter to volts, black probe on the other circuit's ground, red probe on the wire you plan to use. Only connect it if the reading is 3.3 V or less.
+
+      **Three rules: nothing over 3.3 V, always share ground, and measure first.**
+    simpler: |
+      Bring high voltages down with a divider. Join the grounds. Measure before you connect.
+    deeper: |
+      Sharing ground doesn't mean sharing power. The night-light can keep its own 6 V battery. Only its − joins the board's GND, so that both circuits agree on where 0 V is. Electronics lesson 1.3.4 called ground "the point we agree to call 0 V". Here, two circuits have to agree on it.
+
+      A divider is fine for a signal like this, which carries almost no current. It's no way to power anything.
+
+  - type: teach
+    title: "Safe, needs a fix, or never"
+    figure:
+      scene: sort
+      config:
+        buckets:
+          - { id: safe, label: "Safe on a pin", tone: leaf }
+          - { id: fix, label: "Needs a fix first", tone: glow }
+          - { id: never, label: "Never", tone: clay }
+        items:
+          - id: sensor-3v3
+            text: "The output of a sensor powered from the board's 3V3 pin."
+            bucket: safe
+            why: "Powered from 3.3 V, its output can't go above 3.3 V. It shares the board's ground through its power wires."
+          - id: button
+            text: "A push button between a pin and GND."
+            bucket: safe
+            why: "Pressed, it joins the pin to 0 V. Nothing over 3.3 V is involved."
+          - id: module-5v
+            text: "The output of a sensor module that runs on 5 V."
+            bucket: fix
+            why: "Its high is about 5 V. A divider brings it down to about 3.3 V first."
+          - id: comparator
+            text: "The night-light's comparator output, on its 6 V battery pack."
+            bucket: fix
+            why: "Its high is close to 6 V. Bring it down with a divider, and join the night-light's − to GND."
+          - id: own-battery
+            text: "A 3.3 V sensor on its own battery pack, with no wire to the board's GND."
+            bucket: fix
+            why: "The voltage is fine, but there's no shared ground. Join the pack's − to GND."
+          - id: pin-to-5v
+            text: "A wire from the board's 5V pin to a GPIO pin, to make the pin HIGH."
+            bucket: never
+            why: "5 V on a pin damages it, and there's no need: your program can make a pin HIGH by itself."
+          - id: battery-9v
+            text: "A 9 V battery touched across a pin and GND, to see what happens."
+            bucket: never
+            why: "9 V is far past the about 3.6 V limit. The pin, and maybe the chip, would be damaged."
+      caption: "Seven connections. Pick a group for each card; the reason appears either way."
+    body: |
+      **Sort these seven connections.**
+
+      Notice the pattern. **"Needs a fix" means you have a real reason to connect it, and a fix exists**: a divider for a voltage that's too high, or a wire to join the grounds. **"Never" means there's no reason to do it at all.**
+    simpler: |
+      3.3 V or less with a shared ground: safe. Too high or no ground: fix it first. No reason and too high: never.
+    deeper: |
+      There are ready-made boards called **level shifters** that translate signals between 5 V and 3.3 V in both directions. They're handy when a signal must go both ways, which a divider can't do.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: five-volts-on-a-pin
+    question:
+      kind: choice
+      prompt: |
+        A motion sensor module runs on **5 V**. When it sees movement, its output goes to **5 V**.
+
+        **Can you wire that output straight to GPIO 4?**
+      hints:
+        - "What's the most a pin can take?"
+      options:
+        - id: a
+          text: "No. 5 V is past the about 3.6 V a pin can take. Bring it down with a divider first."
+          correct: true
+          short: "Pins aren't 5 V tolerant. Use a divider."
+          feedback: |
+            **Right.** ESP32 pins aren't 5 V tolerant: more than about 3.6 V can damage them. A divider brings the 5 V down to about 3.3 V first.
+        - id: b
+          text: "Yes. 5 V is only a little more than 3.3 V."
+          misconception: five-volts-is-close-enough
+          short: "It's well past the about 3.6 V limit."
+          feedback: |
+            **Not quite.** That's the most common mistake of all. 5 V is 1.4 V past the about 3.6 V limit, and it can damage the pin.
+
+            **Bring it down with a divider first.**
+        - id: c
+          text: "Yes. The pin just reads HIGH, which is what you want."
+          misconception: high-is-high
+          short: "It's HIGH for a 5 V circuit, and too much for this pin."
+          feedback: |
+            **Not quite.** To a 5 V circuit, 5 V is HIGH. To the ESP32, it's past the about 3.6 V a pin can take.
+
+            **Bring it down with a divider first.**
+        - id: d
+          text: "Yes, as long as the sensor is powered from the board's 5V pin."
+          misconception: board-5v-is-pin-safe
+          short: "Where its power comes from doesn't change its 5 V output."
+          feedback: |
+            **Not quite.** Powering the sensor from the 5V pin is fine. But its output still goes to 5 V, and that's too much for a GPIO pin.
+
+            **Bring it down with a divider first.**
+      simpler: |
+        5 V on a pin: no. Divider first.
+      deeper: |
+        Some sensor modules can run on 3.3 V instead. Powered from 3V3, their output can't go above 3.3 V, and no divider is needed. The module's description says which voltages it accepts.
+    variants:
+      - kind: choice
+        prompt: |
+          The night-light runs on **6 V**. You want the ESP32 to read its comparator output.
+
+          **What's the right way to connect it?**
+        hints:
+          - "Two things: the voltage, and the ground."
+        options:
+          - id: a
+            text: "Through a divider that brings 6 V down to about 3.3 V, with the night-light's − joined to GND."
+            correct: true
+            short: "Bring it down, and share the ground."
+            feedback: |
+              **Right.** The divider brings the high level down to about 3.3 V, and the shared ground gives the pin something to measure from.
+          - id: b
+            text: "Straight to a pin, with the grounds joined."
+            misconception: high-is-high
+            short: "6 V straight on a pin damages it."
+            feedback: |
+              **Not quite.** The ground is right, but 6 V straight on a pin damages it. **Bring it down with a divider, and join the grounds.**
+          - id: c
+            text: "Through a divider, with no ground wire. The two circuits should be kept apart."
+            misconception: grounds-should-stay-separate
+            short: "Without a shared ground, the reading wanders."
+            feedback: |
+              **Not quite.** The divider is right, but without a shared ground the pin has nothing to measure from. **Join the night-light's − to GND as well.**
+        simpler: |
+          Divider down to about 3.3 V, and join the grounds.
+        deeper: |
+          The night-light keeps its own 6 V battery. Joining grounds doesn't connect the 6 V to anything on the board.
+
+  - type: question
+    id: missing-ground
+    question:
+      kind: choice
+      prompt: |
+        A **3.3 V** sensor runs from its own battery pack. Its output goes to **GPIO 18**. There's no wire between the battery pack's − and the board's **GND**.
+
+        The pin's readings jump between HIGH and LOW at random.
+
+        **Why?**
+      hints:
+        - "A voltage is a difference between two points. Which point is the pin missing?"
+      options:
+        - id: a
+          text: "There's no shared ground, so the pin has nothing to measure the sensor's voltage against."
+          correct: true
+          short: "Join the pack's − to GND."
+          feedback: |
+            **Right.** The pin measures from the board's GND. The sensor's 3.3 V is measured from its own battery's −. With no wire between the two, the pin has only one of the two points it needs, and its reading wanders.
+        - id: b
+          text: "3.3 V is too high for the pin."
+          misconception: three-point-three-is-too-high
+          short: "3.3 V is exactly what a pin expects."
+          feedback: |
+            **Not quite.** 3.3 V is just right for a pin. The trouble is that **there's no shared ground**, so the pin has nothing to measure against.
+        - id: c
+          text: "The sensor must be faulty."
+          misconception: blames-the-part
+          short: "A missing ground gives exactly this symptom."
+          feedback: |
+            **Not quite.** Random readings are exactly what a missing ground looks like. **Join the pack's − to the board's GND.**
+        - id: d
+          text: "The sensor's battery is too weak to push current into the pin."
+          misconception: pins-need-current-to-read
+          short: "A pin reads voltage. It needs almost no current, but it needs a ground."
+          feedback: |
+            **Not quite.** A pin reads a voltage and takes almost no current. What's missing is **a shared ground** to measure that voltage from.
+      simpler: |
+        No shared ground, no trustworthy reading.
+      deeper: |
+        An unconnected input is easily swayed. Nearby wires, and even your hand, can nudge it up and down. That's why its readings look random.
+    variants:
+      - kind: choice
+        prompt: |
+          You set a multimeter to volts. You touch the **red** probe to a battery's **+** end, and leave the **black** probe lying on the bench, touching nothing.
+
+          **What does that tell you about the ESP32's pins?**
+        hints:
+          - "Electronics lesson 2.2.4: how many probes does a voltage need?"
+        options:
+          - id: a
+            text: "Like the meter, a pin needs two points to measure a voltage, so it must share ground with the circuit."
+            correct: true
+            short: "One probe can't measure. Nor can a pin without a shared ground."
+            feedback: |
+              **Right.** With one probe in the air, the meter has nothing to compare with, so it shows nothing useful. A pin's second "probe" is the board's GND. The other circuit must be joined to it.
+          - id: b
+            text: "Nothing. A meter and a pin work completely differently."
+            misconception: pins-dont-need-ground
+            short: "Both measure a difference between two points."
+            feedback: |
+              **Not quite.** Both measure a voltage, and a voltage is always between two points. A pin's second point is the board's GND, so **the other circuit must share ground**.
+          - id: c
+            text: "That one probe is enough, as long as it touches the + end."
+            misconception: one-point-voltage
+            short: "A voltage always needs two points."
+            feedback: |
+              **Not quite.** The meter can't read anything sensible with one probe. A voltage is always between two points. **A pin needs a shared ground for the same reason.**
+        simpler: |
+          Two points for a voltage: for a meter, and for a pin.
+        deeper: |
+          When the lesson says "a pin reads 3.3 V", the full sentence is "a pin reads 3.3 V above the board's GND".
+
+  - type: question
+    id: divider-for-5v
+    question:
+      kind: numeric
+      prompt: |
+        To bring a **5 V** signal down for a pin, you use a divider: **R1 = 10 kΩ** on top, **R2 = 20 kΩ** at the bottom. The pin connects between the two.
+
+        **What voltage does the pin see when the signal is at 5 V?**
+      template: "Voltage at the pin = {v}"
+      blanks:
+        - { id: v, answer: 3.33, tolerance: 0.02, unit: V }
+      hints:
+        - "Electronics lesson 3.1.5: V out = V in × R2 ÷ (R1 + R2)."
+        - "R2 is 20 kΩ out of 30 kΩ in all."
+      correct: |
+        **Right: about 3.33 V.**
+
+        5 V × 20 ÷ (10 + 20) = 5 × 20 ÷ 30 = 3.33 V. That's safely under the about 3.6 V limit, and plenty for the pin to read HIGH.
+      recognized:
+        - when: { v: 1.67 }
+          misconception: uses-r1-share
+          feedback: |
+            **Not quite.** 1.67 V is R1's share: the voltage across the top resistor. The pin sits across the bottom one, R2.
+
+            5 × 20 ÷ 30 = **3.33 V**.
+        - when: { v: 2.5 }
+          misconception: divider-always-halves
+          feedback: |
+            **Not quite.** A divider halves the voltage only when the two resistors are equal. Here R2 is twice R1.
+
+            5 × 20 ÷ 30 = **3.33 V**.
+        - when: { v: 10 }
+          misconception: divides-by-r1-only
+          feedback: |
+            **Not quite.** 10 is 5 × 20 ÷ 10. Divide by the **total**, R1 + R2 = 30 kΩ.
+
+            5 × 20 ÷ 30 = **3.33 V**.
+      fallback: |
+        **Not quite.** V out = V in × R2 ÷ (R1 + R2).
+
+        5 V × 20 kΩ ÷ 30 kΩ = **3.33 V**.
+      simpler: |
+        R2 is two thirds of the total, so the pin gets two thirds of 5 V.
+      deeper: |
+        Only the ratio matters, as Electronics lesson 3.1.5 showed. 1 kΩ over 2 kΩ gives the same 3.33 V, but it wastes more current. Values of about 10 kΩ keep the current small.
+    variants:
+      - kind: numeric
+        prompt: |
+          The night-light's comparator output is high at about **6 V**. You bring it down with **R1 = 10 kΩ** on top and **R2 = 12 kΩ** at the bottom.
+
+          **What voltage does the pin see?**
+        template: "Voltage at the pin = {v}"
+        blanks:
+          - { id: v, answer: 3.27, tolerance: 0.02, unit: V }
+        hints:
+          - "V out = V in × R2 ÷ (R1 + R2)."
+          - "R1 + R2 = 22 kΩ."
+        correct: |
+          **Right: about 3.27 V.**
+
+          6 V × 12 ÷ (10 + 12) = 72 ÷ 22 = 3.27 V. Safely under the about 3.6 V limit.
+        recognized:
+          - when: { v: 2.73 }
+            misconception: uses-r1-share
+            feedback: |
+              **Not quite.** 2.73 V is R1's share, across the top resistor. The pin sits across R2.
+
+              6 × 12 ÷ 22 = **3.27 V**.
+          - when: { v: 7.2 }
+            misconception: divides-by-r1-only
+            feedback: |
+              **Not quite.** 7.2 is 6 × 12 ÷ 10. Divide by the **total**, 22 kΩ.
+
+              6 × 12 ÷ 22 = **3.27 V**.
+          - when: { v: 3 }
+            misconception: divider-always-halves
+            feedback: |
+              **Not quite.** Halving needs equal resistors. Here R2 is bigger, so the pin gets more than half.
+
+              6 × 12 ÷ 22 = **3.27 V**.
+        fallback: |
+          **Not quite.** V out = V in × R2 ÷ (R1 + R2).
+
+          6 V × 12 kΩ ÷ 22 kΩ = **3.27 V**.
+        simpler: |
+          R2 is 12 out of 22 parts of the total.
+        deeper: |
+          If the comparator's high is a little under 6 V, as many comparators' are, the pin sees a little less. It still reads HIGH, and it's still safe.
+
+  - type: question
+    id: which-is-safe
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        **Which of these can go straight to a pin, with the grounds joined?**
+      hints:
+        - "Anything above about 3.6 V is out."
+      options:
+        - id: a
+          text: "The output of a sensor powered from the board's 3V3 pin."
+          correct: true
+          short: "It can't go above 3.3 V."
+          feedback: |
+            **Right.** Powered from 3.3 V, the sensor's output stays between 0 V and 3.3 V, which is exactly what a pin expects.
+        - id: b
+          text: "A signal from a circuit running on 3 × AA cells, 4.5 V."
+          misconception: five-volts-is-close-enough
+          short: "4.5 V is past the about 3.6 V limit."
+          feedback: |
+            **Not quite.** 4.5 V sounds modest, but it's past the about 3.6 V a pin can take. It needs a divider first.
+
+            **The sensor powered from 3V3** is the safe one.
+        - id: c
+          text: "The board's own 5V pin. It's on the same board, so it must be safe."
+          misconception: board-5v-is-pin-safe
+          short: "Same board, still 5 V. Too much for a pin."
+          feedback: |
+            **Not quite.** Being on the same board doesn't make 5 V safe for a pin. It's still past the limit.
+
+            **The sensor powered from 3V3** is the safe one.
+      simpler: |
+        Only things that stay at 3.3 V or below.
+      deeper: |
+        The 3V3 pin itself is also safe to wire to a GPIO through a resistor, since it's exactly 3.3 V. Your program can make a pin HIGH on its own, though, so there's rarely a reason to.
+    variants:
+      - kind: choice
+        prompt: |
+          **About how much voltage can an ESP32 pin take before it may be damaged?**
+        hints:
+          - "A little over the 3.3 V it works at."
+        options:
+          - id: a
+            text: "About 3.6 V."
+            correct: true
+            short: "Just over 3.3 V. Not 5 V."
+            feedback: |
+              **Right.** About 3.6 V, just a little above the 3.3 V the chip runs at. ESP32 pins are **not** 5 V tolerant.
+          - id: b
+            text: "About 5 V."
+            misconception: pins-are-5v-tolerant
+            short: "The pins are not 5 V tolerant."
+            feedback: |
+              **Not quite.** That's the common belief, and the most expensive one. ESP32 pins are not 5 V tolerant. The limit is **about 3.6 V**.
+          - id: c
+            text: "About 12 V."
+            misconception: pins-take-any-battery
+            short: "Far too high. About 3.6 V."
+            feedback: |
+              **Not quite.** 12 V would destroy a pin almost at once. The limit is **about 3.6 V**.
+        simpler: |
+          About 3.6 V. Not 5 V.
+        deeper: |
+          Espressif's datasheet gives the limit as the chip's own supply voltage plus a few tenths of a volt. With a 3.3 V supply, that's about 3.6 V.
+
+  - type: question
+    id: measure-first
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        You want to connect a signal from an old circuit to a pin, but you're **not sure what voltage it gives**.
+
+        **What should you do first?**
+      hints:
+        - "Rule 3."
+      options:
+        - id: a
+          text: "Measure it with the multimeter: black probe on the circuit's ground, red on the signal."
+          correct: true
+          short: "Measure first. Connect only if it's 3.3 V or less."
+          feedback: |
+            **Right.** Measure first. If it reads 3.3 V or less, it can go to a pin, with the grounds joined. If it's higher, it needs a divider.
+        - id: b
+          text: "Connect it and see whether the pin reads HIGH."
+          misconception: test-by-connecting
+          short: "If it's too high, the test damages the pin."
+          feedback: |
+            **Not quite.** If the signal is too high, this test damages the pin before you learn anything. **Measure first with the multimeter.**
+        - id: c
+          text: "Look at the power LED. If it stays on, it's safe."
+          misconception: power-led-shows-pin-safety
+          short: "The power LED shows only that the board has power."
+          feedback: |
+            **Not quite.** The power LED stays on whether a pin is damaged or not. **Measure first with the multimeter.**
+      simpler: |
+        Not sure? Measure first.
+      deeper: |
+        Measure with the circuit doing its job. A signal that's 0 V when idle might go to 9 V when something happens, and that's the voltage that matters.
+    variants:
+      - kind: choice
+        prompt: |
+          You measure a sensor module's output from GND, and the meter reads **4.8 V** when it's triggered.
+
+          **What next?**
+        hints:
+          - "Is 4.8 V under the limit?"
+        options:
+          - id: a
+            text: "Don't connect it as it is. Bring it down with a divider first."
+            correct: true
+            short: "4.8 V is past the about 3.6 V limit."
+            feedback: |
+              **Right.** 4.8 V is well past the about 3.6 V a pin can take. A divider brings it down to about 3.3 V.
+          - id: b
+            text: "Connect it. 4.8 V is under 5 V, so it's fine."
+            misconception: five-volts-is-the-limit
+            short: "The limit is about 3.6 V, not 5 V."
+            feedback: |
+              **Not quite.** The limit is about 3.6 V, not 5 V. **Bring it down with a divider first.**
+          - id: c
+            text: "Connect it, but only for a moment, to check it works."
+            misconception: brief-overvoltage-is-harmless
+            short: "Damage can happen in a moment."
+            feedback: |
+              **Not quite.** A pin can be damaged in a moment. **Bring it down with a divider first.**
+        simpler: |
+          Over 3.3 V: divider first.
+        deeper: |
+          The same 10 kΩ and 20 kΩ divider used for 5 V gives about 3.2 V from 4.8 V. Still safe, and still HIGH.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **The ESP32 lives in a 3.3 V world. Its pins are not 5 V tolerant: more than about 3.6 V on a pin can damage it.**
+    points:
+      - "On a pin, HIGH is about 3.3 V and LOW is about 0 V."
+      - "**Rule 1:** never connect a 5 V, 6 V or 9 V circuit straight to a pin, including your Electronics circuits. Bring a signal down with a divider."
+      - "**Rule 2:** everything connected must share the board's GND, or the pin's readings can't be trusted."
+      - "**Rule 3:** when in doubt, measure first."

@@ -1,0 +1,543 @@
+id: "es-1.2.3"
+title: "Powering the board"
+minutes: 6
+goal: Power the board safely and say where its 3.3 V comes from.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: devboard
+      config:
+        mode: tour
+        highlight: [regulator, "5V", "3V3"]
+        still: true
+      caption: "The regulator, the 5V pin (bottom left) and the 3V3 pin (top left)."
+    prompt: |
+      Nora has a **9 V battery** left over from her Electronics kit. She wires its + to the board's **5V** pin and its − to **GND**. No USB cable is plugged in.
+
+      She reasons: "The board has a regulator to make 3.3 V, so it can take whatever I give it."
+
+      **What happens?**
+    options:
+      - { id: a, text: "It runs fine. The regulator brings any voltage down to 3.3 V." }
+      - { id: b, text: "Trouble. The 5V pin is built for about 5 V, and 9 V can overheat the regulator and damage parts." }
+      - { id: c, text: "Nothing at all. The 5V pin only gives power out, so it can't take any in." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: devboard
+      config:
+        mode: power
+        setups: [usb, usb-charger, 5v-pin, battery-9v-5v-pin, usb-plus-3v3-feed, 3v3-sensor-load, 3v3-motor-load]
+        expect:
+          usb: fine
+          usb-charger: fine
+          5v-pin: caution
+          battery-9v-5v-pin: never
+          usb-plus-3v3-feed: never
+          3v3-sensor-load: fine
+          3v3-motor-load: never
+      caption: "Choose a way to power the board. Blue shows where the power flows; red shows trouble."
+    intro: |
+      **Each button is a different way of powering the board.** The picture draws the path the power takes, and gives a verdict: **fine**, **take care** or **never**.
+
+      In this app nothing really breaks, so try them all.
+    tasks:
+      - id: usb
+        text: Choose USB from a computer, and follow the blue path
+        event: setup-usb
+        caption: "USB socket, then the 5 V line, then the regulator, then the 3.3 V line, then the chip. The regulator is where 5 V becomes 3.3 V."
+      - id: pin5
+        text: Feed 5 V into the 5V pin
+        event: setup-5v-pin
+        caption: "Take care. It works, and it still goes through the regulator. But nothing protects this input: it must be a steady 5 V, the right way round, with USB unplugged."
+      - id: nine
+        text: Put a 9 V battery on the 5V pin
+        event: setup-battery-9v-5v-pin
+        caption: "Never. The 5V pin is built for about 5 V. 9 V overheats the regulator and can damage the parts on the 5 V line."
+      - id: feed3
+        text: Feed power into 3V3 with USB plugged in
+        event: setup-usb-plus-3v3-feed
+        caption: "Never. Two supplies push against each other on the 3.3 V line, and something gets damaged."
+      - id: motor
+        text: Run a motor from 3V3
+        event: setup-3v3-motor-load
+        caption: "Never. A motor wants far more current than the regulator can spare. The 3.3 V sags and the chip keeps restarting."
+    responses:
+      b: |
+        **Your guess: trouble, because the 5V pin is built for about 5 V. Correct.**
+
+        The 5V pin goes straight to the regulator's input, with nothing in between to protect it. It's meant for about 5 V. 9 V overheats the regulator and can damage the parts on the 5 V line.
+
+        **The 5V pin takes about 5 V, and nothing else. The 3V3 pin should never be fed while USB is in.**
+      a: |
+        **Your guess: it runs fine, because the regulator brings any voltage down.**
+
+        A regulator does bring a higher voltage down, but not *any* voltage. The 5V pin goes straight to the regulator's input, and the board is built for about 5 V there. 9 V overheats the regulator and can damage the parts on the 5 V line.
+
+        **The 5V pin takes about 5 V, and nothing else. The 3V3 pin should never be fed while USB is in.**
+      c: |
+        **Your guess: nothing, because the 5V pin only gives power out.**
+
+        The 5V pin works both ways. It's joined to the regulator's input, so power can go in as well as out. That's what makes 9 V there dangerous: it reaches the regulator, which overheats, and the parts on the 5 V line can be damaged.
+
+        **The 5V pin takes about 5 V, and nothing else. The 3V3 pin should never be fed while USB is in.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "From 5 V to 3.3 V"
+    figure:
+      scene: devboard
+      config:
+        mode: power
+        setups: [usb]
+        still: true
+        expect: { usb: fine }
+      caption: "Powered by USB. The blue path runs from the socket, through the regulator, to the chip."
+    body: |
+      **Think of the water supply to a house.** Water arrives from the street at high pressure. A **pressure-reducing valve** brings it down before it reaches the delicate fittings inside.
+
+      The board is plumbed the same way:
+
+      - **USB brings 5 V**, from a computer or a USB phone charger.
+      - **The regulator** is the valve. It turns 5 V into a steady **3.3 V**.
+      - **The 3.3 V line** feeds the ESP32 chip.
+
+      Electronics lesson 8.3.5 showed how a regulator does this. It holds its output steady and turns the spare voltage into heat:
+
+      **Heat in the regulator = (V in − V out) × current**
+
+      If the board draws 100 mA: (5 V − 3.3 V) × 0.1 A = **0.17 W**. That's warm, not hot.
+
+      That lesson also showed that a regulator needs some spare voltage to work. Here it has 1.7 V of room, which is enough for the kind of regulator these boards use.
+
+      **USB gives 5 V. The board's own regulator turns it into the 3.3 V the chip needs.**
+    breaks: |
+      A pressure valve holds back the water it doesn't pass on. A regulator can't hold anything back: every bit of the chip's current flows through it, and the spare voltage becomes heat. Draw more current, and the regulator gets hotter.
+    simpler: |
+      5 V in from USB, 3.3 V out of the regulator, into the chip.
+    deeper: |
+      Most boards like this use a small **low-dropout regulator** (an LDO), the kind Electronics lesson 8.3.5 mentioned. It needs only about a volt of room, sometimes a little more, instead of the 2 V a 7805 needs. That's why 5 V in is enough for 3.3 V out.
+
+      A phone charger works just as well as a computer, because both give 5 V. The only difference is that a charger can't send programs or messages.
+    another: |
+      Think of voltage as height, as Electronics did. USB holds the 5 V line 5 meters up. The regulator is a ramp down to a ledge 3.3 meters up, and the chip sits on the ledge. The 1.7 meter drop down the ramp is where energy turns into heat.
+
+  - type: teach
+    title: "The two power pins"
+    figure:
+      scene: devboard
+      config:
+        mode: power
+        setups: [3v3-sensor-load, 5v-module-load, 5v-pin, usb-plus-5v-feed, 3v3-pin-feed]
+        expect:
+          3v3-sensor-load: fine
+          5v-module-load: fine
+          5v-pin: caution
+          usb-plus-5v-feed: caution
+          3v3-pin-feed: caution
+      caption: "Five more setups. Tap each to see its path and its verdict."
+    body: |
+      **Two pins give you a door into the power path.**
+
+      **5V** (on some boards **VIN**) is joined to the regulator's **input**, the 5 V side.
+
+      - With USB in, a little 5 V comes **out** of it, enough for a small 5 V module.
+      - With USB out, you can feed about 5 V **in** instead. Take care: nothing protects this input.
+
+      **3V3** is the regulator's **output**, the 3.3 V side.
+
+      - It can power **small** parts, such as a sensor that needs a few milliamps.
+      - Its spare current is limited: a few hundred milliamps at most, and less when Wi-Fi is busy. Never a motor.
+      - **Never feed anything into 3V3 while USB is connected.**
+
+      Back to the house's water. You can borrow a little water from either side of the valve. You can't run a fire hose from the low-pressure side, and you mustn't pump water into it.
+
+      **Use one power source at a time, unless you know your board's design.**
+    breaks: |
+      Water pushed into the low-pressure side of a valve would just back up. Two power supplies pushed into one line can do real damage: whichever is slightly higher tries to drive current into the other.
+    simpler: |
+      5V: about 5 V in or out, never more. 3V3: small parts only, and never fed while USB is in. One power source at a time.
+    deeper: |
+      Why "unless you know your board's design"? Some boards have a diode between the USB socket and the 5V pin, so a supply on the pin and USB can't fight. Others join them directly. The maker's circuit diagram tells you which. Without it, one source at a time is the safe rule.
+
+      Feeding 3.3 V into 3V3 skips the regulator altogether. It works with USB unplugged, but the supply must stay between about 3.0 V and 3.6 V, because nothing is left to protect the chip.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: where-the-3v3-comes-from
+    question:
+      kind: choice
+      prompt: |
+        The ESP32 chip runs on **3.3 V**. The USB cable brings **5 V**.
+
+        **Where does the chip's 3.3 V come from?**
+      hints:
+        - "Which part sits between the USB socket and the chip?"
+      options:
+        - id: a
+          text: "The regulator on the board turns the 5 V into 3.3 V."
+          correct: true
+          short: "5 V in, 3.3 V out of the regulator."
+          feedback: |
+            **Right.** The board's regulator takes the 5 V from USB and gives out a steady 3.3 V, turning the spare 1.7 V into heat.
+        - id: b
+          text: "The computer sends 3.3 V down the cable."
+          misconception: usb-gives-3v3
+          short: "USB always gives 5 V."
+          feedback: |
+            **Not quite.** USB gives 5 V, from a computer or from a charger. **The board's regulator** turns that into 3.3 V.
+        - id: c
+          text: "The chip takes 5 V and uses only what it needs."
+          misconception: chip-takes-what-it-needs
+          short: "The chip needs 3.3 V delivered. 5 V would harm it."
+          feedback: |
+            **Not quite.** The chip can't pick out the voltage it wants. It must be given 3.3 V. **The board's regulator** does that.
+        - id: d
+          text: "The USB-to-serial chip makes it."
+          misconception: serial-chip-handles-power
+          short: "That chip translates messages. The regulator makes 3.3 V."
+          feedback: |
+            **Not quite.** The USB-to-serial chip translates messages. **The regulator** makes the 3.3 V.
+      simpler: |
+        The regulator makes 3.3 V from USB's 5 V.
+      deeper: |
+        This is why the board can run from a phone charger: anything that gives a steady 5 V into the USB socket will do.
+    variants:
+      - kind: order
+        prompt: |
+          **Put the power path in order**, from where the power comes in to where it's used.
+        hints:
+          - "Where does the voltage change from 5 V to 3.3 V?"
+        items:
+          - { id: reg, text: "The regulator" }
+          - { id: chip, text: "The ESP32 chip" }
+          - { id: socket, text: "The USB socket" }
+          - { id: rail3, text: "The 3.3 V line" }
+          - { id: rail5, text: "The 5 V line" }
+        answer: [socket, rail5, reg, rail3, chip]
+        topLabel: "Power comes in"
+        bottomLabel: "Power is used"
+        correct: |
+          **Right.** USB socket, 5 V line, regulator, 3.3 V line, chip. The regulator is the one place the voltage changes.
+        recognized:
+          - order: [socket, rail3, reg, rail5, chip]
+            misconception: regulator-steps-up
+            feedback: |
+              **Not quite.** The voltage goes **down** through the regulator, from 5 V to 3.3 V. So the 5 V line comes before the regulator and the 3.3 V line after it.
+
+              Socket, **5 V line**, regulator, **3.3 V line**, chip.
+          - order: [socket, rail5, rail3, reg, chip]
+            misconception: regulator-after-the-3v3-line
+            feedback: |
+              **Not quite.** The 3.3 V line can't come before the regulator: the regulator is what makes the 3.3 V.
+
+              Socket, 5 V line, **regulator**, 3.3 V line, chip.
+        fallback: |
+          **Not quite.** Power enters at the **USB socket** at 5 V, runs along the **5 V line** to the **regulator**, comes out on the **3.3 V line**, and reaches the **chip**.
+        simpler: |
+          In at 5 V, through the regulator, out at 3.3 V, into the chip.
+        deeper: |
+          The 5V pin joins this path on the 5 V line. The 3V3 pin joins it on the 3.3 V line.
+
+  - type: question
+    id: nine-volts-on-5v
+    question:
+      kind: choice
+      prompt: |
+        USB is unplugged. A **9 V battery** is wired to the **5V** pin and GND.
+
+        **Fine, take care, or never?**
+      hints:
+        - "What voltage is the 5V pin built for?"
+      options:
+        - id: a
+          text: "Never. The 5V pin takes about 5 V, and 9 V can overheat the regulator and damage parts."
+          correct: true
+          short: "Too much for the 5V pin."
+          feedback: |
+            **Right.** The 5V pin goes straight to the regulator's input, with no protection. It's built for about 5 V. 9 V overheats the regulator and can damage the parts on the 5 V line.
+        - id: b
+          text: "Fine. The regulator brings it down to 3.3 V."
+          misconception: regulator-handles-any-voltage
+          short: "Not any voltage. The 5V pin is built for about 5 V."
+          feedback: |
+            **Not quite.** The regulator does bring the voltage down, but this board is built for about 5 V on that line. **Never** put 9 V there.
+        - id: c
+          text: "Take care. It works if the battery is the right way round."
+          misconception: polarity-is-the-only-risk
+          short: "The right way round still means 9 V on a 5 V input."
+          feedback: |
+            **Not quite.** The right way round matters, but 9 V is still far more than the 5V pin is built for. **Never.**
+      simpler: |
+        The 5V pin takes about 5 V. 9 V: never.
+      deeper: |
+        To run the board from a 9 V battery, use a separate 5 V regulator first, as in Electronics lesson 8.3.5, and feed its 5 V output to the 5V pin. Chapter 12 of this course looks at battery power properly.
+    variants:
+      - kind: choice
+        prompt: |
+          The board is on **USB**. To "give it extra power", Alex also connects a **3.3 V supply** to the **3V3** pin.
+
+          **Fine, take care, or never?**
+        hints:
+          - "What is already on the 3.3 V line?"
+        options:
+          - id: a
+            text: "Never. Two supplies now push against each other on the 3.3 V line."
+            correct: true
+            short: "Never feed 3V3 while USB is connected."
+            feedback: |
+              **Right.** The regulator is already driving the 3.3 V line. A second supply fights it, and the regulator, the supply or the chip can be damaged.
+          - id: b
+            text: "Fine. 3.3 V is exactly the right voltage for that pin."
+            misconception: right-voltage-means-safe
+            short: "The voltage is right, but the line already has a supply."
+            feedback: |
+              **Not quite.** The voltage matches, but the regulator is already driving that line. Two supplies on one line fight. **Never.**
+          - id: c
+            text: "Take care. It helps if the board needs more current."
+            misconception: two-supplies-add-up
+            short: "Two supplies don't share politely. They fight."
+            feedback: |
+              **Not quite.** Two supplies on one line don't share the work. The slightly higher one pushes current into the other. **Never.**
+        simpler: |
+          USB in: never feed 3V3.
+        deeper: |
+          "Extra power" is never needed this way. The board takes only the current it needs, and USB can supply it.
+
+  - type: question
+    id: regulator-heat
+    question:
+      kind: numeric
+      prompt: |
+        The board's regulator takes **5 V** in and gives **3.3 V** out. The board, with a sensor attached, draws **100 mA**.
+
+        **How much heat does the regulator make?**
+      template: "Heat in the regulator = {w}"
+      blanks:
+        - { id: w, answer: 0.17, tolerance: 0.005, unit: W }
+      hints:
+        - "Electronics lesson 8.3.5: heat = (V in − V out) × current."
+        - "100 mA is 0.1 A."
+      correct: |
+        **Right: 0.17 W.**
+
+        (5 V − 3.3 V) × 0.1 A = 1.7 × 0.1 = 0.17 W. Warm, not hot.
+      recognized:
+        - when: { w: 0.33 }
+          misconception: uses-output-voltage-not-the-drop
+          feedback: |
+            **Not quite.** 0.33 is 3.3 V × 0.1 A: the power the board itself uses. The regulator's heat comes from the voltage it drops.
+
+            (5 − 3.3) × 0.1 = **0.17 W**.
+        - when: { w: 0.5 }
+          misconception: uses-input-voltage-not-the-drop
+          feedback: |
+            **Not quite.** 0.5 is 5 V × 0.1 A: everything going in. Only the dropped voltage becomes heat in the regulator.
+
+            (5 − 3.3) × 0.1 = **0.17 W**.
+        - when: { w: 170 }
+          misconception: forgets-milliamps-to-amps
+          feedback: |
+            **Not quite.** 170 comes from 1.7 × 100. Change 100 mA to 0.1 A first.
+
+            1.7 × 0.1 = **0.17 W**.
+      fallback: |
+        **Not quite.** Heat = (V in − V out) × current.
+
+        5 V − 3.3 V = 1.7 V, and 100 mA is 0.1 A. 1.7 × 0.1 = **0.17 W**.
+      simpler: |
+        Voltage dropped (1.7 V) times current (0.1 A).
+      deeper: |
+        Fed through the 5V pin at 9 V instead, the same 100 mA would make (9 − 3.3) × 0.1 = 0.57 W, more than three times as much heat in a part this small.
+    variants:
+      - kind: numeric
+        prompt: |
+          With a small display and two sensors attached, the board draws **250 mA** from USB's **5 V**. The regulator gives **3.3 V**.
+
+          **How much heat does the regulator make now?**
+        template: "Heat in the regulator = {w}"
+        blanks:
+          - { id: w, answer: 0.425, tolerance: 0.005, unit: W }
+        hints:
+          - "Heat = (V in − V out) × current. 250 mA is 0.25 A."
+        correct: |
+          **Right: 0.425 W.**
+
+          (5 V − 3.3 V) × 0.25 A = 1.7 × 0.25 = 0.425 W. More current, more heat.
+        recognized:
+          - when: { w: 0.825 }
+            misconception: uses-output-voltage-not-the-drop
+            feedback: |
+              **Not quite.** 0.825 is 3.3 V × 0.25 A: the power the board uses. The regulator's heat comes from the 1.7 V it drops.
+
+              1.7 × 0.25 = **0.425 W**.
+          - when: { w: 1.25 }
+            misconception: uses-input-voltage-not-the-drop
+            feedback: |
+              **Not quite.** 1.25 is 5 V × 0.25 A: everything going in. Only the dropped 1.7 V becomes heat.
+
+              1.7 × 0.25 = **0.425 W**.
+          - when: { w: 425 }
+            misconception: forgets-milliamps-to-amps
+            feedback: |
+              **Not quite.** 425 comes from 1.7 × 250. Change 250 mA to 0.25 A first.
+
+              1.7 × 0.25 = **0.425 W**.
+        fallback: |
+          **Not quite.** Heat = (V in − V out) × current.
+
+          5 − 3.3 = 1.7 V, and 250 mA is 0.25 A. 1.7 × 0.25 = **0.425 W**.
+        simpler: |
+          1.7 V dropped, times 0.25 A.
+        deeper: |
+          This is one reason the 3V3 pin's spare current is limited. Every extra milliamp taken from it adds heat in a small regulator.
+
+  - type: question
+    id: motor-on-3v3
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A small hobby motor runs on about 3 V. Sam wants to power it from the board's **3V3** pin, with the board on USB.
+
+        **Good idea?**
+      hints:
+        - "How much spare current can the 3V3 pin give?"
+      options:
+        - id: a
+          text: "No. A motor wants far more current than the regulator can spare. The 3.3 V sags and the chip restarts."
+          correct: true
+          short: "3V3 is for small parts. A motor is not small."
+          feedback: |
+            **Right.** The 3V3 pin can spare only a limited current. A motor takes far more, especially as it starts. The 3.3 V line sags, the chip restarts over and over, and the regulator overheats.
+        - id: b
+          text: "Yes. The voltage matches, so it's fine."
+          misconception: right-voltage-means-safe
+          short: "Matching voltage isn't enough. The current is far too big."
+          feedback: |
+            **Not quite.** The voltage matches, but voltage isn't the only thing that matters. A motor draws far more current than the 3V3 pin can spare. **No.**
+        - id: c
+          text: "Yes, as long as Wi-Fi is switched off."
+          misconception: wifi-off-frees-enough-current
+          short: "Even with Wi-Fi off, a motor takes far too much."
+          feedback: |
+            **Not quite.** Wi-Fi off does leave a little more spare current, but a motor still wants far more than the 3V3 pin can give. **No.**
+      simpler: |
+        Motors are too hungry for the 3V3 pin.
+      deeper: |
+        Motors need their own supply and a transistor to switch them, the way Electronics Chapter 7 did. Chapter 8 of this course does it with the ESP32.
+    variants:
+      - kind: choice
+        prompt: |
+          A small temperature sensor needs **3.3 V** and draws about **1 mA**.
+
+          **Can it run from the board's 3V3 pin, with the board on USB?**
+        hints:
+          - "Is 1 mA small or large next to what 3V3 can spare?"
+        options:
+          - id: a
+            text: "Yes. A few milliamps is well within what the 3V3 pin can spare."
+            correct: true
+            short: "Small sensors are exactly what 3V3 is for."
+            feedback: |
+              **Right.** 1 mA is tiny next to the few hundred milliamps the 3V3 pin can spare. Small sensors are just what it's for.
+          - id: b
+            text: "No. The 3V3 pin is only for the chip."
+            misconception: 3v3-pin-is-input-only
+            short: "3V3 can power small parts."
+            feedback: |
+              **Not quite.** The 3V3 pin is there so you can power small parts from it. **Yes**, a 1 mA sensor is fine.
+          - id: c
+            text: "No. It should go on the 5V pin, which has more power."
+            misconception: more-voltage-is-more-power
+            short: "A 3.3 V sensor needs 3.3 V, not 5 V."
+            feedback: |
+              **Not quite.** The sensor is built for 3.3 V. 5 V could harm it. **Yes**, the 3V3 pin suits it.
+        simpler: |
+          A 1 mA sensor on 3V3: fine.
+        deeper: |
+          Add up everything you hang on 3V3. Ten small sensors at a few milliamps each is still fine. A string of bright LEDs might not be.
+
+  - type: question
+    id: what-the-5v-pin-is
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        **Which of these best describes the board's 5V pin?**
+      hints:
+        - "Which side of the regulator is it joined to?"
+      options:
+        - id: a
+          text: "It's joined to the regulator's input. About 5 V comes out with USB in, or you can feed about 5 V in instead of USB."
+          correct: true
+          short: "The 5 V side of the regulator, usable both ways."
+          feedback: |
+            **Right.** The 5V pin is on the regulator's input side. It can give a little 5 V out when USB powers the board, or take about 5 V in when USB is unplugged.
+        - id: b
+          text: "It's an output only. Power can never go in through it."
+          misconception: power-pins-are-outputs-only
+          short: "It can take about 5 V in, with USB unplugged."
+          feedback: |
+            **Not quite.** With USB unplugged, you can feed about 5 V in through it. It's **joined to the regulator's input**, so it works both ways.
+        - id: c
+          text: "It's an input for any battery. The regulator handles the rest."
+          misconception: regulator-handles-any-voltage
+          short: "Only about 5 V. Not any battery."
+          feedback: |
+            **Not quite.** It's built for about 5 V. A bigger battery can overheat the regulator. It's **joined to the regulator's input**, for about 5 V either way.
+      simpler: |
+        The 5V pin: the 5 V side, in or out, about 5 V only.
+      deeper: |
+        The 3V3 pin is the other side of the regulator: its output. It's for powering small parts, not for feeding power in while USB is connected.
+    variants:
+      - kind: choice
+        prompt: |
+          You want to power the board from a steady **5 V** supply through the **5V** pin.
+
+          **What must you check?**
+        hints:
+          - "This input has no protection, and only one source should be connected."
+        options:
+          - id: a
+            text: "It's a steady 5 V, it's the right way round, and USB is unplugged."
+            correct: true
+            short: "All three: steady 5 V, right way round, one source."
+            feedback: |
+              **Right.** Nothing protects the 5V pin. The supply must be a steady 5 V, + to 5V and − to GND, and USB must be unplugged so the two don't fight.
+          - id: b
+            text: "Nothing. Any 5 V supply just works."
+            misconception: 5v-pin-is-protected
+            short: "Nothing protects this input. Check all three."
+            feedback: |
+              **Not quite.** It's a "take care" setup because nothing protects this input. Check it's **a steady 5 V, the right way round, with USB unplugged**.
+          - id: c
+            text: "Only that USB stays plugged in, as a backup."
+            misconception: two-supplies-add-up
+            short: "Two supplies at once can fight. One at a time."
+            feedback: |
+              **Not quite.** Unless you know your board's design, two supplies at once can fight. Unplug USB, and check it's **a steady 5 V, the right way round**.
+        simpler: |
+          Steady 5 V, right way round, USB out.
+        deeper: |
+          "The right way round" matters because this input usually has no protection against a reversed supply. Reversed, it can destroy the regulator at once.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **USB gives the board 5 V, and its regulator turns that into the 3.3 V the chip needs. The 5V pin takes about 5 V and nothing more; the 3V3 pin powers small parts and is never fed while USB is in.**
+    points:
+      - "The power path: USB socket, 5 V line, regulator, 3.3 V line, chip. A computer or a USB phone charger both work."
+      - "The regulator turns the spare 1.7 V into heat: (5 − 3.3) V × current."
+      - "**5V** (or VIN) is the regulator's input: a little 5 V out with USB in, or about 5 V in instead of USB."
+      - "**3V3** is the regulator's output: small sensors yes, motors never. One power source at a time."
+    bench:
+      text: |
+        **Real world only.** You need an ESP32 dev board, a USB data cable and a multimeter.
+
+        Plug the board into USB. Set the meter to volts. Put the black probe on a **GND** pin, then touch the red probe to **3V3**, and then to **5V**. Compare each reading with its label.
+
+        Expect about 3.3 V, and something close to 5 V, often a little under. Hold the probes steady: a probe that slips across two neighboring pins can short them.

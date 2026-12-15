@@ -1,0 +1,506 @@
+id: "es-1.2.2"
+title: "Pin names and pin numbers"
+minutes: 5
+goal: Find a pin by its GPIO number and not by its position on the board.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: devboard
+      config:
+        mode: pins
+        still: true
+      caption: "The board's two rows of pins, with the label printed beside each one."
+    prompt: |
+      A project guide says: **"Connect the LED to pin 2."**
+
+      **Which pin does it mean?**
+    options:
+      - { id: a, text: "The second pin from the top of the left row." }
+      - { id: b, text: "The pin labeled 2, wherever it happens to be." }
+      - { id: c, text: "The second pin from the USB end." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: devboard
+      config:
+        mode: pins
+        find: ["GPIO 2", "GPIO 25", "GPIO 26", "GPIO 34", "GND"]
+      caption: "Tap a pin to see its name and the number code uses for it."
+    intro: |
+      **Here is the board with every pin labeled.** Tap any pin to read about it.
+
+      The list above the board is a set of pins to find. Each one turns green when you tap it.
+    tasks:
+      - id: second
+        text: Tap the second pin from the top of the left row
+        event: pin-en
+        caption: "That's EN, the restart pin. It has no GPIO number at all, so \"pin 2\" can't mean this one."
+      - id: gpio2
+        text: Find GPIO 2
+        event: found-2
+        caption: "GPIO 2 is 15th from the top of the right row, nowhere near where counting to two would take you."
+      - id: neighbor
+        text: Tap the pin just above GPIO 25
+        event: pin-33
+        caption: "GPIO 33 sits right above GPIO 25. Neighbors on the board don't have neighboring numbers."
+      - id: all
+        text: Find every pin on the list
+        event: found-all
+        caption: "Every one found by reading its label. That's the only way that works."
+    responses:
+      b: |
+        **Your guess: the pin labeled 2, wherever it is. Correct.**
+
+        The second pin from the top on the left is **EN**, the restart pin. GPIO 2 is 15th down the right row.
+
+        **A pin's number is its name, not its place in the row.**
+      a: |
+        **Your guess: the second pin from the top on the left.**
+
+        That pin is **EN**, the restart pin. It has no number at all. GPIO 2 is 15th down the right row.
+
+        **A pin's number is its name, not its place in the row.**
+      c: |
+        **Your guess: the second pin from the USB end.**
+
+        That one is GPIO 11 on the left, or GPIO 7 on the right. Both are wired to the chip's flash memory and must never be used. GPIO 2 is 15th down the right row.
+
+        **A pin's number is its name, not its place in the row.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Numbers are addresses"
+    figure:
+      scene: devboard
+      config:
+        mode: pins
+        highlight: ["GPIO 33", "GPIO 25", "GPIO 26"]
+        still: true
+      caption: "GPIO 33, 25 and 26, side by side on the left row."
+    body: |
+      **Think of the apartments in a big building.** Apartment 25 might sit beside apartment 33 and above apartment 26. The number on the door is an address. It isn't a count of doors from the entrance.
+
+      Pins work the same way.
+
+      **GPIO** stands for **general-purpose input/output**: a pin your program can use to read a signal or send one out. Each GPIO pin has a number, and **code uses that number**. GPIO 25 is simply "25" in code.
+
+      The numbers belong to the ESP32 chip, not to the board. The board maker runs a track from each of the chip's pins to the edge wherever it fits. So:
+
+      - The numbers **aren't in order** along the edge.
+      - Some numbers **aren't there at all**. This board has no GPIO 20, 24, 37 or 38.
+
+      Makers print the labels differently too: **25**, **IO25**, **D25** or **GPIO25**. All of them mean GPIO 25.
+
+      **Find a pin by reading its label. Never by counting.**
+    breaks: |
+      Apartment numbers usually follow some logic, such as the first digit being the floor. Pin numbers follow no pattern you could work out from the board. The only reliable guide is the printed label, or the maker's pin diagram.
+    simpler: |
+      The number is the pin's name. Read the label; don't count.
+    deeper: |
+      The chip's GPIO numbers run from 0 to 39, with gaps. The original ESP32 never had a GPIO 24, for example, so no board built on it has one.
+
+      Watch out at the USB end. Some boards print **SD0** to **SD3**, or even **D0** to **D3**, on the six flash-memory pins there. Those are not GPIO 0 to 3. When a label is unclear, check the maker's pin diagram for your exact board.
+    another: |
+      Think of seats in a theater where the seat numbers were painted on at random. To find seat 25 you'd read every seat's number. Counting along the row would seat you in the wrong place.
+
+  - type: teach
+    title: "Pins with names, not numbers"
+    figure:
+      scene: devboard
+      config:
+        mode: pins
+        highlight: ["3V3", "GND", "5V", "EN"]
+        still: true
+      caption: "The pins with names: 3V3, EN, 5V and three GND pins."
+    body: |
+      **Not every pin is a GPIO.** A few have names instead of numbers, and your program can't use them:
+
+      - **3V3**: 3.3 V power from the board.
+      - **5V**: joined to the 5 V side of the board. Some boards call it **VIN**.
+      - **GND**: ground, 0 V. This board has three GND pins, and they are all joined together.
+      - **EN**: the restart pin, wired to the EN button.
+
+      Lesson 1.2.3 explains the power pins.
+
+      Some GPIO pins also carry a nickname, printed in brackets: **VP** and **VN** are GPIO 36 and 39, and **TX** and **RX** are GPIO 1 and 3. **The number is still the one code uses.**
+
+      **If it has a number, it's a GPIO. If it only has a name, it's power, ground or EN.**
+    simpler: |
+      Named pins (3V3, 5V, GND, EN) are power and control. Numbered pins are GPIOs.
+    deeper: |
+      Different boards put pins in different places. A 30-pin board is laid out quite differently from this 38-pin one, but GPIO 25 is still GPIO 25 in code. That's one more reason to read labels and never copy a position from someone else's photo.
+
+      Boards built on other members of the ESP32 family, such as the ESP32-C3, have different GPIO numbers altogether. Lesson 1.1.4 is about those family members. This course's numbers are for the original ESP32.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: pin-2-spot-the-fault
+    question:
+      kind: choice
+      figure:
+        scene: devboard
+        config:
+          mode: pins
+          highlight: ["EN"]
+          still: true
+          hide: true
+      prompt: |
+        A guide says **"LED on pin 2"**. Sam counted down the left row from the top and wired the LED to the **second pin**, highlighted.
+
+        The LED never lights.
+
+        **What went wrong?**
+      hints:
+        - "Read the label beside the highlighted pin."
+      options:
+        - id: a
+          text: "\"Pin 2\" means GPIO 2. Sam counted positions and landed on EN."
+          correct: true
+          short: "GPIO 2 is the pin labeled 2, 15th down the right row."
+          feedback: |
+            **Right.** The second pin from the top is EN, the restart pin. "Pin 2" means **GPIO 2**, the pin labeled 2, which is 15th down the right row.
+        - id: b
+          text: "Sam counted from the wrong end. Pin 2 is second from the bottom."
+          misconception: pin-number-is-a-position
+          short: "No count from any end finds it. Read the label."
+          feedback: |
+            **Not quite.** Second from the bottom is a flash-memory pin, which must never be used. Counting two pins from any corner never lands on GPIO 2. **Sam needed the pin labeled 2.**
+        - id: c
+          text: "The LED is in backwards."
+          misconception: blames-the-part
+          short: "Possible in general, but the pin is clearly wrong."
+          feedback: |
+            **Not quite.** An LED can be in backwards, but here there's a plainer fault. The highlighted pin is EN, not GPIO 2. **Sam counted positions and landed on the wrong pin.**
+      simpler: |
+        Pin 2 is the pin labeled 2. Sam counted instead of reading.
+      deeper: |
+        Pulling EN low restarts the chip. Wiring a part to it can make the board restart at odd moments, which is a confusing fault to track down.
+    variants:
+      - kind: choice
+        figure:
+          scene: devboard
+          config:
+            mode: pins
+            still: true
+            hide: true
+        prompt: |
+          Jo needs **GPIO 4**. She counts **four pins down** from the top of the right row.
+
+          **Which pin does she land on?**
+        hints:
+          - "Read down the right row: GND, then..."
+        options:
+          - id: a
+            text: "GPIO 1, labeled TX. Not GPIO 4 at all."
+            correct: true
+            short: "GND, 23, 22, then 1 (TX). GPIO 4 is 13th down."
+            feedback: |
+              **Right.** The right row starts GND, 23, 22, **1 (TX)**. GPIO 4 is 13th down. Worse, GPIO 1 carries the USB link to the computer.
+          - id: b
+            text: "GPIO 4. On the right row the count happens to work."
+            misconception: pin-number-is-a-position
+            short: "The fourth pin is labeled 1 (TX)."
+            feedback: |
+              **Not quite.** The fourth pin down is labeled **1 (TX)**: GPIO 1. GPIO 4 is 13th down. The count doesn't work on either row.
+          - id: c
+            text: "A GND pin."
+            misconception: miscounts-the-row
+            short: "GND is first. The fourth is GPIO 1 (TX)."
+            feedback: |
+              **Not quite.** GND is the first pin on the right row. The fourth is **GPIO 1, labeled TX**.
+        simpler: |
+          Counting lands on GPIO 1. Read the label to find GPIO 4.
+        deeper: |
+          GPIO 1 and GPIO 3 (TX and RX) carry uploads and messages to the computer. Wiring an LED there can break uploads. A later chapter covers the pins to avoid.
+
+  - type: question
+    id: number-for-code
+    question:
+      kind: choice
+      prompt: |
+        A pin on your board is labeled **IO25**. It's the 9th pin down the left row.
+
+        **What number does your program use for it?**
+      hints:
+        - "Is the number an address or a count?"
+      options:
+        - id: a
+          text: "25"
+          correct: true
+          short: "IO25 means GPIO 25, and code uses 25."
+          feedback: |
+            **Right.** IO25, D25 and GPIO25 all mean GPIO 25. Code uses the number **25**.
+        - id: b
+          text: "9"
+          misconception: pin-number-is-a-position
+          short: "9 is its place in the row, not its name."
+          feedback: |
+            **Not quite.** 9 is where it sits, counting from the top. Code uses the pin's GPIO number, which is printed on the label: **25**.
+        - id: c
+          text: "IO25, exactly as printed."
+          misconception: label-text-goes-in-code
+          short: "The letters are the maker's style. Code wants the number."
+          feedback: |
+            **Not quite.** The letters are just the maker's way of printing labels. Code uses the GPIO number: **25**.
+      simpler: |
+        The number on the label goes in the code: 25.
+      deeper: |
+        The letters in a label change from maker to maker. The number belongs to the chip, so it's the part that means the same thing on every board.
+    variants:
+      - kind: choice
+        prompt: |
+          A different board prints its pins as **D26**, **D27** and so on. You need the pin labeled **D26**.
+
+          **What number goes in your program?**
+        hints:
+          - "Ignore the maker's letters. What's the number?"
+        options:
+          - id: a
+            text: "26"
+            correct: true
+            short: "D26 is GPIO 26."
+            feedback: |
+              **Right.** D26 is this maker's way of printing GPIO 26. Code uses **26**.
+          - id: b
+            text: "Its position counted from the top of the row."
+            misconception: pin-number-is-a-position
+            short: "Positions vary between boards. The number doesn't."
+            feedback: |
+              **Not quite.** Positions change from board to board. The GPIO number is fixed: **26**.
+          - id: c
+            text: "There's no way to tell without the maker's code library."
+            misconception: labels-are-meaningless
+            short: "The label already gives the GPIO number."
+            feedback: |
+              **Not quite.** The label already tells you. The number after the letter is the GPIO number: **26**.
+        simpler: |
+          D26 means GPIO 26: use 26.
+        deeper: |
+          At the USB end of some boards, D0 to D3 are printed on the flash-memory pins instead. When a label could mean two things, check the maker's pin diagram.
+
+  - type: question
+    id: which-pin-has-no-number
+    question:
+      kind: choice
+      prompt: |
+        **Which of these pins is not a GPIO, so your program can't use it?**
+      hints:
+        - "A GPIO has a number. A nickname in brackets doesn't change that."
+      options:
+        - id: a
+          text: "3V3"
+          correct: true
+          short: "3V3 is a power pin. It has a name, not a number."
+          feedback: |
+            **Right.** 3V3 is a power pin that always sits at 3.3 V. It has a name, not a GPIO number, so your program can't switch it or read it.
+        - id: b
+          text: "36 (VP)"
+          misconception: nickname-means-not-gpio
+          short: "VP is a nickname. It's GPIO 36."
+          feedback: |
+            **Not quite.** VP is a nickname. The pin is GPIO 36, and code uses 36.
+
+            The one with no number is **3V3**.
+        - id: c
+          text: "0"
+          misconception: zero-means-no-pin
+          short: "GPIO 0 is a real GPIO pin."
+          feedback: |
+            **Not quite.** Zero is a perfectly good GPIO number. GPIO 0 is a real pin.
+
+            The one with no number is **3V3**.
+        - id: d
+          text: "34"
+          misconception: high-numbers-are-not-gpio
+          short: "34 is GPIO 34."
+          feedback: |
+            **Not quite.** GPIO 34 is a GPIO, even though it's a high number.
+
+            The one with no number is **3V3**.
+      simpler: |
+        3V3 has a name, not a number. It's power.
+      deeper: |
+        GPIO 34 does have a limit: it can read a signal but can't send one out. A later chapter covers which pins can do what.
+    variants:
+      - kind: choice
+        prompt: |
+          A sensor's instructions say: **"Connect its ground wire to the board's ground."**
+
+          **Which pin do you look for?**
+        hints:
+          - "Ground has its own name."
+        options:
+          - id: a
+            text: "Any pin labeled GND."
+            correct: true
+            short: "GND is ground. All three on this board are joined."
+            feedback: |
+              **Right.** GND is ground, 0 V. This board has three GND pins, all joined together, so any of them will do.
+          - id: b
+            text: "The pin labeled 0."
+            misconception: zero-means-ground
+            short: "That's GPIO 0, not ground."
+            feedback: |
+              **Not quite.** The pin labeled 0 is GPIO 0, a GPIO pin. Ground is **any pin labeled GND**.
+          - id: c
+            text: "The pin labeled VN."
+            misconception: vn-means-negative
+            short: "VN is a nickname for GPIO 39."
+            feedback: |
+              **Not quite.** VN looks like "negative", but it's a nickname for GPIO 39. Ground is **any pin labeled GND**.
+        simpler: |
+          Ground is labeled GND.
+        deeper: |
+          The board has several GND pins so that a ground is never far away from the part you're wiring.
+
+  - type: question
+    id: missing-numbers
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A project from the internet says to use **GPIO 24**. On your board you find GPIO 23 and GPIO 25, but nothing labeled 24.
+
+        **What does that tell you?**
+      hints:
+        - "Do the numbers have to run without gaps?"
+      options:
+        - id: a
+          text: "This board has no GPIO 24. The project was written for a different board or chip."
+          correct: true
+          short: "The numbers are addresses, and some are missing."
+          feedback: |
+            **Right.** The numbers are addresses, and this board doesn't bring out GPIO 24. The project was probably written for a different board, or a different member of the ESP32 family.
+        - id: b
+          text: "GPIO 24 is the unlabeled pin between 23 and 25."
+          misconception: numbers-run-in-order
+          short: "23 and 25 aren't even next to each other."
+          feedback: |
+            **Not quite.** GPIO 23 and GPIO 25 aren't even on the same side of this board. The numbers don't run in order. **This board simply has no GPIO 24.**
+        - id: c
+          text: "Count to the 24th pin, and use that one."
+          misconception: pin-number-is-a-position
+          short: "Positions aren't GPIO numbers."
+          feedback: |
+            **Not quite.** Counting gives a position, not a GPIO number. **This board has no GPIO 24**, so the project needs changing.
+      simpler: |
+        No label 24 means no GPIO 24 on this board.
+      deeper: |
+        The original ESP32 chip has no GPIO 24 at all. A project that uses it was written for a different chip, with a different pin map.
+    variants:
+      - kind: choice
+        prompt: |
+          This board has **38 pins**.
+
+          **Is GPIO 37 the last pin?**
+        hints:
+          - "Does the count of pins tell you anything about the numbers?"
+        options:
+          - id: a
+            text: "No. The number of pins says nothing about the numbers. This board has no GPIO 37."
+            correct: true
+            short: "38 pins doesn't mean GPIO 0 to 37."
+            feedback: |
+              **Right.** This board has 38 pins, but there's no GPIO 37 on it, and GPIO 39 is there. The numbers are addresses, not a count.
+          - id: b
+            text: "Yes. 38 pins, numbered 0 to 37."
+            misconception: numbers-count-the-pins
+            short: "Several pins have names, and several numbers are missing."
+            feedback: |
+              **Not quite.** Several pins are named (3V3, GND, 5V, EN), and several numbers are missing. **This board has no GPIO 37 at all.**
+          - id: c
+            text: "Yes, if you count from the USB end."
+            misconception: pin-number-is-a-position
+            short: "No count from any end gives GPIO numbers."
+            feedback: |
+              **Not quite.** Counting from either end gives positions, not GPIO numbers. **This board has no GPIO 37 at all.**
+        simpler: |
+          Pin count and pin numbers are unrelated.
+        deeper: |
+          On this board there are 32 numbered pins and 6 named ones.
+
+  - type: question
+    id: vin-is-5v
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A guide says **"connect the sensor's power wire to VIN"**. Your board has no pin labeled VIN. Near the USB end it has one labeled **5V**.
+
+        **What's going on?**
+      hints:
+        - "Do all makers use the same names?"
+      options:
+        - id: a
+          text: "Some boards call the 5V pin VIN. It's the same pin."
+          correct: true
+          short: "5V and VIN are two names for the same job."
+          feedback: |
+            **Right.** Makers name this pin differently. **5V** and **VIN** both mean the pin joined to the board's 5 V side.
+        - id: b
+          text: "VIN must be a GPIO with a missing label."
+          misconception: unknown-label-is-a-gpio
+          short: "VIN is a power pin's name, not a GPIO."
+          feedback: |
+            **Not quite.** VIN is a name, not a number, so it's a power pin. On your board it's called **5V**.
+        - id: c
+          text: "VIN means 3V3, the main power pin."
+          misconception: vin-means-3v3
+          short: "VIN is the 5 V side, not 3V3."
+          feedback: |
+            **Not quite.** VIN is on the 5 V side of the board. On your board it's labeled **5V**.
+      simpler: |
+        VIN and 5V: two names for one pin.
+      deeper: |
+        VIN stands for "voltage in". Lesson 1.2.3 shows that you can feed power in through it, or take a little out.
+    variants:
+      - kind: choice
+        prompt: |
+          Two boards are on your desk. One prints a pin as **25**. The other prints **GPIO25**, in a different place.
+
+          **In your program, are they the same pin?**
+        hints:
+          - "What does the number after GPIO mean?"
+        options:
+          - id: a
+            text: "Yes. Both are GPIO 25, and code uses 25 for both."
+            correct: true
+            short: "Same number, same GPIO, whatever its position."
+            feedback: |
+              **Right.** Both are GPIO 25. The position on the board changes; the number in code doesn't.
+          - id: b
+            text: "No. They're in different places, so they're different pins."
+            misconception: pin-number-is-a-position
+            short: "Position doesn't change the GPIO number."
+            feedback: |
+              **Not quite.** Different boards put pins in different places. Both labels mean **GPIO 25**, and code uses 25 for both.
+          - id: c
+            text: "No. Only the one printed GPIO25 is a GPIO."
+            misconception: label-style-changes-meaning
+            short: "The printing style doesn't change the pin."
+            feedback: |
+              **Not quite.** "25" and "GPIO25" are two printing styles for the same thing: **GPIO 25**.
+        simpler: |
+          Same number, same pin in code.
+        deeper: |
+          This is why a program written for one ESP32 board usually works on another: the numbers stay the same even when the board's layout changes.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A pin's GPIO number is its address, not its position. Find a pin by reading its label, never by counting.**
+    points:
+      - "**GPIO** means general-purpose input/output. Code uses the GPIO number: GPIO 25 is \"25\"."
+      - "The numbers aren't in order along the edge, and some are missing. Labels vary: 25, IO25, D25, GPIO25."
+      - "**3V3**, **5V** (or VIN), **GND** and **EN** have names, not numbers. Your program can't use them."
+      - "Nicknames such as VP or TX don't change the number. VP is still GPIO 36."
+    bench:
+      text: |
+        **In the app:** come back to this lesson's pin board and find GPIO 2, 4, 21, 22, 25 and 34, a GND pin, 3V3 and 5V, by reading the labels.
+
+        **Real world only:** you need an ESP32 dev board and a good light. Find the same nine pins on your board. Find its EN and BOOT buttons too.
+
+        Check whether your board has an LED your program can switch. If it does, look up which pin it's on; on many boards it's GPIO 2, but check yours. Then look at the module and the maker's listing: is it the original ESP32, or a family member such as the ESP32-S3 or ESP32-C3? If it's a family member, its own pin diagram applies, not this course's.

@@ -1,0 +1,546 @@
+id: es-1.1.1
+title: "A tiny computer that does one job"
+minutes: 5
+goal: Explain what a microcontroller is and how it differs from a laptop or phone.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    prompt: |
+      Welcome to Embedded Systems. You finished Electronics, so you can already build circuits. This subject adds the part that makes up a gadget's mind.
+
+      Start with something in your living room. A TV remote runs for a year or more on two AA cells. It has no screen and no keyboard, only rubber buttons.
+
+      **Is there a computer inside it?**
+    options:
+      - { id: a, text: "No. A computer needs a screen, a keyboard and a big battery." }
+      - { id: b, text: "Yes: a whole small computer on one chip, doing one job." }
+      - { id: c, text: "No. The remote only sends signals; the TV's computer does all the thinking." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: sort
+      config:
+        buckets:
+          - { id: micro, label: "Microcontroller inside", tone: leaf }
+          - { id: computer, label: "Full computer", tone: glow }
+          - { id: neither, label: "Neither", tone: clay }
+        items:
+          - id: remote
+            text: "A TV remote"
+            bucket: micro
+            why: "A small chip notices which button you pressed and flashes the matching code out of the infrared LED at the front. That is its whole job, for years, on two AA cells."
+          - id: laptop
+            text: "A laptop"
+            bucket: computer
+            why: "It runs many programs at once, with a screen, a keyboard and a large memory, and you can install new programs whenever you like."
+          - id: flashlight
+            text: "A flashlight with a click switch"
+            bucket: neither
+            why: "It is a plain circuit: a battery, a switch and a light. Nothing in it decides anything."
+          - id: microwave
+            text: "A microwave oven's keypad and display"
+            bucket: micro
+            why: "A chip reads the keypad, counts down the time on the display, and switches the oven on and off when the time is up."
+          - id: nightlight
+            text: "The night-light you designed in Electronics"
+            bucket: neither
+            why: "It does make a decision, but with a comparator: parts wired together, not a program. To change what it does, you rewire it or turn a knob."
+          - id: phone
+            text: "A smartphone"
+            bucket: computer
+            why: "Like a laptop, it runs many apps and you can add more. Inside it there are usually small microcontrollers as well, each looking after one job."
+          - id: washer
+            text: "A washing machine with a dial of wash programs"
+            bucket: micro
+            why: "A chip reads the dial, then fills, turns the drum, drains and spins, step by step, through the program you picked."
+          - id: timer
+            text: "A wind-up kitchen timer"
+            bucket: neither
+            why: "A spring and gears count the time, and a bell rings at the end. There is no electricity in it at all."
+          - id: mouse
+            text: "A computer mouse"
+            bucket: micro
+            why: "A small chip reads the motion sensor and the buttons and reports them to the computer. The mouse plugs into a computer, but it isn't one."
+    intro: |
+      **Nine everyday things, three groups.** Take the cards one at a time and decide:
+
+      - **Microcontroller inside:** a small computer built in, doing one job.
+      - **Full computer:** runs many programs, and you can add more.
+      - **Neither:** no computer of any kind.
+
+      Each card explains itself once you have chosen.
+    tasks:
+      - id: sorted
+        text: Sort all nine cards
+        event: sorted
+        count: 9
+        caption: "Four of the nine had a microcontroller inside, more than had a full computer. Most computers in a home aren't the ones with screens."
+    responses:
+      b: |
+        **Your guess: yes, a whole small computer on one chip. Correct.**
+
+        The remote card said it: a small chip notices which button you pressed and flashes the matching code out of the infrared LED. The microwave, the washing machine and the mouse had one too.
+
+        None of them has a screen or a keyboard of its own. The remote and the mouse can't even do much: each does one job, over and over.
+
+        **A microcontroller is a small computer built into a gadget to do one job.**
+      a: |
+        **Your guess: no, because a computer needs a screen, a keyboard and a big battery.**
+
+        That is true of a laptop. But the remote card said otherwise: a small chip inside notices which button you pressed and flashes the matching code out of the infrared LED. The microwave, the washing machine and the mouse had one too.
+
+        None of them has a screen or a keyboard. They don't need one, because nobody types into them.
+
+        **A microcontroller is a small computer built into a gadget to do one job.**
+      c: |
+        **Your guess: no, the remote only sends signals and the TV does the thinking.**
+
+        The TV does have its own computer. But something in the remote has to work out which button you pressed and which code to send for it. The remote card said that is a small chip inside. The microwave, the washing machine and the mouse had one too.
+
+        **A microcontroller is a small computer built into a gadget to do one job.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "A whole computer on one chip"
+    figure:
+      scene: devboard
+      config:
+        mode: tour
+        highlight: [module]
+        still: true
+      caption: "The microcontroller this course uses, the ESP32, sits under the metal cover near the top of this board."
+    body: |
+      **Think of an office and a factory worker.** An office has many staff, and they can take on any job you give them: letters, sums, phone calls. A factory worker stands at one machine and does the same job all day, every day, without a break.
+
+      A laptop is the office. **A microcontroller is the worker at one machine.**
+
+      Inside its one chip are the four things any computer needs:
+
+      - **A processor:** carries out the program's steps, one after another.
+      - **Program memory:** keeps the program, the list of steps.
+      - **Working memory:** holds the numbers it is using right now, such as how many seconds are left.
+      - **Pins:** metal connections to the outside world. Buttons, sensors, LEDs and motors are wired to them.
+
+      **A microcontroller is a whole small computer on one chip: a processor, memory for its program, memory to work in, and pins to the outside world.**
+
+      The pins are where your Electronics comes in. Everything you learned about LEDs, resistors, dividers and transistors is how you will connect things to them.
+    breaks: |
+      A real worker can be given a different job by asking. A microcontroller does exactly what its program says, and nothing else, until someone gives it a new program. It also never gets tired or bored, and never questions a silly instruction.
+    simpler: |
+      A microcontroller is a tiny computer on one chip. It has a processor, memory and pins, and it does one job.
+    deeper: |
+      Most microcontrollers have all of this on one chip. The ESP32 keeps its program memory on a second small chip right beside it, under the same metal cover, so the two together behave as one. Lesson 1.2.1 tours the board around it.
+
+      A gadget with a microcontroller built in is called an **embedded system**: the computer is embedded in the thing it controls. That is where this subject gets its name.
+
+  - type: teach
+    title: "Not a weaker laptop: a different job"
+    body: |
+      It is tempting to think of a microcontroller as a laptop's processor, cut down. It is better to think of it as **built for a different job**.
+
+      - **Programs:** a laptop runs many at once. A microcontroller runs one.
+      - **Starting up:** a laptop takes many seconds. A microcontroller takes a fraction of a second.
+      - **Power:** a laptop needs a big battery or a charger. A microcontroller can run for months, even years, on a few AA cells.
+      - **Screen and keyboard:** a laptop has both. A microcontroller has neither of its own.
+      - **Cost:** a laptop costs hundreds of dollars. A microcontroller costs a few dollars, and some cost less than one.
+
+      **A microcontroller runs on its own.** It doesn't need a computer attached to do its job. The remote, the microwave and the washing machine all work with no laptop anywhere near. A computer is needed only to give a microcontroller a new program, and lesson 1.1.3 is about that.
+
+      Small, cheap, quick to start and easy on batteries: that is why there are microcontrollers in toys, kettles, cars and doorbells.
+
+      **A microcontroller isn't a cut-down laptop. It's a small computer made for one job: always ready, cheap, frugal with power, and able to run with no computer attached.**
+    simpler: |
+      A laptop does many jobs. A microcontroller does one, by itself, for very little money and power.
+    deeper: |
+      A microcontroller is slower than a laptop and has far less memory. The ESP32 has about half a megabyte of working memory; a laptop has thousands of times more. For reading a button and lighting an LED, that is plenty.
+
+      Some microcontrollers can run for years on a coin cell because they spend almost all their time asleep, waking only to check a button. The ESP32 can sleep too. Chapter 12 is about sleep and battery life.
+    another: |
+      Think of a toolbox and a bottle opener. The toolbox can do almost anything, but it's heavy and you have to choose the right tool. The bottle opener does one thing, costs almost nothing, and lives in the drawer where it's needed. Nobody calls a bottle opener a weak toolbox.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: what-is-on-the-chip
+    question:
+      kind: choice
+      prompt: |
+        **Which list describes what a microcontroller has on its chip?**
+      hints:
+        - "A microcontroller is a whole computer, just small. What does any computer need?"
+      options:
+        - id: a
+          text: "A processor, memory for its program, memory to work in, and pins to the outside world."
+          correct: true
+          short: "All four parts of a computer, on one chip."
+          feedback: |
+            **Right.** The processor carries out the steps, one memory keeps the program, the other holds the numbers in use, and the pins connect to buttons, sensors and LEDs.
+        - id: b
+          text: "Only a processor. The memory and the program live on a computer that it's plugged into."
+          misconception: microcontroller-needs-a-computer
+          short: "It has its own memory and keeps its own program."
+          feedback: |
+            **Not quite.** That describes a laptop's processor, which needs memory chips around it. A microcontroller carries its own memory, and its own program, so it can work alone.
+
+            It has **a processor, program memory, working memory and pins**.
+        - id: c
+          text: "A processor, a small screen and a keypad."
+          misconception: computer-needs-screen
+          short: "It has no screen or keyboard of its own."
+          feedback: |
+            **Not quite.** A microcontroller has no screen or keyboard of its own. A gadget can add them, as a microwave does, but they are wired to its pins.
+
+            It has **a processor, program memory, working memory and pins**.
+        - id: d
+          text: "A battery and a switch."
+          misconception: confuses-with-plain-circuit
+          short: "That is a plain circuit. A microcontroller is a computer."
+          feedback: |
+            **Not quite.** A battery and a switch make a flashlight, which has no computer at all. A microcontroller is powered from outside, like any chip.
+
+            It has **a processor, program memory, working memory and pins**.
+      simpler: |
+        Processor, two kinds of memory, and pins.
+      deeper: |
+        The pins are what make it a *controller*. A laptop's processor talks only to other chips on its board. A microcontroller's pins can be wired straight to a button or, through a resistor, to an LED.
+    variants:
+      - kind: choice
+        prompt: |
+          A friend says: "A microcontroller is just a laptop processor made smaller. It can't do anything without a computer plugged in."
+
+          **What is the best reply?**
+        hints:
+          - "What does a microwave's chip need to do its job?"
+        options:
+          - id: a
+            text: "It's a whole small computer with its own memory and program, so it works alone."
+            correct: true
+            short: "Processor, memory and pins on one chip: it needs no computer attached."
+            feedback: |
+              **Right.** Its program memory keeps the program, and its pins connect to the gadget's buttons and parts. A microwave works with no computer in sight.
+          - id: b
+            text: "That's right. It runs only while a computer tells it what to do."
+            misconception: microcontroller-needs-a-computer
+            short: "A computer only gives it a new program. Then it works alone."
+            feedback: |
+              **Not quite.** The remote, the washing machine and the microwave all work with no computer attached.
+
+              A microcontroller is **a whole small computer with its own memory and program**.
+          - id: c
+            text: "No. It's more powerful than a laptop, because it does only one thing."
+            misconception: microcontroller-more-powerful
+            short: "It's slower, with far less memory. It just doesn't need more for its job."
+            feedback: |
+              **Not quite.** It's slower than a laptop and has far less memory. Doing one job means it doesn't need more.
+
+              It is **a whole small computer with its own memory and program**, so it works alone.
+        simpler: |
+          It has its own memory and program. No computer needed.
+        deeper: |
+          Your friend is right that it's smaller and slower. The mistake is thinking that makes it incomplete. It has every part a computer needs, just less of each.
+
+  - type: question
+    id: washing-machine-alone
+    question:
+      kind: choice
+      prompt: |
+        A washing machine fills, washes, rinses and spins through a whole program. There is no laptop or phone anywhere near it.
+
+        **How does it know what to do next?**
+      hints:
+        - "Where is its program kept?"
+      options:
+        - id: a
+          text: "Its microcontroller keeps the wash program in its own memory and runs it, step by step."
+          correct: true
+          short: "The program is stored inside the machine, on the microcontroller."
+          feedback: |
+            **Right.** The program is stored on the microcontroller inside the machine. It reads the dial, then works through the steps, switching the valve, the motor and the pump in turn.
+        - id: b
+          text: "It connects over the internet to a computer that sends each step."
+          misconception: microcontroller-needs-a-computer
+          short: "It works with no connection at all."
+          feedback: |
+            **Not quite.** Some new machines can connect to an app, but they still wash with the Wi-Fi switched off. The steps are stored inside.
+
+            **Its microcontroller keeps the program in its own memory.**
+        - id: c
+          text: "It doesn't need to know. Pressing start just turns everything on at once."
+          misconception: no-decision-needed
+          short: "Filling, washing and spinning happen at different times. Something decides when."
+          feedback: |
+            **Not quite.** If everything came on at once, it would spin while it was filling. Something has to decide what happens when.
+
+            **Its microcontroller keeps the program in its own memory** and works through it.
+      simpler: |
+        The microcontroller inside stores the program and runs it.
+      deeper: |
+        Very old washing machines used a motor-driven dial with switches around it to step through the program. A microcontroller replaced all of that with one cheap chip, which is easier to change when the maker wants a new program.
+    variants:
+      - kind: choice
+        prompt: |
+          A digital bathroom scale shows your weight a second after you step on it. It has no cable, only a battery.
+
+          **What works out the number on the display?**
+        hints:
+          - "Is a computer needed somewhere else?"
+        options:
+          - id: a
+            text: "A microcontroller inside the scale, running its own program."
+            correct: true
+            short: "It reads the sensor, works out the weight and shows it."
+            feedback: |
+              **Right.** The microcontroller reads the weight sensor, turns the reading into kilograms or pounds, and shows the number, all on battery power with no computer anywhere.
+          - id: b
+            text: "A computer at the factory that set it up. The scale only shows what it was told."
+            misconception: microcontroller-needs-a-computer
+            short: "Your weight is new every time. Something inside has to work it out."
+            feedback: |
+              **Not quite.** The factory can't know your weight. Something inside the scale works it out each time.
+
+              That is **a microcontroller, running its own program**.
+          - id: c
+            text: "Nothing works it out. The sensor drives the display directly."
+            misconception: no-decision-needed
+            short: "The sensor gives a small voltage. Something has to turn it into a number."
+            feedback: |
+              **Not quite.** The sensor gives a small changing voltage, not digits. Turning it into a number on a display takes a computer.
+
+              That is **a microcontroller, running its own program**.
+        simpler: |
+          A microcontroller inside the scale.
+        deeper: |
+          Turning a voltage into a number is called analog-to-digital conversion. Most microcontrollers, including the ESP32, can do it on some of their pins. Chapter 7 is about that.
+
+  - type: question
+    id: which-job-suits
+    question:
+      kind: choice
+      prompt: |
+        **Which job suits a microcontroller better than a laptop?**
+      hints:
+        - "One job, always on, on little power."
+      options:
+        - id: a
+          text: "Switching a greenhouse fan on whenever it gets too hot, day and night, all year."
+          correct: true
+          short: "One job, always ready, cheap and frugal with power."
+          feedback: |
+            **Right.** One job, over and over, all year. A microcontroller does it for a few dollars and very little power, and it is ready the moment power arrives.
+        - id: b
+          text: "Editing holiday videos."
+          misconception: microcontroller-is-a-small-laptop
+          short: "That needs a big screen, lots of memory and lots of speed."
+          feedback: |
+            **Not quite.** Video editing needs a screen, a keyboard, huge memory and lots of speed. That is a laptop's job.
+
+            The microcontroller's job is the **greenhouse fan**.
+        - id: c
+          text: "Browsing the web while a music app plays."
+          misconception: microcontroller-is-a-small-laptop
+          short: "Many programs at once is what a laptop or phone is for."
+          feedback: |
+            **Not quite.** Running many programs at once, with a screen, is what laptops and phones are built for.
+
+            The microcontroller's job is the **greenhouse fan**.
+      simpler: |
+        One simple job, all the time: microcontroller.
+      deeper: |
+        A laptop could run the greenhouse fan too, through a suitable adapter. But it would cost hundreds of dollars, use far more power, and take many seconds to start again after a power cut.
+    variants:
+      - kind: choice
+        prompt: |
+          Two jobs need a computer of some kind:
+
+          - **Job 1:** writing a long school report, with spell-checking.
+          - **Job 2:** beeping when a fridge door has been left open for a minute.
+
+          **Which should a microcontroller do?**
+        hints:
+          - "Which job is one simple task, always on?"
+        options:
+          - id: a
+            text: "Job 2, the fridge door."
+            correct: true
+            short: "One small job, always on: exactly what microcontrollers are for."
+            feedback: |
+              **Right.** Watch a door switch, count a minute, beep. One small job, all day, for very little power and cost.
+          - id: b
+            text: "Job 1, the report. A microcontroller is a small laptop."
+            misconception: microcontroller-is-a-small-laptop
+            short: "It has no screen or keyboard of its own, and runs one program."
+            feedback: |
+              **Not quite.** Writing a report needs a screen, a keyboard and a word processor. A microcontroller runs one program and has none of those.
+
+              The microcontroller's job is **the fridge door**.
+          - id: c
+            text: "Neither. Both need a full computer."
+            misconception: microcontroller-needs-a-computer
+            short: "The fridge door needs only one small program, running alone."
+            feedback: |
+              **Not quite.** The fridge door needs only one small program: watch a switch, count, beep. A microcontroller runs that on its own.
+
+              The microcontroller's job is **the fridge door**.
+        simpler: |
+          Small, single, always-on job: microcontroller.
+        deeper: |
+          Many fridges really do this with a microcontroller, and the same chip often runs the cooling as well, switching the compressor on and off by temperature.
+
+  - type: question
+    id: night-light-has-none
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        The night-light from Electronics turns its LED on when it gets dark. It has a light sensor, a comparator, a transistor and a battery.
+
+        **Does it have a microcontroller?**
+      hints:
+        - "Is its decision made by a program, or by parts wired together?"
+      options:
+        - id: a
+          text: "No. Its decision is made by a comparator: parts wired together, not a program."
+          correct: true
+          short: "A comparator decides, with no program at all."
+          feedback: |
+            **Right.** The comparator compares two voltages and switches its output. No program, no memory. To change what it does, you rewire it or turn a knob.
+        - id: b
+          text: "Yes. Anything that makes a decision has a microcontroller in it."
+          misconception: any-decision-means-microcontroller
+          short: "Circuits can decide with no computer, like the comparator."
+          feedback: |
+            **Not quite.** Circuits made decisions long before microcontrollers. The night-light's comparator decides "is it dark?" with no program at all.
+
+            So **no**: its decision is made by parts wired together.
+        - id: c
+          text: "Yes. The transistor is a tiny microcontroller."
+          misconception: transistor-is-a-computer
+          short: "A transistor is a switch. A microcontroller is made of a great many of them."
+          feedback: |
+            **Not quite.** A transistor is one switch. A microcontroller chip contains a great many transistors, working together to run a program.
+
+            So **no**: the night-light's decision is made by a comparator.
+      simpler: |
+        No program, so no microcontroller. The comparator decides.
+      deeper: |
+        Lesson 1.1.2 takes the night-light apart into blocks. A microcontroller could take over the comparator's job, and the course ends by doing exactly that.
+    variants:
+      - kind: choice
+        prompt: |
+          A desk lamp has a dimmer knob and an on-off switch. Turning the knob changes the brightness smoothly.
+
+          **Does it need a microcontroller to do that?**
+        hints:
+          - "Electronics lesson 1.4.1 mentioned a dimmer whose knob adds resistance to the loop."
+        options:
+          - id: a
+            text: "No. A knob and a few parts can do it, with no program."
+            correct: true
+            short: "Plain circuits can do this. No program is needed."
+            feedback: |
+              **Right.** A knob changing a resistance, or a simple dimmer circuit, can set the brightness with no program at all. Some lamps do have a microcontroller, but they don't need one for this.
+          - id: b
+            text: "Yes. Changing brightness smoothly needs a computer."
+            misconception: any-decision-means-microcontroller
+            short: "A knob and a few parts do it with no program."
+            feedback: |
+              **Not quite.** A plain circuit can change brightness smoothly. A knob changing a resistance is enough.
+
+              So **no**: it doesn't need one.
+          - id: c
+            text: "Yes. Any lamp with a knob has a microcontroller."
+            misconception: any-electronics-means-microcontroller
+            short: "Having controls doesn't mean having a computer."
+            feedback: |
+              **Not quite.** Plenty of gadgets have knobs and switches and no computer at all.
+
+              So **no**: a knob and a few parts can do it.
+        simpler: |
+          A knob and a few parts. No program needed.
+        deeper: |
+          A microcontroller earns its place when the gadget has to remember, count, wait or follow steps, such as a lamp that fades out over ten minutes. Chapter 8 dims an LED from a program.
+
+  - type: question
+    id: ready-at-once
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        After a power cut, the microwave's clock display lights up the moment the power returns. A laptop takes many seconds to start.
+
+        **Why is the microwave so quick?**
+      hints:
+        - "How many programs does each one have to get going?"
+      options:
+        - id: a
+          text: "Its microcontroller has one small program, already stored on it, and starts running it at once."
+          correct: true
+          short: "One small stored program: nothing else to load."
+          feedback: |
+            **Right.** There is no operating system to load and no apps to open. One small program is already in its memory, and it starts the moment power arrives.
+        - id: b
+          text: "Its microcontroller is faster than a laptop's processor."
+          misconception: microcontroller-more-powerful
+          short: "It's slower. It just has far less to start."
+          feedback: |
+            **Not quite.** A laptop's processor is much faster. The laptop takes longer because it has a great deal more to start.
+
+            The microwave has **one small program, already stored**, and runs it at once.
+        - id: c
+          text: "It never really turned off. It kept running through the power cut."
+          misconception: program-runs-without-power
+          short: "With no power, nothing runs. That is why the clock was reset."
+          feedback: |
+            **Not quite.** With no power, nothing runs. That is why the clock usually needs setting again afterwards.
+
+            It has **one small program, already stored**, and runs it at once.
+      simpler: |
+        One small program, already stored. Nothing else to start.
+      deeper: |
+        The program survived the power cut, but the time did not. The program is kept in memory that holds on without power; the time was in working memory, which doesn't. Lesson 1.1.3 is about that difference.
+    variants:
+      - kind: choice
+        prompt: |
+          A toy car that costs ten dollars has a microcontroller inside, reading its remote control and driving its motors.
+
+          **How can a toy that cheap have a computer in it?**
+        hints:
+          - "What did the comparison list say about cost?"
+        options:
+          - id: a
+            text: "Microcontrollers are cheap: a few dollars, and some less than one."
+            correct: true
+            short: "They are made in huge numbers, for very little."
+            feedback: |
+              **Right.** Microcontrollers are made by the billion, and simple ones cost less than a dollar. That is why they are in so many cheap things.
+          - id: b
+            text: "It can't. It must be using the phone or computer of whoever plays with it."
+            misconception: microcontroller-needs-a-computer
+            short: "The toy works alone. Its chip is cheap enough to include."
+            feedback: |
+              **Not quite.** The toy works with no phone or computer. Its microcontroller is built in.
+
+              **Microcontrollers are cheap**: a few dollars, and some less than one.
+          - id: c
+            text: "It's an old laptop processor, reused."
+            misconception: microcontroller-is-a-small-laptop
+            short: "It's a different kind of chip, made for jobs like this."
+            feedback: |
+              **Not quite.** A laptop processor would need memory chips, a big power supply and far more money. A microcontroller is a different kind of chip, made for jobs like this.
+
+              **Microcontrollers are cheap**: a few dollars, and some less than one.
+        simpler: |
+          Microcontrollers cost very little.
+        deeper: |
+          The ESP32 costs a little more than the simplest microcontrollers because it has Wi-Fi and Bluetooth built in. Dev boards with one on cost a few dollars more again. Lesson 1.1.4 is about the ESP32.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **A microcontroller is a whole small computer on one chip, built into a gadget to do one job, and it runs with no computer attached.**
+    points:
+      - "On its chip: a **processor**, **memory for its program**, **memory to work in**, and **pins** to the outside world."
+      - "It has no screen or keyboard of its own, starts in a fraction of a second, uses little power and costs a few dollars."
+      - "It isn't a cut-down laptop. It is made for a different job: one task, always ready."
+      - "Remotes, microwaves, washing machines and mice have one. A flashlight and the Electronics night-light don't."

@@ -18,12 +18,13 @@ import { BJT_EVENTS, checkBjtSwitch, checkTap } from '../sim/bjt';
 import { MOSFET_EVENTS, checkMosSwitch, checkTransParts } from '../sim/mosfet';
 import { LOADS_EVENTS, checkFlyback, checkPull, checkRelay } from '../sim/loads';
 import { OPAMP_EVENTS, checkOpAmp, checkSensor } from '../sim/opamp';
+import { DEVBOARD_EVENTS, GADGET_EVENTS, checkDevBoard, checkGadget } from '../sim/esp32';
 import { WAVES_EVENTS, checkAcDc, checkScope, checkWave } from '../sim/waves';
 import { AMPS_EVENTS, checkAmp, checkSignalKind } from '../sim/amps';
 import { FILTERS_EVENTS, checkCoil, checkFilter, checkReactance } from '../sim/filters';
 import { SUPPLY_EVENTS, checkMains, checkRectifier, checkRegulator, checkTransformer } from '../sim/supply';
 import { PROJECT_EVENTS, checkBlocks, checkBudget, checkNightLight, checkSheet } from '../sim/project';
-import { allFigures, course, lessonOrder, lessons, loopConfigOf, questionScreens } from './load';
+import { allFigures, lessonFolder, lessonOrder, lessons, loopConfigOf, questionScreens, subjects } from './load';
 import type { Figure, LoopConfig, QuestionBody } from './schema';
 
 /** The current in a loop figure as it first appears, before the learner touches anything. */
@@ -46,7 +47,7 @@ const KNOWN_EVENTS = [
   'slide', 'turn', 'cell-flipped', 'shorted', 'revealed-all',
   'hole', 'hole-row', 'hole-rail', 'xray-on', 'xray-off', 'placed', 'mismatch', 'unsafe', 'ohms-live', 'ohms-safe', 'beep', 'no-beep', 'found', 'sorted',
 ];
-const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/, /^node(-\w+)?$/, /^switch-\w+-(closed|open)$/, /^button-\w+$/, /^(lit|dark)-\w+$/, /^drawing-\d$/, /^symbol(-\w+)?$/, /^board-(short|same-row|over|lit|backward)$/, /^dial-(off|volts|ohms|beep|amps)$/, /^lead-[va]$/, /^ready-(volts|ohms|beep|amps)$/, /^slide-\w+-\d+(\.\d+)?$/, /^fault-\w+-(open|short|off)$/, /^reading-\w+-\d+(\.\d+)?$/, /^step-\d$/, /^turn-\d+$/, /^pack-\d+(\.\d+)?$/, /^cells-\d$/, /^mode-(series|parallel)$/, /^watts-\w+-\d+(\.\d+)?$/, /^(hot|cool|blown|replaced)-\w+$/, /^joules-\w+-\d+$/, /^pv-\d+(\.\d+)?-\d+(\.\d+)?$/, /^power-\d+(\.\d+)?$/, /^hours-\d+(\.\d+)?$/, /^drain-\d+-\d+(\.\d+)?$/, /^reveal-\w+$/, /^wire-\d+(\.\d+)?-\d+(\.\d+)?$/, /^temp-(cool|warm|hot|danger)$/, /^device-\w+$/, ...CAPS_EVENTS, ...CAPPARTS_EVENTS, ...RC_EVENTS, ...DIODE_EVENTS, ...LEDPARTS_EVENTS, ...BJT_EVENTS, ...MOSFET_EVENTS, ...LOADS_EVENTS, ...AMPS_EVENTS, ...FILTERS_EVENTS, ...SUPPLY_EVENTS, ...PROJECT_EVENTS, ...WAVES_EVENTS, ...OPAMP_EVENTS, /^(flip|conducts|blocks|burnt|glow)-\w+$/];
+const EVENT_PATTERNS = [/^material-\w+$/, /^reads-\d+\.\d\d$/, /^pair-.+$/, /^volts-\d+\.\d$/, /^across-\w+(-flipped)?$/, /^load-\w+$/, /^ground-\d+$/, /^ohms-\d+$/, /^length-\d$/, /^thick-\w+$/, /^band-\d$/, /^tolerance-\d+$/, /^set-\d+(\.\d+)?-\d+(\.\d+)?$/, /^find-[vir]$/, /^node(-\w+)?$/, /^switch-\w+-(closed|open)$/, /^button-\w+$/, /^(lit|dark)-\w+$/, /^drawing-\d$/, /^symbol(-\w+)?$/, /^board-(short|same-row|over|lit|backward)$/, /^dial-(off|volts|ohms|beep|amps)$/, /^lead-[va]$/, /^ready-(volts|ohms|beep|amps)$/, /^slide-\w+-\d+(\.\d+)?$/, /^fault-\w+-(open|short|off)$/, /^reading-\w+-\d+(\.\d+)?$/, /^step-\d$/, /^turn-\d+$/, /^pack-\d+(\.\d+)?$/, /^cells-\d$/, /^mode-(series|parallel)$/, /^watts-\w+-\d+(\.\d+)?$/, /^(hot|cool|blown|replaced)-\w+$/, /^joules-\w+-\d+$/, /^pv-\d+(\.\d+)?-\d+(\.\d+)?$/, /^power-\d+(\.\d+)?$/, /^hours-\d+(\.\d+)?$/, /^drain-\d+-\d+(\.\d+)?$/, /^reveal-\w+$/, /^wire-\d+(\.\d+)?-\d+(\.\d+)?$/, /^temp-(cool|warm|hot|danger)$/, /^device-\w+$/, ...CAPS_EVENTS, ...CAPPARTS_EVENTS, ...RC_EVENTS, ...DIODE_EVENTS, ...LEDPARTS_EVENTS, ...BJT_EVENTS, ...MOSFET_EVENTS, ...LOADS_EVENTS, ...AMPS_EVENTS, ...FILTERS_EVENTS, ...SUPPLY_EVENTS, ...PROJECT_EVENTS, ...WAVES_EVENTS, ...OPAMP_EVENTS, ...DEVBOARD_EVENTS, ...GADGET_EVENTS, /^(flip|conducts|blocks|burnt|glow)-\w+$/];
 
 /** What the voltmeter in a loop figure reads at the start (red probe compared with black). */
 function startingVolts(config: LoopConfig): number | undefined {
@@ -63,7 +64,17 @@ describe('course outline', () => {
   it('lists every lesson file, and every lesson file is listed', () => {
     expect(Object.keys(lessons).sort()).toEqual([...written].sort());
     expect(new Set(lessonOrder).size).toBe(lessonOrder.length);
-    expect(course.chapters.length).toBeGreaterThan(0);
+    expect(subjects[0].key, 'Electronics comes first').toBe('electronics');
+  });
+
+  it.each(subjects.map((s) => [s.key, s] as const))('keeps %s lessons in their own folder, with their own prefix', (_key, subject) => {
+    expect(subject.course.chapters.length).toBeGreaterThan(0);
+    const prefix = subject.course.prefix ?? '';
+    for (const id of subject.order) {
+      expect(id.startsWith(prefix) && /^\d/.test(id.slice(prefix.length)), `${id} should start with "${prefix}" and then a number`).toBe(true);
+      if (lessons[id]) expect(lessonFolder[id], `${id} is listed in ${subject.key} but its file is in another folder`).toBe(subject.key);
+    }
+    expect(new Set(subjects.map((s) => s.course.prefix ?? '')).size, 'every subject needs its own prefix').toBe(subjects.length);
   });
 });
 
@@ -416,6 +427,8 @@ describe.each(written)('lesson %s', (id) => {
       scope: checkScope,
       opamp: checkOpAmp,
       sensor: checkSensor,
+      devboard: checkDevBoard,
+      gadget: checkGadget,
     };
     for (const figure of allFigures(lesson)) {
       const check = checkers[figure.scene];

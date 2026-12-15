@@ -1,0 +1,137 @@
+# The course outline for Embedded Systems: chapters, sections, and the order of lessons.
+# Each lesson id here matches a file in the lessons/ folder. Ids start with "es-" so they never clash with Electronics.
+subject: Embedded Systems
+prefix: es-
+chapters:
+  - id: 1
+    title: "Meet the Microcontroller"
+    sections:
+      - id: "1.1"
+        title: "What a microcontroller is"
+        lessons: ["es-1.1.1", "es-1.1.2", "es-1.1.3", "es-1.1.4"]
+      - id: "1.2"
+        title: "The board tour"
+        lessons: ["es-1.2.1", "es-1.2.2", "es-1.2.3", "es-1.2.4"]
+  - id: 2
+    title: "Tools and Your First Program"
+    sections:
+      - id: "2.1"
+        title: "Setting up on the Mac"
+        lessons: ["es-2.1.1", "es-2.1.2", "es-2.1.3", "es-2.1.4"]
+      - id: "2.2"
+        title: "The first program"
+        lessons: ["es-2.2.1", "es-2.2.2", "es-2.2.3", "es-2.2.4"]
+  - id: 3
+    title: "Code From Zero"
+    sections:
+      - id: "3.1"
+        title: "Variables"
+        lessons: ["es-3.1.1", "es-3.1.2", "es-3.1.3", "es-3.1.4", "es-3.1.5"]
+      - id: "3.2"
+        title: "Decisions"
+        lessons: ["es-3.2.1", "es-3.2.2", "es-3.2.3", "es-3.2.4"]
+      - id: "3.3"
+        title: "Repeating, and reading errors"
+        lessons: ["es-3.3.1", "es-3.3.2", "es-3.3.3", "es-3.3.4", "es-3.3.5"]
+  - id: 4
+    title: "Digital Outputs and Inputs"
+    sections:
+      - id: "4.1"
+        title: "Outputs"
+        lessons: ["es-4.1.1", "es-4.1.2", "es-4.1.3", "es-4.1.4"]
+      - id: "4.2"
+        title: "Inputs"
+        lessons: ["es-4.2.1", "es-4.2.2", "es-4.2.3", "es-4.2.4"]
+      - id: "4.3"
+        title: "Choosing pins safely"
+        lessons: ["es-4.3.1", "es-4.3.2", "es-4.3.3", "es-4.3.4"]
+  - id: 5
+    title: "Keeping Time"
+    sections:
+      - id: "5.1"
+        title: "Waiting"
+        lessons: ["es-5.1.1", "es-5.1.2", "es-5.1.3"]
+      - id: "5.2"
+        title: "Doing several things at once"
+        lessons: ["es-5.2.1", "es-5.2.2", "es-5.2.3"]
+      - id: "5.3"
+        title: "Bouncy buttons"
+        lessons: ["es-5.3.1", "es-5.3.2", "es-5.3.3"]
+  - id: 6
+    title: "Organizing Your Code"
+    sections:
+      - id: "6.1"
+        title: "Functions"
+        lessons: ["es-6.1.1", "es-6.1.2", "es-6.1.3", "es-6.1.4"]
+      - id: "6.2"
+        title: "Lists, libraries and text"
+        lessons: ["es-6.2.1", "es-6.2.2", "es-6.2.3", "es-6.2.4", "es-6.2.5"]
+  - id: 7
+    title: "Analog In: Measuring the World"
+    sections:
+      - id: "7.1"
+        title: "The ADC"
+        lessons: ["es-7.1.1", "es-7.1.2", "es-7.1.3", "es-7.1.4"]
+      - id: "7.2"
+        title: "The ESP32's ADC, honestly"
+        lessons: ["es-7.2.1", "es-7.2.2", "es-7.2.3"]
+      - id: "7.3"
+        title: "Sensors through a divider"
+        lessons: ["es-7.3.1", "es-7.3.2", "es-7.3.3", "es-7.3.4"]
+  - id: 8
+    title: "PWM and Driving Real Loads"
+    sections:
+      - id: "8.1"
+        title: "PWM"
+        lessons: ["es-8.1.1", "es-8.1.2", "es-8.1.3", "es-8.1.4", "es-8.1.5"]
+      - id: "8.2"
+        title: "Bigger loads"
+        lessons: ["es-8.2.1", "es-8.2.2", "es-8.2.3", "es-8.2.4"]
+      - id: "8.3"
+        title: "Motors and relays"
+        lessons: ["es-8.3.1", "es-8.3.2", "es-8.3.3"]
+  - id: 9
+    title: "Talking to Chips: Sensors and Buses"
+    sections:
+      - id: "9.1"
+        title: "Why send numbers?"
+        lessons: ["es-9.1.1", "es-9.1.2", "es-9.1.3"]
+      - id: "9.2"
+        title: "I²C"
+        lessons: ["es-9.2.1", "es-9.2.2", "es-9.2.3", "es-9.2.4", "es-9.2.5"]
+      - id: "9.3"
+        title: "SPI and choosing a bus"
+        lessons: ["es-9.3.1", "es-9.3.2", "es-9.3.3"]
+  - id: 10
+    title: "Bigger Programs: States, Interrupts and Debugging"
+    sections:
+      - id: "10.1"
+        title: "State machines"
+        lessons: ["es-10.1.1", "es-10.1.2", "es-10.1.3", "es-10.1.4"]
+      - id: "10.2"
+        title: "Interrupts, briefly"
+        lessons: ["es-10.2.1", "es-10.2.2", "es-10.2.3"]
+      - id: "10.3"
+        title: "A debugging method"
+        lessons: ["es-10.3.1", "es-10.3.2", "es-10.3.3", "es-10.3.4"]
+  - id: 11
+    title: "Wi-Fi and Bluetooth"
+    sections:
+      - id: "11.1"
+        title: "Networks in plain words"
+        lessons: ["es-11.1.1", "es-11.1.2", "es-11.1.3"]
+      - id: "11.2"
+        title: "A tiny web server"
+        lessons: ["es-11.2.1", "es-11.2.2", "es-11.2.3", "es-11.2.4", "es-11.2.5"]
+      - id: "11.3"
+        title: "Time, memory and Bluetooth"
+        lessons: ["es-11.3.1", "es-11.3.2", "es-11.3.3", "es-11.3.4"]
+  - id: 12
+    title: "Batteries, Sleep and the Smart Night-Light"
+    sections:
+      - id: "12.1"
+        title: "Power and sleep"
+        lessons: ["es-12.1.1", "es-12.1.2", "es-12.1.3", "es-12.1.4", "es-12.1.5", "es-12.1.6"]
+      - id: "12.2"
+        title: "Capstone: the smart night-light"
+        lessons: ["es-12.2.1", "es-12.2.2", "es-12.2.3", "es-12.2.4", "es-12.2.5", "es-12.2.6"]

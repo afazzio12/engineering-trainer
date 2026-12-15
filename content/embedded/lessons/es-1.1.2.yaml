@@ -1,0 +1,577 @@
+id: es-1.1.2
+title: "Inputs, decisions, outputs"
+minutes: 6
+goal: Split any embedded device into what it senses, what it decides and what it does.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: gadget
+      config:
+        device: thermostat
+        still: true
+      caption: "A room thermostat and the heater it controls."
+    prompt: |
+      A room thermostat keeps a room warm. When the room cools below the temperature you chose, it turns the heater on. When the room is warm again, it turns the heater off.
+
+      Inside, it has a microcontroller.
+
+      **Which part notices that the room is cold, and which part switches the heater?**
+    options:
+      - { id: a, text: "The microcontroller does both. It feels the room and switches the heater itself." }
+      - { id: b, text: "A sensor feels the room, the microcontroller decides, and a separate switch turns the heater on." }
+      - { id: c, text: "The sensor decides and switches the heater. The microcontroller only supplies the power." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: gadget
+      config:
+        device: thermostat
+        expect: { sensor: input, dial: input, controller: decision, relay: output, battery: power }
+    intro: |
+      **Label every part of the thermostat with its block.** Pick a block with the buttons, then tap a part.
+
+      - **Input:** brings information in from the world.
+      - **Decision:** makes up the gadget's mind.
+      - **Output:** acts on the world.
+      - **Power:** supplies the energy.
+
+      A wrong label tells you why it doesn't fit.
+    tasks:
+      - id: sensor
+        text: Label the temperature sensor
+        event: labeled-sensor
+        caption: "The temperature sensor is an input. It measures the room and passes that on. It decides nothing."
+      - id: controller
+        text: Label the controller
+        event: labeled-controller
+        caption: "The controller is the decision block. In a modern thermostat it is a microcontroller: it compares the room with the setting."
+      - id: relay
+        text: Label the heater relay
+        event: labeled-relay
+        caption: "The relay is an output. It switches the heater's large current when the controller tells it to."
+      - id: all
+        text: Label every part
+        event: labeled-all
+        caption: "Every part has one job. The dial is an input too: it tells the controller what you want."
+    responses:
+      b: |
+        **Your guess: a sensor feels, the microcontroller decides, and a switch turns the heater on. Correct.**
+
+        The temperature sensor is an input. The relay is an output. The controller sits between them and only decides.
+
+        **The microcontroller is the decision block. Sensors bring the world in; switches and other outputs act on it.**
+      a: |
+        **Your guess: the microcontroller does both.**
+
+        It does neither. The temperature sensor feels the room and passes a reading in. The relay switches the heater's large current. The microcontroller sits between them and only decides.
+
+        **The microcontroller is the decision block. Sensors bring the world in; switches and other outputs act on it.**
+      c: |
+        **Your guess: the sensor decides and switches, and the microcontroller supplies the power.**
+
+        It is the other way round. The sensor only measures the room. The microcontroller compares that with the dial's setting and decides. The relay switches the heater. Power comes from the battery.
+
+        **The microcontroller is the decision block. Sensors bring the world in; switches and other outputs act on it.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "Sense, decide, act"
+    figure:
+      scene: gadget
+      config:
+        device: thermostat
+        labeled: true
+        expect: { sensor: input, dial: input, controller: decision, relay: output, battery: power }
+      caption: "The thermostat with every part in its block."
+    body: |
+      **A thermostat is the whole idea in one box.**
+
+      - It **feels** the room: the temperature sensor. That is an **input**.
+      - It **compares** the room with your setting: the controller. That is the **decision**.
+      - It **switches** the heater: the relay. That is an **output**.
+      - A battery keeps it all running: **power**.
+
+      Nearly every embedded gadget has these four blocks. Find them and you know how it works.
+
+      **The microcontroller is the decision block.** It reads the inputs, decides, and tells the outputs what to do. It doesn't feel the room: the sensor does. It doesn't carry the heater's current: the relay does. A relay, from Electronics lesson 7.3.3, is a switch worked by an electromagnet, so a small signal can switch a big load.
+
+      **Inputs sense, the decision chooses, outputs act, and power feeds them all. In an embedded gadget, the decision is a microcontroller running a program.**
+    breaks: |
+      A thermostat splits neatly, one part per block. Real gadgets aren't always so tidy. One part can do two jobs, and a gadget can have many inputs and many outputs. A microcontroller pin can also light one small LED by itself, with no separate switch, as Chapter 4 shows. The four blocks are a way to start reading a gadget, not a law.
+    simpler: |
+      Sensors bring the world in. The microcontroller decides. Outputs act. Power runs everything.
+    deeper: |
+      Engineers draw this as a **block diagram**: one box per block, with arrows showing which way the information goes. Input on the left, decision in the middle, output on the right, power feeding all of them.
+
+      The arrows matter. Information flows from the sensor to the microcontroller, and orders flow from the microcontroller to the relay, never the other way.
+
+  - type: teach
+    title: "The night-light, with a program in charge"
+    figure:
+      scene: gadget
+      config:
+        device: night-light
+        labeled: true
+        expect: { divider: input, comparator: decision, transistor: output, led: output, battery: power }
+      caption: "Your night-light from Electronics, in the same four blocks."
+    body: |
+      **You have met these blocks before.** Electronics lesson 10.1.2 read the night-light's schematic in the same four blocks, and lesson 10.1.5 designed it.
+
+      - **Input:** the light sensor and its resistor, a divider that turns the light level into a voltage.
+      - **Decision:** the comparator from Electronics lesson 9.2.2. It asks one question: is it dark enough?
+      - **Output:** the transistor switches the LED.
+      - **Power:** the battery.
+
+      The comparator is a decision made of hardware. To change *when* it switches, you changed the threshold: in the real build, by turning a knob. To change *what* it does, such as switching off after two hours, or fading in slowly, you would need new parts and new wiring.
+
+      **Now put a microcontroller in the decision block.** The divider stays. The transistor and LED stay. The comparator's job becomes a program, and a program can be changed without touching a wire.
+
+      **A microcontroller is a decision block you can change by changing its program, not its wiring.** The course ends by rebuilding this night-light that way.
+    simpler: |
+      Same blocks as the night-light. The microcontroller replaces the comparator, and its program can be changed without rewiring.
+    deeper: |
+      The microcontroller can't feel light. It reads the divider's voltage on one pin, as a number, and the program compares that number with a threshold. That is the comparator's job, done as a sum. Chapter 7 is about reading voltages, and its Section 7.3 builds sensors from dividers.
+
+      The microcontroller needs power too. In this course it comes from USB or a battery, through the board's own regulator. Lesson 1.2.3 is about powering the board.
+    another: |
+      Think of a referee in a football match. The players do the running and kicking: they are the outputs. The referee's eyes take in the game: that is the input. The referee decides. Change the rules, and the same referee decides differently, with no new players needed.
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: who-feels-the-room
+    question:
+      kind: choice
+      figure:
+        scene: gadget
+        config:
+          device: thermostat
+          still: true
+      prompt: |
+        **In the thermostat, which part actually feels how warm the room is?**
+      hints:
+        - "Which part is an input?"
+      options:
+        - id: a
+          text: "The temperature sensor. The microcontroller reads what it reports."
+          correct: true
+          short: "The sensor senses. The microcontroller reads it and decides."
+          feedback: |
+            **Right.** The sensor is the input: it turns the room's warmth into a signal. The microcontroller reads that signal and decides.
+        - id: b
+          text: "The microcontroller. It's a computer, so it can sense temperature itself."
+          misconception: microcontroller-senses-directly
+          short: "It needs a sensor wired to a pin. It reads; it doesn't feel."
+          feedback: |
+            **Not quite.** A microcontroller has no sense of its own for the room. It needs a sensor wired to one of its pins, and it reads what the sensor reports.
+
+            The part that feels the room is **the temperature sensor**.
+        - id: c
+          text: "The setting dial."
+          misconception: dial-is-the-sensor
+          short: "The dial says what you want, not what the room is."
+          feedback: |
+            **Not quite.** The dial is an input too, but it reports what *you want*, not how warm the room *is*.
+
+            The part that feels the room is **the temperature sensor**.
+        - id: d
+          text: "The heater relay."
+          misconception: output-as-input
+          short: "The relay is an output. It switches; it doesn't measure."
+          feedback: |
+            **Not quite.** The relay is an output. It switches the heater when told to and measures nothing.
+
+            The part that feels the room is **the temperature sensor**.
+      simpler: |
+        The sensor senses. The microcontroller only reads it.
+      deeper: |
+        Some microcontrollers have a temperature sensor built into the chip. It measures the chip itself, which is warmed by its own work, so it isn't a good measure of the room. A separate sensor is still needed.
+    variants:
+      - kind: choice
+        figure:
+          scene: gadget
+          config:
+            device: porch-light
+            still: true
+        prompt: |
+          A porch light turns on when someone walks up to the door. A microcontroller is in charge.
+
+          **Which part notices the person?**
+        hints:
+          - "Which part is the input?"
+        options:
+          - id: a
+            text: "The motion sensor. It reports movement to the controller."
+            correct: true
+            short: "The motion sensor is the input."
+            feedback: |
+              **Right.** The motion sensor notices warm bodies moving and reports it. The controller, a microcontroller, decides what to do about it.
+          - id: b
+            text: "The controller. Its program watches for people."
+            misconception: microcontroller-senses-directly
+            short: "A program can't see. It reads what the sensor reports."
+            feedback: |
+              **Not quite.** The program can only work with what reaches its pins. Something has to notice the person first.
+
+              That is **the motion sensor**.
+          - id: c
+            text: "The lamp switch."
+            misconception: output-as-input
+            short: "The switch is an output. It switches the lamp when told to."
+            feedback: |
+              **Not quite.** The lamp switch is an output. It turns the lamp on when the controller says so.
+
+              The part that notices the person is **the motion sensor**.
+        simpler: |
+          The motion sensor notices. The controller decides.
+        deeper: |
+          Most porch-light motion sensors sense the heat that bodies give off, in infrared light. They are called PIR sensors, and they give a simple on-or-off signal that a microcontroller pin can read.
+
+  - type: question
+    id: kettle-decision
+    question:
+      kind: choice
+      figure:
+        scene: gadget
+        config:
+          device: kettle
+          still: true
+      prompt: |
+        An electric kettle has an on button, a temperature sensor, a controller, a heating element and a power lead. It switches itself off when the water boils.
+
+        **Which part is the decision block?**
+      hints:
+        - "Which part compares and chooses?"
+      options:
+        - id: a
+          text: "The controller."
+          correct: true
+          short: "It reads the button and the sensor, and decides when to stop."
+          feedback: |
+            **Right.** The controller reads the on button and the temperature sensor, and decides when the water has boiled. Then it turns the heating element off.
+        - id: b
+          text: "The temperature sensor. It decides when the water has boiled."
+          misconception: sensor-decides
+          short: "The sensor measures. The controller decides what that measurement means."
+          feedback: |
+            **Not quite.** The sensor only measures how hot the water is. Something else has to decide that hot enough means "stop".
+
+            The decision block is **the controller**.
+        - id: c
+          text: "The on button. Pressing it decides that the kettle should boil."
+          misconception: block-by-effect-not-job
+          short: "You decide. The button only reports it."
+          feedback: |
+            **Not quite.** You make that choice; the button only reports it. It is an input.
+
+            The decision block is **the controller**.
+        - id: d
+          text: "The heating element. It decides how hot the water gets."
+          misconception: output-decides
+          short: "The element heats when told to. It decides nothing."
+          feedback: |
+            **Not quite.** The element heats the water while it is switched on. It is an output.
+
+            The decision block is **the controller**.
+      simpler: |
+        The controller decides. Button and sensor are inputs; the element is an output.
+      deeper: |
+        Many older kettles have no microcontroller. A strip of two metals bends as it warms and flips a switch, so one part senses, decides and switches all at once. Kettles that let you choose 80 or 100 degrees usually have a microcontroller doing the deciding.
+    variants:
+      - kind: choice
+        figure:
+          scene: gadget
+          config:
+            device: porch-light
+            still: true
+        prompt: |
+          The porch light stays on for two minutes after the last movement, then switches off.
+
+          **Which part decides how long it stays on?**
+        hints:
+          - "Which part counts and chooses?"
+        options:
+          - id: a
+            text: "The controller."
+            correct: true
+            short: "Counting the minutes and choosing when to stop is a decision."
+            feedback: |
+              **Right.** The controller keeps track of the time since the last movement, and decides when to switch the lamp off. That is the decision block.
+          - id: b
+            text: "The motion sensor."
+            misconception: sensor-decides
+            short: "It only reports movement. It doesn't count minutes."
+            feedback: |
+              **Not quite.** The motion sensor only reports movement, or no movement. It doesn't know about minutes.
+
+              **The controller** decides how long the lamp stays on.
+          - id: c
+            text: "The lamp switch."
+            misconception: output-decides
+            short: "It switches when told. It doesn't choose when."
+            feedback: |
+              **Not quite.** The switch turns the lamp on or off when told to. It doesn't choose when.
+
+              **The controller** decides how long the lamp stays on.
+          - id: d
+            text: "The power supply."
+            misconception: power-decides
+            short: "It supplies energy. It makes no choices."
+            feedback: |
+              **Not quite.** The power supply feeds every part. It makes no choices.
+
+              **The controller** decides how long the lamp stays on.
+        simpler: |
+          The controller decides. Everything else senses, acts or supplies power.
+        deeper: |
+          Two minutes is a number in the controller's program. Change the number and the timing changes, with no new parts. Chapter 5 is about keeping time in a program.
+
+  - type: question
+    id: what-the-program-replaces
+    question:
+      kind: choice
+      figure:
+        scene: gadget
+        config:
+          device: night-light
+          still: true
+      prompt: |
+        You rebuild the Electronics night-light with a microcontroller in charge.
+
+        **Which part's job does the microcontroller's program take over?**
+      hints:
+        - "Which block is the microcontroller?"
+      options:
+        - id: a
+          text: "The comparator's: deciding whether it is dark enough."
+          correct: true
+          short: "The microcontroller is the decision block, and the comparator was the decision."
+          feedback: |
+            **Right.** The comparator was the decision block. The program now does that job, and the divider, the transistor and the LED stay.
+        - id: b
+          text: "The light sensor's. The microcontroller can tell light from dark on its own."
+          misconception: microcontroller-senses-directly
+          short: "It can't sense light. It reads the divider's voltage."
+          feedback: |
+            **Not quite.** A microcontroller has no sense of light. It reads the voltage the divider gives it, so the sensor and its resistor stay.
+
+            The program takes over **the comparator's** job.
+        - id: c
+          text: "The battery's. The microcontroller powers the circuit."
+          misconception: microcontroller-is-power
+          short: "It needs power itself. It supplies none."
+          feedback: |
+            **Not quite.** A microcontroller needs power like every other part. The battery, or USB, still feeds it.
+
+            The program takes over **the comparator's** job.
+        - id: d
+          text: "Every part's. The microcontroller does the whole job alone."
+          misconception: microcontroller-does-everything
+          short: "It only decides. It still needs a sensor, an output and power."
+          feedback: |
+            **Not quite.** A microcontroller on its own can't sense light or supply power. It replaces only the decision.
+
+            The program takes over **the comparator's** job.
+      simpler: |
+        The comparator's. That was the decision block.
+      deeper: |
+        The program can do more than the comparator could: wait before switching, fade the LED, turn it off after a set time. Each of those would have needed extra parts in hardware. In a program, they are a few more lines.
+    variants:
+      - kind: choice
+        prompt: |
+          A smart night-light uses a microcontroller to decide when to switch on.
+
+          **Which part still turns the light level into a voltage?**
+        hints:
+          - "The microcontroller is the decision block. What feeds it?"
+        options:
+          - id: a
+            text: "A light sensor and resistor, the same divider as before."
+            correct: true
+            short: "The input block stays. Only the decision moved into a program."
+            feedback: |
+              **Right.** The input block doesn't change. The divider still turns light into a voltage, and the microcontroller reads that voltage on one of its pins.
+          - id: b
+            text: "The microcontroller itself."
+            misconception: microcontroller-senses-directly
+            short: "It reads a voltage. Something else has to make it."
+            feedback: |
+              **Not quite.** The microcontroller reads a voltage on a pin, but it can't make one from light.
+
+              That is still **the light sensor and resistor**.
+          - id: c
+            text: "The transistor."
+            misconception: output-as-input
+            short: "The transistor is the output. It switches the LED."
+            feedback: |
+              **Not quite.** The transistor is still the output, switching the LED.
+
+              The light level becomes a voltage in **the light sensor and resistor**.
+        simpler: |
+          The divider, as before. Only the decision changed.
+        deeper: |
+          Some light sensors send their reading as numbers over two wires instead of as a voltage. They are still the input block. Chapter 9 is about sensors that talk in numbers.
+
+  - type: question
+    id: thermostat-in-order
+    held: true
+    question:
+      kind: order
+      prompt: |
+        The room cools, and the thermostat turns the heater on.
+
+        **Put the steps in the order they happen.**
+      hints:
+        - "Input, then decision, then output."
+      items:
+        - { id: relay, text: "The relay switches the heater on." }
+        - { id: sensor, text: "The temperature sensor's reading falls." }
+        - { id: cools, text: "The room cools." }
+        - { id: compare, text: "The microcontroller finds the room below the setting." }
+      answer: [cools, sensor, compare, relay]
+      topLabel: First
+      bottomLabel: Last
+      correct: |
+        **Right.** The world changes, the input reports it, the decision is made, and the output acts.
+
+        Input, decision, output: the information passes through the blocks in order.
+      recognized:
+        - order: [cools, compare, sensor, relay]
+          misconception: decides-before-sensing
+          feedback: |
+            **Nearly.** The microcontroller can only notice the room is cold once the sensor's reading has fallen. It has no other way to know.
+
+            **Room cools, sensor reading falls, microcontroller compares, relay switches.**
+        - order: [cools, sensor, relay, compare]
+          misconception: output-before-decision
+          feedback: |
+            **Nearly.** The relay waits for the microcontroller's order. It can't switch before the decision is made.
+
+            **Room cools, sensor reading falls, microcontroller compares, relay switches.**
+      fallback: |
+        **Not quite.** Follow the blocks: the world changes, the input reports it, the decision is made, the output acts.
+
+        **Room cools, sensor reading falls, microcontroller compares, relay switches.**
+      simpler: |
+        Room, sensor, microcontroller, relay.
+      deeper: |
+        A microcontroller doesn't wait to be told the room changed. Its program reads the sensor again and again, many times a second, and compares each time. Chapter 3 is about programs that repeat.
+    variants:
+      - kind: order
+        prompt: |
+          Someone walks up to the porch, and the light comes on.
+
+          **Put the steps in the order they happen.**
+        hints:
+          - "Start with the world. End with the lamp."
+        items:
+          - { id: decide, text: "The controller decides to turn the lamp on." }
+          - { id: lamp, text: "The lamp switch turns the lamp on." }
+          - { id: walk, text: "A person walks up to the door." }
+          - { id: sensor, text: "The motion sensor's signal changes." }
+        answer: [walk, sensor, decide, lamp]
+        topLabel: First
+        bottomLabel: Last
+        correct: |
+          **Right.** The person moves, the motion sensor reports it, the controller decides, and the switch lights the lamp.
+        recognized:
+          - order: [walk, decide, sensor, lamp]
+            misconception: decides-before-sensing
+            feedback: |
+              **Nearly.** The controller only knows about the person once the sensor's signal changes.
+
+              **Person, sensor, controller, lamp.**
+        fallback: |
+          **Not quite.** Input, then decision, then output.
+
+          **Person walks up, sensor signal changes, controller decides, lamp switches on.**
+        simpler: |
+          Person, sensor, controller, lamp.
+        deeper: |
+          The same order is how faults are found. Electronics lesson 10.1.3 checked the power first, then followed the signal block by block: the first step that doesn't happen points at the fault.
+
+  - type: question
+    id: why-a-program
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        The Electronics night-light switches on in the dark. You decide it should also switch itself off after two hours.
+
+        **Why does a microcontroller make this change easier?**
+      hints:
+        - "What would you have to change in each version?"
+      options:
+        - id: a
+          text: "You change its program. The wiring stays as it is."
+          correct: true
+          short: "A program is a decision you can change without rewiring."
+          feedback: |
+            **Right.** With a comparator you would need extra parts and new wiring to count two hours. With a microcontroller, you change the program and keep the wiring.
+        - id: b
+          text: "A microcontroller switches the LED off by itself when the battery gets low."
+          misconception: microcontroller-does-everything
+          short: "It does what its program says, nothing more."
+          feedback: |
+            **Not quite.** A microcontroller does only what its program says. Nothing happens by itself.
+
+            The real gain: **you change its program, and the wiring stays as it is**.
+        - id: c
+          text: "It doesn't. You would still need to add a timer circuit."
+          misconception: program-cannot-replace-hardware
+          short: "Counting time is something a program can do."
+          feedback: |
+            **Not quite.** Counting time is easy for a program. The microcontroller already has a clock running inside it.
+
+            **You change its program, and the wiring stays as it is.**
+      simpler: |
+        Change the program, not the wires.
+      deeper: |
+        This is the biggest reason microcontrollers are everywhere. A maker can build one board and sell it in several models, or fix a fault after it has shipped, just by changing the program.
+    variants:
+      - kind: choice
+        prompt: |
+          A heater maker wants this year's thermostat to keep the room cooler at night than in the day. Last year's model had a microcontroller.
+
+          **What most likely has to change?**
+        hints:
+          - "Which block decides the temperature to aim for?"
+        options:
+          - id: a
+            text: "Mainly the program in the decision block."
+            correct: true
+            short: "A new rule for deciding, so a new program."
+            feedback: |
+              **Right.** The sensor, the relay and the battery do the same jobs. Only the rule for deciding changes, and that is the program.
+          - id: b
+            text: "The temperature sensor. It has to sense night."
+            misconception: sensor-decides
+            short: "The sensor reports temperature. Deciding about night is the program's job."
+            feedback: |
+              **Not quite.** The sensor keeps reporting the room's temperature. Knowing it's night and choosing a lower setting are decisions.
+
+              **Mainly the program** changes.
+          - id: c
+            text: "The relay. It has to switch differently at night."
+            misconception: output-decides
+            short: "The relay switches when told. The telling changes."
+            feedback: |
+              **Not quite.** The relay switches when told to, day or night. What changes is when it is told.
+
+              **Mainly the program** changes.
+        simpler: |
+          New rule, new program. The rest stays.
+        deeper: |
+          A real thermostat needs to know the time of day for this, so it needs a clock that keeps going. That might be a clock chip, or, on a board with Wi-Fi like the ESP32, the time fetched from the internet. Chapter 11 does that.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **Every embedded gadget splits into inputs, a decision, outputs and power. The microcontroller is the decision, and its program can be changed without rewiring.**
+    points:
+      - "**Inputs** bring the world in: buttons, dials, sensors."
+      - "The **decision** is the microcontroller. It reads, compares and chooses; it doesn't sense or carry big currents itself."
+      - "**Outputs** act on the world: relays, transistors, LEDs, motors, displays. **Power** feeds everything."
+      - "In the night-light, a program can take the comparator's place. The divider, the transistor and the LED stay."

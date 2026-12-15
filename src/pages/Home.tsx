@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { course, lessons, lessonOrder } from '../content/load';
+import { lessons, lessonOrder, shortId, subjects, type Subject } from '../content/load';
 import { countDue, viewStreak } from '../state/progress';
 import { today, useStore } from '../state/store';
 import { Blink } from '../ui/Blink';
@@ -22,18 +22,22 @@ export function Home({ go }: { go: (path: string) => void }) {
   const day = today();
   const due = countDue(progress, day);
   const streak = viewStreak(progress.streak, day);
-  const nextId = lessonOrder.find((id) => lessons[id] && !progress.lessons[id]);
-  const allDone = !nextId && lessonOrder.some((id) => lessons[id]);
+  const written = lessonOrder.filter((id) => lessons[id]);
+  const allDone = written.length > 0 && written.every((id) => progress.lessons[id]);
   const returning = progress.streak.lastActive !== null && streak.current === 0;
+  /** The first unfinished written lesson in each subject that has one. */
+  const nexts = subjects.flatMap((subject) => {
+    const id = subject.order.find((i) => lessons[i] && !progress.lessons[i]);
+    return id ? [{ subject, id }] : [];
+  });
 
-  // Folders: the ones leading to the next lesson start open, and the rest start closed. A tap overrides that.
+  // Folders: the ones leading to each subject's next lesson start open, and the rest start closed. A tap overrides that.
+  // Electronics keeps its original keys ("subject", "c1", "s1.1"); other subjects put their folder name in front.
   const [chosen, setChosen] = useState(readFolders);
-  const nextChapter = course.chapters.find((c) => c.sections.some((sec) => nextId !== undefined && sec.lessons.includes(nextId)));
-  const nextSection = nextChapter?.sections.find((sec) => nextId !== undefined && sec.lessons.includes(nextId));
-  const startsOpen = (key: string) => key === 'subject' || key === `c${nextChapter?.id}` || key === `s${nextSection?.id}`;
-  const isOpen = (key: string) => chosen[key] ?? startsOpen(key);
-  const toggle = (key: string) => {
-    const next = { ...chosen, [key]: !isOpen(key) };
+  const keyOf = (subject: Subject, key: string) => (subject.key === 'electronics' ? key : `${subject.key}:${key}`);
+  const isOpen = (key: string, startsOpen: boolean) => chosen[key] ?? startsOpen;
+  const toggle = (key: string, startsOpen: boolean) => {
+    const next = { ...chosen, [key]: !isOpen(key, startsOpen) };
     setChosen(next);
     try {
       sessionStorage.setItem(FOLDERS_KEY, JSON.stringify(next));
@@ -42,7 +46,6 @@ export function Home({ go }: { go: (path: string) => void }) {
     }
   };
   const doneIn = (ids: string[]) => ids.filter((id) => progress.lessons[id]).length;
-  const chapterLessons = (chapter: (typeof course.chapters)[number]) => chapter.sections.flatMap((sec) => sec.lessons);
 
   return (
     <div className="mx-auto max-w-2xl space-y-5 px-4 pb-12 pt-5">
@@ -96,81 +99,107 @@ export function Home({ go }: { go: (path: string) => void }) {
         </Card>
       )}
 
-      {nextId && (
-        <Card>
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">{progress.lessons[lessonOrder[0]] ? 'Next lesson' : 'Start here'}</p>
+      {nexts.map(({ subject, id }) => (
+        <Card key={subject.key}>
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+            {doneIn(subject.order) > 0 ? 'Next lesson' : 'Start here'}
+            {subjects.length > 1 ? ` · ${subject.course.subject}` : ''}
+          </p>
           <p className="mt-1 text-lg font-bold leading-snug">
-            {nextId} · {lessons[nextId].title}
+            {shortId(id)} · {lessons[id].title}
           </p>
           <p className="mb-3 text-sm text-ink-soft">
-            {lessons[nextId].goal} About {lessons[nextId].minutes} minutes.
+            {lessons[id].goal} About {lessons[id].minutes} minutes.
           </p>
-          <Button className="w-full" onClick={() => go(`/lesson/${nextId}`)}>
+          <Button className="w-full" onClick={() => go(`/lesson/${id}`)}>
             Start lesson
           </Button>
         </Card>
-      )}
+      ))}
       {allDone && (
         <Card className="!bg-leaf-soft">
-          <p className="font-semibold">You have finished every lesson in this prototype.</p>
+          <p className="font-semibold">You have finished every lesson written so far.</p>
           <p className="text-sm text-ink-soft">Reviews will keep arriving. Any lesson below can be repeated.</p>
         </Card>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-mist bg-card">
-        <Folder level={0} label="Subject" title={course.subject} done={doneIn(lessonOrder)} total={lessonOrder.length} bar open={isOpen('subject')} onToggle={() => toggle('subject')}>
-          {course.chapters.map((chapter) => (
-            <div key={chapter.id} className="border-t border-mist">
-              <Folder
-                level={1}
-                label={`Chapter ${chapter.id}`}
-                title={chapter.title}
-                done={doneIn(chapterLessons(chapter))}
-                total={chapterLessons(chapter).length}
-                current={chapter === nextChapter}
-                open={isOpen(`c${chapter.id}`)}
-                onToggle={() => toggle(`c${chapter.id}`)}
-              >
-                {chapter.sections.map((section) => (
-                  <div key={section.id} className="border-t border-mist">
-                    <Folder
-                      level={2}
-                      title={`${section.id} ${section.title}`}
-                      done={doneIn(section.lessons)}
-                      total={section.lessons.length}
-                      current={section === nextSection}
-                      open={isOpen(`s${section.id}`)}
-                      onToggle={() => toggle(`s${section.id}`)}
-                    >
-                      <ul>
-                        {section.lessons.map((id, i) => {
-                          const lesson = lessons[id];
-                          const done = progress.lessons[id];
-                          return (
-                            <li key={id} className="border-t border-mist">
-                              <button disabled={!lesson} onClick={() => go(`/lesson/${id}`)} className="flex w-full items-center gap-3 py-2.5 pl-12 pr-4 text-left disabled:opacity-50">
-                                <span
-                                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${done ? 'bg-leaf text-on-leaf' : id === nextId ? 'bg-glow text-on-glow' : 'bg-mist text-ink-soft'}`}
-                                >
-                                  {done ? '✓' : i + 1}
-                                </span>
-                                <span className="flex-1 leading-snug">{lesson ? lesson.title : `Lesson ${id} (not written yet)`}</span>
-                                {lesson && <span className="text-xs text-ink-soft">{lesson.minutes} min</span>}
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </Folder>
-                  </div>
-                ))}
-              </Folder>
-            </div>
-          ))}
-          {course.comingNext && <p className="border-t border-mist px-4 py-3 text-center text-sm text-ink-soft">{course.comingNext}</p>}
-        </Folder>
-      </section>
+      {subjects.map((subject) => (
+        <SubjectList key={subject.key} subject={subject} nextId={nexts.find((n) => n.subject === subject)?.id} keyOf={(k) => keyOf(subject, k)} isOpen={isOpen} toggle={toggle} doneIn={doneIn} go={go} />
+      ))}
     </div>
+  );
+}
+
+function SubjectList({
+  subject,
+  nextId,
+  keyOf,
+  isOpen,
+  toggle,
+  doneIn,
+  go,
+}: {
+  subject: Subject;
+  nextId: string | undefined;
+  keyOf: (key: string) => string;
+  isOpen: (key: string, startsOpen: boolean) => boolean;
+  toggle: (key: string, startsOpen: boolean) => void;
+  doneIn: (ids: string[]) => number;
+  go: (path: string) => void;
+}) {
+  const progress = useStore((s) => s.progress);
+  const { course } = subject;
+  const nextChapter = course.chapters.find((c) => c.sections.some((sec) => nextId !== undefined && sec.lessons.includes(nextId)));
+  const nextSection = nextChapter?.sections.find((sec) => nextId !== undefined && sec.lessons.includes(nextId));
+  const chapterLessons = (chapter: (typeof course.chapters)[number]) => chapter.sections.flatMap((sec) => sec.lessons);
+  // A subject with a lesson waiting starts open, at its current chapter and section.
+  const folder = (key: string, startsOpen: boolean) => ({ open: isOpen(keyOf(key), startsOpen), onToggle: () => toggle(keyOf(key), startsOpen) });
+
+  return (
+    <section className="overflow-hidden rounded-2xl border border-mist bg-card">
+      <Folder level={0} label="Subject" title={course.subject} done={doneIn(subject.order)} total={subject.order.length} bar {...folder('subject', nextId !== undefined)}>
+        {course.chapters.map((chapter) => (
+          <div key={chapter.id} className="border-t border-mist">
+            <Folder
+              level={1}
+              label={`Chapter ${chapter.id}`}
+              title={chapter.title}
+              done={doneIn(chapterLessons(chapter))}
+              total={chapterLessons(chapter).length}
+              current={chapter === nextChapter}
+              {...folder(`c${chapter.id}`, chapter === nextChapter)}
+            >
+              {chapter.sections.map((section) => (
+                <div key={section.id} className="border-t border-mist">
+                  <Folder level={2} title={`${section.id} ${section.title}`} done={doneIn(section.lessons)} total={section.lessons.length} current={section === nextSection} {...folder(`s${section.id}`, section === nextSection)}>
+                    <ul>
+                      {section.lessons.map((id, i) => {
+                        const lesson = lessons[id];
+                        const done = progress.lessons[id];
+                        return (
+                          <li key={id} className="border-t border-mist">
+                            <button disabled={!lesson} onClick={() => go(`/lesson/${id}`)} className="flex w-full items-center gap-3 py-2.5 pl-12 pr-4 text-left disabled:opacity-50">
+                              <span
+                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${done ? 'bg-leaf text-on-leaf' : id === nextId ? 'bg-glow text-on-glow' : 'bg-mist text-ink-soft'}`}
+                              >
+                                {done ? '✓' : i + 1}
+                              </span>
+                              <span className="flex-1 leading-snug">{lesson ? lesson.title : `Lesson ${shortId(id)} (not written yet)`}</span>
+                              {lesson && <span className="text-xs text-ink-soft">{lesson.minutes} min</span>}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </Folder>
+                </div>
+              ))}
+            </Folder>
+          </div>
+        ))}
+        {course.comingNext && <p className="border-t border-mist px-4 py-3 text-center text-sm text-ink-soft">{course.comingNext}</p>}
+      </Folder>
+    </section>
   );
 }
 

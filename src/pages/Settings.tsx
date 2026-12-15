@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { lessons } from '../content/load';
+import { lessonLabel, lessons } from '../content/load';
 import { merge, sameData } from '../state/merge';
 import { emptyProgress, type Progress } from '../state/progress';
 import { backupText, parseBackup, today, useStore } from '../state/store';
@@ -81,7 +81,7 @@ export function Settings({ go }: { go: (path: string) => void }) {
   };
 
   const exportNotebook = () => {
-    const lines = ['# Confusion Notebook', '', ...progress.notebook.flatMap((n) => [`## ${n.where}`, `Lesson ${n.lessonId} · ${n.at.slice(0, 10)}`, '', n.note || '(no note written)', ''])];
+    const lines = ['# Confusion Notebook', '', ...progress.notebook.flatMap((n) => [`## ${n.where}`, `${lessonLabel(n.lessonId)} · ${n.at.slice(0, 10)}`, '', n.note || '(no note written)', ''])];
     const blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -223,7 +223,7 @@ export function Settings({ go }: { go: (path: string) => void }) {
                 <li key={i} className="rounded-2xl border border-mist bg-paper p-3 text-sm">
                   <div className="font-semibold">{n.where}</div>
                   <div className="text-xs text-ink-soft">
-                    Lesson {n.lessonId}
+                    {lessonLabel(n.lessonId)}
                     {lessons[n.lessonId] ? '' : ' (no longer in the app)'} · {n.at.slice(0, 10)}
                   </div>
                   <div className="mt-1">{n.note || <span className="text-ink-soft">(no note written)</span>}</div>

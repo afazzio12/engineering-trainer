@@ -1,6 +1,6 @@
 # Course Map
 
-The full catalog: 20 subjects in four tracks. This file lists subjects and how they depend on each other. Only **Electronics** is planned in detail so far (see [electronics-curriculum.md](electronics-curriculum.md)).
+The full catalog: 20 subjects in four tracks. This file lists subjects and how they depend on each other. Five subjects are planned in detail so far: **Electronics** (built; see [electronics-curriculum.md](electronics-curriculum.md)), and **Embedded Systems**, **Physics**, **PCB Design** and **3D Printing**, drafted for review (see [embedded-systems-curriculum.md](embedded-systems-curriculum.md), [physics-curriculum.md](physics-curriculum.md), [pcb-design-curriculum.md](pcb-design-curriculum.md) and [3d-printing-curriculum.md](3d-printing-curriculum.md)).
 
 ---
 
@@ -47,7 +47,7 @@ The full catalog: 20 subjects in four tracks. This file lists subjects and how t
 | **3D Printing** | None | |
 | **Calculus I** | None (basic algebra is refreshed inside it) | Physics |
 | **Physics** | None | Calculus I, for the later chapters |
-| **Embedded Systems** | Electronics (Chapters 1 to 7); Programming Fundamentals | C++ |
+| **Embedded Systems** | Electronics (Chapters 1 to 7) | Programming Fundamentals, C++ |
 | **Digital Logic** | Electronics (Chapters 1 to 3 and 7) | Programming Fundamentals |
 | **Python** | Programming Fundamentals | |
 | **C++** | Programming Fundamentals | Python |
@@ -75,7 +75,7 @@ Electronics ──┬─► Embedded Systems ──► Robotics
 
 Programming Fundamentals ──┬─► Python ──► AI and Machine Learning
                            ├─► C++
-                           ├─► Embedded Systems
+                           ├─► Embedded Systems (helpful, not required)
                            └─► Computer Architecture
 
 Calculus I ──► Calculus II ──► Calculus III
@@ -99,7 +99,7 @@ Physics ──► RF and Wireless
 
 ## Notes and open questions
 
-1. **Embedded Systems is listed under "Start Here" but needs some programming.** Two ways to handle it: require Programming Fundamentals first (as the table above does), or have Embedded Systems teach the small amount of code it needs as it goes. The second keeps it a true starting point but makes the subject longer.
+1. **Embedded Systems is listed under "Start Here" but needs some programming.** Decided: Embedded Systems teaches the code it needs as it goes, from zero, built around the ESP32. Programming Fundamentals is helpful but not required. This keeps it a true starting point but makes the subject longer.
 
 2. **Electronics overlaps on purpose with three Go Deep subjects.** The pilot has chapters on circuit analysis, analog and power. The split:
    - *Electronics* teaches these at the level of intuition and arithmetic: enough to read, build and debug simple circuits.

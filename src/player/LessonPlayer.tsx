@@ -3,7 +3,7 @@
  * predict → experiment → explain → practice → second look → recap.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { lessons, nextLessonId, questionScreens } from '../content/load';
+import { lessons, nextLessonId, questionScreens, shortId } from '../content/load';
 import type { ExperimentScreen, Lesson, PredictScreen, QuestionScreen, RecapScreen, TeachScreen } from '../content/schema';
 import { FigureView } from '../scenes/FigureView';
 import { completeLesson, type Outcome, type QuestionResult as StoredResult } from '../state/progress';
@@ -64,7 +64,7 @@ export function LessonPlayer({ lessonId, onExit, onOpenLesson }: { lessonId: str
         <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-mist" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={stepIndex}>
           <div className="h-full rounded-full bg-glow transition-all duration-300" style={{ width: `${(stepIndex / (steps.length - 1)) * 100}%` }} />
         </div>
-        <span className="text-xs font-semibold text-ink-soft">{lesson.id}</span>
+        <span className="text-xs font-semibold text-ink-soft">{shortId(lesson.id)}</span>
       </header>
 
       <main key={stepIndex} className="rise-in flex-1 pt-2">

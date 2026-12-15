@@ -1,0 +1,523 @@
+id: "es-1.2.1"
+title: "A walk around the dev board"
+minutes: 5
+goal: Name the main parts of an ESP32 dev board and say what each one does.
+
+screens:
+  # ------------------------------------------------------------ Predict
+  - type: predict
+    figure:
+      scene: devboard
+      config:
+        mode: tour
+        still: true
+      caption: "An ESP32 dev board, seen from above. The USB socket is at the bottom."
+    prompt: |
+      This is an **ESP32 dev board**, the kind this course uses. It's about the size of a stick of gum.
+
+      Lesson 1.1.1 said a microcontroller is a whole small computer on one chip, and that it runs with no computer attached.
+
+      **Where on this board is the microcontroller?**
+    options:
+      - { id: a, text: "The whole board is the microcontroller." }
+      - { id: b, text: "It's one chip, hidden under the metal can near the top." }
+      - { id: c, text: "It's the small black square chip near the USB socket." }
+      - { id: d, text: "It isn't on the board. The computer does the work, and the board carries its messages." }
+
+  # ------------------------------------------------------------ Experiment
+  - type: experiment
+    figure:
+      scene: devboard
+      config:
+        mode: tour
+      caption: "Tap any part to see its name and its job."
+    intro: |
+      **Take a walk around the board.** Tap a part, and its name and job appear underneath.
+
+      Parts you've already tapped get a green outline.
+    tasks:
+      - id: can
+        text: Tap the metal can
+        event: named-module
+        caption: "Under the can: the ESP32 chip and its flash memory. That one chip is the microcontroller."
+      - id: serial
+        text: Tap the small black square chip below the can
+        event: named-serial
+        caption: "The USB-to-serial chip. It translates between the computer's USB and the simple link the ESP32 understands."
+      - id: regulator
+        text: Tap the part with three legs on the left
+        event: named-regulator
+        caption: "The 3.3 V regulator. USB brings 5 V, and this turns it into the 3.3 V the chip needs."
+      - id: boot
+        text: Tap the BOOT button
+        event: named-boot
+        caption: "BOOT, held down while the board restarts, makes the ESP32 wait for a new program."
+      - id: all
+        text: Tap every part of the board
+        event: named-all
+        caption: "Nine parts, and only one of them is the microcontroller. The other eight help you use it."
+    responses:
+      b: |
+        **Your guess: one chip under the metal can. Correct.**
+
+        The can covers the ESP32 chip and the flash memory that holds its program. **That chip is the microcontroller.**
+
+        Everything else on the board is a helper. The USB socket and the USB-to-serial chip let the computer talk to it. The regulator feeds it the right voltage. The buttons restart it, and the pins connect it to the world.
+      a: |
+        **Your guess: the whole board is the microcontroller.**
+
+        It's an easy mistake, because people often call the whole board "an ESP32". But the microcontroller is one chip, under the metal can.
+
+        Everything else on the board is a helper. The USB socket and the USB-to-serial chip let the computer talk to it. The regulator feeds it the right voltage. The buttons restart it, and the pins connect it to the world.
+
+        **The microcontroller is one chip. The board is there to help you use it.**
+      c: |
+        **Your guess: the small black chip near the USB socket.**
+
+        That chip is a helper: the **USB-to-serial chip**. It translates between the computer's USB and the simple link the ESP32 understands.
+
+        The microcontroller itself is under the metal can near the top, together with its flash memory.
+
+        **The microcontroller is one chip. The board is there to help you use it.**
+      d: |
+        **Your guess: the computer does the work.**
+
+        The work happens on the board itself. The microcontroller is the chip under the metal can near the top, and its program is stored right beside it. Lesson 1.1.3 is about how the program stays there when the cable comes out.
+
+        The computer is only needed to put a new program on the board.
+
+        **The microcontroller is one chip. The board is there to help you use it.**
+
+  # ------------------------------------------------------------ Explain
+  - type: teach
+    title: "One chip, and a board to help it"
+    figure:
+      scene: devboard
+      config:
+        mode: tour
+        highlight: [module, antenna]
+        still: true
+      caption: "The module: the printed antenna at the top, and the metal can below it."
+    body: |
+      **Think of a games console.** The processor that does the work is buried deep inside. The box around it adds a power supply, sockets for the controllers and a power button. Without the box, the processor would be useless to you.
+
+      The dev board is the box around the ESP32.
+
+      At the top is the **module**. It has two parts:
+
+      - **The metal can.** Under it sit the ESP32 chip and its flash memory, where the program is kept. The can is a shield that keeps radio noise in and out.
+      - **The antenna.** The wavy line printed at the very top is the antenna for Wi-Fi and Bluetooth. Metal, or even your fingers, over it weakens the signal. **Keep it uncovered.**
+
+      **The microcontroller is the one chip under the metal can. The rest of the board is there to help you use it.**
+    breaks: |
+      A console hides its processor and gives you only a few sockets. A dev board does the opposite. Its pin rows bring dozens of the chip's own connections right out to the edge, so you can wire straight to the microcontroller.
+    simpler: |
+      The microcontroller is under the metal can. Everything else is a helper.
+    deeper: |
+      "Dev" is short for **development**. A dev board is made for trying ideas out. A company making thousands of gadgets doesn't use one. It solders just the module, or even just the bare chip, onto its own circuit board, and leaves out the parts it doesn't need.
+
+      This course's board follows Espressif's **DevKitC** design, with 38 pins. Many other makers sell boards that look much the same. The parts on them are the same kinds, but their places can differ a little.
+    another: |
+      Think of a car engine on a workshop test stand. The stand adds a fuel tank, a starter button and a panel of gauges, so a mechanic can run the engine and see what it's doing. The engine is the part that does the work. The stand makes it easy to work with.
+
+  - type: teach
+    title: "The helpers"
+    figure:
+      scene: devboard
+      config:
+        mode: tour
+        highlight: [usb, serial, regulator, en, boot, led]
+        still: true
+      caption: "The helpers on the lower half of the board."
+    body: |
+      **Each helper has one job.**
+
+      - **USB socket:** brings in 5 V of power, and carries programs and messages between the computer and the board.
+      - **USB-to-serial chip:** a translator. The computer speaks USB; the ESP32 speaks a simpler kind of link called **serial**. This chip passes messages between them.
+      - **3.3 V regulator:** USB gives 5 V, but the ESP32 needs 3.3 V. The regulator turns one into the other. Lesson 1.2.3 is about powering the board.
+      - **EN button:** restarts the ESP32. Your program starts again from the beginning.
+      - **BOOT button:** held down while the board restarts, it makes the ESP32 wait for a new program instead of running the old one.
+      - **Power LED:** lights whenever the board has power. Your program can't switch it.
+      - **Pin rows:** 19 pins down each side, 38 in all. They connect the chip to the outside world. Lesson 1.2.2 is about finding your way along them.
+
+      **Some boards add a second LED that your program can switch.** The original DevKitC design doesn't have one. Check your own board before you count on it.
+    simpler: |
+      USB in, translator chip, voltage changer, restart button, program-loading button, power light, and pins.
+    deeper: |
+      Why a separate translator chip? The original ESP32 has no USB of its own. It talks through a plain serial link: one wire to send, one to receive. Common translator chips are the CP2102 and the CH340. On a Mac, some of them need a small driver installed before the computer can see the board.
+
+      The BOOT button is wired to one of the chip's pins, GPIO 0. The chip checks that pin at the instant it starts up. That is why BOOT only matters while the board restarts.
+    another: |
+      Think of a hotel guest who only speaks one language. The receptionist translates for them (the serial chip). The front door lets people and deliveries in (the USB socket). The thermostat keeps the room comfortable (the regulator). The guest is the one who actually does the work, in a room upstairs (the module).
+
+  # ------------------------------------------------------------ Practice
+  - type: question
+    id: which-part-is-the-microcontroller
+    question:
+      kind: choice
+      figure:
+        scene: devboard
+        config:
+          mode: tour
+          still: true
+      prompt: |
+        A friend holds up the board and asks: **"Which bit is actually the microcontroller?"**
+
+        **What's the best answer?**
+      hints:
+        - "The microcontroller is one chip. Which part hides a chip from view?"
+      options:
+        - id: a
+          text: "The chip under the metal can."
+          correct: true
+          short: "The ESP32 chip and its flash memory sit under the can."
+          feedback: |
+            **Right.** The ESP32 chip sits under the metal can, with its flash memory. Everything else on the board helps you power it, program it and wire to it.
+        - id: b
+          text: "All of it. The whole board is the microcontroller."
+          misconception: board-is-the-microcontroller
+          short: "The board is the helper around one chip."
+          feedback: |
+            **Not quite.** People often call the whole board "an ESP32", which makes this easy to believe. But the microcontroller is a single chip.
+
+            It's **under the metal can**. The rest of the board helps you use it.
+        - id: c
+          text: "The small black chip near the USB socket."
+          misconception: serial-chip-is-the-brain
+          short: "That's the USB-to-serial translator."
+          feedback: |
+            **Not quite.** That chip is the USB-to-serial translator. It passes messages between the computer and the ESP32.
+
+            The microcontroller is **under the metal can**.
+        - id: d
+          text: "The part with three legs, on the left."
+          misconception: regulator-is-the-brain
+          short: "That's the 3.3 V regulator."
+          feedback: |
+            **Not quite.** That's the regulator. It turns the 5 V from USB into the 3.3 V the chip needs.
+
+            The microcontroller is **under the metal can**.
+      simpler: |
+        One chip, under the metal can.
+      deeper: |
+        You can buy the module on its own, with no USB socket, buttons or regulator. It still contains the whole microcontroller. It just needs power and some other way to load a program.
+    variants:
+      - kind: choice
+        prompt: |
+          A shop sells a **bare ESP32 module**: just the metal can and its antenna on a tiny board, with no USB socket, no buttons and no regulator.
+
+          **Does it contain a microcontroller?**
+        hints:
+          - "Which part of the dev board did the microcontroller live in?"
+        options:
+          - id: a
+            text: "Yes. The chip is under the can. It still needs 3.3 V and a way to load a program."
+            correct: true
+            short: "The microcontroller is in the module. The rest are helpers."
+            feedback: |
+              **Right.** The ESP32 chip is under the can, with its flash memory. What's missing are helpers: something to give it 3.3 V, and a way to load a program.
+          - id: b
+            text: "No. The microcontroller is the whole dev board, so a module is only part of one."
+            misconception: board-is-the-microcontroller
+            short: "The microcontroller is the chip in the module."
+            feedback: |
+              **Not quite.** The dev board is a helper built around the module. The microcontroller is **the chip under the can**, and the bare module has it.
+          - id: c
+            text: "No. Without a USB-to-serial chip, there's no microcontroller."
+            misconception: serial-chip-is-the-brain
+            short: "The serial chip is a translator, not the microcontroller."
+            feedback: |
+              **Not quite.** The USB-to-serial chip only translates messages from a computer. The microcontroller is **the chip under the can**, and the bare module has it.
+        simpler: |
+          Yes. The microcontroller lives under the can.
+        deeper: |
+          Finished products are built this way: the module soldered onto the product's own board, with only the helpers that product needs.
+
+  - type: question
+    id: part-for-the-job
+    question:
+      kind: choice
+      prompt: |
+        Your program has got into a muddle, and you want it to **start again from the beginning** without unplugging anything.
+
+        **Which part do you press?**
+      hints:
+        - "One button restarts the chip. The other only matters while it restarts."
+      options:
+        - id: a
+          text: "The EN button."
+          correct: true
+          short: "EN restarts the ESP32."
+          feedback: |
+            **Right.** EN restarts the ESP32, and the program starts again from its first step.
+        - id: b
+          text: "The BOOT button."
+          misconception: boot-button-restarts
+          short: "BOOT only matters while the board restarts."
+          feedback: |
+            **Not quite.** BOOT on its own doesn't restart anything. Held down *while* the board restarts, it makes the ESP32 wait for a new program.
+
+            To restart, press **EN**.
+        - id: c
+          text: "The power LED."
+          misconception: led-is-a-button
+          short: "The LED is a light, not a button."
+          feedback: |
+            **Not quite.** The power LED is a light. It shows that the board has power, and nothing happens if you press it.
+
+            To restart, press **EN**.
+      simpler: |
+        EN restarts. BOOT is for loading a program.
+      deeper: |
+        EN is short for **enable**. Pressing the button pulls the chip's enable pin low for a moment, which switches the chip off. Letting go switches it back on, and it starts from the beginning.
+    variants:
+      - kind: choice
+        prompt: |
+          You plug the board into your Mac with a USB cable.
+
+          **Which part lets the Mac send a program to the ESP32?**
+        hints:
+          - "The Mac and the ESP32 don't speak the same kind of link."
+        options:
+          - id: a
+            text: "The USB-to-serial chip."
+            correct: true
+            short: "It translates USB into the ESP32's serial link."
+            feedback: |
+              **Right.** The Mac speaks USB. The ESP32 speaks a simpler serial link. The USB-to-serial chip translates between the two.
+          - id: b
+            text: "The antenna."
+            misconception: antenna-carries-the-cable-link
+            short: "The antenna is for Wi-Fi and Bluetooth, not the cable."
+            feedback: |
+              **Not quite.** The antenna sends and receives radio: Wi-Fi and Bluetooth. A program sent down a cable goes through the **USB-to-serial chip**.
+          - id: c
+            text: "The regulator."
+            misconception: regulator-carries-data
+            short: "The regulator only handles power."
+            feedback: |
+              **Not quite.** The regulator handles power: it turns 5 V into 3.3 V. Messages and programs go through the **USB-to-serial chip**.
+        simpler: |
+          The translator chip: USB on one side, serial on the other.
+        deeper: |
+          The same chip carries messages back the other way. Later lessons use it to have the ESP32 print text on the Mac's screen.
+
+  - type: question
+    id: regulator-job
+    question:
+      kind: choice
+      prompt: |
+        The USB cable brings **5 V**. The ESP32 chip needs **3.3 V**.
+
+        **Which part of the board deals with the difference?**
+      hints:
+        - "Which helper's job is all about voltage?"
+      options:
+        - id: a
+          text: "The 3.3 V regulator."
+          correct: true
+          short: "It turns 5 V into a steady 3.3 V."
+          feedback: |
+            **Right.** The regulator takes the 5 V from USB and gives out the steady 3.3 V the chip needs.
+        - id: b
+          text: "The USB-to-serial chip."
+          misconception: serial-chip-handles-power
+          short: "It translates messages, not voltages."
+          feedback: |
+            **Not quite.** The USB-to-serial chip translates messages between the computer and the ESP32. It doesn't supply the chip's power.
+
+            That's the job of the **3.3 V regulator**.
+        - id: c
+          text: "Nothing. The chip copes with 5 V."
+          misconception: chip-runs-on-5v
+          short: "The chip needs 3.3 V, so something must bring 5 V down."
+          feedback: |
+            **Not quite.** The ESP32 runs on 3.3 V. It needs a part to bring the 5 V down.
+
+            That part is the **3.3 V regulator**.
+      simpler: |
+        The regulator: 5 V in, 3.3 V out.
+      deeper: |
+        Electronics lesson 8.3.5 showed how a regulator does this, and where the spare voltage goes. Lesson 1.2.3 comes back to it for this board.
+    variants:
+      - kind: choice
+        prompt: |
+          The board is plugged in, and its small red light is on.
+
+          **What does that light tell you?**
+        hints:
+          - "Which LED is it, and what is it wired to?"
+        options:
+          - id: a
+            text: "The board has power. Nothing more."
+            correct: true
+            short: "It's the power LED. It shows power, not what the program is doing."
+            feedback: |
+              **Right.** That's the power LED. It lights whenever the board has power, whatever the program is doing, and even if there's no program at all.
+          - id: b
+            text: "Your program is running properly."
+            misconception: power-led-shows-program-running
+            short: "It lights with or without a working program."
+            feedback: |
+              **Not quite.** The power LED lights whenever there's power. A broken program, or no program at all, leaves it just as bright.
+
+              It tells you **the board has power. Nothing more.**
+          - id: c
+            text: "The board is talking to the computer."
+            misconception: power-led-shows-connection
+            short: "A phone charger lights it too, with no computer at all."
+            feedback: |
+              **Not quite.** A phone charger lights it too, and a charger can't talk to the board.
+
+              It tells you **the board has power. Nothing more.**
+        simpler: |
+          Power light on means power, and only that.
+        deeper: |
+          A dark power LED is a useful first clue when a board seems dead. Check the cable and the socket first.
+
+  - type: question
+    id: keep-the-antenna-clear
+    held: true
+    question:
+      kind: choice
+      figure:
+        scene: devboard
+        config:
+          mode: tour
+          still: true
+      prompt: |
+        You're building the board into a small **metal** box, and the project uses **Wi-Fi**.
+
+        **Which part of the board matters most when you decide where it sits in the box?**
+      hints:
+        - "Which part sends and receives radio?"
+      options:
+        - id: a
+          text: "The printed antenna at the top. It should stay clear of metal."
+          correct: true
+          short: "Metal over the antenna weakens Wi-Fi."
+          feedback: |
+            **Right.** The wavy line at the top is the antenna. Metal near it blocks the radio signal, so the antenna end needs to stay clear, ideally near a plastic part of the box.
+        - id: b
+          text: "The metal can. It needs air to keep cool."
+          misconception: can-is-a-heat-sink
+          short: "The can is a shield. The antenna is what metal affects."
+          feedback: |
+            **Not quite.** The can is a shield, and the chip stays only mildly warm in normal use. What metal really affects is **the antenna at the top**.
+        - id: c
+          text: "The USB socket. Wi-Fi travels through the cable."
+          misconception: wifi-uses-the-cable
+          short: "Wi-Fi is radio, through the antenna."
+          feedback: |
+            **Not quite.** Wi-Fi is radio. It goes in and out through **the antenna at the top**, and metal over it weakens the signal.
+      simpler: |
+        Keep the antenna end away from metal.
+      deeper: |
+        A metal box all the way round blocks Wi-Fi almost completely. Projects in metal boxes use a module with a socket for an external antenna, which goes outside the box.
+    variants:
+      - kind: choice
+        prompt: |
+          A project works fine on the desk, but its Wi-Fi gets weak once the board is glued with its top end pressed against a metal shelf bracket.
+
+          **What's the most likely reason?**
+        hints:
+          - "What is printed at the top end of the board?"
+        options:
+          - id: a
+            text: "The bracket is covering the antenna."
+            correct: true
+            short: "The antenna is at the top. Metal over it weakens the signal."
+            feedback: |
+              **Right.** The top end is where the printed antenna is. Metal against it blocks much of the signal.
+          - id: b
+            text: "The glue is shorting the pins."
+            misconception: blames-the-wrong-part
+            short: "The pins aren't at the top end, and glue doesn't conduct."
+            feedback: |
+              **Not quite.** Ordinary glue doesn't conduct, and Wi-Fi doesn't go through the pins. **The bracket is covering the antenna.**
+          - id: c
+            text: "The board is getting too cold against the metal."
+            misconception: temperature-affects-wifi
+            short: "Temperature isn't the issue. Metal near the antenna is."
+            feedback: |
+              **Not quite.** A cool board works fine. **The bracket is covering the antenna**, and metal blocks radio.
+        simpler: |
+          Metal on the antenna, weak Wi-Fi.
+        deeper: |
+          Turning the board round, so the antenna end sticks out past the bracket, often fixes this at once.
+
+  - type: question
+    id: what-boot-does
+    held: true
+    question:
+      kind: choice
+      prompt: |
+        A guide says: "Hold **BOOT**, press and let go of **EN**, then let go of BOOT."
+
+        **What does that do?**
+      hints:
+        - "EN restarts the chip. What does BOOT change about a restart?"
+      options:
+        - id: a
+          text: "It restarts the ESP32 so that it waits for a new program."
+          correct: true
+          short: "BOOT held during a restart: wait for a new program."
+          feedback: |
+            **Right.** EN restarts the chip. Because BOOT is held at that moment, the chip waits for a new program instead of running the old one.
+        - id: b
+          text: "It deletes the program from the board."
+          misconception: boot-erases-program
+          short: "Nothing is deleted. The chip just waits."
+          feedback: |
+            **Not quite.** Nothing is deleted. The old program is still there. The chip simply **waits for a new program** instead of starting it.
+        - id: c
+          text: "It switches the board off."
+          misconception: boot-is-power-switch
+          short: "The board stays powered. It's a restart."
+          feedback: |
+            **Not quite.** The board stays powered the whole time. It's a restart, and with BOOT held, the chip **waits for a new program**.
+      simpler: |
+        BOOT held while restarting means "wait for a new program".
+      deeper: |
+        Many boards do this for you. The USB-to-serial chip can work EN and BOOT itself, so the upload starts without you touching a button. Some boards can't, and then you need this button trick.
+    variants:
+      - kind: choice
+        prompt: |
+          You press and let go of **EN** on its own, without touching BOOT.
+
+          **What happens?**
+        hints:
+          - "BOOT wasn't held, so the chip does what it normally does at start-up."
+        options:
+          - id: a
+            text: "The ESP32 restarts and runs its program from the beginning."
+            correct: true
+            short: "EN alone is a plain restart."
+            feedback: |
+              **Right.** Without BOOT held, a restart runs the stored program from its first step.
+          - id: b
+            text: "The ESP32 waits for a new program."
+            misconception: en-alone-enters-loading
+            short: "That needs BOOT held as well."
+            feedback: |
+              **Not quite.** Waiting for a new program needs BOOT held during the restart. On its own, EN **restarts the program from the beginning**.
+          - id: c
+            text: "The program is wiped."
+            misconception: restart-erases-program
+            short: "The program stays in flash memory."
+            feedback: |
+              **Not quite.** The program is kept in flash memory, which a restart doesn't touch. The ESP32 **restarts and runs it from the beginning**.
+        simpler: |
+          EN alone: start the program over.
+        deeper: |
+          Unplugging and plugging back in does the same as EN: the program starts from the beginning.
+
+  # ------------------------------------------------------------ Recap
+  - type: recap
+    takeaway: |
+      **The microcontroller is one chip, under the metal can. Everything else on the dev board helps you power it, program it and wire to it.**
+    points:
+      - "The **module** holds the ESP32 chip and its flash memory under the can, with a printed antenna at the top. Keep metal off the antenna."
+      - "The **USB socket** brings 5 V and data. The **USB-to-serial chip** translates. The **regulator** turns 5 V into 3.3 V."
+      - "**EN** restarts the chip. **BOOT**, held during a restart, makes it wait for a new program."
+      - "The **power LED** only shows power. Some boards add an LED your program can switch, but the original DevKitC design doesn't."

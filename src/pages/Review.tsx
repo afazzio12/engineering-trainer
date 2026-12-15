@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { findQuestion } from '../content/load';
+import { findQuestion, lessonLabel } from '../content/load';
 import { QuestionCard } from '../player/QuestionCard';
 import { answerReview, BOX_DAYS, completeReviewSession, dueItems, pickVariant, XP, type ReviewItem } from '../state/progress';
 import { today, useStore } from '../state/store';
@@ -73,7 +73,7 @@ export function Review({ go }: { go: (path: string) => void }) {
           question={question}
           lessonId={found.lesson.id}
           where={`Review of ${found.lesson.title}`}
-          heading={`Review · from lesson ${found.lesson.id}, ${found.lesson.title}`}
+          heading={`Review · from ${lessonLabel(found.lesson.id)}, ${found.lesson.title}`}
           continueLabel={index === items.length - 1 ? 'Finish review' : 'Next question'}
           footer={
             <Button variant="quiet" onClick={() => go(`/lesson/${found.lesson.id}`)}>

@@ -108,7 +108,7 @@ export const loopConfigSchema = z
 
 export const figureSchema = z
   .object({
-    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights', 'wire', 'straws', 'symbols', 'colors', 'tolerance', 'series', 'ohmlab', 'graph', 'family', 'schematic', 'legend', 'breadboard', 'multimeter', 'ohms', 'sort', 'pot', 'cells', 'energy', 'power', 'ratings', 'runtime', 'packs', 'heat', 'split', 'bucket', 'capsum', 'ripple', 'capcode', 'capfit', 'rc', 'curves', 'ivcurve', 'diodeparts', 'valve', 'datasheet', 'stdvalues', 'bjtswitch', 'tap', 'mosswitch', 'transparts', 'flyback', 'relay', 'pull', 'signalkind', 'amp', 'reactance', 'coil', 'filter', 'transformer', 'rectifier', 'regulator', 'mains', 'sheet', 'blocks', 'budget', 'nightlight', 'acdc', 'wave', 'scope', 'opamp', 'sensor']),
+    scene: z.enum(['loop', 'chain', 'marbles', 'charges', 'lanes', 'seats', 'ladder', 'resistor', 'pump', 'heights', 'wire', 'straws', 'symbols', 'colors', 'tolerance', 'series', 'ohmlab', 'graph', 'family', 'schematic', 'legend', 'breadboard', 'multimeter', 'ohms', 'sort', 'pot', 'cells', 'energy', 'power', 'ratings', 'runtime', 'packs', 'heat', 'split', 'bucket', 'capsum', 'ripple', 'capcode', 'capfit', 'rc', 'curves', 'ivcurve', 'diodeparts', 'valve', 'datasheet', 'stdvalues', 'bjtswitch', 'tap', 'mosswitch', 'transparts', 'flyback', 'relay', 'pull', 'signalkind', 'amp', 'reactance', 'coil', 'filter', 'transformer', 'rectifier', 'regulator', 'mains', 'sheet', 'blocks', 'budget', 'nightlight', 'acdc', 'wave', 'scope', 'opamp', 'sensor', 'devboard', 'gadget']),
     config: z.record(z.string(), z.unknown()).optional(),
     caption: z.string().optional(),
   })
@@ -291,7 +291,8 @@ export const screenSchema = z.discriminatedUnion('type', [predictSchema, experim
 
 export const lessonSchema = z
   .object({
-    id: z.string().regex(/^\d+\.\d+\.\d+$/),
+    /** "1.1.1" for Electronics; other subjects start with their prefix, such as "es-1.1.1". */
+    id: z.string().regex(/^(?:[a-z]+-)?\d+\.\d+\.\d+$/),
     title: text,
     minutes: z.number().positive(),
     goal: text,
@@ -302,6 +303,8 @@ export const lessonSchema = z
 export const courseSchema = z
   .object({
     subject: text,
+    /** Put in front of every lesson id in this subject, such as "es-", so ids never clash between subjects. Electronics has none. */
+    prefix: z.string().regex(/^[a-z]+-$/).optional(),
     chapters: z.array(
       z
         .object({

@@ -14,6 +14,7 @@ import { DatasheetFigure, StdValuesFigure, ValveFigure } from './ledparts';
 import { BjtSwitchFigure, TapFigure } from './bjt';
 import { MosSwitchFigure, TransPartsFigure } from './mosfet';
 import { FlybackFigure, PullFigure, RelayFigure } from './loads';
+import { DevBoardFigure, GadgetFigure } from './esp32';
 import { AmpFigure, SignalKindFigure } from './amps';
 import { OpAmpFigure, SensorFigure } from './opamp';
 import { AcDcFigure, ScopeFigure, WaveFigure } from './waves';
@@ -98,6 +99,8 @@ export function FigureView({ figure, interactive = false, onEvent }: { figure: F
       {figure.scene === 'scope' && <ScopeFigure {...props} />}
       {figure.scene === 'opamp' && <OpAmpFigure {...props} />}
       {figure.scene === 'sensor' && <SensorFigure {...props} />}
+      {figure.scene === 'devboard' && <DevBoardFigure {...props} />}
+      {figure.scene === 'gadget' && <GadgetFigure {...props} />}
       {figure.caption && <figcaption className="mt-1 mb-3 text-center text-sm text-ink-soft">{figure.caption}</figcaption>}
     </figure>
   );
